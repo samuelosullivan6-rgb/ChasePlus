@@ -35,14 +35,14 @@ def write_seasons_js(*extra):
     seasons = sorted(set(built_seasons("index.html")) | set(extra))
     (CARDS_DIR / "seasons.js").write_text(
         "// Written by step 17: the seasons with a page in this folder.\n"
-        f"window.CHASE_SEASONS = {seasons};\n")
+        f"window.CHASE_SEASONS = {seasons};\n", encoding="utf-8")
     return seasons
 
 
 def write_redirect(page, season, title):
     """player_cards/<page> -> <season>/<page>, hash and query kept."""
     target = f"{season}/{page}"
-    (CARDS_DIR / page).write_text(f"""<!doctype html>
+    (CARDS_DIR / page).write_text(encoding="utf-8", data=f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,7 +63,7 @@ def write_root_redirect(season):
     opens on the roster, the front page, so a reader lands on every
     hitter without a click. Without JavaScript, the links."""
     target = f"results/xchase/player_cards/{season}/index.html"
-    (PROJECT_DIR / "index.html").write_text(f"""<!doctype html>
+    (PROJECT_DIR / "index.html").write_text(encoding="utf-8", data=f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +91,7 @@ def write_roster_redirect(path, target):
     """<path> -> <target>#roster, or #roster/<TEAM> when the old address
     carried ?team=<team>. The roster was its own page, teams.html, until
     October 2026; it is a view of the cards page now."""
-    path.write_text(f"""<!doctype html>
+    path.write_text(encoding="utf-8", data=f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
