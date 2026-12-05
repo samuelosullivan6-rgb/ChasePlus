@@ -65,6 +65,14 @@ WHETHER THE BOX DESCRIBES THE CALLS (check_called_box)
       every side of the zone (a side with fewer than
       CALLED_ZONE_MINIMUM_FLIPPED_TAKES such takes is not tested).
 
+  An edge that sits exactly where takes are strikes half the time puts
+  the takes just inside it at a shade over 50% and, on a few hundred
+  held-out takes, at 47% or 53% by luck. So a test fails only when the
+  held-out takes show it: the whole 95% interval on the wrong side
+  (under zero calls gained; under or over 50%). On the wrong side with an
+  interval that reaches the line is "within noise", reported and not a
+  failure.
+
   fit_called_box raises CalledBoxFailsItsDefinition when a season fails
   (check=True, the default), so nothing can be priced against a box that
   does not pass its own definition.
@@ -734,9 +742,12 @@ def flipped_takes(pitches, labels):
 def flip_test_rows(flips, by):
     """
     Called-strike rate of flipped takes by season, direction and one more
-    column, with its Wilson interval and the test: moved into the zone,
-    at least half are called strikes; moved out, at most half. Under
-    CALLED_ZONE_MINIMUM_FLIPPED_TAKES takes the row is "too few".
+    column, with its 95% Wilson interval and the test: moved into the
+    zone, at least half are called strikes; moved out, at most half.
+    "pass" on the right side of 50%, "within noise" on the wrong side
+    with an interval that reaches 50%, "fail" with the whole interval on
+    the wrong side. Under CALLED_ZONE_MINIMUM_FLIPPED_TAKES takes the row
+    is "too few".
     """
 
     rows = []
@@ -751,9 +762,9 @@ def flip_test_rows(flips, by):
         if takes < CALLED_ZONE_MINIMUM_FLIPPED_TAKES:
             test = "too few"
         elif direction == "out to in":
-            test = "pass" if rate >= 0.5 else "fail"
+            test = "pass" if rate >= 0.5 else ("fail" if high < 0.5 else "within noise")
         else:
-            test = "pass" if rate <= 0.5 else "fail"
+            test = "pass" if rate <= 0.5 else ("fail" if low > 0.5 else "within noise")
 
         rows.append({
             "game_year": int(season),
@@ -780,7 +791,9 @@ def check_called_box(pitches, height_slope=CALLED_ZONE_HEIGHT_SLOPE, labels=None
       seasons   one row per season: held-out agreement with the call of
                 Statcast's flag and of the box, the difference in takes
                 and its 95% interval, and agreement_test (pass when the
-                box agrees with at least as many calls as the flag)
+                box agrees with at least as many calls as the flag, fail
+                when the whole interval of the calls gained is under
+                zero, within noise between the two)
       sides     flip_test_rows by side of the zone
 
     labels: held_out_labels()'s result, when the caller already has it.
@@ -816,7 +829,10 @@ def check_called_box(pitches, height_slope=CALLED_ZONE_HEIGHT_SLOPE, labels=None
             "held_out_calls_gained": net,
             "held_out_calls_gained_low": net - 1.96 * spread,
             "held_out_calls_gained_high": net + 1.96 * spread,
-            "agreement_test": "pass" if net >= 0 else "fail",
+            "agreement_test": (
+                "pass" if net >= 0
+                else ("fail" if net + 1.96 * spread < 0 else "within noise")
+            ),
         })
 
     sides = flip_test_rows(flipped_takes(pitches, labels), "side")
