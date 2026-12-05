@@ -21,7 +21,9 @@ For each season, oldest first:
      frozen here: that is step 19 run by hand before the next season starts,
      and a frozen file is never rewritten.
   2. step 17 --season <season>: the page (cards and roster), pitches.bin,
-     the reference cards, and for 2026 the noted hitters' cards and report.
+     the reference cards (drawn for every season; only the 2026
+     right-handed pair the READMEs embed is committed, .gitignore), and
+     for 2026 the noted hitters' cards and report.
 
 The season switcher on every page reads player_cards/seasons.js, which
 step 17 rewrites from the folders on disk, so a season built later

@@ -26,8 +26,15 @@ Outputs: results/xchase/figures/chase_plus_vs_xchase_plus.png
          results/xchase/figures/chase_plus_vs_xchase_plus_dark.png
          results/xchase/figures/reliability_chase_vs_xchase.png
          results/xchase/figures/reliability_chase_vs_xchase_dark.png
+
+The charts are set in Helvetica Neue, which ships with macOS. On a
+machine without it the step draws nothing and says so, so the committed
+charts are not replaced by ones set in another font; --any-font draws
+them anyway. A chart whose pixels did not change is not rewritten
+(stable_png.py).
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +44,17 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+
+from stable_png import font_missing, no_font_line, save_png
+
+parser = argparse.ArgumentParser(description="README charts comparing Chase+ with xChase+.")
+parser.add_argument(
+    "--any-font",
+    action="store_true",
+    help="draw the charts even when the chart font is not installed "
+         "(they will not match the committed ones)",
+)
+arguments = parser.parse_args()
 
 
 # --------------------------------------------------
@@ -96,6 +114,10 @@ THEMES = {
 
 FONT_FAMILY = ["Helvetica Neue", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
 
+if font_missing(FONT_FAMILY[0]) and not arguments.any_font:
+    print(no_font_line(FONT_FAMILY[0], "no charts drawn"))
+    raise SystemExit(0)
+
 
 def apply_style(theme):
     """Matplotlib defaults for one theme: hairline axes, recessive grid."""
@@ -147,7 +169,7 @@ def add_titles(figure, title, subtitle, theme, subtitle_y=0.955):
 def save(figure, name, mode):
     suffix = "" if mode == "light" else "_dark"
     path = FIGURE_DIR / f"{name}{suffix}.png"
-    figure.savefig(path, dpi=200)
+    save_png(figure, path, dpi=200)
     plt.close(figure)
     return path
 

@@ -44,6 +44,8 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
+from stable_png import save_png
+
 
 # --------------------------------------------------
 # FILE LOCATIONS
@@ -473,7 +475,9 @@ figure.suptitle(
 
 figure.tight_layout()
 
-figure.savefig(
+# written only when the pixels changed (stable_png.py)
+save_png(
+    figure,
     OUTPUT_FIGURE,
     dpi=150,
     bbox_inches="tight"

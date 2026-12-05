@@ -23,7 +23,9 @@ card_players_<season>.json, which step 17 writes. Uses the same smoothing
 and its flat picture are the same numbers.
 
 Options: --season (default 2026), --players NAME [NAME ...] (default:
-Salvador Pérez, the README example).
+Salvador Pérez, the README example), --any-font (draw even when the card
+font is not installed; without it the step draws nothing there, so the
+committed figures are not replaced by ones set in another font).
 """
 
 import argparse
@@ -38,6 +40,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import card_surfaces as cs  # noqa: E402
 from card_style import THEMES, diverging, hex_rgb, sequential  # noqa: E402
+from stable_png import font_missing, no_font_line, save_png  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -50,7 +53,15 @@ OUT = PROJECT_DIR / "results" / "xchase" / "player_cards" / "terrain"
 parser = argparse.ArgumentParser(description="3D chase terrain figures.")
 parser.add_argument("--season", type=int, default=2026)
 parser.add_argument("--players", nargs="*", default=["Salvador Pérez"])
+parser.add_argument("--any-font", action="store_true",
+                    help="draw the figures even when the card font is not installed "
+                         "(they will not match the committed ones)")
 args = parser.parse_args()
+
+FONT = ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"]
+if font_missing(FONT[0]) and not args.any_font:
+    print(no_font_line(FONT[0], "no terrain figures drawn"))
+    raise SystemExit(0)
 
 pitches = pd.read_parquet(CLEAN / f"card_pitches_{args.season}.parquet")
 meta = json.loads((CLEAN / f"card_players_{args.season}.json").read_text())
@@ -70,7 +81,6 @@ PITCH_WORDS = {"fastball": "fastballs", "breaking": "breaking balls",
                "offspeed": "changeups and splitters"}
 
 W, H, DPI = 1920, 1080, 100
-FONT = ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"]
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": FONT,
                      "axes.unicode_minus": True})
 
@@ -175,7 +185,7 @@ def average_terrain(theme):
          f"(outlined at the rim of the hole in the middle); the bar is home plate. Statcast {args.season}, "
          f"{len(lg):,} pitches outside the zone.", t, 13, "muted")
     path = OUT / f"terrain_average_rhb_{theme}.png"
-    fig.savefig(path, dpi=DPI, facecolor=t["surface"])
+    save_png(fig, path, dpi=DPI, facecolor=t["surface"])
     plt.close(fig)
     return path
 
@@ -239,7 +249,7 @@ def hitter_terrain(name, theme):
          f"the bar is home plate. Statcast {args.season}. The interactive page adds the average hitter "
          "as a mesh; the flat card has the numbers.", t, 13, "muted")
     path = OUT / f"terrain_{slug(name)}_{theme}.png"
-    fig.savefig(path, dpi=DPI, facecolor=t["surface"])
+    save_png(fig, path, dpi=DPI, facecolor=t["surface"])
     plt.close(fig)
     return path
 

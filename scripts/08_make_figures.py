@@ -28,6 +28,12 @@ Outputs: results/chase/figures/*.png
 With --expected-contact it draws the same charts and tables for xChase+:
 inputs come from results/xchase/ and xchase_costs_by_pitch.parquet, the
 charts go to results/xchase/figures/, and the labels say xChase+.
+
+The charts are set in Helvetica Neue, which ships with macOS. On a
+machine without it the step draws nothing and says so, so the committed
+charts are not replaced by ones set in another font; --any-font draws
+them anyway. A chart whose pixels did not change is not rewritten
+(stable_png.py).
 """
 
 import argparse
@@ -42,6 +48,8 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
+
+from stable_png import font_missing, no_font_line, save_png
 
 
 # --------------------------------------------------
@@ -63,6 +71,12 @@ parser.add_argument(
     action="store_true",
     help="draw the xChase+ versions from results/xchase/ into "
          "results/xchase/figures/",
+)
+parser.add_argument(
+    "--any-font",
+    action="store_true",
+    help="draw the charts even when the chart font is not installed "
+         "(they will not match the committed ones)",
 )
 arguments = parser.parse_args()
 
@@ -129,6 +143,10 @@ THEMES = {
 
 FONT_FAMILY = ["Helvetica Neue", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
 
+if font_missing(FONT_FAMILY[0]) and not arguments.any_font:
+    print(no_font_line(FONT_FAMILY[0], "no charts drawn and no README tables printed"))
+    raise SystemExit(0)
+
 
 def apply_style(theme):
     """Matplotlib defaults for one theme: hairline axes, recessive grid."""
@@ -192,7 +210,7 @@ def add_titles(figure, title, subtitle, theme, fixed_header=False):
 def save(figure, name, mode):
     suffix = "" if mode == "light" else "_dark"
     path = FIGURE_DIR / f"{name}{suffix}.png"
-    figure.savefig(path, dpi=200)
+    save_png(figure, path, dpi=200)
     plt.close(figure)
     return path
 
