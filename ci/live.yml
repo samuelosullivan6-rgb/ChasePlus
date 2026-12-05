@@ -5,9 +5,10 @@
 #
 # GitHub runs this from .github/workflows/live.yml. It is kept at
 # ci/live.yml and pasted there in the browser (ci/README.md). Edit the ci/
-# copy. This file holds only the name, the triggers, the permissions and
-# the checkout; the steps are in ci/live/action.yml, which is pushed like
-# any other file. What "the same" means is in scripts/check_live.py.
+# copy. This file holds only the name, the triggers, the permissions, the
+# concurrency group, the timeout and the checkout; the steps are in
+# ci/live/action.yml, which is pushed like any other file. What "the same"
+# means is in scripts/check_live.py.
 
 name: live site
 

@@ -169,7 +169,7 @@ class TestPagesAndTemplate(MadeUpProject):
 
     def test_a_page_with_no_players_fails_plans_and_pitches(self):
         self.build_page(2025, players=())
-        self.fails(ci.check_plans, "2025: the page has no players", "2026: plan_checks could not read the page")
+        self.fails(ci.check_plans, "2025: the page has no players")
         self.fails(ci.check_pitch_files, "2025/index.html has no players")
 
 
@@ -236,10 +236,20 @@ class TestSite(MadeUpProject):
         write(self.cards / "build.js", "window.CHASE_BUILD = {};\n")
         self.assertIn("agree on 2025-2026", ci.check_site())
 
+    def test_a_single_quoted_script_tag_is_asked_for_too(self):
+        edit(self.templates / "player_cards.html", '<script src="../seasons.js"></script>',
+             "<script src='../seasons.js'></script>\n<script src='../build.js'></script>")
+        for season in SEASONS:
+            self.build_page(season)
+        self.fails(ci.check_site, "results/xchase/player_cards/build.js", "the template's ../build.js")
+        (self.cards / "seasons.js").rename(self.cards / "build.js")
+        self.fails(ci.check_site, "seasons.js")
+
     def test_links_built_in_code_and_other_sites_are_not_asked_for(self):
         edit(self.templates / "player_cards.html", "fetch(D.pitchFile);",
              "fetch(D.pitchFile);\nconst a = '<a href=\"' + D.repo + '/commit/' + D.commit + '\">';\n"
-             "const b = `<img src=\"${D.picture}\">`;")
+             "const b = `<img src=\"${D.picture}\">`;\n"
+             "const c = \"<a href='\" + D.repo + \"/blob/main/README.md'>\" + `<img src='${D.picture}'>`;")
         for season in SEASONS:
             self.build_page(season)
         self.assertIn("agree on 2025-2026", ci.check_site())
@@ -350,6 +360,71 @@ class TestFrozen(MadeUpProject):
              'record("pre-registered: verdict", "all", 1.0, np.nan, len(scored))\n'
              "# --------------------------------------------------\n# WRITE")
         self.fails(ci.check_frozen, "pre-registered")
+
+    def test_a_printed_verdict_that_needs_only_one_test_fails(self):
+        """The file's rows and the console must say the same thing: the second
+        "level_pass and slope_pass and payoff_pass" is in the report's last line."""
+
+        text = self.step_20.read_text(encoding="utf-8")
+        at = text.rindex("level_pass and slope_pass and payoff_pass")
+        self.assertGreater(at, text.index('record("pre-registered: verdict"'))
+        write(self.step_20, text[:at] + "level_pass or slope_pass or payoff_pass" + text[at + 41:])
+        message = self.fails(ci.check_frozen, "the printed criterion", "restore it")
+        self.assertNotIn("the criterion block", message)
+
+    def test_a_printed_test_that_always_passes_fails(self):
+        edit(self.step_20, "{'PASS' if slope_pass else 'FAIL'}", "{'PASS' if slope_pass else 'PASS'}")
+        self.fails(ci.check_frozen, "the printed criterion")
+
+    def test_a_deleted_or_doubled_verdict_line_fails(self):
+        text = self.step_20.read_text(encoding="utf-8")
+        line = next(row for row in text.splitlines() if row.startswith('print(f"  verdict:'))
+        edit(self.step_20, line + "\n", "")
+        self.fails(ci.check_frozen, "should print the criterion once")
+        write(self.step_20, text.replace(line + "\n", line + "\n" + line.replace("'FAIL'", "'PASS'") + "\n"))
+        self.fails(ci.check_frozen, "should print the criterion once")
+
+    def test_a_constant_changed_in_place_fails(self):
+        """The top-level literal still reads 0.015, and no pinned line moved."""
+
+        for line in ("LEVEL_TOLERANCE *= 4", "SLOPE_BAND += (9.9,)", "MIN_NEXT_PITCHES: int = 1",
+                     "for LEVEL_TOLERANCE in (1.0,): pass", "from math import inf as LEVEL_TOLERANCE",
+                     "globals().update(x=(LEVEL_TOLERANCE := 1.0))"):
+            with self.subTest(line=line):
+                shutil.copy(REPO / "scripts" / self.step_20.name, self.step_20)
+                edit(self.step_20, "# The pre-registered criterion, on every scored hitter",
+                     line + "\n# The pre-registered criterion, on every scored hitter")
+                name = re.search(r"LEVEL_TOLERANCE|SLOPE_BAND|MIN_NEXT_PITCHES", line).group(0)
+                self.fails(ci.check_frozen, "a second time", name + " on line ")
+
+    def test_a_constant_given_a_second_value_fails(self):
+        edit(self.step_20, "# The pre-registered criterion, on every scored hitter",
+             "SLOPE_BAND = (0.0, 9.9)\n# The pre-registered criterion, on every scored hitter")
+        self.fails(ci.check_frozen, "constants have changed", "(0.0, 9.9)")
+        edit(self.step_20, "SLOPE_BAND = (0.0, 9.9)", "SLOPE_BAND = tuple(SLOPE_BAND)")
+        self.fails(ci.check_frozen, "no longer sets SLOPE_BAND as a top-level literal")
+
+    def test_a_result_overwritten_after_the_block_fails(self):
+        """Between the block that applies the rule and the lines that print it."""
+
+        for line in ("level_pass = True", "payoff_pass |= True", "_level = _slope"):
+            with self.subTest(line=line):
+                shutil.copy(REPO / "scripts" / self.step_20.name, self.step_20)
+                edit(self.step_20, "# --------------------------------------------------\n# WRITE",
+                     line + "\n# --------------------------------------------------\n# WRITE")
+                self.fails(ci.check_frozen, "a second time", line.split()[0] + " on line ")
+
+    def test_reformatting_the_printed_lines_passes(self):
+        edit(self.step_20, "f\"{'PASS' if slope_pass else 'FAIL'}\")", "f\"{'PASS' if slope_pass else 'FAIL'}\"\n      )")
+        self.assertIn("9 names each set once", ci.check_frozen())
+
+    def test_the_names_a_script_sets_are_all_found(self):
+        import ast
+        bound = ci.bound_at(ast.parse("a = 1\na += 1\nb: int = 2\nfor c in (): pass\nimport os.path as d\n"
+                                      "def e():\n    global f\n    f = (g := 3)\nclass h: pass\n"
+                                      "with open(i) as j: pass\ndel a\nk[0] = l.m = n"))
+        self.assertEqual({name: len(at) for name, at in bound.items()},
+                         {"a": 3, "b": 1, "c": 1, "d": 1, "e": 1, "f": 2, "g": 1, "h": 1, "j": 1})
 
     def test_a_moved_or_deleted_block_fails(self):
         edit(self.step_20, "# The pre-registered criterion, on every scored hitter", "# The criterion")

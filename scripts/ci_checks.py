@@ -45,26 +45,36 @@ from urllib.parse import unquote
 # The pre-registered 2027 prediction (step 19, frozen 2026-10-14, commit
 # 6075312) and step 20's pass criterion (written 2026-11-12). Neither may
 # change before 2027 is scored, so a change to either fails here. The
-# criterion is pinned in three pieces: the constants by value, and the
-# sha256 of two stretches of scripts/20_score_leak_predictions.py with
+# criterion is pinned in four pieces: the constants by value, and the
+# sha256 of three stretches of scripts/20_score_leak_predictions.py with
 # all whitespace removed: the docstring paragraph that states the rule,
-# and the block of code that applies it (from the comment "The
+# the block of code that applies it (from the comment "The
 # pre-registered criterion, on every scored hitter" through the
-# record("pre-registered: verdict", ...) call). Reformatting passes; any
-# other edit, a comment included, fails. Do not change these lines to
-# make a red run green: restore the file instead.
+# record("pre-registered: verdict", ...) call), and the lines that print
+# it (from print("Pre-registered criterion ...") through the print of
+# the verdict). Reformatting passes; any other edit, a comment included,
+# fails. Each constant and each name the block sets must also be set
+# nowhere else in the script, so a value cannot be changed in place
+# between its definition and its use. What is NOT pinned: the code above
+# the block that computes the numbers the rule reads (the summary rows
+# and the payoff); a change there is a change to the method, which the
+# unit tests and the review of the diff are for. Do not change these
+# lines to make a red run green: restore the file instead.
 FROZEN_SHA256 = "91f46ba404bd72c9ee4e974d12fce80c54f9595a0488af9413b0187bc7d272f8"
 CRITERION_CONSTANTS = {"LEVEL_TOLERANCE": 0.015, "SLOPE_BAND": (0.8, 1.2), "MIN_NEXT_PITCHES": 10}
 CRITERION_DOC_SHA256 = "cfffdfc31be1347cd326b12c942a9fd7bef17051942147515fe1d67ed29713de"
 CRITERION_CODE_SHA256 = "29af7a08f608fc90a027b3982ef1ab66113d14b9a5caa294c02f51612eca5c8f"
+CRITERION_PRINT_SHA256 = "d2bf4ba22307a675feeb9679c6363f37fc862bd7681167a2c669467e6b8409f1"
 CRITERION_DOC_STARTS = "PRE-REGISTERED PASS CRITERION"
 CRITERION_CODE_STARTS = "# The pre-registered criterion, on every scored hitter"
 CRITERION_CODE_ENDS = "pre-registered: verdict"       # the record(...) call that names it
+CRITERION_PRINT_STARTS = "\nPre-registered criterion"   # how the first print(...) of the report's verdict begins
+CRITERION_PRINT_ENDS = "  verdict:"                    # and the last
 CRITERION_RECORDS = 4                                  # record("pre-registered: ...") calls in step 20
 
 NODE_PARSE = "new (require('vm').Script)(require('fs').readFileSync(0, 'utf8'))"   # step 17's
 SURFACE_TOLERANCE = 1e-9                                                           # step 17's
-LINK = re.compile(r'(?:src|srcset|href)="([^"]+)"|\]\(([^)\s]+)\)')
+LINK = re.compile(r"""(?:src|srcset|href)=(?:"([^"]+)"|'([^']+)')|\]\(([^)\s]+)\)""")
 LFS_POINTER = b"version https://git-lfs"
 
 
@@ -211,7 +221,7 @@ def local_links(text, static_only=False):
 
     found = set()
     for m in LINK.finditer(text):
-        target = unquote((m.group(1) or m.group(2)).split("#")[0].split("?")[0])
+        target = unquote(next(g for g in m.groups() if g).split("#")[0].split("?")[0])
         if not target or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("//"):
             continue
         if static_only and not re.fullmatch(r"[\w./~-]+", target):
@@ -426,10 +436,24 @@ def check_surface():
     return f"JavaScript matches Python on {n} made-up pitches (largest difference {worst:.1e})"
 
 
+def printed_first(node):
+    """The text a top-level print("...") or print(f"...") statement starts
+    with, or None for any other statement."""
+
+    if not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and node.value.args
+            and isinstance(node.value.func, ast.Name) and node.value.func.id == "print"):
+        return None
+    first = node.value.args[0]
+    if isinstance(first, ast.JoinedStr) and first.values:
+        first = first.values[0]
+    return first.value if isinstance(first, ast.Constant) and isinstance(first.value, str) else None
+
+
 def criterion_text(source):
-    """Step 20's two statements of the pre-registered rule, each with its
-    first line number: the docstring paragraph, and the code from the
-    criterion comment through the record(...) call that writes the verdict."""
+    """Step 20's three statements of the pre-registered rule, each with its
+    first and last line number: the docstring paragraph, the code from the
+    criterion comment through the record(...) call that writes the
+    verdict, and the print(...) calls that report it."""
 
     tree = ast.parse(source)
     lines = source.splitlines()
@@ -443,8 +467,36 @@ def criterion_text(source):
     need(len(starts) == 1 and len(ends) == 1 and starts[0] < ends[0],
          f'step 20 should hold the comment "{CRITERION_CODE_STARTS}" once and, after it, one top-level '
          f'record("{CRITERION_CODE_ENDS}", ...) call')
+    prints = [(printed_first(node) or "", node) for node in tree.body]
+    first = [node.lineno for text, node in prints if text.startswith(CRITERION_PRINT_STARTS)]
+    last = [node.end_lineno for text, node in prints if text.startswith(CRITERION_PRINT_ENDS)]
+    need(len(first) == 1 and len(last) == 1 and ends[0] < first[0] <= last[0],
+         f"step 20 should print the criterion once, after the block that applies it: one top-level print "
+         f"that starts {CRITERION_PRINT_STARTS.strip()!r} and, after it, one that starts {CRITERION_PRINT_ENDS.strip()!r}")
     doc_line = next(i for i, line in enumerate(lines) if line.startswith(CRITERION_DOC_STARTS)) + 1
-    return {"doc": (doc.group(0), doc_line), "code": ("\n".join(lines[starts[0]:ends[0]]), starts[0] + 1)}
+    return {"doc": (doc.group(0), doc_line, doc_line + doc.group(0).count("\n")),
+            "code": ("\n".join(lines[starts[0]:ends[0]]), starts[0] + 1, ends[0]),
+            "print": ("\n".join(lines[first[0] - 1:last[0]]), first[0], last[0])}
+
+
+def bound_at(tree):
+    """{name: the lines where the script gives it a value}: assignments of
+    every kind (=, +=, :=, for, with ... as, del), imports, and def and
+    class statements, at any depth."""
+
+    lines = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            lines.setdefault(node.id, []).append(node.lineno)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                lines.setdefault((alias.asname or alias.name).split(".")[0], []).append(node.lineno)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            lines.setdefault(node.name, []).append(node.lineno)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            for name in node.names:
+                lines.setdefault(name, []).append(node.lineno)
+    return {name: sorted(at) for name, at in lines.items()}
 
 
 def squeezed_sha256(text):
@@ -453,8 +505,9 @@ def squeezed_sha256(text):
 
 def check_frozen():
     """The 2026 prediction file and step 20's pre-registered criterion (its
-    constants, the docstring paragraph that states it and the block of
-    code that applies it) are unchanged."""
+    constants, the docstring paragraph that states it, the block of code
+    that applies it and the lines that print it) are unchanged, and no
+    other line of step 20 sets a name the criterion is made of."""
 
     need(FROZEN_FILE.exists(), f"{rel(FROZEN_FILE)} is missing")
     # line endings aside: a Windows checkout with core.autocrlf writes CRLF into the working copy
@@ -468,17 +521,41 @@ def check_frozen():
     source = read(STEP_20)
     parts = criterion_text(source)
     changed = [f"{what} (from line {line}, sha256 {squeezed_sha256(text)[:12]}..., registered {registered[:12]}...)"
-               for what, registered, (text, line) in (
+               for what, registered, (text, line, _) in (
                    ("the docstring's criterion paragraph", CRITERION_DOC_SHA256, parts["doc"]),
-                   ("the criterion block", CRITERION_CODE_SHA256, parts["code"]))
+                   ("the criterion block", CRITERION_CODE_SHA256, parts["code"]),
+                   ("the printed criterion", CRITERION_PRINT_SHA256, parts["print"]))
                if squeezed_sha256(text) != registered]
     need(not changed, f"{rel(STEP_20)}: the pre-registered criterion has changed: " + "; ".join(changed)
          + ". It was fixed on 2026-11-12 so 2027 cannot be judged by a rule chosen after seeing it: restore it.")
     records = len(re.findall(r"""record\(\s*["']pre-registered:""", source))
     need(records == CRITERION_RECORDS,
          f'step 20 has {records} record("pre-registered: ...") calls; the criterion block holds all {CRITERION_RECORDS}')
+    # A value changed in place: "LEVEL_TOLERANCE *= 4" above the block, or
+    # "level_pass = True" between the block and the lines that print it.
+    # The hashes cannot see either, so each constant and each name the
+    # block sets may be given a value on one line only: its own.
+    tree = ast.parse(source)
+    bound = bound_at(tree)
+    _, first, last = parts["code"]
+    block_names = sorted({name for name, at in bound.items() if any(first <= line <= last for line in at)})
+    need(block_names, "the criterion block sets no name: the check has stopped reading it")
+    home = {node.targets[0].id: node.lineno for node in tree.body
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in CRITERION_CONSTANTS}
+    again = []
+    for name in list(CRITERION_CONSTANTS) + block_names:
+        at = bound.get(name, [])
+        own = home.get(name) if name in CRITERION_CONSTANTS else next(line for line in at if first <= line <= last)
+        others = sorted(at)
+        others.remove(own)
+        if others:
+            again.append(f"{name} on line {', '.join(map(str, others))}")
+    need(not again, f"{rel(STEP_20)} sets a name of the pre-registered criterion a second time: " + "; ".join(again)
+         + ". Each is set once (the constants at the top, the rest in the criterion block): remove the other line.")
     return (f"leak_predictions_2026.csv is the frozen file ({FROZEN_SHA256[:12]}) and step 20's criterion "
-            "(3 constants, the docstring paragraph, the block that applies it) is as registered")
+            f"(3 constants, the docstring paragraph, the block that applies it, the lines that print it; "
+            f"{len(CRITERION_CONSTANTS) + len(block_names)} names each set once) is as registered")
 
 
 def check_syntax():
