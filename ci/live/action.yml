@@ -1,0 +1,29 @@
+# The steps of the live site workflow (ci/live.yml, pasted into
+# .github/workflows/live.yml). They are here, not in the workflow, because
+# this file can be changed by an ordinary push and the workflow cannot
+# (ci/README.md). The workflow checks the commit out first.
+
+name: live site
+description: Wait for GitHub Pages, then compare the hosted pages with the commit.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    # scripts/check_live.py needs only the standard library, so nothing is
+    # installed. --wait 900 is the only cover for a fresh push: GitHub
+    # Pages' CDN keeps its copy of a file for 600 seconds and ignores a
+    # query string, so there is no way to ask for a fresh copy. 900 seconds
+    # is that lifetime plus about five minutes for the deploy itself. The
+    # job's timeout in ci/live.yml is 25 minutes.
+    - name: Compare the live site with this commit (waits up to 15 minutes for Pages)
+      shell: bash
+      run: |
+        if [ ! -f scripts/check_live.py ]; then
+          echo "::notice::scripts/check_live.py is not in this commit; nothing was compared."
+          exit 0
+        fi
+        python scripts/check_live.py --wait 900 --full

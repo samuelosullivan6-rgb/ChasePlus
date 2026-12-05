@@ -1,0 +1,11 @@
+# What CI installs (ci/tests/action.yml): the packages tests/ and
+# scripts/ci_checks.py import, by name only. The versions are the ones
+# ../requirements.txt pins: CI passes that file to pip as a constraints
+# file (pip install -r ci/requirements.txt -c requirements.txt), so a
+# version is written in one place. With their own dependencies this is 10
+# of the 39 pinned packages. A test that imports another package needs its
+# name added here.
+numpy
+pandas
+scipy
+scikit-learn
