@@ -10,7 +10,7 @@ To keep that copying rare, each workflow is split in two:
 
 | Pasted by hand | Pushed normally | Runs | What it does |
 |---|---|---|---|
-| `ci/tests.yml`, as `.github/workflows/tests.yml` | `ci/tests/action.yml` | every push, pull requests from forks, by hand | Installs the four packages in `ci/requirements.txt` at the versions `requirements.txt` pins, runs `python -m unittest discover tests`, then `python scripts/ci_checks.py`: the checks that need no `data/` (about a minute and a half) |
+| `ci/tests.yml`, as `.github/workflows/tests.yml` | `ci/tests/action.yml` | every push, pull requests from forks, by hand | Installs the four packages in `ci/requirements.txt` at the versions `requirements.txt` pins, runs `python -m unittest discover tests`, then `python scripts/ci_checks.py`: the checks that need no `data/` (an estimate: about a minute and a half) |
 | `ci/live.yml`, as `.github/workflows/live.yml` | `ci/live/action.yml` | every push to `main`, daily at 11:17 UTC, by hand | `python scripts/check_live.py --wait 900 --full`: waits up to 15 minutes for GitHub Pages, then checks that the hosted pages are the ones in the commit. Passes with a notice while `scripts/check_live.py` is not in the commit |
 
 The pasted file holds only what GitHub reads from a workflow: the name, the
@@ -97,6 +97,28 @@ named ones. Two of them read git, not the folder:
 `check_live.py` without `--local` asks the hosted site, so run it after the
 push. Pages keeps its copy of a file for ten minutes, which is what
 `--wait 900` is for.
+
+## The run GitHub will make, on the Mac
+
+A test that imports a package beyond the four passes on the Mac, where
+everything is installed, and fails on GitHub. To see what GitHub will see,
+run the committed state in a clean copy with only the four packages (about
+2 minutes; it takes about 430 MB, so delete both folders afterwards):
+
+```
+git clone --depth 1 "file://$PWD" /tmp/chase_ci_try
+python3.12 -m venv /tmp/chase_ci_venv
+/tmp/chase_ci_venv/bin/python -m pip install -r ci/requirements.txt -c requirements.txt
+cd /tmp/chase_ci_try
+/tmp/chase_ci_venv/bin/python -m unittest discover tests
+/tmp/chase_ci_venv/bin/python scripts/ci_checks.py
+```
+
+It clones the last commit of the branch you are on, so commit first. A test
+that stops there with `ModuleNotFoundError` needs rewriting, or the package's
+name added to `ci/requirements.txt`. The `imports` check may say a shared
+module was `not tried` because a pinned package is not installed. That is a
+pass: CI does not install matplotlib, and nothing it runs draws.
 
 ## What goes red, and what to do
 
