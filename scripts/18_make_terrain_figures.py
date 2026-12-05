@@ -40,7 +40,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import card_surfaces as cs  # noqa: E402
 from card_style import THEMES, diverging, hex_rgb, sequential  # noqa: E402
-from stable_png import font_missing, no_font_line, save_png  # noqa: E402
+from stable_png import font_missing, no_font_line, png_tally, save_png  # noqa: E402
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -64,7 +64,7 @@ if font_missing(FONT[0]) and not args.any_font:
     raise SystemExit(0)
 
 pitches = pd.read_parquet(CLEAN / f"card_pitches_{args.season}.parquet")
-meta = json.loads((CLEAN / f"card_players_{args.season}.json").read_text())
+meta = json.loads((CLEAN / f"card_players_{args.season}.json").read_text(encoding="utf-8"))
 players = {p["name"]: p for p in meta["players"]}
 AVERAGE_ZONE = meta["average_zone"]
 
@@ -264,4 +264,5 @@ for theme in THEMES:
             continue
         written.append(hitter_terrain(name, theme))
 for path in written:
-    print(f"  wrote {path.relative_to(PROJECT_DIR)}")
+    print(f"  drew {path.relative_to(PROJECT_DIR)}")
+print(f"  {png_tally()}")

@@ -31,7 +31,10 @@ appears in every page's switcher without rebuilding the others.
 
 Options: --seasons 2024 2025 (default: every season with an xChase+
 leaderboard), --skip-freeze (build the pages with whatever frozen files
-exist), --skip-png (passed to step 17: no reference or noted cards).
+exist), --skip-png (passed to step 17: no reference or noted cards),
+--any-font (passed to step 17: draw the cards even where the card font
+is not installed; without it step 17 builds the pages there and skips
+the PNG and PDF cards).
 
 Needs the inputs of step 17 for each season: steps 04
 (--expected-contact), 13, 15 and 16, and the raw Statcast files (step 01)
@@ -56,6 +59,7 @@ parser.add_argument("--seasons", nargs="*", type=int, default=None,
 parser.add_argument("--skip-freeze", action="store_true",
                     help="do not freeze a missing prediction file; build with what exists")
 parser.add_argument("--skip-png", action="store_true", help="passed to step 17")
+parser.add_argument("--any-font", action="store_true", help="passed to step 17")
 args = parser.parse_args()
 
 available = sorted(int(m.group(1)) for f in XCHASE.glob("xchase_leaderboard_????.csv")
@@ -104,7 +108,8 @@ for season in seasons:
             else:
                 sys.stderr.write(r.stderr or "")
                 raise SystemExit(f"step 19 --retrospective failed for {season}")
-    if run("17", "--season", str(season), *(["--skip-png"] if args.skip_png else [])).returncode:
+    if run("17", "--season", str(season), *(["--skip-png"] if args.skip_png else []),
+           *(["--any-font"] if args.any_font else [])).returncode:
         raise SystemExit(f"step 17 failed for {season}")
 
 print(f"\nBuilt {len(seasons)} season{'s' if len(seasons) != 1 else ''} "

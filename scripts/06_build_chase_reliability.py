@@ -476,14 +476,17 @@ figure.suptitle(
 figure.tight_layout()
 
 # written only when the pixels changed (stable_png.py)
-save_png(
+figure_written = save_png(
     figure,
     OUTPUT_FIGURE,
     dpi=150,
     bbox_inches="tight"
 )
 
-print(f"Saved figure: {OUTPUT_FIGURE}")
+if figure_written:
+    print(f"Saved figure: {OUTPUT_FIGURE}")
+else:
+    print(f"Figure unchanged, left as it was: {OUTPUT_FIGURE}")
 
 
 # --------------------------------------------------

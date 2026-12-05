@@ -476,7 +476,7 @@ print(f"\nWrote leak_backtest_pairs.csv and leak_backtest_summary.csv to "
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from stable_png import font_missing, no_font_line, save_png  # noqa: E402
+from stable_png import font_missing, no_font_line, png_tally, save_png  # noqa: E402
 
 FIG_DIR = XCHASE / "figures"
 FIG_FONT = ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"]
@@ -552,4 +552,5 @@ for mode, th in ([] if SKIP_FIGURE else FIG_THEMES.items()):
     save_png(fig, out, dpi=200)
     plt.close(fig)
 if not SKIP_FIGURE:
-    print(f"Wrote leak_fix_direction.png and leak_fix_direction_dark.png to {FIG_DIR.relative_to(PROJECT_DIR)}/")
+    print(f"Drew leak_fix_direction.png and leak_fix_direction_dark.png in "
+          f"{FIG_DIR.relative_to(PROJECT_DIR)}/ ({png_tally()})")

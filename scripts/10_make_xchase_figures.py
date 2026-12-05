@@ -30,8 +30,8 @@ Outputs: results/xchase/figures/chase_plus_vs_xchase_plus.png
 The charts are set in Helvetica Neue, which ships with macOS. On a
 machine without it the step draws nothing and says so, so the committed
 charts are not replaced by ones set in another font; --any-font draws
-them anyway. A chart whose pixels did not change is not rewritten
-(stable_png.py).
+them anyway. A chart whose pixels did not change is not rewritten, and
+the last lines say how many were (stable_png.py).
 """
 
 import argparse
@@ -45,7 +45,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
-from stable_png import font_missing, no_font_line, save_png
+from stable_png import font_missing, no_font_line, png_tally, save_png
 
 parser = argparse.ArgumentParser(description="README charts comparing Chase+ with xChase+.")
 parser.add_argument(
@@ -471,7 +471,8 @@ else:
     )
 
 
-print(f"Saved {len(written)} figures to {FIGURE_DIR.relative_to(PROJECT_DIR)}/:")
+print(f"Drew {len(written)} figures in {FIGURE_DIR.relative_to(PROJECT_DIR)}/ "
+      f"({png_tally()}):")
 
 for path in written:
     print(f"  {path.name}")

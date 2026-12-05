@@ -174,7 +174,7 @@ from coach_notes import NOTED  # noqa: E402
 import coach_notes  # noqa: E402
 import plan_checks  # noqa: E402
 import card_site  # noqa: E402
-from stable_png import font_missing, no_font_line, save_png  # noqa: E402
+from stable_png import font_missing, no_font_line, png_tally, save_png  # noqa: E402
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 RAW = PROJECT_DIR / "data" / "raw"
@@ -3074,7 +3074,7 @@ if args.data_only:
     print("  --data-only: no page, PNGs or noted report")
 elif not args.skip_png and not args.any_font and font_missing(FONT[0]):
     # like --skip-png: another font would wrap the text differently and
-    # rewrite every PNG and PDF card (about 35 MB) with a different look
+    # rewrite every committed PNG and PDF card with a different look
     print("  " + no_font_line(FONT[0], "no PNG or PDF cards and no noted report, "
                               "--static, --static-all and --print included"))
 elif not args.skip_png:
@@ -3086,7 +3086,8 @@ elif not args.skip_png:
     for p in noted:
         for theme in THEMES:
             player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.png")
-    print(f"  drew {len(noted)} noted cards and 2 reference cards, light and dark")
+    print(f"  drew {len(noted)} noted cards and 2 reference cards, light and dark "
+          f"({png_tally()})")
     for p in noted:
         print_pages(p, NOTED_DIR / "print" / f"{slug(p['name'])}.pdf")
     print(f"  wrote {len(noted)} printable cards into noted_players/print/")
@@ -3103,7 +3104,8 @@ elif not args.skip_png:
         for theme in THEMES:
             player_card(p, theme, SEASON_DIR / "static" / f"{slug(p['name'])}_{theme}.png")
     if extra:
-        print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/")
+        print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/ "
+          f"({png_tally()})")
     if NOTES:
         write_leak_pitches()
         write_noted_report()

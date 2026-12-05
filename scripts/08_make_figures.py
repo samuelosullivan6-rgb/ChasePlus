@@ -30,10 +30,11 @@ inputs come from results/xchase/ and xchase_costs_by_pitch.parquet, the
 charts go to results/xchase/figures/, and the labels say xChase+.
 
 The charts are set in Helvetica Neue, which ships with macOS. On a
-machine without it the step draws nothing and says so, so the committed
+machine without it the step draws no chart and says so, so the committed
 charts are not replaced by ones set in another font; --any-font draws
-them anyway. A chart whose pixels did not change is not rewritten
-(stable_png.py).
+them anyway. The README tables need no font and are printed either way.
+A chart whose pixels did not change is not rewritten, and the last lines
+say how many were (stable_png.py).
 """
 
 import argparse
@@ -49,7 +50,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 
-from stable_png import font_missing, no_font_line, save_png
+from stable_png import font_missing, no_font_line, png_tally, save_png
 
 
 # --------------------------------------------------
@@ -143,9 +144,12 @@ THEMES = {
 
 FONT_FAMILY = ["Helvetica Neue", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
 
-if font_missing(FONT_FAMILY[0]) and not arguments.any_font:
-    print(no_font_line(FONT_FAMILY[0], "no charts drawn and no README tables printed"))
-    raise SystemExit(0)
+# Without the chart font the chart loops below run over no theme, so
+# nothing is drawn; the README tables at the end are still printed.
+NO_FONT = font_missing(FONT_FAMILY[0]) and not arguments.any_font
+if NO_FONT:
+    print(no_font_line(FONT_FAMILY[0], "no charts drawn (the README tables are printed)"))
+DRAWN_THEMES = {} if NO_FONT else THEMES
 
 
 def apply_style(theme):
@@ -317,7 +321,7 @@ if PITCH_COST_FILE.exists():
     dearest = cost_by_count.loc[cost_by_count["mean"].idxmax()]
     spread = dearest["mean"] / cheapest["mean"]
 
-    for mode, theme in THEMES.items():
+    for mode, theme in DRAWN_THEMES.items():
 
         apply_style(theme)
 
@@ -419,7 +423,7 @@ def top_and_bottom(season):
     )
 
 
-for mode, theme in THEMES.items():
+for mode, theme in DRAWN_THEMES.items():
 
     apply_style(theme)
 
@@ -580,7 +584,7 @@ def stacked_label_heights(estimates, gap):
     return heights
 
 
-for mode, theme in THEMES.items():
+for mode, theme in DRAWN_THEMES.items():
 
     apply_style(theme)
 
@@ -726,7 +730,7 @@ recorded = (
     else None
 )
 
-for mode, theme in THEMES.items():
+for mode, theme in DRAWN_THEMES.items():
 
     apply_style(theme)
 
@@ -889,8 +893,11 @@ for season in seasons:
                               count - TOP_AND_BOTTOM + 1, 1):
         print(line)
 
-print()
-print(f"Saved {len(written)} figures to {FIGURE_DIR.relative_to(PROJECT_DIR)}/:")
+if not NO_FONT:
 
-for path in written:
-    print(f"  {path.name}")
+    print()
+    print(f"Drew {len(written)} figures in {FIGURE_DIR.relative_to(PROJECT_DIR)}/ "
+          f"({png_tally()}):")
+
+    for path in written:
+        print(f"  {path.name}")
