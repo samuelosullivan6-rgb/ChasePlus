@@ -1,9 +1,13 @@
 """
-Pitch-mix check: does xChase+ depend on the kind of off-zone pitches a
-hitter happened to see?
+Step 23: the pitch-mix check. Does xChase+ depend on the kind of
+off-zone pitches a hitter happened to see?
 
-A diagnostic, not a pipeline step: nothing downstream reads its outputs,
-and no model, baseline, leaderboard or card number is touched.
+A diagnostic: nothing downstream reads its outputs, and no model,
+baseline, leaderboard or card number is touched. The README's pitch-mix
+limitation quotes its numbers, so rerun it after step 04
+--expected-contact. (It was numbered 22 until 2026-12, the same number
+as 22_build_season_pages.py; the 2026-11-12 methodology review calls it
+step 22.)
 
 xChase+ prices every chase against the league on the same season, count
 and distance bucket, so a hitter is not charged for working deep counts
@@ -120,8 +124,8 @@ Inputs:  data/cleaned/baseline_chase_pitches.parquet
              (league_chase_cost_per_600_pa, the points-per-run scale)
          scripts/04_build_chase_leaderboard.py (DISTANCE_BINS and
              DISTANCE_LABELS, read with ast as step 07 does)
-         scripts/13_build_actionability_profiles.py (FASTBALLS, BREAKING
-             and OFFSPEED, the same way)
+         scripts/chase_model.py (FASTBALLS, BREAKING and OFFSPEED, the
+             same way)
 Outputs: results/xchase/pitch_mix_confound.csv
              one row per season (and pooled) per proxy; the pooled rows
              describe the season-centred proxy (centred = yes), so their
@@ -153,7 +157,7 @@ LEADERBOARD = "xchase_leaderboard_{season}.csv"
 COST_LEADERBOARD = "chase_cost_leaderboard_{season}.csv"
 SCALE_FILE = XCHASE_DIR / "chase_plus_league_scale.csv"
 LEADERBOARD_SCRIPT = SCRIPT_DIR / "04_build_chase_leaderboard.py"
-PROFILE_SCRIPT = SCRIPT_DIR / "13_build_actionability_profiles.py"
+SHARED_MODEL_SCRIPT = SCRIPT_DIR / "chase_model.py"
 OUTPUT_CSV = XCHASE_DIR / "pitch_mix_confound.csv"
 OUTPUT_WITHIN_CSV = XCHASE_DIR / "pitch_mix_confound_within.csv"
 OUTPUT_MD = XCHASE_DIR / "pitch_mix_confound.md"
@@ -217,7 +221,7 @@ PER_PITCH = {
     "mean_release_speed": "release_speed",
 }
 
-for needed in (PITCH_FILE, COST_FILE, SCALE_FILE, LEADERBOARD_SCRIPT, PROFILE_SCRIPT):
+for needed in (PITCH_FILE, COST_FILE, SCALE_FILE, LEADERBOARD_SCRIPT, SHARED_MODEL_SCRIPT):
     if not needed.exists():
         raise SystemExit(f"{needed.relative_to(PROJECT_DIR)} is missing.")
 
@@ -233,7 +237,7 @@ def read_literal_settings(script, names):
     here cannot drift from the ones the leaderboard and profiles use.
     """
 
-    tree = ast.parse(script.read_text())
+    tree = ast.parse(script.read_text(encoding="utf-8"))
     found = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1:
@@ -255,7 +259,7 @@ DISTANCE_BINS = bucket_settings["DISTANCE_BINS"]
 DISTANCE_LABELS = bucket_settings["DISTANCE_LABELS"]
 
 group_settings = read_literal_settings(
-    LEADERBOARD_SCRIPT.parent / "chase_model.py", ["FASTBALLS", "BREAKING", "OFFSPEED"]
+    SHARED_MODEL_SCRIPT, ["FASTBALLS", "BREAKING", "OFFSPEED"]
 )
 FASTBALLS = set(group_settings["FASTBALLS"])
 BREAKING = set(group_settings["BREAKING"])
@@ -1050,7 +1054,7 @@ lines.append("# Does xChase+ depend on the pitches a hitter was shown?")
 lines.append("")
 lines.append(
     f"Qualified hitter-seasons, {seasons[0]}-{seasons[-1]} "
-    f"({len(everyone)} in all), from `scripts/22_check_pitch_mix_confound.py`. "
+    f"({len(everyone)} in all), from `scripts/{Path(__file__).name}`. "
     "xChase+ prices chases against the league on the same season, count "
     "and distance bucket, but not the same pitch type. This asks how much "
     "of a hitter's xChase+ follows from the kind of off-zone pitches he "
@@ -1617,7 +1621,7 @@ lines.append(
 )
 lines.append("")
 
-OUTPUT_MD.write_text("\n".join(lines))
+OUTPUT_MD.write_text("\n".join(lines), encoding="utf-8")
 
 print()
 print("Pooled (centred on each season):")

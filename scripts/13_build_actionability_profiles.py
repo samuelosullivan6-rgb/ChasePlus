@@ -93,7 +93,7 @@ DECISION_FLOOR = -8.0          # runs per 600 PA
 EXECUTION_NEUTRAL = -1.0       # runs per 600 PA
 CELL_TABLE_FLOOR = -5.0        # runs per 600 PA; cell tables only for hitters losing this much
 # The zone edge and the pitch groups come from chase_model.py, shared with
-# every other script (step 22 reads them from there too).
+# every other script (step 23, the pitch-mix check, reads them too).
 HALF_PLATE_PLUS_BALL = cm.HALF_PLATE_PLUS_BALL
 FAR_BUCKETS = {"clearly off", "nowhere near"}
 

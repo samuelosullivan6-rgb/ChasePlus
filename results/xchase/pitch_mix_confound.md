@@ -1,6 +1,6 @@
 # Does xChase+ depend on the pitches a hitter was shown?
 
-Qualified hitter-seasons, 2021-2026 (1594 in all), from `scripts/22_check_pitch_mix_confound.py`. xChase+ prices chases against the league on the same season, count and distance bucket, but not the same pitch type. This asks how much of a hitter's xChase+ follows from the kind of off-zone pitches he happened to see.
+Qualified hitter-seasons, 2021-2026 (1594 in all), from `scripts/23_check_pitch_mix_confound.py`. xChase+ prices chases against the league on the same season, count and distance bucket, but not the same pitch type. This asks how much of a hitter's xChase+ follows from the kind of off-zone pitches he happened to see.
 
 ## The finding
 
