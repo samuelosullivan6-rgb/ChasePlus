@@ -67,7 +67,8 @@ Inputs:  data/cleaned/xchase_costs_by_pitch.parquet (or --pitch-file)
          data/cleaned/plate_appearance_run_values.parquet
          data/raw/statcast_*.parquet (vx0 vy0 vz0 ax ay az only, for the
              approach angles of the "everything" reference; without them
-             that reference is dropped and the run says so)
+             that reference is dropped, the boosted models and the swing
+             model run without the angles, and the run says so)
          results/run_values/run_value_by_count.csv, run_value_by_event.csv
          results/xchase/chase_cost_leaderboard_by_season.csv
          results/xchase/called_strike_model_check.csv
@@ -83,7 +84,7 @@ Outputs: results/xchase/called_strike_variants.csv
              the tables and the verdict lines
          data/cleaned/called_strike_variant_costs.parquet (not committed)
              per pitch: each variant's chance, chase cost, baseline and
-             runs saved
+             runs saved (against the main baseline cell only)
          With --label NAME the three files end in _NAME.
 
 run_fingerprint is step 04's fingerprint (from chase_plus_league_scale.csv)
@@ -91,9 +92,9 @@ plus a hash of this script and called_strike_variants.py. After any step
 04 rerun, run this again and re-read the two README limitation bullets
 that quote it; --verify-stamp says whether the file on disk is current.
 
-Runtime: about 4 minutes a season, so 8 to 10 minutes for the
-six seasons at the default 3 at a time on an idle machine and 20 on a
-busy one.
+Runtime: about 4 minutes a season; expect 10 to 20 minutes for the six
+seasons at the default 3 at a time (16 and 20 measured on a machine busy
+with other work; not timed on an idle one).
 """
 
 import argparse
@@ -328,6 +329,72 @@ def approach_angles(year):
     return raw[KEYS + ["vaa", "haa"]]
 
 
+def named_columns(config):
+    """The two columns the pitch is placed along the edge with."""
+
+    return list(dict.fromkeys([config["height_column"], config["across_column"]]))
+
+
+def check_named_columns(config):
+    """Stop with a message if --height-column or --across-column is in neither file."""
+
+    in_table = set(pq.read_schema(config["pitch_file"]).names)
+    in_cleaned = set(pq.read_schema(PITCH_FILE).names)
+    nowhere = [c for c in named_columns(config) if c not in in_table | in_cleaned]
+
+    if nowhere:
+        raise SystemExit(
+            f"No column {nowhere} in {Path(config['pitch_file']).name} or in "
+            f"{PITCH_FILE.name} (--height-column / --across-column)."
+        )
+
+
+def season_pitches(year, config):
+    """
+    One season of the pitch table with the pitch features beside it. A
+    column the table carries is the table's; the rest, and the two named
+    columns when the table does not have them, come from the cleaned
+    pitches on the pitch key. Returns that frame, the pitch table's own
+    rows and the season's cleaned pitches.
+    """
+
+    cost_schema = pq.read_schema(config["pitch_file"]).names
+    missing = [column for column in COST_COLUMNS if column not in cost_schema]
+    if missing:
+        raise SystemExit(f"{config['pitch_file']} has no {missing}.")
+
+    check_named_columns(config)
+
+    extra = [
+        column for column in ["pitch_group"] + named_columns(config)
+        if column in cost_schema and column not in COST_COLUMNS
+    ]
+
+    costs = pd.read_parquet(
+        config["pitch_file"], columns=COST_COLUMNS + extra,
+        filters=[("game_year", "==", year)]
+    ).reset_index(drop=True)
+
+    wanted = FEATURE_COLUMNS + [c for c in named_columns(config) if c not in FEATURE_COLUMNS]
+    from_base = [column for column in wanted if column not in costs.columns]
+
+    base = pd.read_parquet(
+        PITCH_FILE,
+        columns=BASE_COLUMNS + [c for c in from_base if c not in BASE_COLUMNS],
+        filters=[("game_year", "==", year)]
+    ).reset_index(drop=True)
+
+    opp = costs.merge(base[KEYS + from_base], on=KEYS, how="left", validate="one_to_one")
+
+    if opp["description"].isna().any():
+        raise SystemExit(f"{year}: priced pitches missing from {PITCH_FILE.name}.")
+
+    if "pitch_group" not in opp.columns:
+        opp["pitch_group"] = cm.pitch_group(opp["pitch_type"]).to_numpy()
+
+    return opp, costs, base[BASE_COLUMNS]
+
+
 def weighted_slope(x, y, weights):
     """Weighted least-squares slope of y on x with a robust (HC0) SE."""
 
@@ -376,33 +443,7 @@ def season_tables(year, config):
 
     # ---------- the season's pitches ----------
 
-    cost_schema = pq.read_schema(config["pitch_file"]).names
-    missing = [column for column in COST_COLUMNS if column not in cost_schema]
-    if missing:
-        raise SystemExit(f"{config['pitch_file']} has no {missing}.")
-
-    extra = [
-        column for column in ("pitch_group", config["height_column"], config["across_column"])
-        if column in cost_schema and column not in COST_COLUMNS
-    ]
-
-    costs = pd.read_parquet(
-        config["pitch_file"], columns=COST_COLUMNS + extra,
-        filters=[("game_year", "==", year)]
-    ).reset_index(drop=True)
-
-    base = pd.read_parquet(
-        PITCH_FILE, columns=BASE_COLUMNS, filters=[("game_year", "==", year)]
-    ).reset_index(drop=True)
-
-    from_base = [column for column in FEATURE_COLUMNS if column not in costs.columns]
-    opp = costs.merge(base[KEYS + from_base], on=KEYS, how="left", validate="one_to_one")
-
-    if opp["description"].isna().any():
-        raise SystemExit(f"{year}: priced pitches missing from {PITCH_FILE.name}.")
-
-    if "pitch_group" not in opp.columns:
-        opp["pitch_group"] = cm.pitch_group(opp["pitch_type"]).to_numpy()
+    opp, costs, base = season_pitches(year, config)
 
     model_names = list(PRICES)
     angles = approach_angles(year)
@@ -466,6 +507,16 @@ def season_tables(year, config):
 
     boosted_all = variants.boosted_inputs(opp)
     boosted_takes = boosted_all[is_take]
+
+    # Without the raw files the approach angles have no value at all, and
+    # the trees cannot bin a column like that: it is left out.
+    boosted_columns = {
+        name: variants.columns_with_values(boosted_takes, inputs)
+        for name, inputs in BOOSTED.items()
+    }
+    propensity_columns = variants.columns_with_values(
+        boosted_all[usable], variants.BOOSTED_ALL_INPUTS
+    )
     mark = clock("load and features", started)
 
     for name in model_names:
@@ -486,7 +537,7 @@ def season_tables(year, config):
 
     mark = clock("out-of-fold monotone fits", mark)
 
-    for name, inputs in BOOSTED.items():
+    for name, inputs in boosted_columns.items():
 
         def fit_and_predict(train, test, inputs=inputs):
             model = variants.boosted_model(inputs, monotone_in_distance=True).fit(
@@ -670,11 +721,11 @@ def season_tables(year, config):
 
     def propensity_fit(train, test):
         model = variants.boosted_model(
-            variants.BOOSTED_ALL_INPUTS, monotone_in_distance=False
+            propensity_columns, monotone_in_distance=False
         ).fit(usable_inputs.iloc[train], swung[train])
         return model.predict_proba(usable_inputs.iloc[test])[:, 1]
 
-    usable_inputs = boosted_all[usable][variants.BOOSTED_ALL_INPUTS]
+    usable_inputs = boosted_all[usable][propensity_columns]
     swung = opp.loc[usable, "is_chase"].to_numpy()
 
     opp["swing_propensity"] = np.nan
@@ -966,6 +1017,7 @@ def season_tables(year, config):
         "year": year,
         "rows": rows,
         "notices": notices,
+        "has_angles": angles is not None,
         "hitters": pd.concat(hitters, ignore_index=True),
         "scales": pd.concat(scales, ignore_index=True),
         "offense": offense,
@@ -1323,7 +1375,8 @@ def card_checks(results, add):
 # THE WRITE-UP
 # --------------------------------------------------
 
-def markdown(table, seasons, models, verdicts, stamp, config, notices):
+def markdown(table, seasons, models, verdicts, stamp, config, notices,
+             without_angles=()):
     """called_strike_variants.md from the rows of the csv."""
 
     lookup = {
@@ -1362,14 +1415,21 @@ def markdown(table, seasons, models, verdicts, stamp, config, notices):
     residual = "chase-weighted take residual, 5 bins (points)"
     residual_10 = "chase-weighted take residual, 10 bins (points)"
 
+    if len(seasons) == 1:
+        season_text = f"Season {seasons[0]}"
+    elif seasons == list(range(seasons[0], seasons[-1] + 1)):
+        season_text = f"Seasons {seasons[0]}-{seasons[-1]}"
+    else:
+        season_text = "Seasons " + ", ".join(str(year) for year in seasons)
+
     out = []
     out.append("# Called-strike model variants")
     out.append("")
     out.append(
         f"Written by `scripts/26_check_called_strike_variants.py`. Stamp `{stamp}` "
         "(step 04's run fingerprint + a hash of the check's two scripts). "
-        f"Pitch table: `{Path(config['pitch_file']).name}`. Seasons "
-        f"{seasons[0]}-{seasons[-1]}. A check beside the pipeline: no leaderboard, "
+        f"Pitch table: `{Path(config['pitch_file']).name}`. {season_text}. "
+        "A check beside the pipeline: no leaderboard, "
         "card or frozen prediction reads it. Every number here is in "
         f"`{config['csv_name']}`."
     )
@@ -1384,7 +1444,8 @@ def markdown(table, seasons, models, verdicts, stamp, config, notices):
 
     out.append("")
     out.append(
-        "The rule, set on these six seasons after the sizing and not pre-registered: "
+        "The rule, set on the pipeline's 2021-2026 seasons after the sizing and not "
+        "pre-registered: "
         "a variant is judged against today's model season by season. "
         "**Drop** if in any season its out-of-fold log loss on takes is not lower than "
         "today's, or its chase-weighted take residual is farther from zero than today's "
@@ -1543,11 +1604,25 @@ def markdown(table, seasons, models, verdicts, stamp, config, notices):
 
     # ---------- where chases live ----------
 
+    if not without_angles:
+        swing_inputs = "movement, approach angles, velocity and handedness"
+    elif set(without_angles) == set(seasons):
+        swing_inputs = (
+            "movement, velocity and handedness (no approach angles: the raw trajectory "
+            "columns were not there)"
+        )
+    else:
+        swing_inputs = (
+            "movement, approach angles (not in "
+            + ", ".join(str(year) for year in without_angles)
+            + ", where the raw trajectory columns were not there), velocity and handedness"
+        )
+
     out.append("## Where chases live: the take residual, weighted by chases")
     out.append("")
     out.append(
         "A league swing-propensity model (boosted trees on location, count, pitch group, "
-        "movement, approach angles, velocity and handedness, no hitter identity, out of "
+        f"{swing_inputs}, no hitter identity, out of "
         "fold by game) scores how much each pitch looks like one hitters swing at. "
         "Near-zone takes are cut into five bins at the quintiles of the chases' "
         "propensity; in each bin x bucket the take residual (called minus predicted, out "
@@ -1724,11 +1799,24 @@ def markdown(table, seasons, models, verdicts, stamp, config, notices):
 
     out.append("## Hitters")
     out.append("")
+    if config["leaderboard"] is None:
+        rebuilt = (
+            "No leaderboard was given for this pitch table, so the xChase+ rebuilt from "
+            "its saved chance is not compared with one."
+        )
+    elif config["default_run"]:
+        rebuilt = "With step 04's saved chance this reproduces every xChase+ on the leaderboard."
+    else:
+        rebuilt = (
+            "With the table's saved chance this reproduces every xChase+ in "
+            f"`{Path(config['leaderboard']).name}`."
+        )
+
     out.append(
         "Each chance is priced by `college_method.price()` and the season table rebuilt "
         "by `college_method.hitter_seasons()`, so the league baseline, every standard "
         "error and the DerSimonian-Laird spread are re-estimated under the variant. "
-        "With step 04's saved chance this reproduces every xChase+ on the leaderboard."
+        + rebuilt
     )
     out.append("")
 
@@ -1878,7 +1966,8 @@ def markdown(table, seasons, models, verdicts, stamp, config, notices):
         "model does not fix either.\n"
         "- Catcher and umpire are not in any model here.\n"
         "- Steps 14 and 16 and step 17's own card rule were not run under a variant.\n"
-        "- The rule's thresholds were chosen with these six seasons in view."
+        "- The rule's thresholds were chosen with the pipeline's 2021-2026 seasons in "
+        "view."
     )
 
     if notices:
@@ -1914,7 +2003,7 @@ def main():
                              "from (pitch table first, then the cleaned pitches).")
     parser.add_argument("--across-column", default="plate_x_batter",
                         help="Position across the plate toward the outside edge, edge at "
-                             "0.83 ft.")
+                             "0.83 ft (pitch table first, then the cleaned pitches).")
     parser.add_argument("--seasons", default=None,
                         help="Comma-separated seasons (testing; needs --label).")
     parser.add_argument("--jobs", type=int, default=3, help="Seasons at a time.")
@@ -1962,6 +2051,7 @@ def main():
     config = {
         "pitch_file": str(pitch_file),
         "check_file": check_file,
+        "leaderboard": leaderboard,
         "height_column": args.height_column,
         "across_column": args.across_column,
         "splits": settings["OUT_OF_FOLD_SPLITS"],
@@ -1974,6 +2064,8 @@ def main():
         "threads": args.threads,
         "csv_name": output_csv.name,
     }
+
+    check_named_columns(config)
 
     log(f"Called-strike variants on {pitch_file.name}, seasons {seasons}, stamp {stamp}")
     if not default_run:
@@ -2043,13 +2135,17 @@ def main():
         log(f"VERDICT {name}: {label.upper()}. " + "; ".join(reasons))
 
     table = pd.DataFrame(rows).assign(run_fingerprint=stamp)[CSV_COLUMNS]
-    table.to_csv(output_csv, index=False, encoding="utf-8")
+    without_angles = [r["year"] for r in results if not r["has_angles"]]
 
-    output_md.write_text(
-        markdown(table.fillna({"baseline": "", "note": ""}), seasons, models, verdicts,
-                 stamp, config, notices),
-        encoding="utf-8"
-    )
+    # "\n" line ends on every machine, so a rerun on the Windows PC can be
+    # compared with the committed files line by line.
+    table.to_csv(output_csv, index=False, encoding="utf-8", lineterminator="\n")
+
+    with open(output_md, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(
+            markdown(table.fillna({"baseline": "", "note": ""}), seasons, models,
+                     verdicts, stamp, config, notices, without_angles)
+        )
 
     pd.concat([r["pitch_costs"] for r in results], ignore_index=True).to_parquet(
         output_pitches, index=False

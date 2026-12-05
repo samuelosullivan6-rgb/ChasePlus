@@ -556,6 +556,17 @@ def boosted_inputs(frame):
     }, index=frame.index)
 
 
+def columns_with_values(frame, columns):
+    """
+    The named columns that have at least one value in the frame, in the
+    order given. The boosted trees take missing values, but not a column
+    that is missing on every row (the approach angles when the raw
+    trajectory files are not there).
+    """
+
+    return [column for column in columns if frame[column].notna().any()]
+
+
 def boosted_model(columns, monotone_in_distance):
     """
     Boosted trees on the named columns. For the called-strike ceiling the

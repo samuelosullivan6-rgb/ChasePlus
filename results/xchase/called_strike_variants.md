@@ -1,13 +1,13 @@
 # Called-strike model variants
 
-Written by `scripts/26_check_called_strike_variants.py`. Stamp `cdad979c91f53a81+1c6159b549807ce1` (step 04's run fingerprint + a hash of the check's two scripts). Pitch table: `xchase_costs_by_pitch.parquet`. Seasons 2021-2026. A check beside the pipeline: no leaderboard, card or frozen prediction reads it. Every number here is in `called_strike_variants.csv`.
+Written by `scripts/26_check_called_strike_variants.py`. Stamp `cdad979c91f53a81+f6103eb5e4dceee9` (step 04's run fingerprint + a hash of the check's two scripts). Pitch table: `xchase_costs_by_pitch.parquet`. Seasons 2021-2026. A check beside the pipeline: no leaderboard, card or frozen prediction reads it. Every number here is in `called_strike_variants.csv`.
 
 ## Verdicts
 
 - **Pitch group x side** (+ pitch group x side of zone): **keep beside**. out-of-fold log loss is 0.23% lower on average, under the 1% bar.
 - **Everything** (+ pitch group, movement, handedness, edge location): **drop**. on takes that look like chases it is farther off than today's model by more than its standard error in 2021, 2022, 2023, 2024, 2025.
 
-The rule, set on these six seasons after the sizing and not pre-registered: a variant is judged against today's model season by season. **Drop** if in any season its out-of-fold log loss on takes is not lower than today's, or its chase-weighted take residual is farther from zero than today's by more than its own standard error. **Adopt** only if out-of-fold log loss is lower in every season and by at least 1% on average, the chase-weighted take residual is nearer zero than today's and within 3 SE of zero in every season, margins the variant was not fit to show no more cells beyond 3 SE than today's in any season and fewer in total, and neither year-to-year correlation falls by more than 2 bootstrap SE and 0.005 under both baseline cells. **Keep beside** otherwise. No take price can move a hitter-level correlation by 0.01 (the borderline bucket is 12% of chase cost), so those correlations are do-no-harm guards and the evidence for a called-strike model has to be on the takes, where chases live. Steps 14 and 16 are not part of the rule: neither can be pointed at another pitch file.
+The rule, set on the pipeline's 2021-2026 seasons after the sizing and not pre-registered: a variant is judged against today's model season by season. **Drop** if in any season its out-of-fold log loss on takes is not lower than today's, or its chase-weighted take residual is farther from zero than today's by more than its own standard error. **Adopt** only if out-of-fold log loss is lower in every season and by at least 1% on average, the chase-weighted take residual is nearer zero than today's and within 3 SE of zero in every season, margins the variant was not fit to show no more cells beyond 3 SE than today's in any season and fewer in total, and neither year-to-year correlation falls by more than 2 bootstrap SE and 0.005 under both baseline cells. **Keep beside** otherwise. No take price can move a hitter-level correlation by 0.01 (the borderline bucket is 12% of chase cost), so those correlations are do-no-harm guards and the evidence for a called-strike model has to be on the takes, where chases live. Steps 14 and 16 are not part of the rule: neither can be pointed at another pitch file.
 
 ## Takes, out of fold by game
 
@@ -358,4 +358,4 @@ Bootstrap: hitters resampled within each season pair (within each season for the
 - Fastball / breaking / offspeed is a coarse grain: inside the fastball group the four-seam and the sinker miss in opposite directions and the pitch-group model does not fix either.
 - Catcher and umpire are not in any model here.
 - Steps 14 and 16 and step 17's own card rule were not run under a variant.
-- The rule's thresholds were chosen with these six seasons in view.
+- The rule's thresholds were chosen with the pipeline's 2021-2026 seasons in view.

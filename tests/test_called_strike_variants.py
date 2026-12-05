@@ -252,6 +252,51 @@ class TestModel(unittest.TestCase):
         self.assertTrue((seen == 1).all())
         self.assertFalse(np.isnan(out).any())
 
+    def test_boosted_models_leave_out_a_column_with_no_value(self):
+        # Without the raw trajectory files the approach angles are missing
+        # on every row, and the trees cannot bin a column like that. A
+        # column that is missing on some rows stays.
+        rng = np.random.default_rng(0)
+        rows = 2000
+        frame = pd.DataFrame({
+            "distance_outside_zone": rng.exponential(0.25, rows),
+            "zone_side": rng.choice(cm.ZONE_SIDES, rows),
+            "balls": rng.integers(0, 4, rows),
+            "strikes": rng.integers(0, 3, rows),
+            "pitch_group": rng.choice(cm.PITCH_GROUPS, rows),
+            "pfx_x_arm": rng.normal(0, 0.8, rows),
+            "pfx_z": rng.normal(0.5, 0.7, rows),
+            "vaa": np.nan,
+            "haa": np.nan,
+            "release_speed": rng.normal(89, 5, rows),
+            "stand": rng.choice(["L", "R"], rows),
+            "p_throws": rng.choice(["L", "R"], rows),
+            "edge_height": rng.uniform(-1, 1, rows),
+            "edge_across": rng.uniform(-1, 1, rows),
+        })
+        frame.loc[::7, "pfx_z"] = np.nan
+
+        inputs = variants.boosted_inputs(frame)
+        columns = variants.columns_with_values(inputs, variants.BOOSTED_ALL_INPUTS)
+
+        self.assertEqual(
+            columns,
+            [c for c in variants.BOOSTED_ALL_INPUTS if c not in ("vaa", "haa")]
+        )
+        self.assertEqual(
+            variants.columns_with_values(
+                inputs.assign(vaa=6.0, haa=1.0), variants.BOOSTED_ALL_INPUTS
+            ),
+            variants.BOOSTED_ALL_INPUTS,
+        )
+
+        called = rng.random(rows) < 1 / (1 + np.exp(-(0.2 - 9.0 * inputs["distance"])))
+        model = variants.boosted_model(columns, monotone_in_distance=True).fit(
+            inputs[columns], called
+        )
+        chance = model.predict_proba(inputs[columns])[:, 1]
+        self.assertTrue(np.isfinite(chance).all())
+
 
 class TestPricing(unittest.TestCase):
 
