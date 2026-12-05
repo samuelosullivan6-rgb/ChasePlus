@@ -75,8 +75,12 @@ OUTPUTS
       page, by team, sorted by the runs at stake, with the top leak,
       the count check, the number to beat and the plan's first pitch
       line, each name opening the card (#roster, or #roster/NYY for one
-      team). One page per season; the season switcher on the page moves
-      between them with the view, the hitter or the team kept in the URL.
+      team). The roster is the site's front page: the page opens on it
+      with no hash, under a title, the byline and a Start here panel of
+      the noted hitters (the costliest leaks in a season without a
+      coaching report), and the root index.html sends there. One page
+      per season; the season switcher on the page moves between them
+      with the view, the hitter or the team kept in the URL.
   results/xchase/player_cards/<season>/pitches.bin
       the season's pitches, one 9-byte record each, which the page
       fetches when it first shows a card, so the roster opens without
@@ -87,12 +91,13 @@ OUTPUTS
       project folder).
   results/xchase/player_cards/<season>/reference/*.png
       the average right- and left-handed hitter, for comparison
-  results/xchase/player_cards/index.html, teams.html and seasons.js,
-  results/xchase/player_cards/<season>/teams.html
-      the old addresses, sent on to the page (index.html to the newest
-      season with the hitter kept; teams.html, the roster's old page,
-      into the roster view with its ?team= kept), and the list of
-      seasons with a page (card_site.py)
+  index.html (the project root), results/xchase/player_cards/index.html,
+  teams.html and seasons.js, results/xchase/player_cards/<season>/teams.html
+      the site's front door and the old addresses, sent on to the page
+      (the root and player_cards/index.html to the newest season with the
+      hitter kept; teams.html, the roster's old page, into the roster view
+      with its ?team= kept), and the list of seasons with a page
+      (card_site.py)
   results/xchase/noted_players/
       README.md, a card and a short write-up for the 17 hitters named in
       the step 12 and 13 reports, and cards/*.png (light and dark); for
@@ -175,6 +180,8 @@ XCHASE = PROJECT_DIR / "results" / "xchase"
 CARDS_DIR = XCHASE / "player_cards"
 NOTED_DIR = XCHASE / "noted_players"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+HOME_README = "https://github.com/samuelosullivan6-rgb/ChasePlus#readme"
+HOME_NOTED = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md"
 
 parser = argparse.ArgumentParser(description="Player decision cards.")
 parser.add_argument("--season", type=int, default=2026)
@@ -2736,6 +2743,18 @@ def build_page():
         "defaultSlug": slug(default), "guide": GUIDE, "evidence": EVIDENCE_LINE,
         "countNote": (GLOSSARY + " Every plate appearance starts at 0-0, so the First pitch "
                       "xwOBA is the whole season's. With a pitcher-hand tab, both sides face that hand."),
+        "home": {
+            "eyebrow": f"Chase Value · Statcast {min(seasons)} to {max(seasons)}",
+            "title": "xChase+ and the decision cards",
+            "lede": ("Chase rate counts how often a hitter swings at pitches outside the zone and treats "
+                     "every one as the same mistake. xChase+ prices every chase in runs, ranks every "
+                     "qualified hitter, and turns the number into a one-pitch plan a coach can hand to a "
+                     "player. Every name on this page opens his card: the pictures, the leaks, the plan "
+                     "and the target."),
+            "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
+            "links": [{"text": "The method and the evidence", "href": HOME_README},
+                      {"text": "Printable cards and the coach's notes", "href": HOME_NOTED}],
+        },
         "footer": (f"xChase+ 1.1 · Statcast {SEASON} · {len(players)} qualified hitters. "
                    "xChase+ is what a hitter's chase decisions saved or cost in runs, counting what "
                    "his chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
@@ -2756,11 +2775,12 @@ def build_page():
           f"and pitches.bin ({len(pitch_bytes) / 1e6:.1f} MB, {len(qualified):,} pitches)")
     newest = max(seasons)
     card_site.write_redirect("index.html", newest, "Chase Decision Cards")
+    card_site.write_root_redirect(newest)
     # the roster's old page, this season's and the root one, into the roster view
     card_site.write_roster_redirect(SEASON_DIR / "teams.html", "index.html")
     card_site.write_roster_redirect(CARDS_DIR / "teams.html", f"{newest}/index.html")
-    print(f"  seasons with a page: {', '.join(map(str, seasons))}; player_cards/index.html sends to {newest}, "
-          f"teams.html into its roster view")
+    print(f"  seasons with a page: {', '.join(map(str, seasons))}; the root index.html and "
+          f"player_cards/index.html send to {newest}, teams.html into its roster view")
     return qualified
 
 

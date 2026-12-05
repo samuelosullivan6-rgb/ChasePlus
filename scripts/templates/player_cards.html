@@ -55,6 +55,36 @@ body { background: var(--plane); color: var(--ink); font-family: var(--font); fo
 .wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 16px; }
 /* two views of the same page: the controls each one does not use are hidden */
 body[data-view="roster"] .card-only, body[data-view="card"] .roster-only { display: none; }
+/* the roster view is the site's front page: a title over it, and a Start here panel of the
+   hitters to open first (the noted hitters, or the costliest leaks in a season without a report) */
+.home { display: grid; gap: 10px; max-width: 100ch; }
+.home h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
+.home .lede { margin: 0; color: var(--ink2); font-size: 16px; }
+.home .links { margin: 0; font-size: 14px; color: var(--ink2); display: flex; flex-wrap: wrap; gap: 4px 0; }
+.home .links > * + *::before { content: "·"; color: var(--muted); margin: 0 10px; }
+.home .links a { color: var(--blue); text-decoration: none; }
+.home .links a:hover { text-decoration: underline; }
+.start { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 16px 20px; display: grid; gap: 12px; }
+.start .groups { display: grid; gap: 10px; }
+.start .shead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.start h2 { font-size: 16px; font-weight: 800; }
+.start .why { margin: 0; color: var(--ink2); font-size: 13px; }
+.start .group { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 8px 14px; align-items: start; }
+.start .glabel { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding-top: 8px; }
+.start .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.start .chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 12px; border: 1px solid var(--axis); border-radius: 999px;
+               background: var(--plane); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+.start .chip:hover { border-color: var(--ink); }
+.start .chip small { color: var(--muted); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .home .lede { font-size: 15px; }
+  .home .links { display: grid; gap: 4px; }   /* one link a line, no separators */
+  .home .links > * + *::before { content: none; }
+  .start .group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .start .glabel { padding-top: 0; }
+  .start .chip { padding: 4px 10px; font-size: 13px; }
+  .start .chip small { display: none; }   /* the name alone, two or three a line; the roster has the numbers */
+}
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 button, input, select { font: inherit; color: inherit; }
@@ -212,7 +242,7 @@ summary { cursor: pointer; font-weight: 700; }
 /* the roster: every hitter on one page, sorted by runs at stake, each name opening his card */
 .roster { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; display: grid; gap: 14px; padding-top: 22px; overflow: hidden; }
 .roster .rhead { padding: 0 24px; display: grid; gap: 6px; }
-.roster h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.01em; }
+.roster h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -.01em; }
 .roster .lede { margin: 0; color: var(--ink2); max-width: 90ch; }
 /* the table scrolls in its own box, both ways, so the column heads stick to the box's top: a sticky head
    sticks to its nearest scroll box, and the sideways scroll the wide table needs already makes this one.
@@ -302,8 +332,18 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
-<body data-view="card">
+<body data-view="roster">
 <div class="wrap">
+  <header class="home roster-only" id="home" hidden>
+    <p class="eyebrow" id="home-eyebrow"></p>
+    <h1 id="home-title"></h1>
+    <p class="lede" id="home-lede"></p>
+    <p class="links" id="home-links"></p>
+  </header>
+  <section class="start roster-only" id="start" aria-labelledby="start-title" hidden>
+    <div class="shead"><h2 id="start-title">Start here</h2><p class="why" id="start-why"></p></div>
+    <div id="start-groups" class="groups"></div>
+  </section>
   <div class="controls" role="group" aria-label="Page controls">
     <div class="control">
       <label for="season">Season</label>
@@ -312,8 +352,8 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     <div class="control">
       <span class="label" id="lab-view">View</span>
       <div class="seg" role="radiogroup" aria-labelledby="lab-view" id="seg-view">
-        <input type="radio" name="view" id="view-roster" value="roster"><label for="view-roster">Roster</label>
-        <input type="radio" name="view" id="view-card" value="card" checked><label for="view-card">Card</label>
+        <input type="radio" name="view" id="view-roster" value="roster" checked><label for="view-roster">Roster</label>
+        <input type="radio" name="view" id="view-card" value="card"><label for="view-card">Card</label>
       </div>
     </div>
     <div class="control">
@@ -417,7 +457,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
 
   <section class="roster" id="roster-view" aria-label="The roster" hidden>
     <div class="rhead">
-      <h1 id="roster-title"></h1>
+      <h2 id="roster-title"></h2>
       <p class="lede" id="roster-lede"></p>
     </div>
     <div class="scroll"><table id="roster-table"><thead><tr></tr></thead><tbody></tbody></table></div>
@@ -463,8 +503,8 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   const byKey = new Map(everyone.map((p) => [slugKey(p.slug), p.slug]));
   const TEAMS = Array.from(new Set(D.players.flatMap((p) => p.teams))).sort();
   // Two views of one page: the roster (every hitter, by team) and a card.
-  // The URL hash says which: #roster, #roster/NYY, or #<hitter>.
-  const state = { view: "card", team: "", slug: D.defaultSlug, base: "match", metric: "chase", pitch: "all", hand: "all", sel: null, selFor: null,
+  // The URL hash says which: #roster, #roster/NYY, or #<hitter>; no hash is the roster, the front page.
+  const state = { view: "roster", team: "", slug: D.defaultSlug, base: "match", metric: "chase", pitch: "all", hand: "all", sel: null, selFor: null,
                   q: "", kind: "", sort: "stake", dir: -1 };
   let panels = {};                         // "row|group" -> what the 3D view needs
   let scrollTo3D = false;                  // a clicked picture brings the 3D fold into view once drawn
@@ -477,7 +517,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   function parseHash() {
     let h = location.hash.slice(1);
     try { h = decodeURIComponent(h); } catch (e) {}
-    if (h === "roster" || h.startsWith("roster/")) return { view: "roster", team: h.slice(7).trim().toUpperCase() };
+    if (!h || h === "roster" || h.startsWith("roster/")) return { view: "roster", team: h.slice(7).trim().toUpperCase() };
     return { view: "card", slug: h };
   }
   const rosterHash = (team) => "#roster" + (team ? "/" + team : "");
@@ -1206,8 +1246,38 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     if (k === "depth") return v < 4 ? "under 4" : String(Math.round(v));   // under 4 inches is a video item
     return String(v);
   };
-  document.getElementById("roster-title").textContent = `Chase decisions by team, ${D.season}`;
-  document.getElementById("roster-lede").textContent = `Every qualified hitter, sorted by the runs his swing choices on far-off pitches cost per 600 plate appearances. Tap a name for his decision card.${HAS_TARGET ? ` Beat is the number to get under in ${D.season + 1}: what the frozen line expects with no change at all, with this season's number beside it.` : ""} On a phone, tap a hitter for the rest of his row.`;
+  // ---- the front page: the title and the Start here panel over the roster (step 17's "home"; a page without one has neither) ----
+  if (D.home) {
+    const H = D.home;
+    document.getElementById("home").hidden = false;
+    document.getElementById("home-eyebrow").textContent = H.eyebrow;
+    document.getElementById("home-title").textContent = H.title;
+    document.getElementById("home-lede").textContent = H.lede;
+    const links = document.getElementById("home-links");
+    links.append(el("span", {}, `By ${H.by.name} (`, el("a", { href: H.by.href, text: "LinkedIn" }), ")"));
+    for (const l of H.links) links.append(el("a", { href: l.href, text: l.text }));
+    // the noted hitters, easiest to fix then biggest losses; a season with no coaching report shows the costliest leaks
+    const byStake = (a, b) => b.runs_at_stake - a.runs_at_stake;
+    let groups = [["easiest", "Easiest to fix"], ["biggest", "Biggest losses"]]
+      .map(([k, label]) => [label, D.players.filter((p) => p.noted === k).sort(byStake)]).filter(([, g]) => g.length);
+    const n = groups.reduce((s, [, g]) => s + g.length, 0);
+    let why = `The ${n} hitters the ${D.season} coaching reports name: the chase losses that look easiest to fix, and the bottom 10 by xChase+. Each card carries a coach's note. Or pick a team, search a name, or sort the roster below.`;
+    if (!n) {
+      groups = [["Most at stake", D.players.slice().sort(byStake).slice(0, 8)]];
+      why = `No coaching report for ${D.season}: the eight hitters whose far-off chases cost the most. Or pick a team, search a name, or sort the roster below.`;
+    }
+    document.getElementById("start").hidden = false;
+    document.getElementById("start-why").textContent = why;
+    const box = document.getElementById("start-groups");
+    for (const [label, people] of groups) {
+      const chips = el("div", { class: "chips" });
+      for (const p of people)
+        chips.append(el("a", { class: "chip", href: "#" + p.slug }, p.name, el("small", { text: `${p.team} · ${Math.round(p.xchase_plus)}` })));
+      box.append(el("div", { class: "group" }, el("span", { class: "glabel", text: label }), chips));
+    }
+  }
+  document.getElementById("roster-title").textContent = `Every qualified hitter, ${D.season}`;
+  document.getElementById("roster-lede").textContent = `Sorted by the runs his swing choices on far-off pitches cost per 600 plate appearances. Tap a name for his decision card.${HAS_TARGET ? ` Beat is the number to get under in ${D.season + 1}: what the frozen line expects with no change at all, with this season's number beside it.` : ""} On a phone, tap a hitter for the rest of his row.`;
   document.getElementById("roster-glossary").textContent = "Runs are per 600 plate appearances. xChase+: what a hitter's chase decisions saved or cost, counting what his chases produced; 100 is league average, higher is better. Far-off cost: runs his choices on pitches 4+ inches off the plate lost (0.0: no net loss). Choices is what the swing decisions cost, with each chase priced at what an average chase costs in the same count and at the same distance off the zone; contact is what his chases produced against that price; on both, negative is runs lost. Problem: step 13's split of a net loss between choices and contact (mixed when neither leads; none when his chases saved runs against the league, so there is no loss to split). noted: the card has a coach's note. Top leak: the costliest count, pitch group and side of the zone, with the pitcher hand when that hand threw most of its pitches and carries most of its extra chases and their cost (“mostly vs RHP”), and how far off the zone the chased pitches were (median inches). Count check: how he hits once the count reaches the leak's counts, shrunk for noise, against the league in the same counts." + (HAS_TARGET ? " Beat: how far above the league's chase rate, in points, the frozen line expects the hitter to chase in all of the card's leaks next season with no change, with this season's number beside it (step 19); a fix is anything under it. \u201cno target\u201d: the forecast is already within 2 points of the league; \u201cnone: video only\u201d: every leak is a video item; blank: no leaks." : "") + " Start with: the plan's first pitch line, with the two rates when they print 5 or more points apart (otherwise what the swings cost) and the inches off; it names its leak when that is not leak 1, Top leak says when the plan leaves leak 1 for later, and the rest of the plan is on the card. Inches off: under 4 is a video item, not a take rule. A traded hitter lists every team, most plate appearances first, and is on each team's roster.";
 
   function renderRoster() {

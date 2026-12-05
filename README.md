@@ -1,8 +1,9 @@
 # Chase Value (xChase+ and Chase+)
 
 **Everything, hosted:** [samuelosullivan6-rgb.github.io/ChasePlus](https://samuelosullivan6-rgb.github.io/ChasePlus/)
-has every hitter's decision card, the roster by team, the noted hitters'
-report with printable cards, and this write-up.
+opens on the roster: every hitter by team, the 17 noted hitters first, each
+name opening his decision card, with the noted hitters' printable cards and
+this write-up linked from the top.
 
 Chase rate counts how often a hitter swings outside the zone and treats
 every one of those swings as the same mistake. They aren't: a chase on
@@ -175,9 +176,9 @@ repeats at 0.49, and that part is what pricing adds.
 xChase+ says how many runs a hitter loses; a card says where and what to
 do. Every qualified hitter since 2021 has one on
 [the interactive page](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/index.html),
-with a season switcher and a Roster view
-([`#roster`](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/index.html#roster),
-or `#roster/NYY`).
+which opens on its Roster view (also
+[`#roster`](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/index.html#roster),
+or `#roster/NYY`), with a season switcher.
 
 Start with the average right-handed hitter: his chase rate by spot, count
 and pitcher hand. Everyone chases more with two strikes.
