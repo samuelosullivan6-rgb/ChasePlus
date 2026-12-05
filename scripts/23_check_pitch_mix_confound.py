@@ -964,7 +964,10 @@ if not np.isfinite(single.to_numpy(dtype=float)).all():
     raise SystemExit("A summary number is missing.")
 
 XCHASE_DIR.mkdir(parents=True, exist_ok=True)
-summary.to_csv(OUTPUT_CSV, index=False)
+# The two CSVs and the .md are written with "\n" line ends on every
+# machine: left to the defaults, a rerun on the Windows PC would write
+# "\r\n" and every line of all three files would show as changed.
+summary.to_csv(OUTPUT_CSV, index=False, lineterminator="\n")
 
 
 # --------------------------------------------------
@@ -994,7 +997,7 @@ if not np.isfinite(
     within.drop(columns=["season", "proxy", "units", "centred"]).to_numpy(dtype=float)
 ).all():
     raise SystemExit("A within-hitter number is missing.")
-within.to_csv(OUTPUT_WITHIN_CSV, index=False)
+within.to_csv(OUTPUT_WITHIN_CSV, index=False, lineterminator="\n")
 
 print()
 print("Within hitters, odd minus even games: points per unit of proxy")
@@ -1621,7 +1624,7 @@ lines.append(
 )
 lines.append("")
 
-OUTPUT_MD.write_text("\n".join(lines), encoding="utf-8")
+OUTPUT_MD.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 print()
 print("Pooled (centred on each season):")

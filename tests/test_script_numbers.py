@@ -42,9 +42,21 @@ NOT_IN_RUN_ORDER = {
 }
 
 # | 23 | `scripts/23_check_pitch_mix_confound.py` | What it does |
-TABLE_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*`?scripts/(\d\d_\w+\.py)`?\s*\|", re.M)
+# The Step cell holds the number (padded or bold is fine), the Script
+# cell names the file (in backticks, bare, or as a link; an un-numbered
+# helper beside it in the same cell is ignored).
+STEP_CELL = re.compile(r"^[*_`]*(\d+)[*_`]*$")
+NUMBERED_SCRIPT = re.compile(r"scripts[/\\](\d\d_\w+\.py)")
 # python scripts/23_check_pitch_mix_confound.py [--flags]
-RUN_LINE = re.compile(r"^\s*python scripts/(\d\d_\w+\.py)(?=\s|$)")
+# Also read as a run line: a "$ " prompt in front, an interpreter given
+# by path or version (.venv/bin/python, python3, python3.12, python.exe).
+# A commented-out line is not one.
+RUN_LINE = re.compile(
+    r"^\s*(?:\$\s+)?(?:\S*[/\\])?python[\d.]*(?:\.exe)?\s+scripts[/\\](\d\d_\w+\.py)(?=\s|$)"
+)
+# A code fence opens on three or more backticks or tildes and closes on
+# a line of the same character, at least as long, with nothing after it.
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 
 def numbered_scripts(scripts_dir):
@@ -57,24 +69,59 @@ def numbered_scripts(scripts_dir):
 
 
 def table_rows(readme_text):
-    """[(number in the Step column, file name)] for the README's table."""
+    """
+    [(number in the Step column, file name)] for the README's table: one
+    pair for each numbered script named in the Script cell of a row whose
+    Step cell is a number.
+    """
 
-    return sorted((int(step), name) for step, name in TABLE_ROW.findall(readme_text))
+    rows = []
+    for line in readme_text.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line[1:].split("|")]
+        if len(cells) < 2:
+            continue
+        step = STEP_CELL.match(cells[0])
+        if not step:
+            continue
+        # A link names its file twice (text and target); count it once.
+        for name in dict.fromkeys(NUMBERED_SCRIPT.findall(cells[1])):
+            rows.append((int(step.group(1)), name))
+    return sorted(rows)
+
+
+def fenced_lines(readme_text):
+    """The lines inside the README's code fences, the fence lines left out."""
+
+    opened = None
+    for line in readme_text.splitlines():
+        fence = FENCE.match(line)
+        if opened is None:
+            if fence:
+                opened = fence.group(1)
+            continue
+        closes = (
+            fence is not None
+            and fence.group(1)[0] == opened[0]
+            and len(fence.group(1)) >= len(opened)
+            and not fence.group(2).strip()
+        )
+        if closes:
+            opened = None
+        else:
+            yield line
 
 
 def run_lines(readme_text):
     """File names on the `python scripts/NN_...py` lines inside the README's code fences."""
 
     named = set()
-    in_fence = False
-    for line in readme_text.splitlines():
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            match = RUN_LINE.match(line)
-            if match:
-                named.add(match.group(1))
+    for line in fenced_lines(readme_text):
+        match = RUN_LINE.match(line)
+        if match:
+            named.add(match.group(1))
     return named
 
 
@@ -272,6 +319,83 @@ class TestTheRulesCatchTheirCases(unittest.TestCase):
         )
         found = self.check(self.folder(self.GOOD_SCRIPTS), readme)
         self.assertEqual(found["no run line"], ["01_download.py"])
+
+    def test_run_lines_in_other_spellings_count(self):
+        # A prompt, an interpreter by path or version, a tilde fence, and
+        # a longer fence wrapped round a shorter one are all run lines.
+        spellings = {
+            "01_download.py": "```\n$ python scripts/01_download.py\n```",
+            "02_build.py": "~~~sh\n.venv/bin/python scripts/02_build.py --flag  # note\n~~~",
+            "22_build_pages.py": "````\n```\npython3 scripts/22_build_pages.py\n```\n````",
+        }
+        table = self.GOOD_README.split("\n\n")[0]
+        readme = "\n\n".join([table] + list(spellings.values()))
+        scripts = self.folder(self.GOOD_SCRIPTS)
+        self.assertEqual(self.check(scripts, readme), self.CLEAN)
+        for name, block in spellings.items():
+            self.assertEqual(run_lines(block), {name}, block)
+        for block in (
+            "```\npython3.12 scripts/01_download.py\n```",
+            "```\n.venv\\Scripts\\python.exe scripts\\01_download.py\n```",
+            "```bash\n    python scripts/01_download.py\r\n```",
+        ):
+            self.assertEqual(run_lines(block), {"01_download.py"}, block)
+
+        # Not run lines: commented out, another program, prose after a
+        # fence that has closed, a shorter fence inside a longer one
+        # closing nothing.
+        for block in (
+            "```\n# python scripts/01_download.py\n```",
+            "```\ncat scripts/01_download.py\n```",
+            "```\nls\n```\npython scripts/01_download.py",
+            "~~~\nls\n~~~\n.venv/bin/python scripts/01_download.py\n```\nls\n```",
+        ):
+            self.assertEqual(run_lines(block), set(), block)
+        self.assertEqual(
+            run_lines("````\n```\nls\n```\npython scripts/01_download.py\n````"),
+            {"01_download.py"},
+        )
+
+    def test_a_stale_run_line_in_another_spelling_is_caught(self):
+        readme = self.GOOD_README.replace(
+            "python scripts/22_build_pages.py",
+            "python scripts/22_build_pages.py\n.venv/bin/python scripts/09_gone.py",
+        )
+        found = self.check(self.folder(self.GOOD_SCRIPTS), readme)
+        self.assertEqual(found["run line without a script"], ["09_gone.py"])
+
+    def test_table_rows_in_other_shapes_count(self):
+        shapes = [
+            "| 1 | `scripts/01_download.py` | x |",
+            "| 01 | scripts/01_download.py | x |",
+            "|1|`scripts/01_download.py`|x|",
+            "  | 1 | `scripts/01_download.py` | x |\r",
+            "| **1** | `scripts/01_download.py` | x |",
+            "| 1 | [`scripts/01_download.py`](scripts/01_download.py) | x |",
+            "| 1 | [01_download.py](https://example.org/blob/main/scripts/01_download.py) | x |",
+            "| 1 | `scripts/01_download.py`, `scripts/shared_model.py` | x |",
+        ]
+        for row in shapes:
+            self.assertEqual(table_rows(row), [(1, "01_download.py")], row)
+
+        # Not rows: no number in the Step cell, the script named only in
+        # the last cell, a line that is not a table row.
+        for line in (
+            "| | `scripts/01_download.py` | x |",
+            "| Step | `scripts/01_download.py` | x |",
+            "| 2 | `scripts/shared_model.py` | reads `scripts/01_download.py` |",
+            "Step 1 is `scripts/01_download.py` | x |",
+        ):
+            self.assertEqual(table_rows(line), [], line)
+
+        # Two numbered scripts in one row are both read under its number,
+        # so the second shows as a row under the wrong number.
+        readme = self.GOOD_README.replace(
+            "| 1 | `scripts/01_download.py` | Downloads |\n",
+            "| 1 | `scripts/01_download.py`, `scripts/02_build.py` | Downloads |\n",
+        )
+        found = self.check(self.folder(self.GOOD_SCRIPTS), readme)
+        self.assertEqual(found["row without a script"], [(1, "02_build.py")])
 
     def test_steps_let_off_the_run_order_still_need_a_row(self):
         found = self.check(self.folder(self.GOOD_SCRIPTS), self.GOOD_README)
