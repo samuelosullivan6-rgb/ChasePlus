@@ -9,8 +9,10 @@ without them. The footer case reads scripts/templates/player_cards.html.)
 """
 
 import argparse
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import shutil
 import subprocess
@@ -85,6 +87,12 @@ class Project(unittest.TestCase):
 
     def stamp_bytes(self):
         return (card_site.CARDS_DIR / card_site.BUILD_JS).read_bytes()
+
+    def edit_stamp(self, old, new):
+        """Change the stamp by hand, as nothing in the project does."""
+        text = self.stamp_bytes().decode("utf-8")
+        self.assertIn(old, text)
+        self.put(STAMP, text.replace(old, new))
 
     def git(self, *args):
         return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
@@ -340,6 +348,30 @@ class TestStampInACheckout(Project):
         _, problems = self.report(head)
         self.assertEqual(problems, ["the 2025 page has no stamp: run step 22"])
 
+    def test_a_stamp_that_lists_no_source_is_reported(self):
+        # without the list nothing can be said about the source, and that is not "built from the commit's source"
+        self.stamp(2025)
+        self.stamp(2026)
+        for emptied in ("[]", "null", '"scripts"', "[3]"):
+            self.edit_stamp(json.dumps(SOURCE), emptied)
+            self.put("scripts/17_build_player_cards.py", f"print('cards, changed for {emptied}')\n")
+            _, problems = self.report(self.commit_all())
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("the stamp lists no source files", problems[0])
+            self.edit_stamp(f'"source_files": {emptied}', f'"source_files": {json.dumps(SOURCE)}')
+
+    def test_a_season_entry_that_is_not_an_entry_is_reported(self):
+        self.stamp(2025)
+        self.stamp(2026)
+        self.edit_stamp('"2025": {', '"2024": 3,\n"2025": {')
+        lines, problems = self.report(self.commit_all())
+        self.assertEqual(problems, ["the 2024 stamp is unreadable: run step 22"])
+        self.assertEqual(len(lines), 1)                 # the two readable entries, described together
+        self.assertIn("stamp: 2025, 2026 built", lines[0])
+        # and a commit id that is not text is described, not a crash
+        self.assertEqual(card_site.describe_build({"built": "2027-01-01", "commit": 1234567890, "clean": True,
+                                                   "source": "ab"}), "built 2027-01-01 from commit 1234567 (source ab)")
+
     def test_a_folder_inside_the_checkout_is_not_the_checkout(self):
         # the college workspace is college/<name>/ inside this repository
         card_site.PROJECT_DIR = self.root / "results"
@@ -576,12 +608,76 @@ class TestExitCodes(Project):
     def test_the_cdn_still_answers_not_found_for_the_new_stamp(self):
         site = Pretend(self.root, self.new, missing=(STAMP, "results/xchase/player_cards/2026/teams.html"))
         self.assertEqual(self.run_check(sites=[site]), check_live.DIFFERENT)
-        self.assertTrue(self.lines[-1].startswith(f"DIFFERENT: the live site serves main ({self.new[:7]}) except 2 file(s)"),
-                        self.lines[-1])
+        self.assertEqual(self.lines[-1], f"DIFFERENT: the live site serves main ({self.new[:7]}) except the build stamp "
+                                         f"({STAMP}), which it answers 'not found' for; 1 other new file(s) were not "
+                                         "asked for")
         text = "\n".join(self.lines)
+        # 2026/index.html is older than the stamp, this build changed it, and it is served as the commit has it
+        self.assertIn("1 of them changed by this build, so the deploy has happened", text)
         self.assertIn("goes on answering 'not found'", text)
         self.assertNotIn("Pages is not publishing", text)
         self.assertNotIn(("GET", "results/xchase/player_cards/2026/teams.html"), site.asked)
+
+    def test_no_stamp_and_older_files_the_build_did_not_change_do_not_show_a_deploy(self):
+        # `old` added the stamp and changed no older file: a site still serving `first` looks the same
+        self.assertEqual(self.run_check("--ref", self.old, serving=self.first), check_live.DIFFERENT)
+        self.assertTrue(self.lines[-1].startswith(f"DIFFERENT: the live site has no build stamp ({STAMP}: not found), "
+                                                  f"so it is not serving {self.old[:7]}; the 7 older files are"),
+                        self.lines[-1])
+        text = "\n".join(self.lines)
+        self.assertNotIn("the deploy has happened", text)
+        self.assertIn(f"the live site matches {self.old[:7]} as of {self.first[:7]}", text)
+        self.assertIn("Pages is not publishing", text)
+
+    def first_stamped_build(self):
+        """A commit on `first` that adds the stamp and rewords a page, as
+        the first push of the stamp does (the template gains the footer's
+        lines). Returns (it, the page)."""
+        self.git("checkout", "-q", "-b", "stamped", self.first)
+        page = "results/xchase/player_cards/2026/index.html"
+        self.put(page, "<html>2026, with a footer</html>\n")
+        self.stamp(2025)
+        self.stamp(2026)
+        return self.commit_all(), page
+
+    def test_the_first_stamp_is_not_asked_for_before_the_site_has_the_build(self):
+        build, page = self.first_stamped_build()
+        self.assertEqual(self.run_check("--ref", build, "--wait", "60", serving=self.first), check_live.DIFFERENT)
+        self.assertEqual(self.sleeps, [30, 30])
+        self.assertEqual(self.sites[0].asked, [("GET", page)])                  # a waiting look is one request
+        self.assertNotIn(("GET", STAMP), self.asked())                          # never the stamp, in three looks
+        self.assertNotIn("results/xchase/player_cards/build.js: not found", "\n".join(self.lines))
+        self.assertEqual(self.lines[-1], f"DIFFERENT: the live site is not serving {build[:7]}: {page} is not the "
+                                         "commit's (the build stamp, new in this build, was not asked for)")
+        text = "\n".join(self.lines)
+        self.assertIn(f"the live site matches {build[:7]} as of {self.first[:7]} (", text)
+        self.assertIn("), 1 site commit(s) back", text)
+        self.assertIn("Pages is not publishing", text)
+
+    def test_the_first_stamp_is_asked_for_once_an_older_file_is_the_builds(self):
+        build, page = self.first_stamped_build()
+        self.assertEqual(self.run_check("--ref", build, serving=build), check_live.OK)
+        self.assertEqual(self.asked()[:2], [("GET", page), ("GET", STAMP)])
+        self.lines.clear()
+        # and when the CDN then answers "not found" for it, that is what is said
+        site = Pretend(self.root, build, missing=(STAMP,))
+        self.assertEqual(self.run_check("--ref", build, sites=[site]), check_live.DIFFERENT)
+        self.assertEqual(self.lines[-1], f"DIFFERENT: the live site serves {build[:7]} except the build stamp "
+                                         f"({STAMP}), which it answers 'not found' for")
+        self.assertIn("so the deploy has happened", "\n".join(self.lines))
+
+    def test_a_stamp_the_build_did_not_change_does_not_show_a_deploy(self):
+        # a commit that changes only a site file the stamp does not cover: the site serving the
+        # build before it already serves this commit's stamp
+        self.put("results/xchase/player_cards/seasons.js", "window.CHASE_SEASONS = [2025, 2026, 2027];\n")
+        head = self.commit_all()
+        self.assertEqual(self.run_check(serving=self.new), check_live.DIFFERENT)
+        self.assertEqual(self.lines[-1], f"DIFFERENT: 1 of 9 files on the live site are not the ones in main ({head[:7]})")
+        text = "\n".join(self.lines)
+        self.assertNotIn("the deploy has happened", text)
+        self.assertIn(f"the live site matches main as of {self.new[:7]} (", text)
+        self.assertIn("), 1 site commit(s) back", text)
+        self.assertIn("Pages is not publishing", text)
 
     def test_the_stamp_is_served_but_a_file_is_still_the_old_copy(self):
         class Mixed(Pretend):
@@ -610,6 +706,36 @@ class TestExitCodes(Project):
         self.assertEqual(self.run_check("--ref", "nowhere", "--wait", "900"), check_live.COULD_NOT)
         self.assertTrue(self.lines[-1].startswith("COULD NOT CHECK: no commit 'nowhere'"), self.lines[-1])
         self.assertEqual((self.sleeps, self.sites), ([], []))
+
+    def test_an_error_nobody_foresaw_still_ends_on_an_answer(self):
+        def broken(*args):
+            raise AttributeError("'int' object has no attribute 'get'")
+
+        saved, check_live.stamp_report = check_live.stamp_report, broken
+        try:
+            with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                self.assertEqual(self.run_check("--local", "--ref", "HEAD", "--wait", "900"), check_live.COULD_NOT)
+        finally:
+            check_live.stamp_report = saved
+        self.assertTrue(self.lines[-1].startswith("COULD NOT CHECK: the check itself failed (AttributeError"), self.lines[-1])
+        self.assertIn("Traceback", stderr.getvalue())
+        self.assertEqual(self.sleeps, [])                                       # --local: asking again changes nothing
+
+    def test_a_commit_origin_has_moved_past_is_looked_for_once(self):
+        self.git("update-ref", "refs/remotes/origin/main", self.new)
+        self.assertEqual(self.run_check("--ref", self.old, "--wait", "900", serving=self.new), check_live.DIFFERENT)
+        self.assertEqual((self.sleeps, len(self.sites)), ([], 1))               # one look, no waiting
+        self.assertIn("the live site will not come to serve", "\n".join(self.lines))
+        self.assertTrue(self.lines[-1].startswith("DIFFERENT: the live site is serving another build"), self.lines[-1])
+
+    def test_a_commit_origin_is_past_with_the_same_site_files_is_waited_for(self):
+        self.put("README.md", "not a site file\n")
+        self.git("update-ref", "refs/remotes/origin/main", self.commit_all())
+        sites = [Pretend(self.root, self.old), Pretend(self.root, self.new)]
+        self.assertEqual(self.run_check("--ref", self.new, "--wait", "900", sites=sites), check_live.OK)
+        self.assertEqual(self.sleeps, [30])
+        self.assertIn("1 commit(s) ahead of", "\n".join(self.lines))
+        self.assertNotIn("will not come to serve", "\n".join(self.lines))
 
     def test_a_commit_that_is_not_pushed_is_not_looked_for(self):
         self.git("update-ref", "refs/remotes/origin/main", self.old)
@@ -643,6 +769,22 @@ class TestExitCodes(Project):
                                                   "the 2025 page was not built from the source in HEAD"), self.lines[-1])
         self.assertTrue(self.lines[-1].endswith("run step 22 (and 1 more)"), self.lines[-1])
         self.assertEqual(self.sites, [])
+
+    def test_local_with_a_stamp_that_lists_no_source(self):
+        # the reviewer's case: the list emptied by hand, the source changed and committed without a rebuild
+        self.edit_stamp(json.dumps(SOURCE), "[]")
+        self.put("scripts/17_build_player_cards.py", "print('changed')\n")
+        head = self.commit_all()
+        self.assertEqual(self.run_check("--local", "--ref", "HEAD"), check_live.DIFFERENT)
+        self.assertTrue(self.lines[-1].startswith(f"STAMP: the build stamp does not describe HEAD ({head[:7]}): "
+                                                  "the stamp lists no source files"), self.lines[-1])
+
+    def test_local_with_a_season_entry_that_is_not_an_entry(self):
+        self.edit_stamp('"2025": {', '"2024": 3,\n"2025": {')
+        head = self.commit_all()
+        self.assertEqual(self.run_check("--local", "--ref", "HEAD"), check_live.DIFFERENT)
+        self.assertEqual(self.lines[-1], f"STAMP: the build stamp does not describe HEAD ({head[:7]}): "
+                                         "the 2024 stamp is unreadable: run step 22")
 
     def test_local_without_a_stamp(self):
         self.assertEqual(self.run_check("--local", "--ref", self.first), check_live.DIFFERENT)
@@ -693,8 +835,33 @@ class TestExitCodes(Project):
             self.assertIn("HEAD", methods)
             last_head = len(methods) - 1 - methods[::-1].index("HEAD")
             self.assertEqual(set(methods[last_head + 1:]), {"GET"})
-            self.assertEqual(len(methods[last_head + 1:]), len(check_live.site_files(self.new)) - 1)
-            self.assertIn("by content, 0 by size", "\n".join(self.lines))
+            # each file that was only asked about is then fetched; the small ones were compared by content already
+            self.assertEqual(len(methods[last_head + 1:]), methods.count("HEAD"))
+            self.assertIn("compared 9 files: 9 by content, 0 by size", "\n".join(self.lines))
+        finally:
+            check_live.SMALL = saved
+
+    def test_wait_with_full_does_not_fetch_again_what_already_matched(self):
+        seasons, page = "results/xchase/player_cards/seasons.js", "results/xchase/player_cards/2026/index.html"
+
+        class StaleCopy(Pretend):       # the CDN's copy of seasons.js: the same size, other bytes
+            def ask(inner, method, path):
+                status, body, length = super().ask(method, path)
+                return status, (body.replace(b"2025", b"1925") if body and path == seasons else body), length
+
+        saved, check_live.SMALL = check_live.SMALL, 20
+        try:
+            sites = [StaleCopy(self.root, self.new), Pretend(self.root, self.new)]
+            self.assertEqual(self.run_check("--wait", "900", "--full", sites=sites), check_live.OK)
+            self.assertEqual(self.sleeps, [30])
+            first, second = ([path for method, path in site.asked if method == "GET"] for site in sites)
+            self.assertIn(page, first)
+            self.assertIn(seasons, second)              # the one that differed is fetched again
+            self.assertNotIn(page, second)              # the ones that matched are only asked about
+            self.assertNotIn("index.html", second)
+            self.assertIn(("HEAD", page), sites[1].asked)
+            self.assertIn("compared 9 files: 9 by content, 0 by size (2 of them by content in an earlier look, "
+                          "the same size now)", "\n".join(self.lines))
         finally:
             check_live.SMALL = saved
 

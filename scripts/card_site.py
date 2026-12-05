@@ -233,7 +233,9 @@ def source_files(script=None):
     and the two page templates by name. Nothing is listed by hand, so a
     module step 17 starts importing is covered the day it is imported, and
     a stray file in scripts/templates/ (.DS_Store) is not source. A file
-    git ignores is not source either."""
+    git ignores is not source either. Only scripts/<name>.py is followed:
+    a package (a folder of modules under scripts/) would not be found, and
+    there is none."""
     if script is None:
         script = getattr(sys.modules.get("__main__"), "__file__", None)
     waiting = [Path(script).resolve()] if script else []
@@ -318,7 +320,7 @@ def describe_build(entry):
     uncommitted source (source 3fa2c81b9d0e4f17)'."""
     line = f"built {entry.get('built')}"
     if entry.get("commit"):
-        line += f" from commit {entry['commit'][:7]}"
+        line += f" from commit {str(entry['commit'])[:7]}"
         if not entry.get("clean"):
             line += " plus uncommitted source"
     return f"{line} (source {entry.get('source')})"

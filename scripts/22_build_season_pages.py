@@ -122,7 +122,8 @@ print(f"\nBuilt {len(seasons)} season{'s' if len(seasons) != 1 else ''} "
       f"({', '.join(map(str, seasons))}) in {(time.time() - started) / 60:.1f} min. "
       f"player_cards/index.html sends to the newest; teams.html into its roster view.")
 
-stamped = card_site.read_build_js().get("seasons", {})
+stamped = {season: entry for season, entry in card_site.read_build_js().get("seasons", {}).items()
+           if isinstance(entry, dict)}
 builds = {}
 for season, entry in stamped.items():
     builds.setdefault(card_site.describe_build(entry), []).append(season)

@@ -26,7 +26,18 @@ that is new in this commit must not be requested before the site has it
 keeps a file: at least 29 minutes, measured 2026-12-05). When the site
 has no stamp at all, only the files that were in the commit before the
 stamp existed are compared. A commit that is not pushed is not looked
-for on the site at all.
+for on the site at all. The stamp itself is new once: for the first
+build that has one, a file the site already had and that build changed
+is asked for first, and the stamp only when that file is the commit's.
+That needs the history (it is skipped in a shallow clone, and when the
+build changed no older file), so after the push that first carries a
+stamp, let the "pages build and deployment" run finish before the first
+look.
+
+What is said about a difference follows the same rule: "the deploy has
+happened" is said only when a file the newest build changed is served as
+the commit has it. Otherwise the site is placed in the history and the
+things to check are listed.
 
 The stamp in the commit is also checked against the commit: that each
 season's entry describes the page and pitches committed beside it, and
@@ -48,8 +59,11 @@ STAMP or COULD NOT CHECK.
 
 With --wait, a look that could not be made is tried again like one that
 said no, and the exit code is the last look's. Waiting ends at once on a
-commit that is not pushed. With --wait and --full together, the files
-are compared the quick way until that says yes and then all by content.
+commit that is not pushed, and after one look on a commit that origin's
+main has moved past with other site files. With --wait and --full
+together, the files are compared the quick way until that says yes and
+then by content; a file that matched by content is not fetched again in
+a later look while it keeps its size.
 
 The commit compared is the branch main, or HEAD where there is no such
 branch (--ref names another; --ref HEAD is the checked-out commit).
@@ -73,6 +87,7 @@ import ssl
 import subprocess
 import sys
 import time
+import traceback
 import urllib.parse
 from pathlib import Path
 
@@ -131,7 +146,8 @@ def is_shallow():
 
 
 def remote_state(ref, sha, ask):
-    """One line on where origin's main is, and True when `ref` is pushed."""
+    """(one line on where origin's main is, whether `ref` is pushed, the
+    commit origin's main is at when that is ahead of `ref`, else None)."""
     remote = None
     if ask:
         try:
@@ -147,16 +163,16 @@ def remote_state(ref, sha, ask):
         remote = (git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/main") or "").strip() or None
         source = "origin (as of the last fetch)"
     if remote is None:
-        return f"{source}: unknown", True
+        return f"{source}: unknown", True, None
     if remote == sha:
-        return f"{source}: {remote[:7]}, the same commit", True
+        return f"{source}: {remote[:7]}, the same commit", True, None
     if git("cat-file", "-e", remote + "^{commit}") is None:
-        return f"{source}: {remote[:7]}, a commit this checkout does not have (pull)", True
+        return f"{source}: {remote[:7]}, a commit this checkout does not have (pull)", True, None
     ahead = (git("rev-list", "--count", f"{remote}..{sha}") or "0").strip()
     behind = (git("rev-list", "--count", f"{sha}..{remote}") or "0").strip()
     if ahead != "0":
-        return f"{source}: {remote[:7]}; {ref} has {ahead} commit(s) NOT PUSHED", False
-    return f"{source}: {remote[:7]}, {behind} commit(s) ahead of {ref} (pull)", True
+        return f"{source}: {remote[:7]}; {ref} has {ahead} commit(s) NOT PUSHED", False, None
+    return f"{source}: {remote[:7]}, {behind} commit(s) ahead of {ref} (pull)", True, remote
 
 
 def describe_stamp(seasons, label):
@@ -176,13 +192,21 @@ def stamp_report(ref, sha, files):
     if not seasons:
         return [], [NO_STAMP]
     problems = []
-    listed = stamp.get("source_files") or []
+    listed = stamp.get("source_files")
+    if not isinstance(listed, list) or not listed or not all(isinstance(p, str) and p for p in listed):
+        # step 17 always lists its source; without the list nothing says what the pages were built from
+        listed = []
+        problems.append("the stamp lists no source files, so the source the pages were built from "
+                        "cannot be checked: run step 22")
     in_commit = {p: blob for p, (blob, _) in card_site.tree_blobs(sha, listed).items()}
     gone = sorted(set(listed) - set(in_commit))
     commit_source = card_site.fingerprint(in_commit) if listed and not gone else None
     if gone:
         problems.append(f"the stamp lists source that is not in {ref} ({', '.join(gone)}): run step 22")
     for season, entry in seasons.items():
+        if not isinstance(entry, dict):
+            problems.append(f"the {season} stamp is unreadable: run step 22")
+            continue
         for key, name in (("page", "index.html"), ("pitches", "pitches.bin")):
             committed = files.get(f"{CARDS_PATH}/{season}/{name}", (None, 0))[0]
             if entry.get(key) != committed:
@@ -206,6 +230,19 @@ def before_the_stamp(sha):
     if not added:
         return None
     return (git("rev-parse", "--verify", "--quiet", added[-1] + "^") or "").strip() or None
+
+
+def site_before(sha, files):
+    """The site's files as they were before the newest commit that changed
+    one of them, or None where the history here does not say (a shallow
+    clone, the first commit with a site). A file that differs from these
+    is one the newest build changed or added: only such a file, served as
+    the commit has it, shows that the site has the commit."""
+    for commit in (git("rev-list", "-n", "50", sha, "--", *SITE_PATHS) or "").split()[1:]:
+        was = site_files(commit)
+        if was != files:
+            return was
+    return None
 
 
 # --------------------------------------------------
@@ -330,12 +367,14 @@ def hints(out, not_found=False):
 # THE ANSWER
 # --------------------------------------------------
 
-def check(args, full=False, out=say, site_class=None, diagnose=True):
+def check(args, full=False, out=say, site_class=None, diagnose=True, verified=None):
     """One look. Returns (exit code, whether asking again later could
     change the answer); the last line it prints is the answer. diagnose:
     when the live site has another build's stamp or none, also say how far
     back it is and what to do (--wait leaves that to its last look, so a
-    look before it is one request)."""
+    look before it is one request). verified: the (path, blob id) pairs
+    an earlier look of the same wait already compared by content."""
+    verified = set() if verified is None else verified
     if args.ref is None:
         args.ref = "main" if git("rev-parse", "--verify", "--quiet", "refs/heads/main") else "HEAD"
     ref = args.ref
@@ -367,8 +406,13 @@ def check(args, full=False, out=say, site_class=None, diagnose=True):
         out(f"OK: the build stamp describes {name}: every page is the one committed, built from the commit's source")
         return OK, False
 
-    remote_line, pushed = remote_state(ref, sha, not args.no_remote)
+    remote_line, pushed, newer = remote_state(ref, sha, not args.no_remote)
     out(remote_line)
+    # origin's main is past this commit with other site files: the site will not come to serve this one
+    waiting = not (newer and site_files(newer) != files)
+    if not waiting:
+        out(f"  origin's main has other site files than {ref}: the live site will not come to serve {ref}, "
+            "so there is nothing to wait for")
     dirty = (git("status", "--porcelain", "--", *SITE_PATHS) or "").strip()
     if dirty:
         out(f"working folder: {len(dirty.splitlines())} site file(s) changed or new and not committed "
@@ -384,11 +428,32 @@ def check(args, full=False, out=say, site_class=None, diagnose=True):
         return DIFFERENT, False
 
     site = (site_class or Site)(args.url)
+    was = site_before(sha, files)
+    changed = set() if was is None else {p for p, v in files.items() if was.get(p) != v}   # by the newest build
     rest, asked_stamp = dict(files), False
     if STAMP_PATH in files:
+        del rest[STAMP_PATH]
+        if was is not None and STAMP_PATH not in was:
+            # The first build with a stamp. The site has the stamp only once it serves this
+            # build, and asking sooner leaves a "not found" in the CDN. An older file this build
+            # changed can be asked for safely, and says whether the site has the build yet.
+            telling = [p for p in changed if p in was and p in rest
+                       and (files[p][1] <= SMALL or was[p][1] != files[p][1])]
+            marker = min(telling, key=lambda p: (files[p][1], p), default=None)
+            differences = compare(site, {marker: files[marker]}, False)[0] if marker else []
+            if differences:
+                out(f"live: {marker}: {differences[0][1]}")
+                out("-> this is the first build with a build stamp, so the stamp is not asked for until an older "
+                    "file shows that the site has the build")
+                if diagnose:
+                    live = compare(site, {p: v for p, v in rest.items() if p in was}, full)[1]
+                    placed(ref, sha, live, out)
+                    hints(out)
+                out(f"DIFFERENT: the live site is not serving {name}: {marker} is not the commit's "
+                    "(the build stamp, new in this build, was not asked for)")
+                return DIFFERENT, waiting
         status, body, _ = site.ask("GET", STAMP_PATH)
         asked_stamp = True
-        del rest[STAMP_PATH]
         if status == 200 and card_site.blob_sha(body) != files[STAMP_PATH][0]:
             # another build's stamp: say which, and ask for nothing else
             live_blob = card_site.blob_sha(body)
@@ -399,45 +464,68 @@ def check(args, full=False, out=say, site_class=None, diagnose=True):
                 placed(ref, sha, {STAMP_PATH: live_blob}, out)
                 hints(out)
             out(f"DIFFERENT: the live site is serving another build, not {name}: its build stamp is not the commit's")
-            return DIFFERENT, True
+            return DIFFERENT, waiting
         if status == 404:
             # no stamp on the live site: an older build than the first stamped one, or the CDN is
             # still answering "not found". Only files that were there before the stamp are safe to ask for.
             before = before_the_stamp(sha) if diagnose else None
-            old = {p: v for p, v in rest.items() if p in site_files(before)} if before else {}
-            new = len(files) - len(old)
+            older = site_files(before) if before else {}
+            old = {p: v for p, v in rest.items() if p in older}
             if not old:
                 if diagnose:
                     hints(out, not_found=True)
                 out(f"DIFFERENT: the live site has no build stamp ({STAMP_PATH}: not found), "
                     f"so it is not serving {name}")
-                return DIFFERENT, True
+                return DIFFERENT, waiting
             differences, live, _ = compare(site, old, full)
             out(f"live: {args.url} has no build stamp; compared the {len(old)} files older than the stamp")
+            others = len(rest) - len(old)
+            not_asked = f"; {others} other new file(s) were not asked for" if others else ""
+            if not differences and changed.intersection(old):
+                # an older file that this build changed is served as the commit has it
+                out(f"-> every older file is the commit's, {len(changed.intersection(old))} of them changed by this "
+                    "build, so the deploy has happened: the CDN goes on answering 'not found' for a file that was "
+                    f"asked for before the site had it, for longer than {CDN_SECONDS // 60} minutes "
+                    f"(seen: at least {NOT_FOUND_MINUTES}). Ask again later")
+                out(f"DIFFERENT: the live site serves {name} except the build stamp ({STAMP_PATH}), which it "
+                    f"answers 'not found' for{not_asked}")
+                return DIFFERENT, waiting
             if not differences:
-                out(f"-> every older file is the commit's, so the deploy has happened: the CDN goes on answering "
-                    f"'not found' for a file that was asked for before the site had it, for longer than "
-                    f"{CDN_SECONDS // 60} minutes (seen: at least {NOT_FOUND_MINUTES}). Ask again later")
-                out(f"DIFFERENT: the live site serves {name} except {new} file(s) new since the stamp was added, "
-                    f"which it answers 'not found' for ({STAMP_PATH} among them)")
-                return DIFFERENT, True
+                out("-> every older file is the commit's, but this build changed none of them, so they do not "
+                    "show whether the site has the build")
+                placed(ref, sha, {**live, STAMP_PATH: None}, out)
+                hints(out, not_found=True)
+                out(f"DIFFERENT: the live site has no build stamp ({STAMP_PATH}: not found), so it is not serving "
+                    f"{name}; the {len(old)} older files are the commit's{not_asked}")
+                return DIFFERENT, waiting
             for path, why in differences:
                 out(f"  {path}: {why}")
             placed(ref, sha, {**live, STAMP_PATH: None}, out)
             hints(out)
             out(f"DIFFERENT: the live site is not serving {name}: it has no build stamp and "
                 f"{len(differences)} of the {len(old)} older files differ")
-            return DIFFERENT, True
+            return DIFFERENT, waiting
 
     # the stamp served is the commit's (or the commit has none): compare the rest
     quick_first = bool(full and args.wait)        # while waiting, all by content only once the quick way says yes
     differences, live, (by_content, by_size) = compare(site, rest, full and not quick_first)
+    earlier = 0
     if quick_first and not differences:
-        differences, live, (by_content, by_size) = compare(site, rest, True)
+        # the files only asked about, by content: all of them once, and in a later look of the
+        # same wait only those that have not matched yet (the others are still the same size)
+        sized = {p: v for p, v in rest.items() if isinstance(live.get(p), int)}
+        todo = {p: v for p, v in sized.items() if (p, v[0]) not in verified}
+        differences, fetched, _ = compare(site, todo, True)
+        verified.update((p, v[0]) for p, v in todo.items() if fetched.get(p) == v[0])
+        live.update({p: v[0] for p, v in sized.items() if p not in todo})
+        live.update(fetched)
+        earlier = len(sized) - len(todo)
+        by_content, by_size = by_content + len(sized), by_size - len(sized)
     by_content += asked_stamp
     out(f"live: {args.url} deployed {site.deployed or 'unknown'} (its Last-Modified); "
         f"the copy served was up to {site.age} s old")
     out(f"compared {len(files)} files: {by_content} by content, {by_size} by size"
+        + (f" ({earlier} of them by content in an earlier look, the same size now)" if earlier else "")
         + ("" if not by_size else " (--full compares all by content)"))
     if not differences:
         if problems and args.strict:
@@ -448,30 +536,40 @@ def check(args, full=False, out=say, site_class=None, diagnose=True):
         return OK, False
     for path, why in differences:
         out(f"  {path}: {why}")
-    if asked_stamp:
-        missing = sum("not found" in why for _, why in differences)
-        out("-> the build stamp served is the commit's, so the deploy has happened; the CDN keeps its copy of each "
-            f"file for up to {CDN_SECONDS // 60} minutes"
+    missing = sum("not found" in why for _, why in differences)
+    if asked_stamp and STAMP_PATH in changed:
+        # the stamp is one this build wrote, so a site serving it has the build
+        out("-> the build stamp served is the commit's and this build changed it, so the deploy has happened; "
+            f"the CDN keeps its copy of each file for up to {CDN_SECONDS // 60} minutes"
             + (f", and goes on answering 'not found' for a file asked for before the site had it for longer "
                f"(seen: at least {NOT_FOUND_MINUTES} minutes)" if missing else "")
             + ": run again with --wait 900")
     else:
-        placed(ref, sha, live, out)
-        hints(out)
+        # the commit has no stamp, or its stamp is also the build before's: it does not say which is served
+        placed(ref, sha, {**live, STAMP_PATH: files[STAMP_PATH][0]} if asked_stamp else live, out)
+        hints(out, not_found=bool(missing))
     out(f"DIFFERENT: {len(differences)} of {len(files)} files on the live site are not the ones in {name}")
-    return DIFFERENT, True
+    return DIFFERENT, waiting
 
 
 def run(args, out=say, site_class=None, sleep=time.sleep, clock=time.time):
-    """The look, repeated while --wait has time left. Returns the exit code."""
+    """The look, repeated while --wait has time left. Returns the exit
+    code. Whatever happens, the last line printed is an answer: an error
+    nobody foresaw (a stamp damaged in a new way) is 'could not check',
+    its traceback on stderr."""
     deadline = clock() + args.wait
+    verified = set()
     while True:
         last = clock() + RETRY_SECONDS > deadline
         try:
-            code, again = check(args, args.full, out, site_class, diagnose=last)
+            code, again = check(args, args.full, out, site_class, diagnose=last, verified=verified)
         except CouldNotCheck as error:
             out(f"COULD NOT CHECK: {error}")
             code, again = COULD_NOT, error.again
+        except Exception as error:      # noqa: BLE001
+            traceback.print_exc()
+            out(f"COULD NOT CHECK: the check itself failed ({type(error).__name__}: {error})")
+            code, again = COULD_NOT, not args.local
         if last or not again:
             return code
         out(f"\n... asking again in {RETRY_SECONDS} s ({deadline - clock():.0f} s left)\n")
