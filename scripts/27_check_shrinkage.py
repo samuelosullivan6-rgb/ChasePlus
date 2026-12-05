@@ -26,6 +26,8 @@ and scored on games it did not see:
                                random-effects mean (weights
                                1 / (SE^2 + tau^2)) instead of the
                                1 / SE^2-weighted mean
+  total_plain_target           today's tau, pulled toward the plain mean
+                               of the qualified hitters
   independent_count            before two strikes and two strikes, each
                                shrunk on its own, summed (the proposal
                                this item started from)
@@ -37,6 +39,12 @@ and scored on games it did not see:
   two_part                     choices and contact shrunk together under
                                a 2 x 2 prior (step 04's
                                chase_plus_two_part)
+  two_part_plain_mean          the same prior spread, with the prior
+                               means set to the plain means of the two
+                               parts. Added after the two-part number's
+                               level miss was seen (see THE LEVEL), so
+                               it describes that miss; it is not a
+                               tested proposal.
   count_x_mechanism            the four count x mechanism parts under a
                                4 x 4 prior
 
@@ -48,9 +56,12 @@ THE TESTS
   two thirds, three quarters
                       the same with a larger fit share and a smaller
                       scored share (game_pk modulo 3 and 4)
-  chronological halves
-                      the first half of a season's games against the
-                      second, both directions
+  halves by date      the season's games up to its median game date
+                      against the later ones, both directions. The split
+                      is on game_date: game_pk does not follow the
+                      calendar (in 2022, 2024 and 2026 it is unrelated
+                      to it), so a split on game_pk is one more random
+                      split.
   next season         fit on season t, score season t+1's raw value, for
                       hitters qualified in both, and again with the
                       second season open to anyone with 100 PA (and 200
@@ -91,6 +102,18 @@ written down so the verdict is printed, not argued.
   KEEP BESIDE the headline: A1 holds and A2 or A3 fails.
   DROP: A1 fails.
 
+THE LEVEL
+
+None of A1-A3 looks at whether a number is centred: the mean of (held-out
+raw value minus prediction). It is reported beside every verdict. Today's
+number sits a little above the held-out games on average, because its
+target weights hitters by 1 / SE^2 and light chasers have the smaller
+standard errors. The two-part number sits below them, because its prior
+mean of contact is fit with weights (prior + sampling)^-1 and a hitter's
+contact is noisier the better it is. A verdict of ADOPT is a verdict on
+the squared error and the four calibration places; read the mean miss
+before acting on it.
+
 The correlation with offense is reported and is not a gate: the unshrunk
 number has the highest correlation with offense of anything here, so it
 cannot tell a good shrinkage from a bad one. The contact part carries
@@ -103,15 +126,44 @@ THE ONE OUT-OF-SAMPLE TEST (written 2026-12-05, before any 2027 pitch)
 Everything above is in sample for the rule. The settings under "THE 2027
 FOLD" below are literals written before the 2027 season: fit on
 OUT_OF_SAMPLE_FIT_SEASON, score OUT_OF_SAMPLE_SCORE_SEASON's raw value;
-fit on one half of OUT_OF_SAMPLE_SCORE_SEASON, score the other. The same
-three gates decide it, on that fold alone. Until the pitch file holds
-that season the script prints "waiting for 2027". Do not edit those
-settings once it does.
+fit on one half of OUT_OF_SAMPLE_SCORE_SEASON, score the other.
+
+One season pair cannot be read with the pooled rule. A2 above leans on
+five pairs; on a single pair the difference in squared error ran from
+about -8% to +4% across the 2021-2026 pairs of xChase+ while the pooled
+figure was -1%, so the sign of one pair is close to a coin toss. The
+fold is therefore read three ways, not two:
+
+  SUPPORTS the two-part number   lower error on the season's split halves
+                                 with the interval excluding zero (A1
+                                 without the season count), A3 as above,
+                                 and next season: the hitter-resampled
+                                 95% interval of the difference on the
+                                 100 PA pitch-weighted sample lies wholly
+                                 below zero, with a lower error on the
+                                 hitters qualified in both seasons too.
+  AGAINST                        the split-half interval lies wholly
+                                 above zero, or the next-season interval
+                                 does (with a higher error on the
+                                 qualified-in-both sample too).
+  INCONCLUSIVE                   anything else. This is the likely
+                                 result: one pair rarely settles an
+                                 effect of 1%. The fold's table prints
+                                 the interval and the share of resamples
+                                 in which the two-part number was better.
+
+It is scored on a finished season only: until the pitch file holds at
+least OUT_OF_SAMPLE_FULL_SEASON_SHARE of a full season's games for
+OUT_OF_SAMPLE_SCORE_SEASON the script prints "waiting for 2027" (with
+the share so far once there is any), and no reading, so there is no
+looking in June and again in October. Do not edit those settings once
+the season has started.
 
 Inputs:  data/cleaned/chase_costs_by_pitch.parquet or
              xchase_costs_by_pitch.parquet (step 04's priced pitches)
          data/cleaned/baseline_chase_pitches.parquet (plate appearances
-             per hitter per game, counted as step 04 counts them)
+             per hitter per game, counted as step 04 counts them, and
+             each game's date)
          results/<run>/chase_cost_leaderboard_by_season.csv (who
              qualified; and a check that this script rebuilds step 04's
              headline and its two-part column)
@@ -121,7 +173,8 @@ Outputs: results/<run>/shrinkage_check.csv
              season x method for the full-season fits
          results/<run>/shrinkage_check_summary.csv
              one row per test x method, the chase-rate ends by fit
-             share, and the decision rule
+             share, the decision rule, and the 2027 fold's reading
+             applied to each 2021-2026 season pair on its own
          results/<run>/shrinkage_check.md
              the tables and the verdict in plain words
 """
@@ -174,29 +227,40 @@ PLATE_APPEARANCES_PER_SEASON = 600
 # Chase+ points, before it scores anything.
 REPRODUCTION_TOLERANCE = 1e-6
 
-# THE 2027 FOLD. Written 2026-12-05, before any 2027 pitch existed. The
-# gates are A1-A3 above with the same constants, applied to this fold
-# alone: A1 on the split halves of the score season (interval excluding
-# zero; one season, so no season count), A2 on fit season -> score
-# season (lower mean squared error on both samples; one pair, so no pair
-# count and no interval), A3 on the split halves of the score season.
+# THE 2027 FOLD. Written 2026-12-05, before any 2027 pitch existed. A1
+# and A3 are the gates above with the same constants, on the split
+# halves of the score season (one season, so no season count). The
+# next-season part is NOT gate A2: a single pair has no pair count to
+# lean on, so it is read from the hitter-resampled 95% interval on the
+# 100 PA pitch-weighted sample (read_next_season below), and the fold's
+# result is SUPPORTS, AGAINST or INCONCLUSIVE (decide_fold below).
 OUT_OF_SAMPLE_FIT_SEASON = 2026
 OUT_OF_SAMPLE_SCORE_SEASON = 2027
+
+# The fold is scored once, on a finished season: the score season needs
+# this share of the fullest season's games in the pitch file.
+OUT_OF_SAMPLE_FULL_SEASON_SHARE = 0.95
 
 # The methods, in the order the tables print them.
 METHODS = {
     "raw": "Unshrunk",
     "total": "Today's: one factor on the total",
     "total_re_target": "Today's tau, random-effects target",
+    "total_plain_target": "Today's tau, plain-mean target",
     "independent_count": "Count groups shrunk separately, summed",
     "independent_parts": "Choices and contact shrunk separately, summed",
     "raw_choices_shrunk_contact": "Raw choices plus shrunk contact",
     "joint_count": "Count groups shrunk together",
     "two_part": "Choices and contact shrunk together (two-part)",
+    "two_part_plain_mean": "Two-part, prior means set to the plain means",
     "count_x_mechanism": "Count x mechanism shrunk together (four parts)",
 }
 
 TODAY = "total"
+
+# Rows that move today's number by one level shift a season and fold, not
+# by a move per hitter.
+LEVEL_ONLY = ("total_re_target", "total_plain_target")
 
 # The four parts every decomposition is built from: the two mechanisms
 # before two strikes and with two strikes.
@@ -221,13 +285,17 @@ TEST_LABELS = {
     "split_half": "Split halves (fit on half the games, score the other half)",
     "two_thirds": "Fit on two thirds of the games, score the remaining third",
     "three_quarters": "Fit on three quarters of the games, score the remaining quarter",
-    "chronological_halves": "Chronological halves (first half of the games against the second)",
+    "halves_by_date": "Halves by date (games up to the season's median game date against the later ones)",
     "split_half_own_scale": "Split halves, each half on its own pitches-per-PA scale",
     "next_season": "Next season, hitters qualified in both",
     "next_season_100_pa": "Next season, second season open to 100 PA, weighted by its pitches",
 }
 
 FIT_SHARE = {"split_half": 1 / 2, "two_thirds": 2 / 3, "three_quarters": 3 / 4}
+
+# The designs that split a season's games at random (by game_pk), in the
+# order the report quotes them.
+RANDOM_SPLITS = ("split_half", "two_thirds", "three_quarters")
 
 
 # --------------------------------------------------
@@ -241,8 +309,12 @@ class PricedPitches:
     game so any set of games can be put on a per-600-PA scale.
 
     pitches: game_pk, batter, game_year, balls, strikes, distance_bucket,
-        is_chase, chase_cost, expected_cost_per_pitch, runs_saved.
-    plate_appearances: batter, game_year, game_pk, plate_appearances.
+        is_chase, chase_cost, expected_cost_per_pitch, runs_saved; and
+        at_bat_number if the standard error is also to be clustered by
+        plate appearance.
+    plate_appearances: batter, game_year, game_pk, plate_appearances; and
+        game_date (anything pandas reads as a date) if a season is to be
+        split by date.
     board: the qualified hitter-seasons (batter, game_year at least).
     """
 
@@ -330,6 +402,70 @@ class PricedPitches:
             )
 
         self.keys = keys
+
+        # Which half of its season a game falls in, by date: False up to
+        # the season's median game date, True after it. Every game of
+        # one date is on the same side.
+        self.after_median_date = None
+
+        if "game_date" in plate_appearances:
+
+            games = plate_appearances[["game_year", "game_pk", "game_date"]].drop_duplicates()
+
+            if games["game_pk"].duplicated().any():
+                raise SystemExit("A game has more than one date or season in the plate-appearance table.")
+
+            dates = pd.to_datetime(games["game_date"])
+            median_date = dates.groupby(games["game_year"]).transform(
+                lambda season_dates: season_dates.sort_values().iloc[(len(season_dates) - 1) // 2]
+            )
+            self.after_median_date = pd.Series(
+                (dates > median_date).to_numpy(), index=games["game_pk"].to_numpy()
+            )
+
+        # How much larger a hitter-season's standard error is when pitches
+        # are clustered by game (and by plate appearance) than when they
+        # are taken as independent, which is what step 04 does.
+        self.clustered_error_ratio = {"game": self._clustered_ratio(self.game_pk)}
+
+        if "at_bat_number" in pitches:
+            self.clustered_error_ratio["plate_appearance"] = self._clustered_ratio(
+                self.game_pk, pitches["at_bat_number"].to_numpy()
+            )
+
+    def _clustered_ratio(self, *cluster):
+        """Cluster-robust standard error of each hitter-season's mean runs
+        saved over the independent-pitches one: the sum over clusters of
+        the squared sum of residuals, times G / (G - 1), against the sum
+        of squared residuals times n / (n - 1)."""
+
+        total = self.parts.sum(axis=1)
+        seen = np.bincount(self.group, minlength=self.groups).astype(float)
+        mean = np.bincount(self.group, weights=total, minlength=self.groups) / seen
+        residual = total - mean[self.group]
+
+        frame = pd.DataFrame({"group": self.group, "residual": residual})
+        names = ["group"]
+
+        for number, values in enumerate(cluster):
+            frame[f"cluster_{number}"] = values
+            names.append(f"cluster_{number}")
+
+        sums = frame.groupby(names, sort=False)["residual"].sum().reset_index()
+        clusters = np.bincount(sums["group"], minlength=self.groups).astype(float)
+
+        with np.errstate(divide="ignore", invalid="ignore"):
+            clustered = (
+                np.bincount(sums["group"], weights=sums["residual"] ** 2, minlength=self.groups)
+                * clusters / (clusters - 1)
+            )
+            independent = (
+                np.bincount(self.group, weights=residual ** 2, minlength=self.groups)
+                * seen / (seen - 1)
+            )
+            ratio = np.sqrt(clustered / independent)
+
+        return np.where(np.isfinite(ratio), ratio, np.nan)
 
     def group_of(self, batters, season):
         """Group index of each (batter, season); -1 where he has no pitches."""
@@ -433,11 +569,13 @@ def shrink_every_way(parts, covariance):
 
     random_effects = 1.0 / (variance + tau_squared)
     random_effects_mean = np.sum(random_effects * total) / np.sum(random_effects)
+    plain_mean = float(np.mean(total))
 
     estimates = {
         "raw": total,
         "total": today,
         "total_re_target": total - factor * (total - random_effects_mean),
+        "total_plain_target": total - factor * (total - plain_mean),
     }
 
     by_count, count_covariance = project(parts, covariance, COUNT)
@@ -459,6 +597,7 @@ def shrink_every_way(parts, covariance):
         "tau": np.sqrt(tau_squared),
         "target": target,
         "random_effects_mean": random_effects_mean,
+        "plain_mean": plain_mean,
         "variance": variance,
         "posterior_variance": {"raw": variance, "total": variance * (1 - factor)},
     }
@@ -482,6 +621,17 @@ def shrink_every_way(parts, covariance):
             details["raw_parts"] = values
             details["sampling"] = sampling
             details["posterior_parts"] = posterior
+
+            # The same fitted spread with the prior means at the plain
+            # means of the two parts: what the two-part number would be
+            # without the level shift its fitted mean of contact brings.
+            plain_means = values.mean(axis=0)
+            plain_posterior, plain_covariance, _ = cm.shrink_components(
+                values, sampling, plain_means, prior
+            )
+            estimates["two_part_plain_mean"] = plain_posterior.sum(axis=1)
+            details["posterior_variance"]["two_part_plain_mean"] = plain_covariance.sum(axis=(1, 2))
+            details["plain_means"] = plain_means
 
     return pd.DataFrame(estimates)[list(METHODS)], details
 
@@ -569,15 +719,22 @@ def parity(divisor):
     return lambda game_pk, season: game_pk % divisor
 
 
-def chronological(data):
-    """0 for the first half of a season's games (game_pk at or below the
-    season's median over priced pitches), 1 for the second."""
+def by_date(data):
+    """0 for a game played on or before its season's median game date, 1
+    for a later one. The split is on the date and not on game_pk, which
+    does not follow the calendar."""
 
-    median = pd.Series(data.game_pk).groupby(data.pitch_season).median().to_dict()
+    if data.after_median_date is None:
+        raise SystemExit("The plate-appearance table carries no game_date, so there is no split by date.")
 
     def fold_of_game(game_pk, season):
-        cut = pd.Series(season).map(median).to_numpy()
-        return (game_pk > cut).astype(int)
+
+        later = data.after_median_date.reindex(game_pk)
+
+        if later.isna().any():
+            raise SystemExit("Some games have priced pitches and no date.")
+
+        return later.to_numpy().astype(int)
 
     return fold_of_game
 
@@ -800,14 +957,17 @@ def summarise_test(rows, test, seed=BOOTSTRAP_SEED):
             "slope": float(np.mean(slopes)),
             # how much of the move away from today's number the held-out
             # games side with: 1 = all of it, 0 = the move is noise
-            # (left blank for today's own row and for the re-targeted one,
+            # (left blank for today's own row and for the re-targeted ones,
             # whose move is one level shift a fold, not a move per hitter)
             "slope_of_miss_on_move": (
                 weighted_slope(move, today_error, weight)
-                if method not in (TODAY, "total_re_target") else np.nan
+                if method != TODAY and method not in LEVEL_ONLY else np.nan
             ),
+            # the level: positive means the held-out games came out above
+            # the number on average, so the number sits too low
             "mean_miss": np.average(error, weights=weight),
             "mean_miss_se": bootstrap.ratio(weight * error, weight).std(),
+            "folds_with_positive_mean_miss": int((by(season_fold, error) > 0).sum()),
         }
 
         model_column = f"model_variance_{method}"
@@ -953,14 +1113,11 @@ def gate_a1(row, seasons_needed):
 
 def gate_a2(row, pairs_needed):
     """Next season, one sample: lower error, and the interval excludes
-    zero or enough season pairs agree. pairs_needed None asks for the
-    lower error alone (a single pair)."""
+    zero or enough season pairs agree. It needs several pairs: a single
+    pair is read by read_next_season, not by this gate."""
 
     if not row["difference"] < 0:
         return False
-
-    if pairs_needed is None:
-        return True
 
     return bool(row["ci_high"] < 0 or row["seasons_better"] >= pairs_needed)
 
@@ -1019,6 +1176,9 @@ def apply_rule(summary, split_test, next_tests, seasons_needed, pairs_needed, na
             "gate_a3": a3,
             "verdict": verdict,
             "decided_by": decided_by,
+            # not a gate: the level on split halves, beside the verdict
+            "mean_miss": split["mean_miss"],
+            "mean_miss_se": split["mean_miss_se"],
         }
 
         for test, holds in a2_each.items():
@@ -1033,26 +1193,170 @@ def apply_rule(summary, split_test, next_tests, seasons_needed, pairs_needed, na
 # THE 2027 FOLD
 # --------------------------------------------------
 
+def read_next_season(wide, qualified):
+    """
+    One season pair, read from its interval and not from its sign. `wide`
+    is the summary row of the 100 PA pitch-weighted sample, `qualified`
+    the row of the hitters qualified in both seasons.
+
+      "for"           the 95% interval of the difference on the wide
+                      sample lies below zero, and the error is lower on
+                      the qualified sample too
+      "against"       the interval lies above zero, and the error is
+                      higher on the qualified sample too
+      "inconclusive"  anything else
+    """
+
+    if wide["ci_high"] < 0 and qualified["difference"] < 0:
+        return "for"
+
+    if wide["ci_low"] > 0 and qualified["difference"] > 0:
+        return "against"
+
+    return "inconclusive"
+
+
+def decide_fold(split, a3, next_season):
+    """The fold's reading and what decided it. `split` is the summary row
+    of the score season's split halves."""
+
+    a1 = gate_a1(split, None)
+
+    if split["ci_low"] > 0:
+        return "AGAINST", "worse on the season's split halves, interval excluding zero"
+
+    if next_season == "against":
+        return "AGAINST", "worse next season, interval excluding zero"
+
+    if a1 and a3 and next_season == "for":
+        return "SUPPORTS", "A1 and A3 hold and next season is better, interval excluding zero"
+
+    open_questions = [
+        words for words, settled in (
+            ("the split-half interval spans zero", a1),
+            ("A3 (calibration) fails", a3),
+            ("the next-season interval spans zero", next_season == "for"),
+        ) if not settled
+    ]
+
+    return "INCONCLUSIVE", " and ".join(open_questions)
+
+
+def apply_fold_reading(summary, split_test, wide_test, qualified_test, name):
+    """The fold's three-way reading for every challenger."""
+
+    rows = []
+    indexed = summary.set_index(["test", "method"])
+
+    for method in METHODS:
+
+        if method == TODAY:
+            continue
+
+        split = indexed.loc[(split_test, method)]
+        wide = indexed.loc[(wide_test, method)]
+        a3 = gate_a3(split)
+        next_season = read_next_season(wide, indexed.loc[(qualified_test, method)])
+        verdict, decided_by = decide_fold(split, a3, next_season)
+
+        rows.append({
+            "test": name,
+            "method": method,
+            "label": METHODS[method],
+            "gate_a1": gate_a1(split, None),
+            "gate_a3": a3,
+            "next_season_reading": next_season,
+            "verdict": verdict,
+            "decided_by": decided_by,
+            "mean_miss": split["mean_miss"],
+            "mean_miss_se": split["mean_miss_se"],
+        })
+
+    return pd.DataFrame(rows)
+
+
+def one_pair_at_a_time(tests):
+    """
+    The fold's next-season reading applied to each season pair the rule
+    was set on, one pair at a time: what a single pair has been able to
+    say. One row per pair x challenger.
+    """
+
+    wide, qualified = tests.get("next_season_100_pa"), tests.get("next_season")
+    rows = []
+
+    if wide is None or qualified is None or wide.empty or qualified.empty:
+        return pd.DataFrame()
+
+    for season in sorted(set(wide["season"]) & set(qualified["season"])):
+
+        wide_summary = summarise_test(
+            wide[wide["season"] == season].reset_index(drop=True), "next_season_100_pa"
+        )[0].set_index("method")
+        qualified_summary = summarise_test(
+            qualified[qualified["season"] == season].reset_index(drop=True), "next_season"
+        )[0].set_index("method")
+
+        for method in METHODS:
+
+            if method == TODAY:
+                continue
+
+            rows.append({
+                "test": "next_season_one_pair",
+                "season": int(season),
+                "method": method,
+                "label": METHODS[method],
+                "rows": int(wide_summary.loc[method, "rows"]),
+                "difference_pct": wide_summary.loc[method, "difference_pct"],
+                "ci_low": wide_summary.loc[method, "ci_low"],
+                "ci_high": wide_summary.loc[method, "ci_high"],
+                "share_of_resamples_better": wide_summary.loc[method, "share_of_resamples_better"],
+                "difference_pct_qualified_both": qualified_summary.loc[method, "difference_pct"],
+                "next_season_reading": read_next_season(
+                    wide_summary.loc[method], qualified_summary.loc[method]
+                ),
+            })
+
+    return pd.DataFrame(rows)
+
+
 def out_of_sample_fold(data, fit_season=OUT_OF_SAMPLE_FIT_SEASON,
-                       score_season=OUT_OF_SAMPLE_SCORE_SEASON):
+                       score_season=OUT_OF_SAMPLE_SCORE_SEASON,
+                       full_season_share=OUT_OF_SAMPLE_FULL_SEASON_SHARE):
     """
     The one test the rule's data cannot have shaped. Returns (status,
-    summary, rule): status is "waiting for <season>" with empty tables
-    until the pitch file and the leaderboard hold the score season.
+    summary, reading): status starts "waiting for <season>", with empty
+    tables, until the pitch file and the leaderboard hold a finished
+    score season.
     """
 
     waiting = f"waiting for {score_season}"
+    empty = pd.DataFrame()
+
+    if score_season not in data.seasons:
+        return waiting, empty, empty
+
+    share = data.season_share[score_season]
+
+    if share < full_season_share:
+        return (
+            f"{waiting} to finish ({share:.0%} of a full season's games are in the pitch file; "
+            f"the fold is scored once, at {full_season_share:.0%} or more)",
+            empty, empty,
+        )
+
     there = (data.season == score_season) & data.qualified
 
     if fit_season not in data.seasons or there.sum() < 3 * PLACE_SIZE:
-        return waiting, pd.DataFrame(), pd.DataFrame()
+        return waiting, empty, empty
 
     halves = fold_rows(data, "split_half", [score_season], parity(2), 2, score_one_fold=False)
     fits, full = full_season_fits(data, [fit_season])
     following = next_season_rows(data, fits, full, [(fit_season, score_season)])
 
     if halves.empty or following.empty or set(following["test"]) != {"next_season", "next_season_100_pa"}:
-        return waiting, pd.DataFrame(), pd.DataFrame()
+        return waiting, empty, empty
 
     summaries = [summarise_test(halves, "split_half")[0]]
 
@@ -1062,19 +1366,17 @@ def out_of_sample_fold(data, fit_season=OUT_OF_SAMPLE_FIT_SEASON,
     summary = pd.concat(summaries, ignore_index=True)
     summary["test"] = summary["test"].map(lambda test: f"{score_season}_{test}")
 
-    rule = apply_rule(
+    reading = apply_fold_reading(
         summary,
         f"{score_season}_split_half",
-        [f"{score_season}_next_season", f"{score_season}_next_season_100_pa"],
-        seasons_needed=None,
-        pairs_needed=None,
-        name=f"decision_rule_{score_season}_fold",
+        f"{score_season}_next_season_100_pa",
+        f"{score_season}_next_season",
+        name=f"reading_of_the_{score_season}_fold",
     )
 
-    share = data.season_share[score_season]
     status = f"scored on {score_season} ({share:.0%} of the fullest season's games)"
 
-    return status, summary, rule
+    return status, summary, reading
 
 
 # --------------------------------------------------
@@ -1103,6 +1405,8 @@ def describe_full_seasons(data, fits, offense):
         today_rank = pd.Series(today).rank(ascending=False).to_numpy()
         tenth = pd.qcut(pd.Series(chase_rate).rank(method="first"), 10, labels=False).to_numpy()
         hitters = len(estimates)
+        raw_mean_points = float(np.mean(100 + estimates["raw"].to_numpy() * points))
+        group = data.group_of(estimates.index.to_numpy(), season)
 
         variance = details["variance"]
         standardized = (
@@ -1130,6 +1434,8 @@ def describe_full_seasons(data, fits, offense):
                 "method": method,
                 "hitters": hitters,
                 "mean_points": float(np.mean(100 + value * points)),
+                # the level against the plain mean of the same hitters' raw numbers
+                "mean_minus_raw_mean_points": float(np.mean(100 + value * points)) - raw_mean_points,
                 "move_mean_points": float(move.mean()),
                 "move_sd_points": float(move.std(ddof=1)),
                 "move_max_abs_points": float(np.abs(move).max()),
@@ -1171,14 +1477,29 @@ def describe_full_seasons(data, fits, offense):
                     np.corrcoef(np.sqrt(variance), estimates["raw"].to_numpy())[0, 1]
                 )
                 row["target_points"] = float(100 + np.mean(estimates["raw"].to_numpy() * points))
+                # step 04's standard error takes pitches as independent
+                for clustered_by, ratio in data.clustered_error_ratio.items():
+                    row[f"median_se_ratio_clustered_by_{clustered_by}"] = float(np.nanmedian(ratio[group]))
             elif method == TODAY:
                 row["target_points"] = float(100 + details["target"] * points[0])
                 row["tau_runs"] = float(details["tau"])
             elif method == "total_re_target":
                 row["target_points"] = float(100 + details["random_effects_mean"] * points[0])
+            elif method == "total_plain_target":
+                row["target_points"] = float(100 + details["plain_mean"] * points[0])
+            elif method == "two_part_plain_mean":
+                row["target_points"] = float(100 + details["plain_means"].sum() * points[0])
             elif method == "two_part":
                 prior_mean, prior = details["prior_mean"], details["prior"]
                 row["target_points"] = float(100 + prior_mean.sum() * points[0])
+                # the fitted prior means beside the plain means of the two
+                # parts, and how each part's noise goes with its value
+                for k, part in enumerate(("choices", "contact")):
+                    row[f"prior_mean_{part}"] = float(prior_mean[k])
+                    row[f"plain_mean_{part}"] = float(details["plain_means"][k])
+                    row[f"r_sampling_variance_with_value_{part}"] = float(
+                        np.corrcoef(details["sampling"][:, k, k], details["raw_parts"][:, k])[0, 1]
+                    )
                 row["prior_sd_choices"] = float(np.sqrt(prior[0, 0]))
                 row["prior_sd_contact"] = float(np.sqrt(prior[1, 1]))
                 row["prior_correlation"] = float(prior[0, 1] / np.sqrt(prior[0, 0] * prior[1, 1]))
@@ -1267,13 +1588,19 @@ def load(project_dir, expected_contact):
             raise SystemExit(f"{needed.relative_to(project_dir)} is missing.")
 
     pitches = pd.read_parquet(pitch_file, columns=[
-        "game_pk", "batter", "game_year", "balls", "strikes", "distance_bucket", "is_chase",
-        "chase_cost", "expected_cost_per_pitch", "runs_saved",
+        "game_pk", "at_bat_number", "batter", "game_year", "balls", "strikes", "distance_bucket",
+        "is_chase", "chase_cost", "expected_cost_per_pitch", "runs_saved",
     ])
 
     appearances = pd.read_parquet(
-        baseline_file, columns=["batter", "game_year", "game_pk", "at_bat_number", "is_analyzable"]
+        baseline_file,
+        columns=["batter", "game_year", "game_pk", "game_date", "at_bat_number", "is_analyzable"]
     )
+    game_dates = appearances[["game_pk", "game_date"]].drop_duplicates()
+
+    if game_dates["game_pk"].duplicated().any():
+        raise SystemExit("A game has more than one date in baseline_chase_pitches.parquet.")
+
     appearances = (
         appearances[appearances["is_analyzable"] == 1]
         [["batter", "game_year", "game_pk", "at_bat_number"]]
@@ -1282,6 +1609,7 @@ def load(project_dir, expected_contact):
         .size()
         .rename("plate_appearances")
         .reset_index()
+        .merge(game_dates, on="game_pk", how="left", validate="many_to_one")
     )
 
     board = pd.read_csv(board_file, encoding="utf-8")
@@ -1363,8 +1691,31 @@ def with_error(value, error, digits=2):
     return f"{value:+.{digits}f} ({error:.{digits}f})"
 
 
+def level_words(row):
+    """Where a number sits against the held-out games, from its summary
+    row: "0.42 runs above" for a mean miss of -0.42."""
+
+    return f"{abs(row['mean_miss']):.2f} runs {'below' if row['mean_miss'] > 0 else 'above'}"
+
+
+def level_sentence(today, two_part):
+    """The level of today's number and of the two-part one on a test,
+    in one sentence. Not a gate."""
+
+    def errors(row):
+        return abs(row["mean_miss"]) / row["mean_miss_se"] if row["mean_miss_se"] > 0 else np.inf
+
+    return (
+        f"The level (not a gate): today's number sits {level_words(today)} the held-out games on "
+        f"average (mean miss {today['mean_miss']:+.2f}, SE {today['mean_miss_se']:.2f}, "
+        f"{errors(today):.1f} standard errors from zero), the two-part number "
+        f"{level_words(two_part)} (mean miss {two_part['mean_miss']:+.2f}, SE "
+        f"{two_part['mean_miss_se']:.2f}, {errors(two_part):.1f} standard errors)."
+    )
+
+
 def write_report(path, stat, summary, rule, ends, described, reproduction, fold_status,
-                 fold_summary, fold_rule, seasons):
+                 fold_summary, fold_rule, seasons, one_pair=None):
     """shrinkage_check.md: the tables and the verdict, from the same
     frames the two CSVs are written from."""
 
@@ -1380,13 +1731,46 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
     raw_seasons = full[full["method"] == "raw"].set_index("season")
     re_seasons = full[full["method"] == "total_re_target"].set_index("season")
     ends_by = ends.set_index(["test", "end"])
+    half_plain = by.loc[("split_half", "two_part_plain_mean")]
+
+    def standard_errors_from_zero(row):
+        return abs(row["mean_miss"]) / row["mean_miss_se"] if row["mean_miss_se"] > 0 else np.inf
+
+    # The level, beside the verdict. None of the gates looks at it.
+    level_lines = [level_sentence(half_today, half_two)]
+
+    if standard_errors_from_zero(half_two) > 2:
+        level_lines.append(
+            f"So `{'x' if stat == 'xChase+' else ''}chase_plus_two_part` as step 04 saves it is "
+            f"biased {'low' if half_two['mean_miss'] > 0 else 'high'}"
+            + (
+                ", by about as much as today's number is biased the other way."
+                if standard_errors_from_zero(half_today) > 2
+                and np.sign(half_today["mean_miss"]) != np.sign(half_two["mean_miss"])
+                and 0.5 <= abs(half_two["mean_miss"] / half_today["mean_miss"]) <= 2
+                else ", and by more than today's number is off."
+                if abs(half_two["mean_miss"]) > abs(half_today["mean_miss"])
+                else "."
+            )
+            + " The cause is its fitted mean of contact (see The shrink target and the level). With "
+            "the prior means set to the plain means, the same shrinkage has a mean miss of "
+            f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) and a squared "
+            f"error {half_plain['difference_pct']:+.1f}% against today's, against "
+            f"{half_two['difference_pct']:+.1f}% as saved."
+        )
+
+    if two["verdict"] == "ADOPT" and standard_errors_from_zero(half_two) > 2:
+        level_lines.append(
+            "Read ADOPT as: this way of shrinking beats today's by the rule. It does not say the "
+            "saved column is ready to be the headline, since the rule never tested its level."
+        )
 
     lines = [
         f"# Is one shrinkage factor on the total right for {stat}?",
         "",
         f"Qualified hitter-seasons, {seasons[0]}-{seasons[-1]}, from `scripts/27_check_shrinkage.py`. "
         f"Step 04 pulls a hitter's whole {stat} toward the season mean by one factor. This rebuilds "
-        "that number and eight other estimators from the priced pitch file and scores each on games "
+        f"that number and {len(METHODS) - 1} other estimators from the priced pitch file and scores each on games "
         "it was not fit on. Errors are in runs per 600 PA; standard errors and intervals resample "
         "whole hitters.",
         "",
@@ -1411,11 +1795,13 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         "here (`SHRINKAGE_METHOD` in `scripts/chase_model.py`), and the two-part number is saved "
         "beside it.",
         "",
+        " ".join(level_lines),
+        "",
     ]
 
     lines += table(
         ["Method", "A1 split halves", "A2 next season (qualified both / 100 PA)", "A3 calibration vs today's",
-         "Verdict", "Decided by"],
+         "Verdict", "Decided by", "Mean miss on split halves (SE), not a gate"],
         [
             [
                 METHODS[method],
@@ -1426,6 +1812,7 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
                 "holds" if row["gate_a3"] else "fails",
                 row["verdict"],
                 row["decided_by"],
+                with_error(row["mean_miss"], row["mean_miss_se"]),
             ]
             for method, row in verdicts.iterrows()
         ]
@@ -1440,13 +1827,16 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         f"none of four places is the miss larger than today's by more than "
         f"{CALIBRATION_SE_ALLOWED:g} standard errors of the difference, and the four squared misses "
         "add up to less than today's. ADOPT needs all three, KEEP BESIDE needs A1, DROP is A1 "
-        "failing. Offense is reported below and is not a gate.",
+        "failing. Offense is reported below and is not a gate. The mean miss is the average of "
+        "(held-out raw value minus the number): positive means the number sits too low. The two "
+        "rows that only move today's target, and the two-part row with plain means, were added to "
+        "describe the level; the last of them after the two-part number's level miss was seen.",
         "",
         "## This season's level: games the fit did not see",
         "",
     ]
 
-    for test in ("split_half", "two_thirds", "three_quarters", "chronological_halves"):
+    for test in (*RANDOM_SPLITS, "halves_by_date"):
 
         if (test, TODAY) not in by.index:
             continue
@@ -1492,8 +1882,7 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
     ]
 
     excess = [
-        by.loc[(test, "two_part"), "excess_vs_today_pct"]
-        for test in ("split_half", "two_thirds", "three_quarters", "chronological_halves")
+        by.loc[(test, "two_part"), "excess_vs_today_pct"] for test in RANDOM_SPLITS
         if (test, "two_part") in by.index
     ]
     model_ratio = 100 * (
@@ -1502,9 +1891,24 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
     )
 
     lines += [
+        "The first three designs split a season's games at random (by game_pk, which does not "
+        "follow the calendar). The fourth predicts the later part of a season from the earlier "
+        "part and the reverse, so it also carries whatever changed in a hitter between the two"
+        + (
+            f": today's error with target noise out is {by.loc[('halves_by_date', TODAY), 'excess']:.2f} "
+            f"there against {by.loc[('split_half', TODAY), 'excess']:.2f} on split halves."
+            if ("halves_by_date", TODAY) in by.index else "."
+        ),
+        "",
         f"**Error variance of the two-part number against today's, target noise out:** "
         + ", ".join(f"{value:+.0f}%" for value in excess)
-        + " across the four designs above. The fitted model's own figure for a full season is "
+        + " on the three random splits"
+        + (
+            f" and {by.loc[('halves_by_date', 'two_part'), 'excess_vs_today_pct']:+.0f}% on halves "
+            "by date"
+            if ("halves_by_date", "two_part") in by.index else ""
+        )
+        + ". The fitted model's own figure for a full season is "
         f"{model_ratio:+.0f}% (posterior variance), and the median plus-or-minus goes from "
         f"{mean_by_method.loc[TODAY, 'median_posterior_sd_points']:.1f} to "
         f"{mean_by_method.loc['two_part', 'median_posterior_sd_points']:.1f} points.",
@@ -1525,7 +1929,7 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         "",
     ]
 
-    for test in ("split_half", "chronological_halves"):
+    for test in ("split_half", "halves_by_date"):
         if (test, TODAY) not in by.index:
             continue
         lines += [f"### {TEST_LABELS[test]}", ""]
@@ -1560,9 +1964,11 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         f"{half_two['own_bottom15']:+.2f} ({half_two['own_bottom15_points']:+.1f} points, SE "
         f"{half_two['own_bottom15_se']:.2f})."
         + (
-            f" On chronological halves: {by.loc[('chronological_halves', TODAY), 'own_bottom15']:+.2f} "
-            f"and {by.loc[('chronological_halves', 'two_part'), 'own_bottom15']:+.2f}."
-            if ("chronological_halves", TODAY) in by.index else ""
+            f" On halves by date: {by.loc[('halves_by_date', TODAY), 'own_bottom15']:+.2f} "
+            f"(SE {by.loc[('halves_by_date', TODAY), 'own_bottom15_se']:.2f}) and "
+            f"{by.loc[('halves_by_date', 'two_part'), 'own_bottom15']:+.2f} "
+            f"(SE {by.loc[('halves_by_date', 'two_part'), 'own_bottom15_se']:.2f})."
+            if ("halves_by_date", TODAY) in by.index else ""
         )
         + " The bottom of the board is where the coaching profiles and the biggest-losses list "
         "pick hitters.",
@@ -1607,19 +2013,22 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
             "measurement: (a) the miss at half and three quarters of a season continued in a "
             "straight line to a whole one; (b) the full-season pull at each end times the share of "
             "the pull not backed at three quarters; (c) how far the fitted two-part model moves that "
-            "tenth on full seasons (two-part minus headline, which includes the level difference "
-            f"between the two targets, {heavy['two_part_move_mean_points']:+.1f} points on average).",
+            "tenth on full seasons, with the level difference between the two numbers "
+            f"({heavy['two_part_move_mean_points']:+.1f} points on average, see The shrink target "
+            "and the level) taken out. The last column is (c) with the level left in, which is not "
+            "a reading of the miss by chase rate.",
             "",
         ]
         lines += table(
             ["End", "Full-season pull, points", "(a) trend, points", "(b) share, points",
-             "(c) two-part model, points"],
+             "(c) two-part model beyond the level, points", "Two-part minus headline, level in, points"],
             [
                 [
                     end,
                     signed(row["applied_shrink_points"], 1),
                     signed(row["projected_miss_points_trend"], 1),
                     signed(row["projected_miss_points_share"], 1),
+                    signed(row["two_part_move_beyond_level_points"], 1),
                     signed(row["two_part_move_points"], 1),
                 ]
                 for end, row in (("heaviest-chasing tenth", heavy), ("most selective tenth", selective))
@@ -1722,12 +2131,20 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         f"{half_two['slope_of_miss_on_move']:.2f} of the two-part move; next season with "
         f"{next_two['slope_of_miss_on_move']:.2f}. " + next_reading,
         "",
-        "## The shrink target",
+        "## The shrink target and the level",
         "",
-        f"{stat} points. Today's target is the 1/SE^2-weighted mean of the qualified hitters. Heavy "
-        "chasers have larger standard errors, so they count for less and the target sits above the "
-        "plain mean. The random-effects mean (weights 1/(SE^2 + tau^2)) is what the two-part prior "
-        "uses.",
+        "A shrunk number is only as well centred as what it shrinks toward, and none of the gates "
+        "looks at that. Today's target is the 1/SE^2-weighted mean of the qualified hitters. Heavy "
+        "chasers have larger standard errors, so they count for less and the target sits above "
+        "the plain mean of the same hitters. The two-part prior's means are fit by maximum "
+        "likelihood, each hitter weighted by the inverse of (prior + his sampling covariance) over "
+        "the two parts. That is not the plain mean and not the random-effects mean of the total "
+        "either: it comes out below both, because a hitter's contact part is noisier the better it "
+        "is (one long hit on a chase raises his mean and his variance together), so the hitters "
+        "with the best contact count for less and the fitted mean of contact sits under the plain "
+        "mean of contact.",
+        "",
+        f"{stat} points, full seasons:",
         "",
     ]
     lines += table(
@@ -1739,29 +2156,135 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
             + [plain(re_seasons.loc[season, "target_points"], 1) for season in seasons],
             ["Today's target (1/SE^2 weights)"]
             + [plain(today_seasons.loc[season, "target_points"], 1) for season in seasons],
-            ["Two-part target (sum of the prior means)"]
+            ["Two-part target (sum of the fitted prior means)"]
             + [plain(two_part_seasons.loc[season, "target_points"], 1) for season in seasons],
             ["Mean of the headline"]
             + [plain(today_seasons.loc[season, "mean_points"], 1) for season in seasons],
             ["Mean of the two-part number"]
             + [plain(two_part_seasons.loc[season, "mean_points"], 1) for season in seasons],
+            ["Headline minus the plain mean of raw"]
+            + [signed(today_seasons.loc[season, "mean_minus_raw_mean_points"], 2) for season in seasons],
+            ["Two-part minus the plain mean of raw"]
+            + [signed(two_part_seasons.loc[season, "mean_minus_raw_mean_points"], 2) for season in seasons],
             ["Mean of (two-part minus headline)"]
             + [signed(two_part_seasons.loc[season, "move_mean_points"], 2) for season in seasons],
             ["r(standard error, raw value)"]
             + [signed(raw_seasons.loc[season, "r_standard_error_with_raw"], 2) for season in seasons],
         ]
     )
-    re_half = by.loc[("split_half", "total_re_target")]
     lines += [
         "",
-        f"On split halves today's number sits {-half_today['mean_miss']:.2f} runs above the other "
-        f"half on average (mean miss {half_today['mean_miss']:+.2f}, SE "
-        f"{half_today['mean_miss_se']:.2f}). Moving only the target to the random-effects mean "
-        f"brings that to {re_half['mean_miss']:+.2f} and changes the mean squared error by "
-        f"{re_half['difference_pct']:+.1f}% (better in {int(re_half['folds_better'])} of "
-        f"{int(re_half['folds'])} folds, {int(re_half['seasons_better'])} of "
-        f"{int(re_half['seasons'])} seasons). The two-part number's shift from the headline "
-        "carries this level difference as well as the choices-and-contact effect.",
+        "The two parts, runs per 600 PA, full seasons:",
+        "",
+    ]
+    lines += table(
+        ["", *[str(season) for season in seasons]],
+        [
+            ["Choices, plain mean"]
+            + [signed(two_part_seasons.loc[season, "plain_mean_choices"]) for season in seasons],
+            ["Choices, fitted prior mean"]
+            + [signed(two_part_seasons.loc[season, "prior_mean_choices"]) for season in seasons],
+            ["Contact, plain mean"]
+            + [signed(two_part_seasons.loc[season, "plain_mean_contact"]) for season in seasons],
+            ["Contact, fitted prior mean"]
+            + [signed(two_part_seasons.loc[season, "prior_mean_contact"]) for season in seasons],
+            ["r(sampling variance, value), choices"]
+            + [signed(two_part_seasons.loc[season, "r_sampling_variance_with_value_choices"])
+               for season in seasons],
+            ["r(sampling variance, value), contact"]
+            + [signed(two_part_seasons.loc[season, "r_sampling_variance_with_value_contact"])
+               for season in seasons],
+        ]
+    )
+
+    level_methods = [TODAY, "total_re_target", "total_plain_target", "two_part", "two_part_plain_mean"]
+
+    def miss_cell(test, method):
+        if (test, method) not in by.index:
+            return ""
+        return with_error(by.loc[(test, method), "mean_miss"], by.loc[(test, method), "mean_miss_se"])
+
+    def versus_cell(test, method):
+        if method == TODAY or (test, method) not in by.index:
+            return ""
+        return f"{by.loc[(test, method), 'difference_pct']:+.1f}%"
+
+    lines += [
+        "",
+        "The level on games the fit did not see. Mean miss is the average of (held-out raw value "
+        "minus the number), runs per 600 PA, standard error in brackets: negative means the number "
+        "sits too high, positive too low.",
+        "",
+    ]
+    lines += table(
+        ["Method", "Split halves, mean miss (SE)", "Folds with the number too low",
+         "Split halves, MSE vs today's", "Sum of squared calibration misses",
+         "Next season, mean miss (SE)", "Next season 100 PA, mean miss (SE)",
+         "Next season, MSE vs today's (qualified both / 100 PA)"],
+        [
+            [
+                METHODS[method],
+                miss_cell("split_half", method),
+                f"{int(by.loc[('split_half', method), 'folds_with_positive_mean_miss'])} of "
+                f"{int(by.loc[('split_half', method), 'folds'])}",
+                versus_cell("split_half", method),
+                plain(by.loc[("split_half", method), "sum_of_squared_misses"]),
+                miss_cell("next_season", method),
+                miss_cell("next_season_100_pa", method),
+                "" if method == TODAY else
+                f"{versus_cell('next_season', method)} / {versus_cell('next_season_100_pa', method)}",
+            ]
+            for method in level_methods
+        ]
+    )
+
+    re_half = by.loc[("split_half", "total_re_target")]
+    plain_target_half = by.loc[("split_half", "total_plain_target")]
+    seasons_below = int((two_part_seasons["mean_minus_raw_mean_points"] < 0).sum())
+    contact_r = two_part_seasons["r_sampling_variance_with_value_contact"]
+
+    if half_plain["mse"] <= half_two["mse"]:
+        what_the_level_buys = (
+            "So the lower level of the saved two-part number is a cost with nothing bought for it: "
+            "the gain is the two spreads, not the fitted means."
+        )
+    else:
+        what_the_level_buys = (
+            "So the fitted means buy "
+            f"{half_plain['difference_pct'] - half_two['difference_pct']:.1f} points of squared "
+            "error over the plain means, at the price of the level."
+        )
+
+    lines += [
+        "",
+        f"On split halves today's number sits {level_words(half_today)} the other half on average "
+        f"(SE {half_today['mean_miss_se']:.2f}). Moving only its target to the random-effects mean "
+        f"brings the mean miss to {re_half['mean_miss']:+.2f} and to the plain mean "
+        f"{plain_target_half['mean_miss']:+.2f}, and changes the mean squared error by "
+        f"{re_half['difference_pct']:+.1f}% and {plain_target_half['difference_pct']:+.1f}% "
+        f"(the random-effects target is better in {int(re_half['seasons_better'])} of "
+        f"{int(re_half['seasons'])} seasons).",
+        "",
+        f"The two-part number sits {level_words(half_two)} the other half (SE "
+        f"{half_two['mean_miss_se']:.2f}, {standard_errors_from_zero(half_two):.1f} standard errors "
+        f"from zero; too low in {int(half_two['folds_with_positive_mean_miss'])} of "
+        f"{int(half_two['folds'])} folds), and its mean is below the plain mean of the same "
+        f"hitters' raw numbers in {seasons_below} of {len(seasons)} full seasons. The correlation "
+        "between a hitter's contact sampling variance and his contact value is "
+        f"{contact_r.min():+.2f} to {contact_r.max():+.2f} a season. With the prior means set to "
+        f"the plain means and the fitted spread kept, the mean miss is "
+        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}), the mean squared "
+        f"error {half_plain['difference_pct']:+.1f}% against today's ({half_two['difference_pct']:+.1f}% "
+        f"as saved) and the four squared calibration misses add up to "
+        f"{half_plain['sum_of_squared_misses']:.2f} ({half_two['sum_of_squared_misses']:.2f} as "
+        f"saved, {half_today['sum_of_squared_misses']:.2f} today's). " + what_the_level_buys
+        + " That row was added after the level miss was seen, so it describes the miss and is not "
+        "a tested proposal; step 04 saves the fitted-mean version.",
+        "",
+        "The mean of (two-part minus headline) above is both levels at once: the headline above "
+        "the plain mean and the two-part number below it. Next season's raw value is a weaker "
+        "test of a level, since the hitters who come back are not a random draw of those who "
+        "qualified; it is shown for completeness.",
         "",
         "## Shape of the spread between hitters",
         "",
@@ -1816,6 +2339,25 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         "spread between hitters separately on the heavier- and the lighter-chasing half of each "
         "season (each is smaller than the whole season's, since the split removes the difference "
         "between the halves).",
+        "",
+        "## Step 04's standard error",
+        "",
+        "Step 04's standard error takes a hitter's pitches as independent. The same standard "
+        "error with pitches clustered by game, and by plate appearance, over the independent one, "
+        "for the median qualified hitter:",
+        "",
+        *table(
+            ["", *[str(season) for season in seasons]],
+            [
+                [f"Clustered by {name.replace('_', ' ')}"]
+                + [plain(raw_seasons.loc[season, f"median_se_ratio_clustered_by_{name}"], 3)
+                   for season in seasons]
+                for name in ("game", "plate_appearance")
+                if f"median_se_ratio_clustered_by_{name}" in raw_seasons
+            ]
+        ),
+        "",
+        "A ratio of 1.010 is a standard error 1% too small. Nothing here is corrected for it.",
         "",
         "## The fitted two-part prior",
         "",
@@ -1928,31 +2470,86 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         f"Fit on {OUT_OF_SAMPLE_FIT_SEASON}, score {OUT_OF_SAMPLE_SCORE_SEASON}'s raw value "
         "(hitters qualified in both, and the 100 PA sample weighted by second-season pitches); fit "
         f"on one half of {OUT_OF_SAMPLE_SCORE_SEASON}'s games, score the other, both directions. "
-        "The same gates on that fold alone: A1 on its split halves (lower error, interval "
-        "excluding zero), A2 lower error on both next-season samples, A3 as above. ADOPT is "
-        "supported if all three hold, KEEP BESIDE if A1 holds and another fails, DROP if A1 fails.",
+        "Scored once, on the finished season (at least "
+        f"{OUT_OF_SAMPLE_FULL_SEASON_SHARE:.0%} of a full season's games in the pitch file).",
         "",
+        "This is not the pooled rule again. Gate A2 leans on five season pairs, and one pair "
+        "cannot carry it: the sign of a single pair's difference is close to a coin toss for an "
+        "effect of 1%. So the fold has three readings. **SUPPORTS**: lower error on the season's "
+        "split halves with the interval excluding zero, A3 as above, and next season the "
+        "hitter-resampled 95% interval of the difference on the 100 PA pitch-weighted sample lies "
+        "wholly below zero, with a lower error on the hitters qualified in both seasons too. "
+        "**AGAINST**: the split-half interval lies wholly above zero, or the next-season one does "
+        "(with a higher error on the qualified-in-both sample too). **INCONCLUSIVE**: anything "
+        "else, which is the likely result.",
+        "",
+    ]
+
+    if one_pair is not None and len(one_pair):
+        pairs = one_pair[one_pair["method"] == "two_part"]
+        counts = pairs["next_season_reading"].value_counts()
+        lines += [
+            "What one pair has been able to say: the same next-season reading applied to each "
+            f"{seasons[0]}-{seasons[-1]} pair on its own, for the two-part number (100 PA "
+            "pitch-weighted sample; these pairs are in sample, so this shows the power of the "
+            "reading, not a result).",
+            "",
+        ]
+        lines += table(
+            ["Fit season", "Pairs of hitter-seasons", "MSE vs today's", "95% interval of the difference",
+             "Share of resamples with two-part better", "Qualified in both, MSE vs today's", "Reads"],
+            [
+                [
+                    int(row["season"]),
+                    int(row["rows"]),
+                    f"{row['difference_pct']:+.1f}%",
+                    f"{row['ci_low']:+.2f} to {row['ci_high']:+.2f}",
+                    f"{row['share_of_resamples_better']:.2f}",
+                    f"{row['difference_pct_qualified_both']:+.1f}%",
+                    row["next_season_reading"],
+                ]
+                for _, row in pairs.iterrows()
+            ]
+        )
+        lines += [
+            "",
+            f"For {int(counts.get('for', 0))}, against {int(counts.get('against', 0))}, "
+            f"inconclusive {int(counts.get('inconclusive', 0))} of {len(pairs)}.",
+            "",
+        ]
+
+    lines += [
         f"**Status: {fold_status}.**",
         "",
     ]
 
     if len(fold_rule):
         fold_by = fold_summary.set_index(["test", "method"])
+        split_test = f"{OUT_OF_SAMPLE_SCORE_SEASON}_split_half"
+        wide_test = f"{OUT_OF_SAMPLE_SCORE_SEASON}_next_season_100_pa"
+        qualified_test = f"{OUT_OF_SAMPLE_SCORE_SEASON}_next_season"
         lines += table(
-            ["Method", "Split halves vs today's", "95% interval", "Next season vs today's",
-             "Next season, 100 PA, vs today's", "A1", "A2", "A3", "Verdict"],
+            ["Method", "Split halves vs today's", "95% interval", "Mean miss (SE)",
+             "Next season, 100 PA, vs today's", "95% interval", "Share of resamples better",
+             "Next season, qualified both, vs today's", "A1", "A3", "Next season reads", "Reading",
+             "Decided by"],
             [
                 [
                     METHODS[row["method"]],
-                    f"{fold_by.loc[(f'{OUT_OF_SAMPLE_SCORE_SEASON}_split_half', row['method']), 'difference_pct']:+.1f}%",
-                    f"{fold_by.loc[(f'{OUT_OF_SAMPLE_SCORE_SEASON}_split_half', row['method']), 'ci_low']:+.2f} to "
-                    f"{fold_by.loc[(f'{OUT_OF_SAMPLE_SCORE_SEASON}_split_half', row['method']), 'ci_high']:+.2f}",
-                    f"{fold_by.loc[(f'{OUT_OF_SAMPLE_SCORE_SEASON}_next_season', row['method']), 'difference_pct']:+.1f}%",
-                    f"{fold_by.loc[(f'{OUT_OF_SAMPLE_SCORE_SEASON}_next_season_100_pa', row['method']), 'difference_pct']:+.1f}%",
+                    f"{fold_by.loc[(split_test, row['method']), 'difference_pct']:+.1f}%",
+                    f"{fold_by.loc[(split_test, row['method']), 'ci_low']:+.2f} to "
+                    f"{fold_by.loc[(split_test, row['method']), 'ci_high']:+.2f}",
+                    with_error(row["mean_miss"], row["mean_miss_se"]),
+                    f"{fold_by.loc[(wide_test, row['method']), 'difference_pct']:+.1f}%",
+                    f"{fold_by.loc[(wide_test, row['method']), 'ci_low']:+.2f} to "
+                    f"{fold_by.loc[(wide_test, row['method']), 'ci_high']:+.2f}",
+                    f"{fold_by.loc[(wide_test, row['method']), 'share_of_resamples_better']:.2f}",
+                    f"{fold_by.loc[(qualified_test, row['method']), 'difference_pct']:+.1f}%",
                     "holds" if row["gate_a1"] else "fails",
-                    "holds" if row["gate_a2"] else "fails",
                     "holds" if row["gate_a3"] else "fails",
+                    row["next_season_reading"],
                     row["verdict"],
+                    row["decided_by"],
                 ]
                 for _, row in fold_rule.iterrows()
             ]
@@ -1983,6 +2580,11 @@ def full_season_ends(described, ends):
             "applied_shrink_points": today[f"{column}_applied_shrink_points"],
             "two_part_move_points": two_part[f"{column}_move_points"],
             "two_part_move_mean_points": two_part["move_mean_points"],
+            # the same move with the level difference between the two
+            # numbers taken out, which is the part that is about chase rate
+            "two_part_move_beyond_level_points": (
+                two_part[f"{column}_move_points"] - two_part["move_mean_points"]
+            ),
         }
 
         if ("split_half", end) in by.index and ("three_quarters", end) in by.index:
@@ -2030,13 +2632,15 @@ def run(pitches, appearances, board, offense, seasons=None):
         "split_half": fold_rows(data, "split_half", seasons, parity(2), 2, score_one_fold=False),
         "two_thirds": fold_rows(data, "two_thirds", seasons, parity(3), 3, score_one_fold=True),
         "three_quarters": fold_rows(data, "three_quarters", seasons, parity(4), 4, score_one_fold=True),
-        "chronological_halves": fold_rows(
-            data, "chronological_halves", seasons, chronological(data), 2, score_one_fold=False
-        ),
         "split_half_own_scale": fold_rows(
             data, "split_half_own_scale", seasons, parity(2), 2, score_one_fold=False, own_scale=True
         ),
     }
+
+    if data.after_median_date is not None:
+        tests["halves_by_date"] = fold_rows(
+            data, "halves_by_date", seasons, by_date(data), 2, score_one_fold=False
+        )
 
     following = next_season_rows(data, fits, full, list(zip(seasons, seasons[1:])))
 
@@ -2069,6 +2673,7 @@ def run(pitches, appearances, board, offense, seasons=None):
     return {
         "data": data,
         "seasons": seasons,
+        "one_pair": one_pair_at_a_time(tests),
         "summary": summary,
         "detail": pd.concat(details + [described], ignore_index=True),
         "described": described,
@@ -2102,7 +2707,7 @@ def main():
 
     summary = pd.concat(
         [out["summary"], out["ends"].assign(method="chase_rate_ends"), out["rule"],
-         out["fold_summary"], out["fold_rule"]],
+         out["one_pair"], out["fold_summary"], out["fold_rule"]],
         ignore_index=True
     )
 
@@ -2115,6 +2720,7 @@ def main():
     write_report(
         output_report, stat, out["summary"], out["rule"], out["ends"], out["described"],
         out["reproduction"], out["fold_status"], out["fold_summary"], out["fold_rule"], out["seasons"],
+        out["one_pair"],
     )
 
     by = out["summary"].set_index(["test", "method"])
@@ -2144,12 +2750,20 @@ def main():
     print()
     print("The decision rule (set on these seasons; not a pre-registration):")
     print()
-    print(out["rule"][["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by"]].to_string(index=False))
+    print(
+        out["rule"].assign(
+            level=lambda frame: frame["mean_miss"].map("{:+.2f}".format) + " ("
+            + frame["mean_miss_se"].map("{:.2f}".format) + ")"
+        )[["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by", "level"]]
+        .rename(columns={"level": "mean miss (SE), not a gate"})
+        .to_string(index=False)
+    )
     print()
     print(
         f"Two-part, split halves: {by.loc[('split_half', 'two_part'), 'difference_pct']:+.1f}% "
         f"against today's; next season {by.loc[('next_season', 'two_part'), 'difference_pct']:+.1f}%."
     )
+    print(level_sentence(by.loc[("split_half", TODAY)], by.loc[("split_half", "two_part")]))
     print()
     print(
         f"The {OUT_OF_SAMPLE_SCORE_SEASON} fold (fit on {OUT_OF_SAMPLE_FIT_SEASON}, score "
@@ -2157,10 +2771,18 @@ def main():
         f"{out['fold_status']}."
     )
 
+    if len(out["one_pair"]):
+        pairs = out["one_pair"][out["one_pair"]["method"] == "two_part"]
+        print(
+            "Its next-season reading on each 2021-2026 pair alone (two-part): "
+            + ", ".join(f"{int(row['season'])} {row['next_season_reading']}" for _, row in pairs.iterrows())
+            + "."
+        )
+
     if len(out["fold_rule"]):
         print()
-        print(out["fold_rule"][["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by"]]
-              .to_string(index=False))
+        print(out["fold_rule"][["method", "gate_a1", "gate_a3", "next_season_reading", "verdict",
+                                "decided_by"]].to_string(index=False))
 
     print()
     print("Saved:")

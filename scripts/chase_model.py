@@ -612,6 +612,12 @@ def fit_component_prior(parts, sampling_covariances,
     moment estimate, a fixed number of steps. The mean is the
     random-effects mean: hitters are weighted by (prior + sampling_i)^-1,
     not by 1 / sampling_i as the DerSimonian-Laird target above is.
+
+    It is not the plain mean of the parts either. A part whose sampling
+    variance rises with its value (contact does: a hitter's best contact
+    on chases is also his noisiest) gets a fitted mean below its plain
+    mean, and the shrunk numbers sit lower with it.
+    scripts/27_check_shrinkage.py measures that on held-out games.
     """
 
     parts = np.asarray(parts, dtype=float)

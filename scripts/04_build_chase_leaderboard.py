@@ -39,14 +39,16 @@ average hitter lost to chasing that season.
 
 Known limitation: one shrinkage factor pulls a hitter's whole total
 toward the season's mean, and it does not know chase rate. Sorted by the
-number itself that is about right. Sorted by chase rate it is too strong
-at both ends, most of all for the heaviest chasers, because the swing
-choices repeat far better than what the swings produce and one factor
-treats them alike. scripts/27_check_shrinkage.py measures it on held-out
-games. A two-part shrinkage (choices and contact shrunk together, each
-with its own spread) is computed beside the headline as
-chase_plus_two_part, with shrinkage_comparison.csv; it never replaces the
-headline here.
+number itself that is about right (on xChase+ within noise; on Chase+ its
+own bottom 15 come out about 2 runs too low on held-out games). Sorted by
+chase rate it is too strong at both ends, most of all for the heaviest
+chasers, because the swing choices repeat far better than what the swings
+produce and one factor treats them alike. scripts/27_check_shrinkage.py
+measures it on held-out games. A two-part shrinkage (choices and contact
+shrunk together, each with its own spread) is computed beside the
+headline as chase_plus_two_part, with shrinkage_comparison.csv; it never
+replaces the headline here, and its own level sits a little low (see the
+block that computes it).
 
 DESIGN CHOICES
   - Every season stands on its own: the called-strike model, league
@@ -2307,8 +2309,11 @@ hitter_seasons["runs_saved_pitch_group_per_600_pa"] = (
 
 # Standard error of the hitter's mean, on the same scale. It treats
 # pitches as independent; pitches within a game are weakly correlated, so
-# this is slightly optimistic (about 1%: clustering by game raises it
-# 1.0-1.4%, by plate appearance 0.1-0.4%) but does not change the ranking.
+# this is slightly optimistic but does not change the ranking.
+# 27_check_shrinkage.py measures by how much: clustering by game raises
+# the median hitter's standard error by about 1% (0.8-1.4% a season on
+# xChase+, 0.1-1.2% on Chase+), clustering by plate appearance by 0.4%
+# or less.
 hitter_seasons["standard_error_per_600_pa"] = (
     hitter_seasons["standard_deviation"]
     / np.sqrt(hitter_seasons["opportunities"])
@@ -2730,13 +2735,29 @@ qualified["chase_plus_posterior_sd"] = (
 # then each hitter's posterior given his own 2 x 2 sampling covariance.
 # The shrunk total is the sum of the two posterior parts.
 #
-# Two things differ from the headline by construction. The target is the
-# random-effects mean (hitters weighted by 1 / (prior + sampling), not by
-# 1 / sampling), which sits a point or two lower because heavy chasers
-# have larger standard errors; shift_mean in shrinkage_comparison.csv is
-# that level difference. And a hitter can end further from the target
-# than his raw number (a strong choices part with the contact part
-# discounted, or the reverse), which the headline never does.
+# Two things differ from the headline by construction.
+#
+# The level. The target is the prior mean the EM fits: hitters weighted
+# by (prior + sampling)^-1, not by 1 / sampling as the headline's target
+# is, and not equally either. The two-part number sits about a point
+# below the headline on average on xChase+ and about two on Chase+
+# (shift_mean in shrinkage_comparison.csv), and neither number sits at
+# the plain mean of the same hitters. The headline's weights favour
+# light chasers, who have smaller standard errors, so its target and its
+# mean sit above the plain mean. The two-part number sits below it,
+# because a hitter's contact part is noisier the better it is (one long
+# hit on a chase raises his mean and his variance together), so the
+# fitted mean of contact is pulled under the plain mean of contact:
+# prior_mean_contact against plain_mean_contact in
+# shrinkage_comparison.csv. On held-out games the
+# headline comes out about 0.4 runs per 600 PA too high on xChase+ (not
+# detectably on Chase+) and the two-part number too low, by about 0.3
+# runs on xChase+ and 1.0 on Chase+ (27_check_shrinkage.py, "The shrink
+# target and the level").
+#
+# The direction. A hitter can end further from the target than his raw
+# number (a strong choices part with the contact part discounted, or the
+# reverse), which the headline never does.
 #
 # Nothing above this block reads anything below it.
 # --------------------------------------------------
@@ -3668,17 +3689,28 @@ for season in seasons:
         "hitters": len(one_season),
         "prior_mean_choices": prior_row["prior_mean_choices"],
         "prior_mean_contact": prior_row["prior_mean_contact"],
+        # the plain means of the same hitters' raw parts, beside the
+        # fitted ones: the fitted mean of contact is the lower
+        "plain_mean_choices": one_season["choices_per_600_pa"].mean(),
+        "plain_mean_contact": one_season["contact_per_600_pa"].mean(),
         "prior_sd_choices": prior_row["prior_sd_choices"],
         "prior_sd_contact": prior_row["prior_sd_contact"],
         "prior_correlation": prior_row["prior_correlation"],
         "median_sampling_sd_choices": prior_row["median_sampling_sd_choices"],
         "median_sampling_sd_contact": prior_row["median_sampling_sd_contact"],
-        # The targets, in Chase+ points. The headline's is the
-        # 1 / SE^2-weighted mean; the two-part number's is the
-        # random-effects mean of its parts. The headline's own tau with
-        # random-effects weights sits between them and close to the
-        # second: most of the gap is the weighting.
+        # The levels, in Chase+ points: the plain mean of the qualified
+        # hitters before shrinking, of the headline and of the two-part
+        # number, then the targets. The headline's target is the
+        # 1 / SE^2-weighted mean and sits above the plain mean; the
+        # two-part number's is the sum of its fitted prior means and sits
+        # below it. The headline's own tau with random-effects weights
+        # lands between the two targets: the weighting is part of the
+        # gap between them, the fitted mean of contact the rest.
         "qualified_mean_chase_plus_raw": one_season["chase_plus_raw"].mean(),
+        "qualified_mean_chase_plus": one_season["chase_plus"].mean(),
+        "qualified_mean_chase_plus_two_part": (
+            one_season["chase_plus_two_part"].mean()
+        ),
         "shrink_target_chase_plus": 100 + 100 * headline_target / scale,
         "random_effects_target_chase_plus": (
             100 + 100 * prior_row["random_effects_mean_runs"] / scale
@@ -4228,7 +4260,7 @@ columns_for_saving(
     attach_names(shrinkage_comparison.rename(columns={"biggest_mover": "batter"}))
     .rename(columns={"batter": "biggest_mover", "player": "biggest_mover_name"})
 ).assign(run_fingerprint=RUN_FINGERPRINT).to_csv(
-    OUTPUT_SHRINKAGE_COMPARISON, index=False
+    OUTPUT_SHRINKAGE_COMPARISON, index=False, encoding="utf-8"
 )
 
 written_files.append(OUTPUT_SHRINKAGE_COMPARISON)

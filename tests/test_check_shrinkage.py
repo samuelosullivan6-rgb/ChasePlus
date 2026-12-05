@@ -25,14 +25,27 @@ check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
 
 
-def synthetic_seasons(seasons, hitters=60, games=40, pitches_per_game=12, seed=0):
+def day_of_game(game, games):
+    """The synthetic calendar: game number -> day of the season. A
+    permutation, so game_pk (season * 1000 + game number) is deliberately
+    NOT in date order, as in the real 2022, 2024 and 2026 files."""
+
+    return (game * 7) % games
+
+
+def synthetic_seasons(seasons, hitters=60, games=40, pitches_per_game=12, seed=0, games_in=None):
     """
     Priced pitches with a known structure: every hitter has his own chase
     rate (the choices) and his own contact quality on chases, negatively
     related as in the real data, the same in every season. Returns the
-    pitch table, plate appearances per game and the leaderboard stub (every
-    hitter-season qualifies).
+    pitch table, plate appearances per game (with each game's date) and
+    the leaderboard stub (every hitter-season qualifies).
+
+    games_in: {season: games played}, for a season that is not finished.
     """
+
+    season_games = {season: games for season in seasons}
+    season_games.update(games_in or {})
 
     rng = np.random.default_rng(seed)
     chase_rate = np.clip(rng.normal(0.28, 0.06, hitters), 0.08, 0.6)
@@ -41,6 +54,7 @@ def synthetic_seasons(seasons, hitters=60, games=40, pitches_per_game=12, seed=0
     frames, appearances = [], []
 
     for season in seasons:
+        games = season_games[season]
         for hitter in range(hitters):
             n = games * pitches_per_game
             game = np.repeat(np.arange(games), pitches_per_game)
@@ -62,6 +76,10 @@ def synthetic_seasons(seasons, hitters=60, games=40, pitches_per_game=12, seed=0
                 "game_year": season,
                 "game_pk": season * 1000 + np.arange(games),
                 "plate_appearances": 4,
+                "game_date": (
+                    pd.Timestamp(year=season, month=4, day=1)
+                    + pd.to_timedelta(day_of_game(np.arange(games), games), unit="D")
+                ).strftime("%Y-%m-%d"),
             }))
 
     pitches = pd.concat(frames, ignore_index=True)
@@ -117,6 +135,42 @@ class TestStatistics(unittest.TestCase):
         self.assertTrue(np.allclose(own["scale"], self.data.statistics()["scale"]))
         self.assertTrue(np.allclose(own["plate_appearances"] * 2, self.data.plate_appearances))
 
+    def test_the_date_split_follows_the_date_and_not_game_pk(self):
+        fold_of_game = check.by_date(self.data)
+        games = np.arange(40)
+        for season in (2021, 2022):
+            fold = fold_of_game(season * 1000 + games, np.full(40, season))
+            # 40 days, one game a day: the median date is day 19
+            self.assertTrue(np.array_equal(fold, (day_of_game(games, 40) > 19).astype(int)))
+            self.assertEqual(int(fold.sum()), 20)
+            # a split at the median game_pk would be a different split
+            self.assertFalse(np.array_equal(fold, (games > 19).astype(int)))
+
+    def test_the_date_split_needs_dates(self):
+        data = check.PricedPitches(self.pitches, self.appearances.drop(columns="game_date"), self.board)
+        self.assertIsNone(data.after_median_date)
+        with self.assertRaises(SystemExit):
+            check.by_date(data)
+
+    def test_the_clustered_standard_error(self):
+        # every pitch its own cluster: the clustered error is the independent one
+        alone = self.data._clustered_ratio(np.arange(len(self.data.group)))
+        self.assertTrue(np.allclose(alone, 1.0))
+        # by game, against the textbook formula for one hitter-season
+        group = 11
+        rows = self.data.group == group
+        total = self.data.parts[rows].sum(axis=1)
+        residual = total - total.mean()
+        by_game = pd.Series(residual).groupby(self.data.game_pk[rows]).sum()
+        clusters, pitches = len(by_game), rows.sum()
+        expected = np.sqrt(
+            ((by_game ** 2).sum() * clusters / (clusters - 1))
+            / ((residual ** 2).sum() * pitches / (pitches - 1))
+        )
+        self.assertAlmostEqual(self.data.clustered_error_ratio["game"][group], expected)
+        # the synthetic pitches are independent, so the ratio is near 1
+        self.assertLess(abs(np.median(self.data.clustered_error_ratio["game"]) - 1), 0.1)
+
     def test_the_league_scale_is_cost_per_600_plate_appearances(self):
         for season in (2021, 2022):
             cost = self.pitches.loc[self.pitches["game_year"] == season, "chase_cost"].sum()
@@ -156,6 +210,23 @@ class TestEstimators(unittest.TestCase):
         shift = self.details["random_effects_mean"] - self.details["target"]
         self.assertTrue(np.allclose(gap, factor * shift))
 
+    def test_the_plain_target_row_moves_only_the_target(self):
+        gap = self.estimates["total_plain_target"] - self.estimates["total"]
+        factor = 1 - self.details["posterior_variance"]["total"] / self.details["variance"]
+        shift = self.parts.sum(axis=1).mean() - self.details["target"]
+        self.assertTrue(np.allclose(gap, factor * shift))
+
+    def test_the_plain_mean_two_part_row_keeps_the_fitted_spread(self):
+        parts, covariance = check.project(self.parts, self.covariance, check.MECHANISM)
+        _, prior = cm.fit_component_prior(parts, covariance)
+        posterior, _, weights = cm.shrink_components(parts, covariance, parts.mean(axis=0), prior)
+        self.assertTrue(np.allclose(self.estimates["two_part_plain_mean"], posterior.sum(axis=1)))
+        # against the saved two-part number it differs by the prior means only
+        shift = parts.mean(axis=0) - self.details["prior_mean"]
+        gap = self.estimates["two_part_plain_mean"] - self.estimates["two_part"]
+        expected = np.einsum("nij,j->n", np.eye(2)[None] - weights, shift)
+        self.assertTrue(np.allclose(gap, expected))
+
     def test_two_part_is_chase_models_joint_shrinkage(self):
         parts, covariance = check.project(self.parts, self.covariance, check.MECHANISM)
         mean, prior = cm.fit_component_prior(parts, covariance)
@@ -191,7 +262,6 @@ class TestRule(unittest.TestCase):
         self.assertTrue(check.gate_a2(self.row(ci_high=0.3, seasons_better=4), 4))
         self.assertFalse(check.gate_a2(self.row(ci_high=0.3, seasons_better=2), 4))
         self.assertFalse(check.gate_a2(self.row(difference=0.2), 4))
-        self.assertTrue(check.gate_a2(self.row(ci_high=0.3, seasons_better=0), None))
 
     def test_a3_is_a_comparison_with_todays_number(self):
         self.assertTrue(check.gate_a3(self.row()))
@@ -212,7 +282,33 @@ class TestRule(unittest.TestCase):
     def test_the_2027_fold_is_written_as_literals(self):
         self.assertEqual(check.OUT_OF_SAMPLE_FIT_SEASON, 2026)
         self.assertEqual(check.OUT_OF_SAMPLE_SCORE_SEASON, 2027)
+        self.assertEqual(check.OUT_OF_SAMPLE_FULL_SEASON_SHARE, 0.95)
         self.assertEqual(check.RULE_SEASONS, [2021, 2022, 2023, 2024, 2025, 2026])
+
+    def test_one_pair_is_read_from_its_interval_not_its_sign(self):
+        read = check.read_next_season
+        better = self.row()                                   # interval below zero
+        sign_only = self.row(ci_high=0.3)                     # lower, interval spans zero
+        worse = self.row(difference=0.8, ci_low=0.2, ci_high=1.5)
+        self.assertEqual(read(better, better), "for")
+        self.assertEqual(read(sign_only, better), "inconclusive")
+        # the qualified-in-both sample has to point the same way
+        self.assertEqual(read(better, worse), "inconclusive")
+        self.assertEqual(read(worse, worse), "against")
+        self.assertEqual(read(worse, better), "inconclusive")
+
+    def test_the_fold_has_three_readings(self):
+        split = self.row()
+        self.assertEqual(check.decide_fold(split, True, "for")[0], "SUPPORTS")
+        # a lower error next season with an interval through zero settles nothing
+        verdict, why = check.decide_fold(split, True, "inconclusive")
+        self.assertEqual(verdict, "INCONCLUSIVE")
+        self.assertIn("next-season interval spans zero", why)
+        self.assertEqual(check.decide_fold(split, False, "for")[0], "INCONCLUSIVE")
+        self.assertEqual(check.decide_fold(self.row(ci_high=0.2), True, "for")[0], "INCONCLUSIVE")
+        self.assertEqual(check.decide_fold(split, True, "against")[0], "AGAINST")
+        worse_halves = self.row(difference=0.8, ci_low=0.2, ci_high=1.5)
+        self.assertEqual(check.decide_fold(worse_halves, True, "for")[0], "AGAINST")
 
 
 class TestRun(unittest.TestCase):
@@ -275,9 +371,70 @@ class TestRun(unittest.TestCase):
         self.assertTrue(rule["verdict"].isin(["ADOPT", "KEEP BESIDE", "DROP"]).all())
         self.assertEqual(rule.set_index("method").loc["raw", "verdict"], "DROP")
 
+    def test_the_date_split_is_one_of_the_tests(self):
+        summary = self.waiting["summary"]
+        self.assertIn("halves_by_date", set(summary["test"]))
+        self.assertNotIn("chronological_halves", set(summary["test"]))
+        data = self.waiting["data"]
+        rows = check.fold_rows(data, "halves_by_date", [2025], check.by_date(data), 2, score_one_fold=False)
+        one = rows[rows["fold"] == 0].iloc[0]
+        mine = (
+            (self.pitches["batter"] == one["batter"]) & (self.pitches["game_year"] == 2025)
+        ).to_numpy()
+        early = (day_of_game(self.pitches["game_pk"].to_numpy() % 1000, 40) <= 19)
+        scale = mine.sum() / (40 * 4) * 600
+        # fold 0 is fit on the games up to the median date and scored on the later ones
+        self.assertAlmostEqual(
+            one["prediction_raw"], self.pitches.loc[mine & early, "runs_saved"].mean() * scale, places=9
+        )
+        self.assertAlmostEqual(
+            one["target"], self.pitches.loc[mine & ~early, "runs_saved"].mean() * scale, places=9
+        )
+
+    def test_the_level_is_reported_beside_the_verdict(self):
+        rule = self.waiting["rule"].set_index("method")
+        summary = self.waiting["summary"].set_index(["test", "method"])
+        self.assertAlmostEqual(
+            rule.loc["two_part", "mean_miss"], summary.loc[("split_half", "two_part"), "mean_miss"]
+        )
+        data = self.waiting["data"]
+        rows = check.fold_rows(data, "split_half", [2025, 2026], check.parity(2), 2, score_one_fold=False)
+        self.assertAlmostEqual(
+            summary.loc[("split_half", "two_part"), "mean_miss"],
+            np.mean(rows["target"] - rows["prediction_two_part"]),
+        )
+        positive = (
+            (rows["target"] - rows["prediction_two_part"]).groupby([rows["season"], rows["fold"]]).mean() > 0
+        ).sum()
+        self.assertEqual(summary.loc[("split_half", "two_part"), "folds_with_positive_mean_miss"], positive)
+        sentence = check.level_sentence(
+            summary.loc[("split_half", "total")], summary.loc[("split_half", "two_part")]
+        )
+        self.assertIn("not a gate", sentence)
+
+    def test_each_pair_is_read_on_its_own(self):
+        pairs = self.waiting["one_pair"]
+        self.assertEqual(len(pairs), len(check.METHODS) - 1)        # one pair, 2025 -> 2026
+        self.assertEqual(set(pairs["season"]), {2025})
+        self.assertTrue(pairs["next_season_reading"].isin(["for", "against", "inconclusive"]).all())
+        summary = self.waiting["summary"].set_index(["test", "method"])
+        self.assertAlmostEqual(
+            pairs.set_index("method").loc["two_part", "difference_pct"],
+            summary.loc[("next_season_100_pa", "two_part"), "difference_pct"],
+        )
+
     def test_it_waits_for_2027_until_the_season_exists(self):
         self.assertEqual(self.waiting["fold_status"], "waiting for 2027")
         self.assertEqual(len(self.waiting["fold_rule"]), 0)
+
+    def test_it_waits_for_2027_to_finish(self):
+        pitches, appearances, board = synthetic_seasons([2025, 2026, 2027], games_in={2027: 30})
+        data = check.PricedPitches(pitches, appearances, board)
+        status, summary, reading = check.out_of_sample_fold(data)
+        # 30 of 40 games: every hitter qualifies on the stub board, and it still is not scored
+        self.assertTrue(status.startswith("waiting for 2027 to finish (75%"))
+        self.assertEqual(len(summary), 0)
+        self.assertEqual(len(reading), 0)
 
     def test_the_2027_fold_is_scored_once_the_season_exists(self):
         data = check.PricedPitches(self.pitches, self.appearances, self.board)
@@ -288,7 +445,18 @@ class TestRun(unittest.TestCase):
             {"2027_split_half", "2027_next_season", "2027_next_season_100_pa"}
         )
         self.assertEqual(set(rule["method"]), set(check.METHODS) - {"total"})
-        self.assertTrue((rule["test"] == "decision_rule_2027_fold").all())
+        self.assertTrue((rule["test"] == "reading_of_the_2027_fold").all())
+        self.assertTrue(rule["verdict"].isin(["SUPPORTS", "AGAINST", "INCONCLUSIVE"]).all())
+        self.assertTrue(rule["next_season_reading"].isin(["for", "against", "inconclusive"]).all())
+        # the reading is the interval's, not the sign's
+        by = summary.set_index(["test", "method"])
+        for _, row in rule.iterrows():
+            wide = by.loc[("2027_next_season_100_pa", row["method"])]
+            if row["next_season_reading"] == "for":
+                self.assertLess(wide["ci_high"], 0)
+            if row["verdict"] == "SUPPORTS":
+                self.assertEqual(row["next_season_reading"], "for")
+        self.assertEqual(rule.set_index("method").loc["raw", "verdict"], "AGAINST")
         # only 2027's halves and the 2026 -> 2027 pair are in it
         self.assertEqual(summary.set_index(["test", "method"]).loc[("2027_split_half", "total"), "rows"], 120)
 
@@ -303,12 +471,18 @@ class TestRun(unittest.TestCase):
                 path = Path(folder) / name
                 check.write_report(
                     path, "xChase+", out["summary"], out["rule"], out["ends"], out["described"],
-                    out["reproduction"], *fold, out["seasons"],
+                    out["reproduction"], *fold, out["seasons"], out["one_pair"],
                 )
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("## The verdict", text)
                 self.assertIn("not a pre-registration", text)
                 self.assertIn(f"**Status: {fold[0]}.**", text)
+                self.assertIn("The level (not a gate)", text)
+                self.assertIn("## The shrink target and the level", text)
+                self.assertIn("Halves by date", text)
+                self.assertNotIn("hronological", text)
+                self.assertIn("INCONCLUSIVE", text)
+                self.assertNotIn("The same gates", text)
                 self.assertNotIn("—", text)       # no em dashes, as the README
 
 
