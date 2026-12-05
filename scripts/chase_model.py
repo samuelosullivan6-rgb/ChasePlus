@@ -10,7 +10,9 @@ place so they cannot drift apart:
   - the called-strike model of step 04: which side of the zone a take
     missed on, the feature columns, and the monotone logistic model with
     one distance curve per side, plus the two comparison models;
-  - the DerSimonian-Laird estimator every shrinkage in the project uses.
+  - the DerSimonian-Laird estimator the headline shrinkage uses, and the
+    two-part shrinkage step 04 carries beside it (choices and contact
+    shrunk together under a 2 x 2 prior fit by EM).
 
 Step 04 imports from here and the college path (college_method.py) does
 too, so the college build prices a take exactly as the MLB build does.
@@ -490,3 +492,176 @@ def shrink(effects, standard_errors, tau_squared, toward):
         factor = np.ones_like(variance)
 
     return effects - factor * (effects - toward), factor
+
+
+# Which shrinkage makes the headline number. This is a record, not a
+# switch: "total" is DerSimonian-Laird on the season total above (every
+# result through 2026, and the cards the frozen 2026 predictions were
+# printed beside), and it is the only value step 04 knows.
+# 07_check_chase_invariants.py asserts it. The two-part shrinkage below is
+# always computed beside the headline (chase_plus_two_part) and never
+# replaces it; scripts/27_check_shrinkage.py says why.
+SHRINKAGE_METHOD = "total"
+
+# The EM that fits the two-part prior runs a fixed number of steps, so a
+# rerun is identical to the last digit. 400 is far past convergence: one
+# more step moves the prior by less than 1e-12 on every season, half
+# season and both runs (step 07 checks the saved prior is a fixed point).
+SHRINKAGE_EM_ITERATIONS = 400
+
+
+def split_choices_contact(expected_cost, is_chase, chase_cost, league_chase_rate):
+    """
+    Split a pitch's runs saved into two parts that add back up to it:
+
+        choices = expected_cost - is_chase * league cost per chase
+        contact = is_chase * (league cost per chase - chase_cost)
+
+    choices is what the swing decision cost against the league in the same
+    cell (a take earns the cell's expected cost, a chase gives back the
+    cell's average chase). contact is what the swing produced against the
+    league's average chase there. The league cost per chase is the cell's
+    expected cost over its chase rate, which is the mean cost of the
+    cell's chases (leak_rules.add_choices_contact computes it that way; the
+    two agree to 1e-16).
+
+    `expected_cost` and `league_chase_rate` must come from the same cell
+    as the baseline runs saved is measured against. A pitch with no cell
+    (a missing rate) or a cell nobody chased in gets a league cost per
+    chase of 0, as in leak_rules.
+    """
+
+    expected_cost = np.asarray(expected_cost, dtype=float)
+    is_chase = np.asarray(is_chase, dtype=float)
+    chase_cost = np.asarray(chase_cost, dtype=float)
+    league_chase_rate = np.asarray(league_chase_rate, dtype=float)
+
+    has_rate = league_chase_rate > 0
+
+    league_cost_per_chase = np.where(
+        has_rate,
+        expected_cost / np.where(has_rate, league_chase_rate, 1.0),
+        0.0
+    )
+
+    choices = expected_cost - is_chase * league_cost_per_chase
+    contact = is_chase * (league_cost_per_chase - chase_cost)
+
+    return choices, contact
+
+
+def _nearest_positive_definite(matrix, floor=1e-8):
+    """Symmetrise, and lift any eigenvalue below `floor` up to it."""
+
+    matrix = (matrix + matrix.T) / 2
+    values, vectors = np.linalg.eigh(matrix)
+
+    return (vectors * np.clip(values, floor, None)) @ vectors.T
+
+
+def _prior_mean(parts, precisions):
+    """The mean that maximises the likelihood for a given prior
+    covariance: each hitter weighted by (prior + his sampling)^-1."""
+
+    return np.linalg.solve(
+        precisions.sum(axis=0),
+        np.einsum("nij,nj->i", precisions, parts)
+    )
+
+
+def component_prior_step(parts, sampling_covariances, prior_covariance):
+    """
+    One EM step for the prior covariance. Returns the mean that goes with
+    the covariance passed in, and the next covariance. At the fitted prior
+    the covariance comes back unchanged.
+    """
+
+    parts = np.asarray(parts, dtype=float)
+    sampling = np.asarray(sampling_covariances, dtype=float)
+
+    precisions = np.linalg.inv(prior_covariance[None] + sampling)
+    mean = _prior_mean(parts, precisions)
+
+    weights = np.einsum("ij,njk->nik", prior_covariance, precisions)
+    posterior = mean + np.einsum("nij,nj->ni", weights, parts - mean)
+    posterior_covariance = (
+        prior_covariance[None]
+        - np.einsum("nij,jk->nik", weights, prior_covariance)
+    )
+
+    away = posterior - mean
+
+    next_covariance = _nearest_positive_definite(
+        (posterior_covariance + np.einsum("ni,nj->nij", away, away)).mean(axis=0)
+    )
+
+    return mean, next_covariance
+
+
+def fit_component_prior(parts, sampling_covariances,
+                        iterations=SHRINKAGE_EM_ITERATIONS):
+    """
+    The prior for a hitter's parts (for the two-part shrinkage: choices
+    and contact, runs per 600 PA).
+
+    parts: (hitters, k) raw values. sampling_covariances: (hitters, k, k),
+    each hitter's own sampling covariance of his parts.
+
+    Returns the prior mean (k,) and covariance (k, k) that maximise the
+    marginal likelihood parts_i ~ N(mean, prior + sampling_i). EM from the
+    moment estimate, a fixed number of steps. The mean is the
+    random-effects mean: hitters are weighted by (prior + sampling_i)^-1,
+    not by 1 / sampling_i as the DerSimonian-Laird target above is.
+    """
+
+    parts = np.asarray(parts, dtype=float)
+    sampling = np.asarray(sampling_covariances, dtype=float)
+
+    k = parts.shape[1]
+
+    prior_covariance = _nearest_positive_definite(
+        np.cov(parts.T).reshape(k, k) - sampling.mean(axis=0)
+    )
+
+    for _ in range(iterations):
+        _, prior_covariance = component_prior_step(parts, sampling, prior_covariance)
+
+    mean = _prior_mean(parts, np.linalg.inv(prior_covariance[None] + sampling))
+
+    return mean, prior_covariance
+
+
+def shrink_components(parts, sampling_covariances, prior_mean, prior_covariance):
+    """
+    Shrink every hitter's parts together. Returns
+
+      - the posterior mean (hitters, k):
+            prior_mean + W_i (parts_i - prior_mean)
+      - the posterior covariance (hitters, k, k): prior - W_i prior
+      - the weights W_i = prior (prior + sampling_i)^-1 (hitters, k, k).
+
+    The shrunk total is the sum of a hitter's posterior parts, and its
+    variance the sum of every entry of his posterior covariance. Column j
+    of W_i summed over rows is what one more raw run in part j adds to
+    his shrunk total. With one part this is chase_model.shrink.
+    """
+
+    parts = np.asarray(parts, dtype=float)
+    sampling = np.asarray(sampling_covariances, dtype=float)
+    prior_mean = np.asarray(prior_mean, dtype=float)
+    prior_covariance = np.asarray(prior_covariance, dtype=float)
+
+    weights = np.einsum(
+        "ij,njk->nik",
+        prior_covariance,
+        np.linalg.inv(prior_covariance[None] + sampling)
+    )
+
+    posterior = prior_mean + np.einsum("nij,nj->ni", weights, parts - prior_mean)
+
+    posterior_covariance = (
+        prior_covariance[None]
+        - np.einsum("nij,jk->nik", weights, prior_covariance)
+    )
+
+    return posterior, posterior_covariance, weights
