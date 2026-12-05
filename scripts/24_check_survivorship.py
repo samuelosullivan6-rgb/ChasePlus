@@ -17,17 +17,20 @@ WHAT IS DONE
 
   A  Reproduce or stop. The survivor version of every test is rebuilt
      from the pitch level and compared with the committed files: step 09's
-     xchase_reliability.csv and step 06's chase rate correlation (1e-9),
+     xchase_reliability.csv and step 06's chase rate correlation in
+     results/chase/chase_value_reliability.csv (both 1e-9),
      step 14's take_advice_summary.csv (1e-9), step 16's
      leak_backtest_summary.csv (6e-6: it is written to five decimals),
      step 09's offense_next_season.csv (1e-9) and, where it exists,
-     step 20's level for each frozen file already scored. Any miss stops
+     step 20's level for each frozen file already scored
+     (leak_scores_summary_<season>.csv, 6e-6). Any miss stops
      the run and names the number: a check that cannot reproduce the
      survivor numbers is not testing them.
   B  Attrition and selection. Where each first-season qualifier went
      the next year; how the leavers differed in the first season; what
      happened to them in the season they lost the job; a logit of
-     qualifying again.
+     qualifying again. Standard errors clustered by hitter (a hitter is
+     in up to five pairs).
   C  Repeat correlations at each second-season floor (first season
      always qualified; the next at 200, 150, 100, 50 or 20 PA with twice
      that in off-zone pitches, unshrunk values): r, r weighted by
@@ -41,8 +44,9 @@ WHAT IS DONE
      F step 09's next-season test, each at every floor, with a hitter
      bootstrap of the difference from the survivor sample; Lee trimming
      bounds for next-season xwOBA by xChase+ third.
-  G  The rule (survivorship.GOVERNED), applied and printed for each
-     governed number.
+  G  The rule (survivorship.GOVERNED), applied at the reported floor and
+     printed for each governed number, then read at every other floor
+     and at 100 PA without the pitch floor, for information.
   H  The frozen prediction files: step 20 scores only hitters who
      qualify the next season. For each frozen file whose next season is
      in the data, the same level and calibration slope for the frozen
@@ -55,18 +59,24 @@ WHAT IS DONE
 THE REPORTED FLOOR
 
 100 PA (and 200 off-zone pitches, prorated like step 04's floors). A
-convention: every floor is in survivorship.csv so the choice can be seen
-not to matter.
+convention, and the choice matters to the rule: the verdicts at the
+other floors are in survivorship.csv (section "G rule") and
+survivorship.md, and on 2021-2026 data they differ from the 100 PA
+verdicts for step 14's swings at strikes, step 16's wOBA payoff and
+per-run payoff, and the part beyond chase rate. 100 PA is the only floor
+at which no governed number reads "moves".
 
 WHY THE SURVIVOR NUMBERS STAY THE HEADLINE
 
-The wider sample is selected too. A season that ends at 100-199 PA was
-mostly cut short after a bad stretch (benched, demoted, hurt), so it is
-stopped on the outcome, which pushes the payoff slopes the other way
-from dropping the hitter altogether. The 100 PA numbers are the other
-side of a bracket, not the unselected truth. The frozen 2026 line, the
-card footer and step 20's reference payoffs are the survivor backtest's
-and stay that way through 2027.
+Two reasons carry it. The frozen 2026 line, the card footer and step
+20's reference payoffs were built on the survivor backtest and stay that
+way through 2027. And the wider sample is selected too. A season that
+ends at 100-199 PA was mostly cut short after a bad stretch (benched,
+demoted, hurt), so it is stopped on the outcome, which pushes the payoff
+slopes the other way from dropping the hitter altogether. The 100 PA
+numbers are the other side of a bracket, not the unselected truth. That
+no governed number moves at the reported floor is a weaker reason: it
+does not hold at the other floors.
 
 THE RULE, AND WHEN IT WAS SET
 
@@ -89,12 +99,12 @@ step 20's verdict.
 NOT RERUN HERE
 
 Step 15's count-check year-to-year correlations (the README's r = 0.07
-and 0.53 are on the same survivor pairs), step 11's matchup boards
-(qualified on the same board both seasons), step 20's retrospective
-scores other than the level in H, and step 16's half-season pairs (both
-halves of one qualified season). The hitters with fewer than the floor's
-plate appearances the next season, and who reaches 300 PA in the first
-place, are not corrected for.
+and 0.53, as it read on 2026-12-05, are on the same survivor pairs),
+step 11's matchup boards (qualified on the same board both seasons),
+step 20's retrospective scores other than the level in H, and step 16's
+half-season pairs (both halves of one qualified season). The hitters
+with fewer than the floor's plate appearances the next season, and who
+reaches 300 PA in the first place, are not corrected for.
 
 OPTIONS
 
@@ -127,7 +137,17 @@ OUTPUTS, in results/xchase/
   survivorship_pairs.csv   every first-season qualifier and where he went
   survivorship.md          the tables with a paragraph each
 
-Run after steps 04 (both modes), 09, 14 and 16. About a minute.
+Run after steps 04 (both modes), 06, 09, 14 and 16, and after step 20
+if step 04 was rerun (section H holds step 20's level for each frozen
+file it has scored). About a minute on a quiet machine.
+
+THE REPORT'S WORDING
+
+survivorship.md states conclusions in words. Each one that could stop
+being true is wrapped in says() with the check of it on the run's
+numbers. If one fails, the CSVs are written, the report is not, and the
+run stops naming the sentence, so the text cannot go stale beside
+tables that moved.
 """
 
 import argparse
@@ -149,6 +169,10 @@ COACHING = XCHASE / "coaching"
 FLOORS = (None,) + sv.SECOND_SEASON_FLOORS_PA
 REPORTED = sv.floor_label(sv.REPORTED_FLOOR_PA)
 SURVIVORS = sv.floor_label(None)
+# the reported floor in plate appearances alone: computed like every floor,
+# kept out of the wide tables, read by the rule for information
+PA_ONLY = sv.floor_label(sv.REPORTED_FLOOR_PA, pitch_floor=False)
+README_AS_OF = "2026-12-05"      # the day the README figures quoted in the report were read
 FROZEN_MIN_PITCHES = 10          # step 20's MIN_NEXT_PITCHES
 EXPECTATION_WRITTEN = "2026-12-05"
 # Typed in from the run of that date; never recomputed, so it stays what
@@ -202,11 +226,39 @@ def hold(what, mine, committed, tolerance):
         stop(what, mine, committed, tolerance)
 
 
-def welch(a, b):
-    """Mean of b minus mean of a, with its standard error."""
+def clustered_mean(values, hitters):
+    """Mean with its standard error clustered by hitter (a hitter is in up
+    to five pairs, so his rows are not independent). Returns (mean, SE,
+    rows used)."""
 
-    a, b = pd.Series(a).dropna(), pd.Series(b).dropna()
-    return b.mean() - a.mean(), np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+    values = np.asarray(values, float)
+    ok = np.isfinite(values)
+    beta, se = lr.ols(values[ok], [], np.asarray(hitters)[ok])
+    return beta[0], se[0], int(ok.sum())
+
+
+def clustered_gap(values, in_second_group, hitters):
+    """Mean of the second group minus mean of the first, with its standard
+    error clustered by hitter (least squares on a dummy)."""
+
+    values = np.asarray(values, float)
+    ok = np.isfinite(values)
+    beta, se = lr.ols(values[ok], [np.asarray(in_second_group, float)[ok]],
+                      np.asarray(hitters)[ok])
+    return beta[1], se[1]
+
+
+STALE = []
+
+
+def says(holds, sentence):
+    """A conclusion the report states in words. `holds` is the check of it
+    on this run's numbers; a sentence that no longer holds stops the
+    report from being written (see REPORT) instead of going out stale."""
+
+    if not bool(holds):
+        STALE.append(sentence)
+    return sentence
 
 
 def coefficient(y, columns, weights=None):
@@ -437,7 +489,8 @@ if args.label:
         shrunk = shrunk.rename(columns={args.shrunk_column: "variant_shrunk"})
     print("\n".join(yardstick(variant, args.label, "Y variant yardstick", shrunk)))
     out_file = XCHASE / f"survivorship_{args.label}.csv"
-    pd.DataFrame(rows).to_csv(out_file, index=False, float_format="%.8f", encoding="utf-8")
+    pd.DataFrame(rows).to_csv(out_file, index=False, float_format="%.8f", encoding="utf-8",
+                              lineterminator="\n")
     print(f"\nWrote {out_file.relative_to(PROJECT_DIR)} (a variant's numbers; the headline "
           "files were not touched).")
     raise SystemExit(0)
@@ -450,12 +503,13 @@ if args.label:
 CHANGES = ["far_off_chase_rate", "zone_swing_rate", "xchase_plus_raw", "chase_rate", "k_rate",
            "bb_rate", "xwoba"]
 PAIRS = {}
-for floor in FLOORS:
-    P = sv.pair_seasons(T, floor)
+for floor, pitch_floor in [(floor, True) for floor in FLOORS] + [(sv.REPORTED_FLOOR_PA, False)]:
+    P = sv.pair_seasons(T, floor, pitch_floor=pitch_floor)
     for c in CHANGES:
         P["change_" + c] = P[c + "_2"] - P[c + "_1"]
-    PAIRS[sv.floor_label(floor)] = P
-SAMPLES = list(PAIRS)
+    PAIRS[sv.floor_label(floor, pitch_floor)] = P
+SAMPLES = list(PAIRS)                       # every sample computed, PA_ONLY last
+SHOWN = [s for s in SAMPLES if s != PA_ONLY]     # the columns of the report's wide tables
 
 # --------------------------------------------------
 # A. REPRODUCE OR STOP (the tests rebuilt from T; step 16 follows in E,
@@ -627,8 +681,8 @@ GAPS = [("xchase_plus", "xChase+ (shrunk)", 1, "z_xchase_plus"),
 gap_table = []
 for column, label, k, z in GAPS:
     stayers, leavers = F.loc[F["stay"], column] * k, F.loc[~F["stay"], column] * k
-    diff, se = welch(stayers, leavers)
-    in_sd = welch(F.loc[F["stay"], z], F.loc[~F["stay"], z]) if z else (np.nan, np.nan)
+    diff, se = clustered_gap(F[column] * k, ~F["stay"], F["batter"])
+    in_sd = clustered_gap(F[z], ~F["stay"], F["batter"]) if z else (np.nan, np.nan)
     gap_table.append((label, stayers.mean(), leavers.mean(), diff, se, in_sd[0]))
     record("B first season", column, "stayers", "mean", stayers.mean(), n_pairs=N_STAY)
     record("B first season", column, "leavers", "mean", leavers.mean(), n_pairs=N_DROP)
@@ -667,17 +721,20 @@ groups.append((f"all leavers with {sv.MIN_PA_ANY}+ PA", L[~L["stay"]]))
 for fate, G in groups:
     row = [fate, len(G)]
     for column, label, k in SECOND:
-        v = G[column].dropna() * k
-        row += [v.mean(), v.std(ddof=1) / np.sqrt(len(v))]
+        mean, se, n = clustered_mean(G[column] * k, G["batter"])
+        row += [mean, se]
         record("B second season", column, fate, "mean change, second season minus first",
-               v.mean(), v.std(ddof=1) / np.sqrt(len(v)), len(v))
+               mean, se, n, G["batter"].nunique())
     change_table.append(row)
 change_gap = {}
 for column, label, k in SECOND:
-    diff, se = welch(L.loc[L["stay"], column] * k, L.loc[~L["stay"], column] * k)
+    diff, se = clustered_gap(L[column] * k, ~L["stay"], L["batter"])
     change_gap[column] = (diff, se)
     record("B second season", column, "leavers minus stayers", "difference in the change",
-           diff, se, len(L))
+           diff, se, len(L), L["batter"].nunique())
+N_LEAVERS_SEEN = int((~L["stay"]).sum())     # leavers with MIN_PA_ANY plate appearances
+record("B second season", f"leavers with {sv.MIN_PA_ANY}+ PA the next season", "all", "count",
+       N_LEAVERS_SEEN, n_pairs=N_DROP)
 pooled = {}
 for label, G in (("stayers", L[L["stay"]]), ("leavers", L[~L["stay"]])):
     for i, suffix in ((1, ""), (2, "_2")):
@@ -888,9 +945,11 @@ if not (leak["plate_appearances"] == leak["pa_2"]).all():
                      "appearances than the pitch file; rerun step 16.")
 leak["qualified"] = leak["qualified"].eq(True)
 LEAK = {}
-for floor in FLOORS:
-    LEAK[sv.floor_label(floor)] = leak[leak["qualified_2"] | sv.meets_floor(leak, floor)
-                                       ].reset_index(drop=True)
+for floor, pitch_floor in [(floor, True) for floor in FLOORS] + [(sv.REPORTED_FLOOR_PA, False)]:
+    LEAK[sv.floor_label(floor, pitch_floor)] = leak[
+        leak["qualified_2"] | sv.meets_floor(leak, floor, pitch_floor)].reset_index(drop=True)
+if list(LEAK) != SAMPLES:
+    raise SystemExit("Step 16's samples and the pair samples are not the same list.")
 LEAK_OUTCOMES = {"offense_runs": ("Offense runs / 600 PA (xwOBA)", 1),
                  "woba_runs": ("Offense runs / 600 PA (wOBA)", 1),
                  "k_rate": ("Strikeout rate, points", 100),
@@ -925,10 +984,12 @@ def step16(P):
             beta, se = lr.ols(Q["change_" + m], [Q["fix"], Q["leak_excess_1"], Q[m + "_1"]],
                               Q["batter"].to_numpy(), weights=weights)
             out[(m, test)] = (-0.1 * beta[1], 0.1 * se[1], len(Q), Q["batter"].nunique())
-    beta, se = lr.ols(P["change_offense_runs"],
-                      [P["change_leak_choices"], P["leak_choices_per_600_1"], P["offense_runs_1"]],
-                      P["batter"].to_numpy())
-    out[("offense_runs", PER_RUN)] = (beta[1], se[1], n, hitters)
+    Q = P.dropna(subset=["change_offense_runs", "change_leak_choices",
+                         "leak_choices_per_600_1", "offense_runs_1"])
+    beta, se = lr.ols(Q["change_offense_runs"],
+                      [Q["change_leak_choices"], Q["leak_choices_per_600_1"], Q["offense_runs_1"]],
+                      Q["batter"].to_numpy())
+    out[("offense_runs", PER_RUN)] = (beta[1], se[1], len(Q), Q["batter"].nunique())
     group = np.select([P["fix"] <= -GROUP_CUTOFF, P["fix"] >= GROUP_CUTOFF],
                       ["cut", "chased"], "same")
     Q = P.assign(group=group).dropna(subset=["change_offense_runs", "offense_runs_1"])
@@ -942,7 +1003,8 @@ def step16(P):
 
 
 BOOTSTRAPPED16 = [("offense_runs", PER_CUT), ("woba_runs", PER_CUT), ("offense_runs", PER_RUN),
-                  ("offense_runs", CHASED_MORE), ("leak_excess", "carried over (slope)"),
+                  ("offense_runs", CHASED_MORE), ("offense_runs", CUT_MORE),
+                  ("leak_excess", "carried over (slope)"),
                   ("leak_excess", "carried over (intercept)")]
 
 
@@ -958,13 +1020,19 @@ def step16_point(P):
         change, level = np.asarray(P["change_" + m], float), np.asarray(P[m + "_1"], float)
         ok = np.isfinite(change) & np.isfinite(level)
         out.append(-0.1 * coefficient(change[ok], [fix[ok], first[ok], level[ok]])[1])
+    # rows with a missing value are dropped test by test, as step16() drops them
     change = np.asarray(P["change_offense_runs"], float)
     level = np.asarray(P["offense_runs_1"], float)
-    out.append(coefficient(change, [P["change_leak_choices"], P["leak_choices_per_600_1"],
-                                    level])[1])
-    out.append(coefficient(change, [(fix <= -GROUP_CUTOFF).astype(float),
-                                    (fix >= GROUP_CUTOFF).astype(float), first, level])[2])
-    return out + [slope, intercept]
+    choices = np.asarray(P["change_leak_choices"], float)
+    choices_level = np.asarray(P["leak_choices_per_600_1"], float)
+    ok = (np.isfinite(change) & np.isfinite(level) & np.isfinite(choices)
+          & np.isfinite(choices_level))
+    out.append(coefficient(change[ok], [choices[ok], choices_level[ok], level[ok]])[1])
+    ok = np.isfinite(change) & np.isfinite(level)
+    groups = coefficient(change[ok], [(fix[ok] <= -GROUP_CUTOFF).astype(float),
+                                      (fix[ok] >= GROUP_CUTOFF).astype(float), first[ok],
+                                      level[ok]])
+    return out + [groups[2], groups[1], slope, intercept]
 
 
 # reproduce step 16's summary on the survivor pairs, or stop
@@ -1007,12 +1075,10 @@ for sample in SAMPLES[1:]:
                R["difference"], R["difference_se"], R["n"], R["hitters"])
 
 # how much the reported floor's numbers hang on a few pairs: the same floor in
-# plate appearances alone, without the off-zone pitch floor beside it
-PA_ONLY = f"{sv.REPORTED_FLOOR_PA}+ PA, no pitch floor"
-PA_ONLY16 = step16(leak[leak["qualified_2"] | (leak["pa_2"] >= sv.REPORTED_FLOOR_PA
-                                               * leak["season_share"])].reset_index(drop=True))
-for key, (value, se, n, hitters) in PA_ONLY16.items():
-    record("E step 16", key[0], PA_ONLY, key[1], value, se, n, hitters)
+# plate appearances alone, without the off-zone pitch floor beside it (the
+# PA_ONLY sample, recorded with the others above)
+PA_ONLY16 = {key[:2]: (R["value"], R["se"], R["n"], R["hitters"])
+             for key, R in E.items() if key[2] == PA_ONLY}
 
 # the survivor line, scored on the leavers it never saw
 _, line_slope, line_intercept = with_fix(LEAK[SURVIVORS])
@@ -1023,11 +1089,11 @@ for label, G in (("all leavers in the file", leak[~leak["qualified_2"]]),
     predicted = line_intercept + line_slope * G["leak_excess_1"]
     miss = G["leak_excess_2"] - predicted
     calibration = np.polyfit(predicted, G["leak_excess_2"], 1)[0]
-    LEAVERS16[label] = {"n": len(G), "level": miss.mean(),
-                        "level_se": miss.std(ddof=1) / np.sqrt(len(G)),
+    level, level_se, _ = clustered_mean(miss, G["batter"])        # SE clustered by hitter
+    LEAVERS16[label] = {"n": len(G), "level": level, "level_se": level_se,
                         "slope": calibration, "offense": G["change_offense_runs"].mean()}
     record("E step 16", "leak_excess", label, "survivor line: actual minus predicted",
-           miss.mean(), miss.std(ddof=1) / np.sqrt(len(G)), len(G), G["batter"].nunique())
+           level, level_se, len(G), G["batter"].nunique())
     record("E step 16", "leak_excess", label, "survivor line: calibration slope", calibration,
            n_pairs=len(G), n_hitters=G["batter"].nunique())
     record("E step 16", "offense_runs", label, "mean change", G["change_offense_runs"].mean(),
@@ -1091,61 +1157,132 @@ for label, column in ((SURVIVORS, "stay"), (REPORTED, f"observed_{sv.REPORTED_FL
 # --------------------------------------------------
 
 print("G. The rule...")
-wide = REPORTED
 
 
-def from_repeat(name):
-    a, b = REPEAT[(name, SURVIVORS)], REPEAT[(name, wide)]
-    return a["r_true"], b["r_true"], b["r_true_difference_se"], a["r_true_se"], b["r_true_se"]
+def governed_at(wide):
+    """{governed name: (survivor value, wider value, bootstrap SE of the
+    difference, survivor SE, wider SE)} with `wide` as the wider sample."""
+
+    def from_repeat(name):
+        a, b = REPEAT[(name, SURVIVORS)], REPEAT[(name, wide)]
+        return a["r_true"], b["r_true"], b["r_true_difference_se"], a["r_true_se"], b["r_true_se"]
+
+    def from_step14(outcome):
+        a, b = D[(outcome, SURVIVORS)], D[(outcome, wide)]
+        k = STEP14[outcome][1]        # xwOBA in points, rates in percentage points
+        return a["value"] * k, b["value"] * k, b["difference_se"] * k, a["se"] * k, b["se"] * k
+
+    def from_step16(measure, test):
+        a, b = E[(measure, test, SURVIVORS)], E[(measure, test, wide)]
+        return a["value"], b["value"], b["difference_se"], a["se"], b["se"]
+
+    return {
+        "repeat: xChase+": from_repeat("xchase_plus"),
+        "repeat: chase rate": from_repeat("chase_rate"),
+        "repeat: xChase+ beyond chase rate": from_repeat("beyond_chase_rate"),
+        "repeat: Chase+": from_repeat("chase_plus"),
+        "payoff: step 14, xwOBA per 10-point cut in far-off chase rate": from_step14("xwoba"),
+        "payoff: step 14, strikeout rate per 10-point cut in far-off chase rate":
+            from_step14("k_rate"),
+        "payoff: step 14, swings at strikes per 10-point cut in far-off chase rate":
+            from_step14("zone_swing_rate"),
+        "payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected":
+            from_step16("offense_runs", PER_CUT),
+        "payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected":
+            from_step16("woba_runs", PER_CUT),
+        "payoff: step 16, offense runs per run of leak choices recovered":
+            from_step16("offense_runs", PER_RUN),
+        "payoff: step 16, chased more than expected against as expected":
+            from_step16("offense_runs", CHASED_MORE),
+        "null: step 09, next-season xwOBA per 10 points of xChase+":
+            (NEXT[SURVIVORS]["value"], NEXT[wide]["value"], NEXT[wide]["difference_se"],
+             NEXT[SURVIVORS]["se"], NEXT[wide]["se"]),
+        "null: step 16, cut more than expected against as expected":
+            from_step16("offense_runs", CUT_MORE),
+    }
 
 
-def from_step14(outcome):
-    a, b = D[(outcome, SURVIVORS)], D[(outcome, wide)]
-    k = STEP14[outcome][1]        # xwOBA in points, rates in percentage points
-    return a["value"] * k, b["value"] * k, b["difference_se"] * k, a["se"] * k, b["se"] * k
+def read_rule(wide, binding):
+    """The rule with `wide` as the wider sample: one tuple per governed
+    number (name, survivor, wider, difference, SE of the difference,
+    survivor SE, wider SE, verdict, reason). At the reported floor
+    (binding) a number the rule cannot be read for stops the run; at any
+    other floor it is recorded as not defined."""
+
+    values = governed_at(wide)
+    if set(values) != {name for name, _ in sv.GOVERNED}:
+        raise SystemExit("survivorship.GOVERNED and this script's governed numbers have "
+                         "drifted apart.")
+    out = []
+    for name, tolerance in sv.GOVERNED:
+        survivor, wider, se_difference, survivor_se, wider_se = values[name]
+        try:
+            verdict, reason = sv.apply_rule(name, tolerance, survivor, wider, se_difference,
+                                            survivor_se, wider_se)
+        except ValueError as problem:
+            if binding:
+                raise SystemExit(str(problem))
+            verdict, reason = "not defined", str(problem)
+        out.append((name, survivor, wider, wider - survivor, se_difference, survivor_se,
+                    wider_se, verdict, reason))
+    return out
 
 
-def from_step16(measure, test):
-    a, b = E[(measure, test, SURVIVORS)], E[(measure, test, wide)]
-    return a["value"], b["value"], b["difference_se"], a["se"], b["se"]
+# the rule itself: read at the reported floor
+RULE = read_rule(REPORTED, binding=True)
+VERDICTS = [(name, a, b, d, se, verdict, reason)
+            for name, a, b, d, se, _, _, verdict, reason in RULE]
+# and at every other floor, for information: the choice of floor is a
+# convention, and what the rule says depends on it
+RULE_FLOORS = [sv.floor_label(200), sv.floor_label(150), REPORTED, PA_ONLY, sv.floor_label(50),
+               sv.floor_label(20)]
+if sorted(RULE_FLOORS) != sorted(SAMPLES[1:]):
+    raise SystemExit("The floors the rule is read at and the samples have drifted apart.")
+BY_FLOOR = {sample: RULE if sample == REPORTED else read_rule(sample, binding=False)
+            for sample in RULE_FLOORS}
+VERDICT_AT_REPORTED = f"verdict (1 = {sv.STAYS}, 0 = {sv.MOVES})"
+VERDICT_ELSEWHERE = f"the rule read at this floor, for information (1 = {sv.STAYS}, 0 = moves)"
+for sample, verdicts in BY_FLOOR.items():
+    for name, survivor, wider, difference, se_difference, survivor_se, wider_se, verdict, _ \
+            in verdicts:
+        if sample == REPORTED:
+            record("G rule", name, SURVIVORS, "value", survivor, survivor_se)
+        record("G rule", name, sample, "value", wider, wider_se)
+        record("G rule", name, sample, "difference from the survivor value", difference,
+               se_difference)
+        record("G rule", name, sample,
+               VERDICT_AT_REPORTED if sample == REPORTED else VERDICT_ELSEWHERE,
+               {sv.STAYS: 1.0, sv.MOVES: 0.0}.get(verdict, np.nan))
+MOVES_AT = {sample: [(name, reason) for name, *_, verdict, reason in verdicts
+                     if verdict == sv.MOVES] for sample, verdicts in BY_FLOOR.items()}
 
-
-governed_values = {
-    "repeat: xChase+": from_repeat("xchase_plus"),
-    "repeat: chase rate": from_repeat("chase_rate"),
-    "repeat: xChase+ beyond chase rate": from_repeat("beyond_chase_rate"),
-    "repeat: Chase+": from_repeat("chase_plus"),
-    "payoff: step 14, xwOBA per 10-point cut in far-off chase rate": from_step14("xwoba"),
-    "payoff: step 14, strikeout rate per 10-point cut in far-off chase rate":
-        from_step14("k_rate"),
-    "payoff: step 14, swings at strikes per 10-point cut in far-off chase rate":
-        from_step14("zone_swing_rate"),
-    "payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected":
-        from_step16("offense_runs", PER_CUT),
-    "payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected":
-        from_step16("woba_runs", PER_CUT),
-    "payoff: step 16, offense runs per run of leak choices recovered":
-        from_step16("offense_runs", PER_RUN),
-    "payoff: step 16, chased more than expected against as expected":
-        from_step16("offense_runs", CHASED_MORE),
-    "null: step 09, next-season xwOBA per 10 points of xChase+":
-        (NEXT[SURVIVORS]["value"], NEXT[wide]["value"], NEXT[wide]["difference_se"],
-         NEXT[SURVIVORS]["se"], NEXT[wide]["se"]),
+# Which side of the survivor value a wider-sample value has to fall on for
+# the survivor number to be the flattering one: a lower correlation, a
+# smaller gain, a larger cost. Signed as the numbers are: the strikeout
+# slope and the chased-more loss are negative when they favour the advice
+# (weaker = higher), the cost in swings at strikes is negative too
+# (a larger cost = lower). A null has no flattering side.
+FLATTERING_SIDE = {
+    "repeat: xChase+": "lower", "repeat: chase rate": "lower",
+    "repeat: xChase+ beyond chase rate": "lower", "repeat: Chase+": "lower",
+    "payoff: step 14, xwOBA per 10-point cut in far-off chase rate": "lower",
+    "payoff: step 14, strikeout rate per 10-point cut in far-off chase rate": "higher",
+    "payoff: step 14, swings at strikes per 10-point cut in far-off chase rate": "lower",
+    "payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected": "lower",
+    "payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected": "lower",
+    "payoff: step 16, offense runs per run of leak choices recovered": "lower",
+    "payoff: step 16, chased more than expected against as expected": "higher",
 }
-if set(governed_values) != {name for name, _ in sv.GOVERNED}:
-    raise SystemExit("survivorship.GOVERNED and this script's governed numbers have drifted apart.")
-VERDICTS = []
-for name, tolerance in sv.GOVERNED:
-    survivor, wider, se_difference, survivor_se, wider_se = governed_values[name]
-    verdict, reason = sv.apply_rule(name, tolerance, survivor, wider, se_difference,
-                                    survivor_se, wider_se)
-    VERDICTS.append((name, survivor, wider, wider - survivor, se_difference, verdict, reason))
-    record("G rule", name, SURVIVORS, "value", survivor, survivor_se)
-    record("G rule", name, wide, "value", wider, wider_se)
-    record("G rule", name, wide, "difference from the survivor value", wider - survivor,
-           se_difference)
-    record("G rule", name, wide, f"verdict (1 = {sv.STAYS}, 0 = {sv.MOVES})",
-           float(verdict == sv.STAYS))
+if set(FLATTERING_SIDE) != {name for name, _ in sv.GOVERNED if not name.startswith("null")}:
+    raise SystemExit("FLATTERING_SIDE and survivorship.GOVERNED have drifted apart.")
+
+
+def flatters(name, difference):
+    """True when the wider value is on the side that makes the survivor
+    number the flattering one."""
+
+    side = FLATTERING_SIDE.get(name)
+    return (side == "lower" and difference < 0) or (side == "higher" and difference > 0)
 RULE_BINDS = max(SEASONS) >= sv.RULE_BINDS_FROM
 
 # --------------------------------------------------
@@ -1275,8 +1412,11 @@ Y = Y[Y["section"] == "Y variant yardstick"].set_index(["measure", "sample", "st
 # WRITE
 # --------------------------------------------------
 
+# Line endings are written as "\n" on every machine (the project is also
+# run on a Windows PC), so a rerun there does not rewrite every line.
 table = pd.DataFrame(rows)
-table.to_csv(XCHASE / "survivorship.csv", index=False, float_format="%.8f", encoding="utf-8")
+table.to_csv(XCHASE / "survivorship.csv", index=False, float_format="%.8f", encoding="utf-8",
+             lineterminator="\n")
 
 F["season_2"] = F["game_year"] + 1
 keep = F.rename(columns={
@@ -1288,7 +1428,8 @@ keep = keep[["player", "batter", "season_1", "season_2", "plate_appearances_1", 
              "opportunities_2", "fate", "chance_of_qualifying", "xchase_plus_raw_2",
              "xchase_plus_se_2", "chase_rate_2", "xwoba_2"]]
 keep.sort_values(["season_1", "player", "batter"]).to_csv(
-    XCHASE / "survivorship_pairs.csv", index=False, float_format="%.4f", encoding="utf-8")
+    XCHASE / "survivorship_pairs.csv", index=False, float_format="%.4f", encoding="utf-8",
+    lineterminator="\n")
 
 # --------------------------------------------------
 # REPORT
@@ -1300,6 +1441,18 @@ def pm(value, se, digits=2, signed=True):
     return f"{value:{sign}.{digits}f} ± {se:.{digits}f}"
 
 
+def in_se(difference, se):
+    """|difference| in standard errors, to two decimals, or to as many as
+    it takes to show which side of the rule's threshold it is on."""
+
+    ratio = abs(difference) / se
+    digits = 2
+    while (round(ratio, digits) == sv.RULE_STANDARD_ERRORS and ratio != sv.RULE_STANDARD_ERRORS
+           and digits < 6):
+        digits += 1
+    return f"{ratio:.{digits}f}"
+
+
 def md_table(header, body):
     lines = ["| " + " | ".join(header) + " |",
              "|" + "|".join(["---"] + ["---:"] * (len(header) - 1)) + "|"]
@@ -1309,10 +1462,34 @@ def md_table(header, body):
 
 total = attrition[-1][2]
 largest_r_change = max(abs(REPEAT[(name, REPORTED)]["r_difference"]) for name in MEASURES)
-moved = [name.split(": ", 1)[1] for name, *_, verdict, _ in VERDICTS if verdict == sv.MOVES]
-rule_sentence = ("No governed number moves by more than the rule allows." if not moved else
-                 "By the rule these move enough to be quoted from the wider sample first: "
-                 + "; ".join(moved) + ".")
+def short(name):
+    """A governed number's name without its kind."""
+
+    return name.split(": ", 1)[1]
+
+
+moved = [short(name) for name, _ in MOVES_AT[REPORTED]]
+N_GOVERNED = len(sv.GOVERNED)
+OTHER_FLOORS = [sample for sample in RULE_FLOORS if sample != REPORTED]
+moves_elsewhere = [len(MOVES_AT[sample]) for sample in OTHER_FLOORS]
+at_floor = f"At the reported floor of {sv.REPORTED_FLOOR_PA} PA "
+rule_sentence = (at_floor + "no governed number moves by more than the rule allows."
+                 if not moved else
+                 at_floor + "these move enough, by the rule, to be quoted from the wider sample "
+                 "first: " + "; ".join(moved) + ".")
+if max(moves_elsewhere) == 0:
+    floor_sentence = "The same holds read at every other floor."
+elif min(moves_elsewhere) == max(moves_elsewhere):
+    floor_sentence = (f"That reading depends on the floor: at each of the other floors "
+                      f"{moves_elsewhere[0]} of the {N_GOVERNED} would move.")
+else:
+    floor_sentence = (f"That reading depends on the floor: at the other floors "
+                      f"{min(moves_elsewhere)} to {max(moves_elsewhere)} of the {N_GOVERNED} "
+                      "would move.")
+headline_sentence = ("The survivor numbers stay the headline, for the reasons in the last section."
+                     if not moved else
+                     "The other survivor numbers stay the headline, for the reasons in the last "
+                     "section.")
 under = {floor: (F["plate_appearances_2"] < floor).mean() for floor in sv.SECOND_SEASON_FLOORS_PA}
 batted_again = N_DROP - int(total["no PA"])
 outside = {floor: 1 - F[f"observed_{floor}"].mean() for floor in sv.SECOND_SEASON_FLOORS_PA}
@@ -1328,8 +1505,9 @@ alone = dict(logit_table[0][1])["z_xchase_plus"]
 given = dict(logit_table[3][1])["z_xchase_plus"]
 rate_alone = dict(logit_table[1][1])["z_chase_rate"]
 rate_given = dict(logit_table[4][1])["z_chase_rate"]
-short = next(r for r in change_table if r[0] == "100-199 PA")
+cut_short = next(r for r in change_table if r[0] == "100-199 PA")
 stayed = next(r for r in change_table if r[0] == "qualified")
+left = next(r for r in change_table if r[0].startswith("all leavers"))
 beyond_interval = REPEAT[("beyond_chase_rate", SURVIVORS)]["r_true_interval"]
 
 md = []
@@ -1348,10 +1526,14 @@ md.append(
     f"{N_DROP} of {N_FIRST:,} first-season qualifiers ({N_DROP / N_FIRST:.0%}) do not qualify "
     f"the next season. {batted_again} of them ({batted_again / N_DROP:.0%}) batted again. They "
     f"were {abs(xgap[5]):.2f} SD lower in unshrunk xChase+ and {abs(wgap[5]):.2f} SD lower in xwOBA to "
-    f"begin with, and in the season they lost the job their xChase+ fell a further "
+    f"begin with, and in the season they lost the job the xChase+ of those who still batted "
+    f"({N_LEAVERS_SEEN} of the {N_DROP} had {sv.MIN_PA_ANY} PA) fell a further "
     f"{abs(change_gap['change_xchase_plus_raw'][0]):.1f} ± "
-    f"{change_gap['change_xchase_plus_raw'][1]:.1f} points against the stayers'. So the pairs do "
-    "leave out hitters who chased more and lost playing time. Putting back the ones with "
+    f"{change_gap['change_xchase_plus_raw'][1]:.1f} points against the stayers'. "
+    + says(xgap[3] < -2 * xgap[4] and change_gap["change_xchase_plus_raw"][0]
+           < -2 * change_gap["change_xchase_plus_raw"][1],
+           "So the pairs do leave out hitters who chased more and lost playing time.")
+    + " Putting back the ones with "
     f"{sv.REPORTED_FLOOR_PA} PA the next season ({per_pair_wide:.0f} hitters a pair instead of "
     f"{per_pair_survivors:.0f}) moves the repeat correlations by at most {largest_r_change:.3f}"
     f". Step 14's xwOBA gain per 10-point cut goes from "
@@ -1361,8 +1543,7 @@ md.append(
     f") and step 16's offense payoff from {E[('offense_runs', PER_CUT, SURVIVORS)]['value']:+.2f} "
     f"to {E[('offense_runs', PER_CUT, REPORTED)]['value']:+.2f} runs ("
     f"{pm(E[('offense_runs', PER_CUT, REPORTED)]['difference'], E[('offense_runs', PER_CUT, REPORTED)]['difference_se'])}"
-    f"). {rule_sentence} The survivor numbers stay the headline, for the reasons in the last "
-    "section.")
+    f"). {rule_sentence} {floor_sentence} {headline_sentence}")
 md.append("## Who drops, and where they go")
 md.append(md_table(
     ["Pair", "First-season qualifiers", "Qualify next", "Drop", "200+ PA, not qualified",
@@ -1387,7 +1568,9 @@ md.append(md_table(
       f"{b:.3f}" if label == "xwOBA" else f"{b:.1f}",
       pm(d, se, 3) if label == "xwOBA" else pm(d, se, 1),
       "" if np.isnan(z) else f"{z:+.2f}") for label, a, b, d, se, z in gap_table]))
-md.append("Share who drop, by first-season quintile within the season (lowest first): "
+md.append(f"Standard errors clustered by hitter (the {N_FIRST:,} first seasons are "
+          f"{F['batter'].nunique()} hitters). Share who drop, by first-season quintile within "
+          "the season (lowest first): "
           + "; ".join(f"{label} " + ", ".join(f"{v:.0%}" for v in shares)
                       for label, shares in quintile_table.items()) + ".")
 md.append("## What happened in the season they lost the job")
@@ -1398,17 +1581,24 @@ md.append(md_table(
       pm(row[8], row[9], 0)) for row in change_table]))
 md.append(
     f"Second season minus first, for every first-season qualifier with {sv.MIN_PA_ANY} PA the "
-    "next season. A group "
-    "that starts below average should drift up by regression to the mean; the leavers went "
-    f"down. Their xChase+ fell {abs(change_gap['change_xchase_plus_raw'][0]):.1f} ± "
+    f"next season: {N_LEAVERS_SEEN} of the {N_DROP} leavers, so the "
+    f"{N_DROP - N_LEAVERS_SEEN} with fewer or none are not in this table. Standard errors "
+    "clustered by hitter. "
+    + says(left[2] < 0 and xgap[3] < 0,
+           "A group that starts below average should drift up by regression to the mean; the "
+           "leavers went down.")
+    + f" Their xChase+ fell {abs(change_gap['change_xchase_plus_raw'][0]):.1f} ± "
     f"{change_gap['change_xchase_plus_raw'][1]:.1f} points more than the stayers' and their "
     f"xwOBA {abs(change_gap['change_xwoba'][0]):.0f} ± {change_gap['change_xwoba'][1]:.0f} "
     f"points more. Weighted by plate appearances, the leavers went from "
     f"{pooled[('leavers', 1)]:.1f} to {pooled[('leavers', 2)]:.1f} and the stayers from "
     f"{pooled[('stayers', 1)]:.1f} to {pooled[('stayers', 2)]:.1f}. The hitters whose next "
-    f"season ended at 100-199 PA lost {abs(short[8]):.0f} points of xwOBA and "
-    f"{abs(short[2]):.1f} of xChase+: those seasons were cut short after a bad stretch, which is "
-    "why the wider samples below are not an unselected truth either.")
+    f"season ended at 100-199 PA lost {abs(cut_short[8]):.0f} points of xwOBA and "
+    f"{abs(cut_short[2]):.1f} of xChase+: "
+    + says(cut_short[8] < stayed[8] - 2 * np.hypot(cut_short[9], stayed[9])
+           and cut_short[2] < stayed[2] - 2 * np.hypot(cut_short[3], stayed[3]),
+           "those seasons were cut short after a bad stretch, which is why the wider samples "
+           "below are not an unselected truth either."))
 md.append("## Who qualifies again (logit)")
 logit_columns = ["z_xchase_plus", "z_chase_rate", "z_plate_appearances", "z_xwoba",
                  "qualified_before"]
@@ -1418,17 +1608,20 @@ md.append(md_table(
       f"{area:.2f}") for label, coefficients, area in logit_table]))
 md.append(
     "Coefficients per within-season SD, season dummies in every model, standard errors "
-    "clustered by hitter. Two questions, two answers. Does a low xChase+ go with losing the "
-    f"job? Yes: {pm(*alone)} on its own (chase rate {pm(*rate_alone)}). Does xChase+ say "
-    "anything about who drops that playing time and xwOBA do not already say? No: "
-    f"{pm(*given)} with both in the model (chase rate {pm(*rate_given)}). The second answer "
+    "clustered by hitter. Two questions, two answers. "
+    + says(alone[0] > 2 * alone[1], "Does a low xChase+ go with losing the job? Yes")
+    + f": {pm(*alone)} on its own (chase rate {pm(*rate_alone)}). "
+    + says(abs(given[0]) < 2 * given[1],
+           "Does xChase+ say anything about who drops that playing time and xwOBA do not "
+           "already say? No")
+    + f": {pm(*given)} with both in the model (chase rate {pm(*rate_given)}). The second answer "
     "over-controls if read as \"chasing does not cost jobs\": xwOBA is downstream of swing "
     "decisions, so holding it fixed removes the path the question is about.")
 
 md.append("## Does it repeat, with the leavers back?")
 repeat_rows = []
 for name, (_, _, label) in MEASURES.items():
-    for sample in SAMPLES:
+    for sample in SHOWN:
         R = REPEAT[(name, sample)]
         true = "not defined" if np.isnan(R["r_true"]) else f"{R['r_true']:.2f}"
         repeat_rows.append((label if sample == SURVIVORS else "", sample, f"{R['n']:.0f}",
@@ -1450,47 +1643,75 @@ md.append(
     "the weighted r are the ones that compare across floors. Change from the survivor sample to "
     f"the {sv.REPORTED_FLOOR_PA} PA floor (hitter bootstrap, {sv.BOOTSTRAP_DRAWS} draws):")
 md.append(md_table(["Measure", "Change in r", "Change in r true"], change_rows))
+STABLE = ("chase_rate", "xchase_plus", "beyond_chase_rate")
+true_range = {name: (min(REPEAT[(name, sample)]["r_true"] for sample in SHOWN),
+                     max(REPEAT[(name, sample)]["r_true"] for sample in SHOWN))
+              for name in STABLE}
+lowest_true = min(low_end for low_end, _ in true_range.values())
+highest_true = max(high_end for _, high_end in true_range.values())
+raw_spread = (REPEAT[("chase_rate", SURVIVORS)]["r"]
+              - REPEAT[("beyond_chase_rate", SURVIVORS)]["r"])
 md.append(
     f"One season measures chase rate with reliability {RELIABILITY['chase_rate']:.2f}, xChase+ "
     f"{RELIABILITY['xchase_plus']:.2f}, the part pricing adds "
     f"{RELIABILITY['beyond_chase_rate']:.2f}, Chase+ {RELIABILITY['chase_plus']:.2f} and luck "
     f"{RELIABILITY['luck']:.2f} (over every qualified hitter-season). With that noise taken out "
-    "the first three all repeat at about 0.9 at every floor, so the gap between "
-    f"{REPEAT[('chase_rate', SURVIVORS)]['r']:.2f}, {REPEAT[('xchase_plus', SURVIVORS)]['r']:.2f} "
-    f"and {REPEAT[('beyond_chase_rate', SURVIVORS)]['r']:.2f} is how well one season measures "
-    "each, not how long each lasts. Two cautions. It is the persistence of whatever the number "
+    "the first three repeat at "
+    + ", ".join(f"{true_range[name][0]:.2f} to {true_range[name][1]:.2f} ({label})"
+                for name, label in zip(STABLE, ("chase rate", "xChase+",
+                                                "the part pricing adds")))
+    + " across the floors in the table, "
+    + says(np.isfinite(lowest_true) and highest_true - lowest_true < raw_spread / 3,
+           "so the gap between "
+           f"{REPEAT[('chase_rate', SURVIVORS)]['r']:.2f}, "
+           f"{REPEAT[('xchase_plus', SURVIVORS)]['r']:.2f} "
+           f"and {REPEAT[('beyond_chase_rate', SURVIVORS)]['r']:.2f} is how well one season "
+           "measures each, not how long each lasts.")
+    + " Two cautions. It is the persistence of whatever the number "
     "measures, which includes the pitches a hitter keeps being shown, not only his own habit. "
-    "And for the part beyond chase rate the bootstrap interval is "
-    f"{beyond_interval[0]:.2f} to {beyond_interval[1]:.2f}, so \"about 0.9\" is as precise as "
-    "it gets. Weighting the survivors by 1 / their fitted chance of qualifying gives "
+    "And for the part beyond chase rate the bootstrap interval in the survivor sample is "
+    f"{beyond_interval[0]:.2f} to {beyond_interval[1]:.2f}, so its second decimal is not known. "
+    "Weighting the survivors by 1 / their fitted chance of qualifying gives "
     f"{REPEAT[('xchase_plus', SURVIVORS)]['r_ipw']:.3f} for xChase+, but that weight only knows "
     "the first season and the selection is on the second.")
 
 md.append("## Does taking more pay (step 14), with the leavers back?")
 md.append(md_table(
     ["Per 10-point cut in far-off chase rate"] + [f"{s} ({D[('xwoba', s)]['n']:,})"
-                                                   for s in SAMPLES]
+                                                   for s in SHOWN]
     + [f"{REPORTED} minus survivors"],
     [(label, *[pm(D[(o, s)]["value"] * k, D[(o, s)]["se"] * k, 1 if o == "xwoba" else 2)
-               for s in SAMPLES],
+               for s in SHOWN],
       pm(D[(o, REPORTED)]["difference"] * k, D[(o, REPORTED)]["difference_se"] * k,
          1 if o == "xwoba" else 2)) for o, (label, k) in STEP14.items()]))
 lv = D[("xwoba", "leavers")]
+sv14, wide14 = D[("xwoba", SURVIVORS)], D[("xwoba", REPORTED)]
+swing = {sample: D[("zone_swing_rate", sample)] for sample in SAMPLES}
 md.append(
     "xwOBA in points (x1000), the rest in percentage points; step 14's design, standard errors "
     "clustered by hitter; the last column's ± is the hitter bootstrap of the difference. The "
     f"leavers alone ({lv['n']} pairs at the {sv.REPORTED_FLOOR_PA} PA floor) give "
-    f"{pm(lv['value'] * 1000, lv['se'] * 1000, 1)}, the same slope as the stayers, so the wider "
-    "number is not a different relationship among leavers. Inverse-probability weights on the "
-    f"survivors give {pm(D[('xwoba', SURVIVORS)]['ipw'][0] * 1000, D[('xwoba', SURVIVORS)]['ipw'][1] * 1000, 1)}"
-    ": they move the slope the other way, because they only know the first season.")
+    f"{pm(lv['value'] * 1000, lv['se'] * 1000, 1)}, "
+    + says(abs(lv["value"] - sv14["value"]) < 2 * np.hypot(lv["se"], sv14["se"]),
+           "the same slope as the stayers within sampling error, so the wider number is not a "
+           "different relationship among leavers.")
+    + " Inverse-probability weights on the "
+    f"survivors give {pm(sv14['ipw'][0] * 1000, sv14['ipw'][1] * 1000, 1)}: "
+    + says((sv14["ipw"][0] - sv14["value"]) * (wide14["value"] - sv14["value"]) < 0,
+           "they move the slope the other way, because they only know the first season.")
+    + " The cost in swings at strikes is the number here that depends most on the floor: the "
+    "difference from the survivor slope is "
+    + ", ".join(f"{pm(swing[s]['difference'] * 100, swing[s]['difference_se'] * 100)} at "
+                f"{s} ({in_se(swing[s]['difference'], swing[s]['difference_se'])} SE)"
+                for s in RULE_FLOORS)
+    + f". The rule's line is {sv.RULE_STANDARD_ERRORS:g}.")
 
 md.append("## Does fixing a leak pay (step 16), with the leavers back?")
 leak_rows = [("Pairs / hitters", *[f"{len(LEAK[s])} / {LEAK[s]['batter'].nunique()}"
-                                   for s in SAMPLES], ""),
+                                   for s in SHOWN], ""),
              ("Carried-over line (not governed: frozen)",
               *[f"{E[('leak_excess', 'carried over (intercept)', s)]['value'] * 100:+.1f} + "
-                f"{E[('leak_excess', 'carried over (slope)', s)]['value']:.2f}x" for s in SAMPLES],
+                f"{E[('leak_excess', 'carried over (slope)', s)]['value']:.2f}x" for s in SHOWN],
               pm(E[("leak_excess", "carried over (slope)", REPORTED)]["difference"],
                  E[("leak_excess", "carried over (slope)", REPORTED)]["difference_se"], 3)
               + " in the slope")]
@@ -1502,7 +1723,7 @@ for m, (label, k) in LEAK_OUTCOMES.items():
                       E[(m, test, REPORTED)]["difference_se"] * k)
         leak_rows.append((label + suffix,
                           *[pm(E[(m, test, s)]["value"] * k, E[(m, test, s)]["se"] * k)
-                            for s in SAMPLES], last))
+                            for s in SHOWN], last))
 for test, label in ((PER_RUN, "Offense runs per run of leak choices recovered"),
                     (CHASED_MORE, "Chased more than expected vs as expected, runs"),
                     (CUT_MORE, "Cut more than expected vs as expected, runs")):
@@ -1511,8 +1732,8 @@ for test, label in ((PER_RUN, "Offense runs per run of leak choices recovered"),
         last = pm(E[("offense_runs", test, REPORTED)]["difference"],
                   E[("offense_runs", test, REPORTED)]["difference_se"])
     leak_rows.append((label, *[pm(E[("offense_runs", test, s)]["value"],
-                                  E[("offense_runs", test, s)]["se"]) for s in SAMPLES], last))
-md.append(md_table(["Season pairs, per 10-point cut beyond expected"] + SAMPLES
+                                  E[("offense_runs", test, s)]["se"]) for s in SHOWN], last))
+md.append(md_table(["Season pairs, per 10-point cut beyond expected"] + SHOWN
                    + [f"{REPORTED} minus survivors"], leak_rows))
 al, a100 = LEAVERS16["all leavers in the file"], LEAVERS16[f"leavers, {REPORTED}"]
 md.append(
@@ -1522,10 +1743,14 @@ md.append(
     "only: the frozen line and each card's target are the survivor line and are never refit. "
     f"That survivor line, scored on the {al['n']} leavers it never saw, misses by "
     f"{pm(al['level'] * 100, al['level_se'] * 100, 1)} points ({a100['n']} with "
-    f"{sv.REPORTED_FLOOR_PA}+ PA: {pm(a100['level'] * 100, a100['level_se'] * 100, 1)}), so "
-    "\"leak chasing halves on its own\" holds for them in level. Their calibration slope is "
-    f"{al['slope']:.2f} against 1.00 for the stayers by construction: leavers with big leaks "
-    f"keep more of them. Their offense fell {abs(al['offense']):.1f} runs per 600 PA against "
+    f"{sv.REPORTED_FLOOR_PA}+ PA: {pm(a100['level'] * 100, a100['level_se'] * 100, 1)}; "
+    "standard errors clustered by hitter), so the line's level "
+    + ("holds for them" if abs(al["level"]) <= 2 * al["level_se"] else "does not hold for them")
+    + f". Their calibration slope is {al['slope']:.2f} against 1.00 for the stayers by "
+    "construction: "
+    + ("leavers with big leaks keep more of them" if al["slope"] > 1 else
+       "leavers with big leaks keep no more of them than the line says")
+    + f". Their offense fell {abs(al['offense']):.1f} runs per 600 PA against "
     f"{abs(LEAVERS16['stayers']['offense']):.1f} for the stayers.")
 pa_only_x, pa_only_w = PA_ONLY16[("offense_runs", PER_CUT)], PA_ONLY16[("woba_runs", PER_CUT)]
 wide_n = E[("offense_runs", PER_CUT, REPORTED)]["n"]
@@ -1536,27 +1761,45 @@ md.append(
     f"payoff {pm(pa_only_w[0], pa_only_w[1])}, against "
     f"{pm(E[('woba_runs', PER_CUT, REPORTED)]['value'], E[('woba_runs', PER_CUT, REPORTED)]['se'])} "
     f"in the table and {pm(E[('woba_runs', PER_CUT, SURVIVORS)]['value'], E[('woba_runs', PER_CUT, SURVIVORS)]['se'])} "
-    "for the survivors. So the payoffs with the leavers back read as no smaller than the "
-    "survivors', within sampling error, and not as larger.")
+    "for the survivors. "
+    + says(all(abs(E[key + (REPORTED,)]["difference"]) < 2 * E[key + (REPORTED,)]["difference_se"]
+               for key in (("offense_runs", PER_CUT), ("woba_runs", PER_CUT),
+                           ("offense_runs", PER_RUN)))
+           and pa_only_w[0] < E[("woba_runs", PER_CUT, SURVIVORS)]["value"]
+           < E[("woba_runs", PER_CUT, REPORTED)]["value"],
+           "So the payoffs with the leavers back read as no smaller than the survivors', within "
+           "sampling error, and not as larger.")
+    + " Across the floors the wOBA payoff runs from "
+    + f"{min(E[('woba_runs', PER_CUT, s)]['value'] for s in SAMPLES[1:]):+.2f} to "
+    + f"{max(E[('woba_runs', PER_CUT, s)]['value'] for s in SAMPLES[1:]):+.2f} and the xwOBA "
+    + f"payoff from {min(E[('offense_runs', PER_CUT, s)]['value'] for s in SAMPLES[1:]):+.2f} to "
+    + f"{max(E[('offense_runs', PER_CUT, s)]['value'] for s in SAMPLES[1:]):+.2f}, around "
+    + f"survivor values of {E[('woba_runs', PER_CUT, SURVIVORS)]['value']:+.2f} and "
+    + f"{E[('offense_runs', PER_CUT, SURVIVORS)]['value']:+.2f}.")
 
 md.append("## Next season's xwOBA (step 09), with the leavers back?")
 md.append(md_table(
     ["Second season", "Pairs", "r(xChase+, next xwOBA)",
      "xwOBA points per 10 of xChase+, beyond xwOBA and chase rate", "Weighted by next-season PA"],
     [(s, f"{NEXT[s]['n']:,}", f"{NEXT[s]['r']:.3f}", pm(NEXT[s]["value"], NEXT[s]["se"], 1),
-      pm(NEXT[s]["weighted"], NEXT[s]["weighted_se"], 1)) for s in SAMPLES]))
+      pm(NEXT[s]["weighted"], NEXT[s]["weighted_se"], 1)) for s in SHOWN]))
 md.append(
-    "Standard errors clustered by hitter (step 09's own file reports a classical t). Once this "
-    "season's xwOBA and chase rate are known, xChase+ adds nothing about next season's xwOBA at "
-    "any floor. Lee trimming bounds for the top against the bottom third of first-season "
+    "Standard errors clustered by hitter (step 09's own file reports a classical t). "
+    + says(all(abs(NEXT[s]["value"]) <= 2 * NEXT[s]["se"] for s in SAMPLES),
+           "Once this season's xwOBA and chase rate are known, xChase+ adds nothing about next "
+           "season's xwOBA at any floor.")
+    + " Lee trimming bounds for the top against the bottom third of first-season "
     f"xChase+ (the first-season xwOBA gap is {first_gap:.1f} points):")
 md.append(md_table(
     ["Observed if", "Top third observed", "Bottom third observed", "Next-season gap, points",
      "Bounds"],
     [(label, f"{a:.0%}", f"{b:.0%}", f"{gap:+.1f}", f"[{lo:+.1f}, {hi:+.1f}]")
      for label, a, b, gap, lo, hi, _ in LEE]))
-md.append("At the qualified cut the bounds are too wide to use; lowering the floor is what "
-          "narrows them.")
+lee_width = [hi - lo for _, _, _, _, lo, hi, _ in LEE]
+md.append("The bounds are " + ", ".join(f"{width:.0f} points wide at {label}"
+                                         for (label, *_), width in zip(LEE, lee_width))
+          + says(lee_width[0] > lee_width[1] > lee_width[2],
+                 ": lowering the floor is what narrows them."))
 
 md.append("## The rule for which number is quoted")
 md.append(
@@ -1569,7 +1812,9 @@ md.append(
     f"thresholds were set on {sv.RULE_SET_ON} data after these numbers were known, so the "
     "column below describes that data; it is not a test the numbers passed. The rule binds "
     f"reruns on new data, from the first run that includes {sv.RULE_BINDS_FROM}."
-    + (" This run includes it: the verdicts below are binding." if RULE_BINDS else ""))
+    + (" This run includes it: the verdicts below are binding." if RULE_BINDS else "")
+    + " The last governed number, the cut-more group, was added to the list on 2026-12-05 "
+    "after review: the README quotes it in words and it had been in neither list.")
 md.append(md_table(
     ["Governed number", "Survivors", f"{REPORTED}", "Difference", "As the rule reads"],
     [(name.split(": ", 1)[1] + (" (r true)" if name.startswith("repeat") else ""),
@@ -1579,6 +1824,76 @@ md.append(md_table(
 md.append("Step 14 slopes are in xwOBA points (x1000) and percentage points. Not governed, and "
           "why: "
           + " ".join(f"**{name}**: {reason}." for name, reason in sv.NOT_GOVERNED.items()))
+
+
+def floor_cell(name, wider, verdict):
+    value = f"{wider:.3f}" if name.startswith("repeat") else f"{wider:+.3f}"
+    if verdict == sv.STAYS:
+        return value
+    return f"**{value} {'moves' if verdict == sv.MOVES else 'not defined'}**"
+
+
+md.append("### The same rule read at the other floors")
+md.append(md_table(
+    ["Governed number", "Survivors"]
+    + [sample + (" (the rule)" if sample == REPORTED else "") for sample in RULE_FLOORS]
+    + ["Reads \"moves\" at"],
+    [(short(name) + (" (r true)" if name.startswith("repeat") else ""),
+      f"{RULE[k][1]:.3f}" if name.startswith("repeat") else f"{RULE[k][1]:+.3f}",
+      *[floor_cell(name, BY_FLOOR[sample][k][2], BY_FLOOR[sample][k][7])
+        for sample in RULE_FLOORS],
+      f"{sum(BY_FLOOR[sample][k][7] == sv.MOVES for sample in RULE_FLOORS)} of "
+      f"{len(RULE_FLOORS)}")
+     for k, (name, _) in enumerate(sv.GOVERNED)]
+    + [("Governed numbers that move", "",
+        *[f"{len(MOVES_AT[sample])} of {N_GOVERNED}" for sample in RULE_FLOORS], "")]))
+clean_floors = [sample for sample in RULE_FLOORS if not MOVES_AT[sample]]
+moving = []          # one entry per governed number that moves at some floor
+bold = flattering = no_side = 0
+flattering_cells = []
+for k, (name, _) in enumerate(sv.GOVERNED):
+    where = [(sample, BY_FLOOR[sample][k][3]) for sample in RULE_FLOORS
+             if BY_FLOOR[sample][k][7] == sv.MOVES]
+    if not where:
+        continue
+    digits = 3 if name.startswith("repeat") else 2
+    moving.append(f"{short(name)}, at " + ", ".join(
+        f"{sample} ({difference:+.{digits}f})" for sample, difference in where))
+    if name not in FLATTERING_SIDE:
+        no_side += len(where)
+        continue
+    bold += len(where)
+    for sample, difference in where:
+        if flatters(name, difference):
+            flattering += 1
+            flattering_cells.append(f"{short(name)} at {sample}")
+undefined = [(sample, short(name)) for sample in RULE_FLOORS
+             for name, *_, verdict, _ in BY_FLOOR[sample] if verdict == "not defined"]
+md.append(
+    f"The rule is read at {sv.REPORTED_FLOOR_PA} PA and nowhere else; that floor is a "
+    "convention, and this table is for information. Each cell is the number with the second "
+    "season at that floor, in bold where the rule, read there, would quote it ahead of the "
+    "survivor number. "
+    + ("No governed number moves at any floor." if not moving else
+       ("No floor reads \"stays\" for every governed number. " if not clean_floors else
+        f"Only {' and '.join(clean_floors)} "
+        f"read{'s' if len(clean_floors) == 1 else ''} \"stays\" for all {N_GOVERNED}. ")
+       + "The numbers that move somewhere, with the difference from the survivor value: "
+       + "; ".join(moving)
+       + ". So \"no governed number moves\" describes the reported floor, not the choice of "
+       "floor: the thresholds were set after the numbers were known, and the movements sit "
+       "close to them on both sides. Which way a bold cell points matters more than how many "
+       "there are. The survivor number is the flattering one only where the wider value is "
+       "weaker (a lower correlation, a smaller gain, a larger cost): that is "
+       + (f"{flattering} of the {bold} bold cells"
+          + (" (" + "; ".join(flattering_cells) + ")" if flattering_cells else "")
+          + ". In the other " + f"{bold - flattering} the wider sample repeats more, pays "
+          "more or costs less than the survivors do."
+          if flattering < bold else f"all {bold} bold cells.")
+       + ("" if not no_side else f" ({no_side} more bold cells are nulls, which have no "
+          "flattering side.)"))
+    + ("" if not undefined else " Not defined (a value or standard error was not finite): "
+       + "; ".join(f"{name} at {sample}" for sample, name in undefined) + "."))
 
 md.append("## The frozen prediction files: hitters step 20 does not score")
 md.append(
@@ -1616,8 +1931,8 @@ md.append(
     "`--label` puts another definition through the repeat table. Repeatability is necessary, "
     "not sufficient: reliability rises mechanically with more pitches, and r true rewards "
     "anything persistent the number loads on, including the pitches a hitter keeps being shown "
-    "(the README reports r = -0.36 between xChase+ and the share of breaking and offspeed "
-    "pitches seen). So the variant also gets a cross-prediction block and next-season xwOBA, on "
+    f"(the README, as it read on {README_AS_OF}, reports r = -0.36 between xChase+ and the share "
+    "of breaking and offspeed pitches seen). So the variant also gets a cross-prediction block and next-season xwOBA, on "
     "the pairs the headline qualifies. A cleaner measurement of the same habit predicts next "
     "season's headline at least as well as the headline predicts itself; a merely different "
     "number does not. The offense tests (steps 05, 09, 14 and 16) decide adoption. The "
@@ -1632,23 +1947,29 @@ md.append(md_table(
             "headline s1 to variant s2", "variant s1 to variant s2",
             "headline s1 to xwOBA s2", "variant s1 to xwOBA s2")])
      for s in (SURVIVORS, REPORTED)]))
+pg_repeat = [Y[(pg + " xChase+", SURVIVORS, statistic)]
+             for statistic in ("r", "r true", "first-season reliability")]
+headline_repeat = [Y[("headline xChase+", SURVIVORS, statistic)]
+                   for statistic in ("r", "r true", "first-season reliability")]
 md.append(
-    f"On r, r true and reliability the pitch-group baseline reads slightly worse "
-    f"({Y[(pg + ' xChase+', SURVIVORS, 'r')]:.3f} / "
-    f"{Y[(pg + ' xChase+', SURVIVORS, 'r true')]:.2f} / "
-    f"{Y[(pg + ' xChase+', SURVIVORS, 'first-season reliability')]:.2f} against "
-    f"{Y[('headline xChase+', SURVIVORS, 'r')]:.3f} / "
-    f"{Y[('headline xChase+', SURVIVORS, 'r true')]:.2f} / "
-    f"{Y[('headline xChase+', SURVIVORS, 'first-season reliability')]:.2f}) while it predicts "
-    "next season's xwOBA slightly better, which the repeat table alone would miss. For a "
+    says(all(a < b for a, b in zip(pg_repeat, headline_repeat))
+         and Y[(pg, SURVIVORS, "cross-prediction: variant s1 to xwOBA s2")]
+         > Y[(pg, SURVIVORS, "cross-prediction: headline s1 to xwOBA s2")],
+         "On r, r true and reliability the pitch-group baseline reads slightly worse "
+         f"({pg_repeat[0]:.3f} / {pg_repeat[1]:.2f} / {pg_repeat[2]:.2f} against "
+         f"{headline_repeat[0]:.3f} / {headline_repeat[1]:.2f} / {headline_repeat[2]:.2f}) while "
+         "it predicts next season's xwOBA slightly better, which the repeat table alone would "
+         "miss.")
+    + " For a "
     "shrinkage rule the score is not a correlation but the squared error and calibration slope "
     "of the shrunk first season against next season's unshrunk value, weighted by next-season "
     "pitches (`--shrunk-file`): today's shrunk xChase+ scores a calibration slope of "
     f"{Y[('headline shrunk xChase+', SURVIVORS, 'shrinkage score: calibration slope')]:.2f} on "
     f"the survivors and "
     f"{Y[('headline shrunk xChase+', REPORTED, 'shrinkage score: calibration slope')]:.2f} at "
-    f"the {sv.REPORTED_FLOOR_PA} PA floor. The mark for that slope is about 0.9, not 1: the "
-    "underlying rate itself repeats at about 0.9, so a right rule's estimate still overshoots "
+    f"the {sv.REPORTED_FLOOR_PA} PA floor. The mark for that slope is the r true of the rate, "
+    f"not 1: xChase+ itself repeats at {REPEAT[('xchase_plus', SURVIVORS)]['r_true']:.2f} with "
+    "the noise out, so a right rule's estimate still overshoots "
     "next season by that much, and the better of two rules is the one with the smaller squared "
     "error. For a variant that changes which pitches count, pass "
     "its pitch file with `--chase-column` and `--chase-cost-column`, so the chase rate, the "
@@ -1657,23 +1978,34 @@ md.append(
 md.append("## Not covered, and why the survivor numbers stay the headline")
 md.append(
     "Not rerun here: step 15's count-check year-to-year correlations (the README's r = 0.07 "
-    "and 0.53 are on the same survivor pairs), step 11's matchup boards (qualified on the same "
-    "board both seasons), step 20's retrospective scores beyond the level above, and step 16's "
+    f"and 0.53, as it read on {README_AS_OF}, are on the same survivor pairs), step 11's "
+    "matchup boards (qualified on the same board both seasons), step 20's retrospective scores beyond the level above, and step 16's "
     "half-season pairs (both halves of one qualified season). Not corrected: the "
     f"{outside[sv.REPORTED_FLOOR_PA]:.0%} of first-season qualifiers outside the "
     f"{sv.REPORTED_FLOOR_PA} PA sample ({outside[sv.MIN_PA_ANY]:.0%} at the "
     f"{sv.MIN_PA_ANY} PA floor), and who reaches 300 PA in the first place.")
 md.append(
-    "The survivor numbers stay the headline for three reasons. The frozen 2026 line, the card "
-    f"footer and step 20's reference payoffs were built on them. {rule_sentence} And the wider "
+    "The survivor numbers stay the headline for two reasons that do not depend on a threshold. "
+    "The frozen 2026 line, the card "
+    "footer and step 20's reference payoffs were built on them. And the wider "
     "sample is selected too: a season that ends at "
-    f"100-199 PA was mostly cut short after a bad stretch (that group lost {abs(short[8]):.0f} "
-    f"points of xwOBA and {abs(short[2]):.1f} of xChase+ from the year before, against "
+    f"100-199 PA was mostly cut short after a bad stretch (that group lost {abs(cut_short[8]):.0f} "
+    f"points of xwOBA and {abs(cut_short[2]):.1f} of xChase+ from the year before, against "
     f"{abs(stayed[8]):.0f} and {abs(stayed[2]):.1f} for the stayers), so it is stopped on the "
     "outcome, which pushes the payoff slopes the other way from dropping the hitter. The "
     f"{sv.REPORTED_FLOOR_PA} PA numbers are the other side of a bracket, not the unselected "
-    "truth.")
-(XCHASE / "survivorship.md").write_text("\n\n".join(md) + "\n", encoding="utf-8")
+    f"truth. The rule is a third and weaker reason. {rule_sentence} {floor_sentence} It is a "
+    "description of one floor on data the thresholds were chosen on, so it is not offered as "
+    "evidence that the choice of sample does not matter.")
+
+if STALE:
+    raise SystemExit(
+        "survivorship.csv and survivorship_pairs.csv were written, survivorship.md was NOT: "
+        "its wording states conclusions these numbers no longer support. Rewrite the sentence "
+        "in the REPORT block of this script (and the README text that says the same), then "
+        "rerun. No longer true:\n  - " + "\n  - ".join(STALE))
+with open(XCHASE / "survivorship.md", "w", encoding="utf-8", newline="\n") as handle:
+    handle.write("\n\n".join(md) + "\n")
 
 # --------------------------------------------------
 # PRINT
@@ -1722,6 +2054,11 @@ print(f"The rule (set on {sv.RULE_SET_ON} data; "
       + "):")
 for name, a, b, d, se, verdict, reason in VERDICTS:
     print(f"  {verdict.upper():30s} {name}: {a:+.3f} -> {b:+.3f} ({reason})")
+print(f"The same rule read at the other floors, for information (the rule is read at {REPORTED}):")
+for sample in RULE_FLOORS:
+    names = "; ".join(f"{short(name)} ({reason})" for name, reason in MOVES_AT[sample])
+    print(f"  {sample:24s} {len(MOVES_AT[sample])} of {N_GOVERNED} would move"
+          + (": " + names if names else ""))
 print()
 for season, status, result in FROZEN:
     if result is None:

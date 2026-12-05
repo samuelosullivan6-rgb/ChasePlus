@@ -39,6 +39,12 @@ THE RULE, AND WHEN IT WAS SET
   beside it. GOVERNED is the whole list. NOT_GOVERNED says what is left
   out and why.
 
+  The rule is read at one second-season floor, REPORTED_FLOOR_PA. That
+  floor is a convention and the verdict depends on it: on 2021-2026 data
+  it is the only one of the floors at which no governed number reads
+  "moves". Step 24 reads the rule at every other floor too and records
+  the verdicts for information; they are not part of the rule.
+
 Nothing here touches a model, a baseline, a leaderboard or a card.
 Tested by tests/test_survivorship.py on synthetic data.
 """
@@ -54,8 +60,10 @@ from scipy.stats import rankdata
 # --------------------------------------------------
 
 SECOND_SEASON_FLOORS_PA = (200, 150, 100, 50, 20)
-REPORTED_FLOOR_PA = 100          # the floor the README quotes; a convention,
-                                 # every floor above is in survivorship.csv
+REPORTED_FLOOR_PA = 100          # the floor the README quotes and the rule is
+                                 # read at; a convention. Every floor above is
+                                 # in survivorship.csv, and the rule's verdicts
+                                 # at the others differ for some numbers
 OPPORTUNITIES_PER_PA = 2         # step 04's 600 off-zone pitches : 300 PA
 MIN_PA_ANY = 20                  # step 16 keeps an unqualified second season
                                  # with this many PA (its own MIN_PA_ANY; a
@@ -88,6 +96,9 @@ MOVES = "quote the 100 PA number first"
 #            sample and outside it in the other.
 # A repeat or payoff number also moves when the difference between the
 # two samples exceeds RULE_STANDARD_ERRORS bootstrap standard errors.
+# The last entry was added on 2026-12-05 after review (the README quotes
+# it in words, "about broke even", and it had been in neither list), the
+# same day as the rest and before any 2027 pitch.
 GOVERNED = (
     ("repeat: xChase+", 0.03),
     ("repeat: chase rate", 0.03),
@@ -101,6 +112,7 @@ GOVERNED = (
     ("payoff: step 16, offense runs per run of leak choices recovered", 0.25),
     ("payoff: step 16, chased more than expected against as expected", 0.25),
     ("null: step 09, next-season xwOBA per 10 points of xChase+", 2.0),
+    ("null: step 16, cut more than expected against as expected", 2.0),
 )
 
 NOT_GOVERNED = {
@@ -331,33 +343,38 @@ def add_beyond_chase_rate(table, value="plus_raw", value_se="plus_se", name="bey
 # WHO IS OBSERVED THE NEXT SEASON
 # --------------------------------------------------
 
-def floor_label(floor_pa):
-    return "qualified both" if floor_pa is None else f"{int(floor_pa)}+ PA"
+def floor_label(floor_pa, pitch_floor=True):
+    if floor_pa is None:
+        return "qualified both"
+    return f"{int(floor_pa)}+ PA" + ("" if pitch_floor else ", no pitch floor")
 
 
-def meets_floor(table, floor_pa):
+def meets_floor(table, floor_pa, pitch_floor=True):
     """True where a hitter-season clears a playing-time floor: floor_pa
     plate appearances and twice that in off-zone pitches (step 04's 2:1),
     both prorated by the season's share of a full schedule as step 04
-    prorates its own. floor_pa=None is step 04's qualification itself."""
+    prorates its own. floor_pa=None is step 04's qualification itself.
+    pitch_floor=False asks for the plate appearances alone."""
 
     if floor_pa is None:
         return table["qualified"].to_numpy(bool)
     share = table["season_share"]
-    return ((table["plate_appearances"] >= np.round(floor_pa * share))
-            & (table["opportunities"] >= np.round(OPPORTUNITIES_PER_PA * floor_pa * share))
-            ).to_numpy(bool)
+    meets = table["plate_appearances"] >= np.round(floor_pa * share)
+    if pitch_floor:
+        meets = meets & (table["opportunities"]
+                         >= np.round(OPPORTUNITIES_PER_PA * floor_pa * share))
+    return meets.to_numpy(bool)
 
 
-def second_seasons(table, season, floor_pa):
+def second_seasons(table, season, floor_pa, pitch_floor=True):
     """The rows of `season` that count as observed at `floor_pa` (None =
     qualified)."""
 
     one = table[table["game_year"] == season]
-    return one[meets_floor(one, floor_pa)]
+    return one[meets_floor(one, floor_pa, pitch_floor)]
 
 
-def pair_seasons(table, floor_pa, seasons=None):
+def pair_seasons(table, floor_pa, seasons=None, pitch_floor=True):
     """Every (qualified first season, observed next season) pair: one row
     per hitter and pair, the first season's columns suffixed _1, the
     next's _2, with season_1. floor_pa=None is today's survivor sample."""
@@ -368,7 +385,7 @@ def pair_seasons(table, floor_pa, seasons=None):
     out = []
     for season in seasons:
         first = second_seasons(table, season, None)
-        second = second_seasons(table, season + 1, floor_pa)
+        second = second_seasons(table, season + 1, floor_pa, pitch_floor)
         paired = first.merge(second, on="batter", suffixes=("_1", "_2"))
         paired["season_1"] = season
         out.append(paired)
@@ -572,9 +589,25 @@ def apply_rule(name, tolerance, survivor, wider, se_difference=np.nan,
     One governed number: does the survivor value stay the headline?
     Returns (STAYS or MOVES, the reason in words). See GOVERNED for how
     each kind reads its tolerance.
+
+    Raises ValueError when a value or a standard error the kind needs is
+    not finite: every comparison with NaN is False, so a failed bootstrap
+    or regression would otherwise read as "stays".
     """
 
     kind = name.split(":")[0]
+    if kind not in ("repeat", "payoff", "null"):
+        raise ValueError(f"Unknown kind of governed number: {name}")
+    needed = {"survivor value": survivor, "wider value": wider}
+    if kind in ("repeat", "payoff"):
+        needed["standard error of the difference"] = se_difference
+    if kind in ("payoff", "null"):
+        needed["survivor standard error"] = survivor_se
+        needed["wider standard error"] = wider_se
+    missing = [what for what, value in needed.items() if not np.isfinite(value)]
+    if missing:
+        raise ValueError(f"The rule cannot be read for '{name}': " + ", ".join(missing)
+                         + " not finite.")
     difference = wider - survivor
     if kind == "null":
         inside_survivor = abs(survivor) <= tolerance * survivor_se
@@ -584,8 +617,6 @@ def apply_rule(name, tolerance, survivor, wider, se_difference=np.nan,
             return STAYS, f"{where} {tolerance:g} SE of zero in both samples"
         return MOVES, f"within {tolerance:g} SE of zero in one sample and not the other"
 
-    if kind not in ("repeat", "payoff"):
-        raise ValueError(f"Unknown kind of governed number: {name}")
     reasons = []
     if abs(difference) >= RULE_STANDARD_ERRORS * se_difference:
         reasons.append(f"the difference is {abs(difference) / se_difference:.1f} bootstrap SE")

@@ -4,7 +4,9 @@ survivorship check (step 24) is built from. No data/ needed.
 
 The last class reads committed result files only: it holds the survivor
 rows of results/xchase/survivorship.csv to the files they mirror, so a
-rerun of step 09, 14 or 16 that is not followed by step 24 is noticed.
+rerun of step 09, 14 or 16 that is not followed by step 24 is noticed,
+and it holds every recorded verdict of the rule, at every floor, to the
+rule as survivorship.py states it.
 
 Run with:  .venv/bin/python -m unittest tests.test_survivorship -v
 """
@@ -168,6 +170,26 @@ class TestFloors(unittest.TestCase):
     def test_labels(self):
         self.assertEqual(sv.floor_label(None), "qualified both")
         self.assertEqual(sv.floor_label(100), "100+ PA")
+        self.assertEqual(sv.floor_label(100, pitch_floor=False), "100+ PA, no pitch floor")
+        self.assertEqual(sv.floor_label(None, pitch_floor=False), "qualified both")
+
+    def test_without_the_pitch_floor_plate_appearances_decide_alone(self):
+        # 3 has 100 PA and 199 pitches: out with the pitch floor, in without
+        got = sv.second_seasons(self.table, 2021, 100, pitch_floor=False)
+        self.assertEqual(sorted(got["batter"]), [1, 2, 3])
+        # the PA floor still scales with the season share (50 PA in half a season)
+        got = sv.second_seasons(self.table, 2022, 100, pitch_floor=False)
+        self.assertEqual(sorted(got["batter"]), [1, 2, 3, 5])
+        # and qualification ignores the switch
+        got = sv.second_seasons(self.table, 2022, None, pitch_floor=False)
+        self.assertEqual(sorted(got["batter"]), [1, 2])
+
+    def test_pairs_pass_the_pitch_floor_switch_on(self):
+        table = self.table.copy()
+        table.loc[(table["batter"] == 1) & (table["game_year"] == 2022),
+                  ["opportunities", "qualified"]] = [60, False]
+        self.assertEqual(len(sv.pair_seasons(table, 100)), 0)
+        self.assertEqual(list(sv.pair_seasons(table, 100, pitch_floor=False)["batter"]), [1])
 
 
 def two_seasons(n=2000, true_r=0.9, seed=0):
@@ -394,6 +416,10 @@ class TestTheRule(unittest.TestCase):
         self.assertIn("step 19", sv.NOT_GOVERNED["step 16, the carried-over line"])
         self.assertIn("payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",
                       names)
+        # both of step 16's group contrasts the README quotes are governed
+        self.assertIn("payoff: step 16, chased more than expected against as expected", names)
+        self.assertIn("null: step 16, cut more than expected against as expected", names)
+        self.assertEqual(len(names), 13)
         self.assertEqual(sv.RULE_BINDS_FROM, 2027)
 
     def test_repeat(self):
@@ -423,6 +449,32 @@ class TestTheRule(unittest.TestCase):
     def test_unknown_kind(self):
         with self.assertRaises(ValueError):
             sv.apply_rule("slope: something", 0.1, 1.0, 1.0, 0.1)
+
+    def test_a_missing_number_is_an_error_not_a_pass(self):
+        # every comparison with NaN is False, so without this a failed
+        # bootstrap or regression would read as "stays"
+        nan = float("nan")
+        repeat = "repeat: xChase+"
+        payoff = "payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected"
+        null = "null: step 09, next-season xwOBA per 10 points of xChase+"
+        cases = [(repeat, 0.03, 0.90, 0.91, nan),                    # no bootstrap SE
+                 (repeat, 0.03, nan, 0.91, 0.009),                   # no survivor value
+                 (repeat, 0.03, 0.90, nan, 0.009),                   # no wider value
+                 (payoff, 0.25, 1.45, 1.70, nan, 0.47, 0.44),
+                 (payoff, 0.25, 1.45, 1.70, 0.29, nan, 0.44),
+                 (payoff, 0.25, 1.45, 1.70, 0.29, 0.47, nan),
+                 (payoff, 0.25, 1.45, 1.70, float("inf"), 0.47, 0.44),
+                 (null, 2.0, -0.97, -0.93, 0.5, nan, 0.76),
+                 (null, 2.0, -0.97, -0.93, 0.5, 0.78, nan),
+                 (null, 2.0, nan, -0.93, 0.5, 0.78, 0.76)]
+        for case in cases:
+            with self.assertRaises(ValueError, msg=str(case)) as caught:
+                sv.apply_rule(*case)
+            self.assertIn("not finite", str(caught.exception))
+        # what a kind does not use may be missing: a repeat needs no
+        # per-sample SE, a null no SE of the difference
+        self.assertEqual(sv.apply_rule(repeat, 0.03, 0.90, 0.91, 0.009)[0], sv.STAYS)
+        self.assertEqual(sv.apply_rule(null, 2.0, -0.97, -0.93, nan, 0.78, 0.76)[0], sv.STAYS)
 
     def test_settings(self):
         self.assertIn(sv.REPORTED_FLOOR_PA, sv.SECOND_SEASON_FLOORS_PA)
@@ -454,6 +506,7 @@ class TestCommittedFilesAgree(unittest.TestCase):
         if not path.exists():
             raise unittest.SkipTest("results/xchase/survivorship.csv has not been written yet")
         table = pd.read_csv(path, encoding="utf-8")
+        cls.everything = table
         cls.table = table[table["sample"] == "qualified both"]
 
     def rows(self, section, statistic):
@@ -511,6 +564,46 @@ class TestCommittedFilesAgree(unittest.TestCase):
             committed["next_xwoba_per_10_points"], delta=1e-7)
         self.assertAlmostEqual(mine["r with first-season xChase+"], committed["r_with_next_xwoba"],
                                delta=1e-7)
+
+    def test_recorded_verdicts_are_the_rule_as_written(self):
+        # every verdict in the file, at the reported floor and at the floors
+        # read for information, is what apply_rule gives today on the values
+        # recorded beside it: a change to GOVERNED or to the rule without a
+        # rerun of step 24 is noticed, and so is a floor left out
+        rule = self.everything[self.everything["section"] == "G rule"]
+        tolerances = dict(sv.GOVERNED)
+        self.assertEqual(set(rule["measure"]), set(tolerances))
+        reported = sv.floor_label(sv.REPORTED_FLOOR_PA)
+        floors = ([sv.floor_label(floor) for floor in sv.SECOND_SEASON_FLOORS_PA]
+                  + [sv.floor_label(sv.REPORTED_FLOOR_PA, pitch_floor=False)])
+        self.assertEqual(set(rule["sample"]), set(floors) | {"qualified both"})
+        checked = 0
+        for name, tolerance in sv.GOVERNED:
+            mine = rule[rule["measure"] == name]
+            survivor = mine[(mine["sample"] == "qualified both")
+                            & (mine["statistic"] == "value")].iloc[0]
+            for floor in floors:
+                there = mine[mine["sample"] == floor].set_index("statistic")
+                verdict = [s for s in there.index if "1 = " in s]
+                self.assertEqual(len(verdict), 1, msg=f"{name} at {floor}")
+                self.assertEqual(verdict[0].startswith("verdict"), floor == reported)
+                wider = there.loc["value"]
+                difference = there.loc["difference from the survivor value"]
+                self.assertAlmostEqual(difference["value"], wider["value"] - survivor["value"],
+                                       delta=2e-8)
+                recorded = there.loc[verdict[0], "value"]
+                try:
+                    got, _ = sv.apply_rule(name, tolerance, survivor["value"], wider["value"],
+                                           difference["se"], survivor["se"], wider["se"])
+                except ValueError:
+                    # a floor read for information may be recorded as not
+                    # defined; the reported floor may not
+                    self.assertNotEqual(floor, reported)
+                    self.assertTrue(np.isnan(recorded), msg=f"{name} at {floor}")
+                else:
+                    self.assertEqual(recorded, float(got == sv.STAYS), msg=f"{name} at {floor}")
+                checked += 1
+        self.assertEqual(checked, len(sv.GOVERNED) * len(floors))
 
 
 if __name__ == "__main__":
