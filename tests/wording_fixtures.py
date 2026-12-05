@@ -20,6 +20,15 @@ STEP 17 WITHOUT ITS DATA
     - a constant a wording function reads stays a top-level literal (an
       f-string of other constants is fine); one that becomes a computed
       value is not loaded and the tests fail naming it
+    - and the script's body does not fill it in afterwards: a constant
+      that starts as a literal and is then stored into (X[k] = v), given
+      to a method that changes it (X.update, X.append), added to (X += )
+      or bound again to a computed value has a different value here than
+      in step 17, although the name exists. module.FILLED lists those
+      (TARGETS = {} today, filled from the frozen predictions), and the
+      tests fail if a wording function reads one. What ast cannot see: a
+      constant changed through another name, or inside a function the
+      script calls
     - a wording function reads only its arguments, those constants, the
       other functions, and math, re, textwrap and np; one that starts
       reading the script's data, or lr., cs. or pd., runs in step 17 and
@@ -74,6 +83,50 @@ _NOT_A_CONSTANT = (ast.Call, ast.Attribute, ast.Subscript, ast.Lambda, ast.ListC
                    ast.SetComp, ast.GeneratorExp)
 
 
+# methods that change a list, dict or set in place
+_FILLS = frozenset({"append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse",
+                    "update", "setdefault", "popitem", "add", "discard", "difference_update",
+                    "intersection_update", "symmetric_difference_update", "__setitem__", "__delitem__"})
+
+
+def _root_name(node):
+    """X for X, X[k], X[k].a and so on; None for anything not rooted at a name."""
+
+    while isinstance(node, (ast.Subscript, ast.Attribute, ast.Starred)):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _script_body(statements):
+    """Every node of the statements that run when the script runs: into
+    loops, ifs and withs, not into a def, a class or a lambda."""
+
+    todo = list(statements)
+    while todo:
+        node = todo.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        yield node
+        todo.extend(ast.iter_child_nodes(node))
+
+
+def _filled(statements, known):
+    """{constant: lines} for each kept constant the rest of the script's
+    body changes: stored into, deleted from, bound again, or given to a
+    method that changes it in place."""
+
+    out = {}
+    for node in _script_body(statements):
+        name = None
+        if isinstance(node, (ast.Name, ast.Subscript, ast.Attribute)) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            name = _root_name(node)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in _FILLS:
+            name = _root_name(node.func.value)
+        if name in known:
+            out.setdefault(name, set()).add(node.lineno)
+    return {name: sorted(lines) for name, lines in out.items()}
+
+
 def _is_constant(value, known):
     for node in ast.walk(value):
         if isinstance(node, _NOT_A_CONSTANT):
@@ -83,24 +136,32 @@ def _is_constant(value, known):
     return True
 
 
-@functools.lru_cache(maxsize=None)
 def step17(path=STEP_17):
     """Step 17's functions and literal constants as a module; none of its
     script body (argparse, the data, the build) runs."""
 
-    tree = ast.parse(Path(path).read_text(encoding="utf-8"), filename=str(path))
-    keep, known = [], set()
-    for node in tree.body:
+    return _load(Path(path))                # one module per file, however it is asked for
+
+
+@functools.lru_cache(maxsize=None)
+def _load(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    keep, known, rest = [], set(), []
+    for statement in tree.body:
+        node = statement
         if isinstance(node, ast.AnnAssign) and node.value is not None:
             # X: int = 5 is kept as X = 5 (the annotation is not evaluated)
             node = ast.copy_location(ast.Assign(targets=[node.target], value=node.value), node)
         if isinstance(node, ast.FunctionDef):
             keep.append(node)
-        elif isinstance(node, ast.Assign):
+            continue
+        if isinstance(node, ast.Assign):
             names = [n.id for target in node.targets for n in ast.walk(target) if isinstance(n, ast.Name)]
             if names and all(n == n.upper() for n in names) and _is_constant(node.value, known):
                 keep.append(node)
                 known.update(names)
+                continue
+        rest.append(statement)              # the script's body, which does not run here
     module = types.ModuleType("step17_wording")
     module.__file__ = str(path)             # tracebacks and coverage point at step 17's own lines
     module.__dict__.update(math=math, re=re, textwrap=textwrap, np=np)
@@ -111,6 +172,7 @@ def step17(path=STEP_17):
         except NameError as error:          # a default or decorator that needs the script's data
             skipped.append((getattr(node, "name", None) or ast.unparse(node.targets[0]), str(error)))
     module.CONSTANTS = frozenset(known)
+    module.FILLED = _filled(rest, known)    # kept as first written; step 17 changes them later
     module.SKIPPED = skipped
     module.FUNCTION_NODES = {node.name: node for node in keep if isinstance(node, ast.FunctionDef)}
     return module
@@ -135,11 +197,11 @@ def _global_reads(fn):
     return reads - local - set(dir(builtins))
 
 
-def wording_reads(entry=WORDING):
+def wording_reads(entry=WORDING, path=STEP_17):
     """(the step 17 functions reachable from `entry`, {a name one of them
     reads that the loader does not carry: the functions reading it})."""
 
-    w = step17()
+    w = step17(path)
     seen, todo, missing = set(), [name for name in entry], {}
     while todo:
         name = todo.pop()
@@ -155,6 +217,20 @@ def wording_reads(entry=WORDING):
             elif not hasattr(w, read):
                 missing.setdefault(read, set()).add(name)
     return seen & set(w.FUNCTION_NODES), {name: sorted(by) for name, by in missing.items()}
+
+
+def wording_reads_filled(entry=WORDING, path=STEP_17):
+    """{a constant the script's body fills in after its literal (module
+    .FILLED): the wording functions that read it}. The loader carries the
+    literal, so such a function would not see here what it sees in step 17."""
+
+    w = step17(path)
+    reached, _ = wording_reads(entry, path)
+    out = {}
+    for name in sorted(reached):
+        for read in _global_reads(w.FUNCTION_NODES[name]) & set(w.FILLED):
+            out.setdefault(read, []).append(name)
+    return out
 
 
 def page_files():

@@ -83,7 +83,8 @@ def reads_differently(cards):
 
 FOUR_DECIMAL_EDGE = ("If the pages were just rebuilt, this is a value on a four-decimal edge instead: step 17 "
                      "decided on the unrounded number and the page stores four decimals. The fix is stored() "
-                     "at the comparison in step 17, not a rebuild.")
+                     "at the comparison in step 17, not a rebuild: a rebuild without it writes the same page. "
+                     "With it, the card changes, so then rebuild that season's page.")
 EDGE_CARDS = 3          # this many cards or fewer reading differently looks like an edge, not a rewording
 
 
@@ -133,6 +134,48 @@ class TestLoader(unittest.TestCase):
         self.assertEqual(m.CONSTANTS, {"THEMES", "LIMIT"})      # LOADED is computed: left out
         self.assertFalse(hasattr(m, "args"))
         self.assertEqual([name for name, _ in m.SKIPPED], ["draw"])
+
+    def test_no_constant_the_wording_reads_is_filled_in_by_the_script(self):
+        """The loader keeps a constant as step 17 first writes it. TARGETS = {} is filled from the frozen
+        predictions by the script's body, which does not run here: a wording function that read it would
+        find it empty in these tests and full in step 17."""
+        self.assertEqual(wf.wording_reads_filled(), {},
+                         "a wording function reads a constant that step 17's body changes after its literal "
+                         f"(lines {w.FILLED}): pass the value in as an argument instead")
+
+    def test_a_constant_the_script_fills_in_is_seen(self):
+        script = ("import json\n"                               # line 1
+                  "TARGETS = {}\n"
+                  "NAMES = []\n"
+                  "SEEN = {'w'}\n"
+                  "TOTAL = 0\n"                                 # 5
+                  "LIMIT = 5\n"
+                  "LABELS = {'a': 'A'}\n"
+                  "KEPT = {'a': 1}\n"
+                  "for k in ('x', 'y'):\n"
+                  "    TARGETS[k] = {'excess': 0.1}\n"          # 10: stored into, in a loop
+                  "    if k == 'y':\n"
+                  "        TARGETS[k]['actual'] = 0.2\n"        # 12: and one level down
+                  "    NAMES.append(k)\n"                       # 13: a method that changes it
+                  "    TOTAL += 1\n"                            # 14: added to
+                  "SEEN.update(NAMES)\n"                        # 15
+                  "LIMIT = json.loads('7')\n"                   # 16: bound again to a computed value
+                  "del LABELS['a']\n"                           # 17
+                  "for key, value in KEPT.items():\n"           # read by the body: not a change
+                  "    print(KEPT.get(key), LIMIT)\n"
+                  "def fill():\n    KEPT['b'] = 2\n"           # inside a function: not the script's body
+                  "def target(k):\n    return TARGETS.get(k)\n"
+                  "def label(k):\n    return KEPT[k]\n")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "step.py"
+            path.write_text(script, encoding="utf-8")
+            m = wf.step17(path)
+            reads = wf.wording_reads_filled(("target", "label"), path)
+        self.assertEqual(m.FILLED, {"TARGETS": [10, 12], "NAMES": [13], "TOTAL": [14], "SEEN": [15],
+                                    "LIMIT": [16], "LABELS": [17]})
+        self.assertEqual(m.TARGETS, {})                         # the literal is what the loader carries
+        self.assertEqual(m.LIMIT, 5)
+        self.assertEqual(reads, {"TARGETS": ["target"]})        # label reads KEPT, which nothing fills
 
     def test_the_two_copies_of_count_pays_agree(self):
         runs = (-2.0, -1.0, -0.06, -0.05, -0.00004, 0.0, 0.00004, 0.05, 1.0, 1.99996, 2.0)
@@ -864,10 +907,14 @@ class TestStalePageMessage(unittest.TestCase):
         self.assertIn("2 of 1594 cards would read differently (seasons [2025, 2026])", message)
         self.assertIn(FOUR_DECIMAL_EDGE, message)
         self.assertIn("not a rebuild", message)
+        self.assertIn("then rebuild that season's page", message)   # the page built before the fix still differs
 
     def test_a_count_a_hair_under_a_run_reads_differently_once_stored(self):
         # Step 17 writes the card from -0.99996 (not a costly count); the page
-        # stores -1.0, and written again from that the count is costly.
+        # stores -1.0, and written again from that the count is costly. This
+        # pins step 17 as it is: with stored() at that comparison the card is
+        # built costly, this test changes in the same commit, and a page built
+        # before it still differs until its season is rebuilt.
         built = wf.costly_count_left(-0.99996)
         self.assertEqual([it["kind"] for it in built["plan_items"]], ["pitch", "pitch", "keep"])
         page = wf.as_stored(built)
