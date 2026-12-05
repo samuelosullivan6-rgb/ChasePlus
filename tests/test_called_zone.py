@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import called_zone as cz  # noqa: E402
 import chase_model as cm  # noqa: E402
+import college_method as method  # noqa: E402
 
 
 def load_step_25():
@@ -391,6 +392,108 @@ class TestItsOwnDefinition(unittest.TestCase):
         self.assertTrue(all(np.isnan(cz.wilson_interval(0, 0))))
 
 
+def priceable_season(n=6000, seed=4):
+    """
+    The synthetic season with what college_method.price() needs on top:
+    one pitch per plate appearance, swings that miss, foul or go in play,
+    and step 03's three run-value tables made up to match.
+    """
+
+    rng = np.random.default_rng(seed)
+    pitches = synthetic_season(n=n, seed=seed, season=2030)
+    pitches["at_bat_number"] = np.arange(n)
+    pitches["pitch_number"] = 1
+    pitches["plate_x"] = np.where(pitches["stand"] == "R", 1, -1) * pitches["plate_x_batter"]
+    swung = pitches["is_swing"] == 1
+    pitches.loc[swung, "description"] = rng.choice(
+        ["swinging_strike", "foul", "hit_into_play"], int(swung.sum())
+    )
+    in_play = pitches["description"] == "hit_into_play"
+    pitches["events"] = np.where(
+        in_play, rng.choice(["single", "field_out"], n, p=[0.3, 0.7]), None
+    )
+
+    counts = pd.DataFrame(
+        [(2030, balls, strikes, 0.03 * balls - 0.04 * strikes)
+         for balls in range(4) for strikes in range(3)],
+        columns=["game_year", "balls", "strikes", "run_value"],
+    )
+    events = pd.DataFrame({
+        "game_year": 2030,
+        "event": ["walk", "strikeout", "single", "field_out"],
+        "run_value": [0.31, -0.27, 0.45, -0.25],
+    })
+    plate_appearances = pd.DataFrame({
+        "game_pk": pitches["game_pk"],
+        "at_bat_number": pitches["at_bat_number"],
+        "run_value": rng.normal(0, 0.3, n),
+    })
+
+    return pitches, {"counts": counts, "events": events, "plate_appearances": plate_appearances}
+
+
+class TestPricingHook(unittest.TestCase):
+    """college_method.price() takes its zone from the settings, never
+    from which columns a frame happens to carry."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pitches, cls.run_values = priceable_season()
+        cls.default, _ = method.price(
+            cls.pitches, cls.run_values, method.MLB_SETTINGS, expected_contact=False
+        )
+
+    def test_the_default_is_the_recorded_zone(self):
+        self.assertNotIn("zone_definition", method.MLB_SETTINGS)
+        stated, _ = method.price(
+            self.pitches, self.run_values,
+            {**method.MLB_SETTINGS, "zone_definition": "recorded"}, expected_contact=False,
+        )
+        pd.testing.assert_frame_equal(stated, self.default)
+        direction, side = cm.label_zone_side(self.default)
+        self.assertEqual(list(self.default["zone_side"].fillna("-")), list(side.fillna("-")))
+        self.assertEqual(int(len(self.default)),
+                         int(((self.pitches["is_outside_zone"] == 1)).sum()))
+
+    def test_stray_side_columns_change_nothing_under_the_recorded_zone(self):
+        stray = self.pitches.assign(zone_side="corner", miss_direction="corner")
+        priced, _ = method.price(stray, self.run_values, method.MLB_SETTINGS, expected_contact=False)
+        # The same values in every column; the stray ones only sit elsewhere in the frame.
+        pd.testing.assert_frame_equal(priced[self.default.columns], self.default)
+
+    def test_the_called_zone_needs_its_columns(self):
+        with self.assertRaises(SystemExit):
+            method.price(
+                self.pitches, self.run_values,
+                {**method.MLB_SETTINGS, "zone_definition": "called"}, expected_contact=False,
+            )
+
+    def test_an_unknown_zone_refuses(self):
+        with self.assertRaises(SystemExit):
+            method.price(
+                self.pitches, self.run_values,
+                {**method.MLB_SETTINGS, "zone_definition": "abs"}, expected_contact=False,
+            )
+
+    def test_the_called_zone_prices_the_callers_pitches(self):
+        box = one_box(top_offset=0.05, away_edge_R=0.93, away_edge_L=0.90, inside_edge_R=0.87)
+        labels = cz.apply_called_box(self.pitches, box)
+        called = cz.as_headline_columns(self.pitches, labels)
+        priced, _ = method.price(
+            called, self.run_values,
+            {**method.MLB_SETTINGS, "zone_definition": "called"}, expected_contact=False,
+        )
+        self.assertEqual(len(priced), int(labels["is_outside_called_zone"].sum()))
+        self.assertNotEqual(len(priced), len(self.default))
+        keys = ["game_pk", "at_bat_number", "pitch_number"]
+        merged = priced.merge(called[keys + ["zone_side", "distance_outside_zone"]],
+                              on=keys, suffixes=("", "_given"))
+        self.assertTrue((merged["zone_side"] == merged["zone_side_given"]).all())
+        self.assertTrue((merged["distance_outside_zone"] == merged["distance_outside_zone_given"]).all())
+        # Every baseline cell still averages out: runs saved sum to zero.
+        self.assertAlmostEqual(float(priced["runs_saved"].sum()), 0.0, places=8)
+
+
 class TestTheRule(unittest.TestCase):
 
     @classmethod
@@ -414,6 +517,16 @@ class TestTheRule(unittest.TestCase):
         }
         comparisons = {**base["comparisons"], **changes.pop("comparisons", {})}
         return {**base, **changes, "comparisons": comparisons}
+
+    def test_a_small_number_is_not_printed_as_minus_zero(self):
+        self.assertEqual(self.step.signed(0.0093), "+0.009")
+        self.assertEqual(self.step.signed(-0.0004), "-0.0004")
+        self.assertEqual(self.step.signed(0.0), "+0.000")
+
+    def test_the_write_up_stops_when_its_wording_no_longer_holds(self):
+        self.step.claim(True, "holds")
+        with self.assertRaises(SystemExit):
+            self.step.claim(False, "the box beats the flag")
 
     def test_the_rule_is_95_percent_intervals(self):
         self.assertEqual(self.step.INTERVAL_PERCENTILES, [2.5, 97.5])

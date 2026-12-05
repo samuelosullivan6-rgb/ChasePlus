@@ -413,7 +413,22 @@ def price(pitches, run_values, settings, expected_contact, swap=None):
     # with the side of the zone each take missed on (chase_model). The
     # curves are built so they cannot rise with distance, so a small
     # season's thin tail no longer needs holding down by hand.
-    opp["miss_direction"], opp["zone_side"] = cm.label_zone_side(opp)
+    #
+    # The side comes from the recorded box unless the settings say the
+    # pitches carry another zone: "zone_definition": "called" is set only
+    # by 25_compare_zone_definitions.py, whose frame (called_zone
+    # .as_headline_columns) brings its own is_outside_zone, distance and
+    # side columns. Which columns a frame happens to have decides nothing.
+    zone_definition = settings.get("zone_definition", "recorded")
+    if zone_definition == "recorded":
+        opp["miss_direction"], opp["zone_side"] = cm.label_zone_side(opp)
+    elif zone_definition == "called":
+        absent = [c for c in ("miss_direction", "zone_side") if c not in opp.columns]
+        if absent:
+            raise SystemExit(f"zone_definition is 'called' but the pitches have no {absent}: "
+                             "pass called_zone.as_headline_columns()'s frame.")
+    else:
+        raise SystemExit(f"Unknown zone_definition '{zone_definition}' (recorded or called).")
     takes = opp[opp["is_swing"] == 0].copy()
     takes["was_called_strike"] = (takes["description"] == "called_strike").astype(int)
     inputs = ["distance_outside_zone", "zone_side", "balls", "strikes"]
