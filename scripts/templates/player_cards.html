@@ -465,11 +465,12 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     <p class="glossary" id="roster-glossary"></p>
   </section>
   <p class="footer" id="footer"></p>
-  <p class="footer">By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a></p>
+  <p class="footer">By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a><span id="build"></span></p>
 </div>
 <div class="tip" id="tip" hidden></div>
 
 <script src="../seasons.js"></script>
+<script src="../build.js"></script>
 <script>/*__CARD_MATH__*/</script>
 <script type="application/json" id="card-data">/*__DATA__*/</script>
 <script>
@@ -1426,6 +1427,16 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   document.getElementById("mesh").addEventListener("change", () => lastRender && drawTerrain(lastRender));
   document.getElementById("terrain-box").addEventListener("toggle", () => { if (lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
   document.getElementById("footer").textContent = D.footer;
+  // the build stamp: ../build.js (step 17, card_site.py) says what this season's page was built from; without the file, nothing is shown.
+  // It names the day (UTC) and the commit the build started from. When the source it ran was not that commit's (the usual case: the
+  // source and the pages go into one commit), it says so and gives the source's fingerprint, which scripts/check_live.py checks against a commit.
+  const STAMP = window.CHASE_BUILD || {}, BUILD = (STAMP.seasons || {})[D.season];
+  if (BUILD && BUILD.built) {
+    const stampEl = document.getElementById("build"), short = String(BUILD.commit || "").slice(0, 7);
+    stampEl.append(` · Built ${BUILD.built}`);
+    if (short) stampEl.append(" from commit ", STAMP.repo ? el("a", { href: `${STAMP.repo}/commit/${BUILD.commit}`, text: short }) : short);
+    if (short && !BUILD.clean) stampEl.append(` plus uncommitted source ${String(BUILD.source).slice(0, 8)}`);
+  }
   // the reading guide is on the average hitter's card; on a phone the picture switches fold behind a button
   document.getElementById("guide-link").href = "#" + D.references[0].slug;
   const optbtn = document.getElementById("optbtn");

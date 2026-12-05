@@ -70,7 +70,7 @@ import trackman_adapter as ta  # noqa: E402
 MLB_BACKTEST = PROJECT_DIR / "results" / "xchase" / "coaching" / "leak_backtest_summary.csv"
 
 # The college path's own files, which the copies of the MLB steps never need.
-NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "__pycache__")
+NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "check_live.py", "__pycache__")
 
 # The card footer (step 17's EVIDENCE_LINE) is the MLB backtest's finding:
 # step 16 needs the same hitters in back-to-back seasons, so a college card
