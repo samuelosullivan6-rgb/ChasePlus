@@ -1,6 +1,6 @@
 # Called-strike model variants
 
-Written by `scripts/26_check_called_strike_variants.py`. Stamp `6e76693b3b4d4d18+54111fe96dee1a7d` (step 04's run fingerprint + a hash of the check's two scripts). Pitch table: `xchase_costs_by_pitch.parquet`. Seasons 2021-2026. A check beside the pipeline: no leaderboard, card or frozen prediction reads it. Every number here is in `called_strike_variants.csv`.
+Written by `scripts/26_check_called_strike_variants.py`. Stamp `e3cf4a0bd6615ef8+54111fe96dee1a7d` (step 04's run fingerprint + a hash of the check's two scripts). Pitch table: `xchase_costs_by_pitch.parquet`. Seasons 2021-2026. A check beside the pipeline: no leaderboard, card or frozen prediction reads it. Every number here is in `called_strike_variants.csv`.
 
 ## Verdicts
 

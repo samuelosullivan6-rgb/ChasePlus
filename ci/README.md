@@ -10,7 +10,7 @@ To keep that copying rare, each workflow is split in two:
 
 | Pasted by hand | Pushed normally | Runs | What it does |
 |---|---|---|---|
-| `ci/tests.yml`, as `.github/workflows/tests.yml` | `ci/tests/action.yml` | every push, pull requests from forks, by hand | Installs the four packages in `ci/requirements.txt` at the versions `requirements.txt` pins, runs `python -m unittest discover tests`, then `python scripts/ci_checks.py`: the checks that need no `data/`. A few minutes, most of it the unit tests; not yet timed on GitHub |
+| `ci/tests.yml`, as `.github/workflows/tests.yml` | `ci/tests/action.yml` | every push, pull requests from forks, by hand | Installs the four packages in `ci/requirements.txt` at the versions `requirements.txt` pins, runs `python -m unittest discover tests`, then `python scripts/ci_checks.py`: the checks that need no `data/`. About a minute and a half on GitHub (1m 25s and 1m 39s on its first two runs, 2026-12-06), most of it the unit tests |
 | `ci/live.yml`, as `.github/workflows/live.yml` | `ci/live/action.yml` | every push to `main`, daily at 11:17 UTC, by hand | `python scripts/check_live.py --wait 900 --full`: waits up to 15 minutes for GitHub Pages, then checks that the hosted pages are the ones in the commit. Passes with a notice while `scripts/check_live.py` is not in the commit |
 
 The pasted file holds only what GitHub reads from a workflow: the name, the
@@ -55,13 +55,14 @@ timeout) needs a paste. What a run checks is in `scripts/ci_checks.py` and
 5. `python scripts/ci_checks.py workflows` should then print
    `2 of 2 workflows in ci/ are pasted and identical`.
 
-## The first run: this layout is untested
+## The first runs
 
-The workflows and the two actions were written without access to a GitHub
-runner. The YAML parses and the commands pass on the Mac in a clean
-environment with only the four packages. That GitHub accepts the composite
-actions has not been tried. On the first run of each, open the Actions tab
-and check:
+Both workflows were pasted on 2026-12-06 and their first runs passed:
+`tests` ran the unit tests and all 14 checks in about a minute and a
+half, and `live site` found the hosted site serving the commit (24 of 24
+files) in 15 seconds. So GitHub accepts the composite actions as laid
+out here. What these first runs did not show, and what to check if a run
+looks wrong:
 
 - The job has a step named `Run ./ci/tests` (or `./ci/live`) and inside it
   the Python and Node set-up, the install, `Ran ... tests` with `OK`, and the
@@ -70,7 +71,8 @@ and check:
   the pasted file does not match the folder here. If it says a step needs
   `shell`, the fault is in `action.yml`. Both are fixed by a normal push
   (`ci_checks.py workflows` tests both before the push).
-- The unit tests have only been run on macOS. A test that fails on Linux by
+- The unit tests pass on macOS and on GitHub's Ubuntu runner (first runs
+  2026-12-06). A test that later fails on Linux by
   a rounding difference is fixed by its tolerance in `tests/`.
 - "Post Run actions/setup-python" should save the pip cache, and the second
   run should restore it. If it does not, each run downloads 73 MB of wheels

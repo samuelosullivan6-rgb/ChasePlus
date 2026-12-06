@@ -1,14 +1,18 @@
 # Noted hitters, 2026
 
-Decision cards for the 17 hitters named in the two coaching reports:
+The 17 hitters named in the two coaching reports:
 the nine whose chase losses look easiest to fix
 ([actionable_hitters_2026.md](../coaching/actionable_hitters_2026.md)) and the
 bottom 10 by xChase+
 ([bottom10_2026_coaching_notes.md](../coaching/bottom10_2026_coaching_notes.md)).
-Every other qualified hitter has the same card in the interactive page,
+Their decision cards are on the interactive page with every other qualified hitter's,
 `results/xchase/player_cards/2026/index.html` (hosted at
 [samuelosullivan6-rgb.github.io/ChasePlus](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html),
-with a switcher to every other season). Each hitter below also has a printable
+with a switcher to every other season), and each hitter below links to that
+hitter's own card there. The leak numbers in each plan are the ones on that card,
+which lists the leaks and draws them on its pictures.
+Salvador Pérez's card is also drawn in that section, as the example.
+Each hitter also has a printable
 two-page card in `print/`: the plan, the target, the coach's note, the pictures the
 leaks are numbered on (a leak named for a pitcher hand on that hand's row, as on the
 web card) and the leaks, then a guide to the card in the player's own words and the
@@ -41,8 +45,8 @@ drill is different for each, so the card says where to point the camera. For
 what a normal card looks like, compare with the average hitter:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../player_cards/2026/reference/average_rhb_dark.png">
-  <img alt="The average right-handed hitter's chase rate by location and count, with a guide to reading the cards" src="../player_cards/2026/reference/average_rhb_light.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="../player_cards/2026/reference/average_rhb_dark.webp">
+  <img alt="The average right-handed hitter's chase rate by location and count, with a guide to reading the cards" src="../player_cards/2026/reference/average_rhb_light.webp" width="900">
 </picture>
 
 **Does fixing a leak pay?** Hitters who cut their leak chasing 10 points more than their numbers predicted gained 1.4 to 2.1 runs per 600 PA (xwOBA) and 4.2 to 4.9 xChase+ points, with only 0.3 to 0.5 pts fewer swings at strikes. It paid about the same whether or not they hit well in those counts. Two cautions before promising a player anything. Season to season, most of the payoff came from the other direction: hitters who chased more than predicted lost 3.0 ± 1.1 runs of offense, while those who cut more gained 7.2 xChase+ points but only 0.2 ± 1.2 runs (half to half, both sides show it: +3.4 and −3.0). So the first promise to a hitter is fewer wasted counts, not a better slash line. And leaks shrink on their own: how far above the league a hitter chases in his leaks halves the next season with nobody doing anything, so the target under each plan is the number to beat, not the hitter's current rate.
@@ -75,11 +79,11 @@ Their chases turn out about as well as an average hitter's or better, and the pa
 xChase+ 72 (255 of 261). Far-off chases cost 16.9 runs per 600 PA. Choices −23.0, contact +7.2.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/salvador_perez_dark.png">
-  <img alt="Salvador Pérez decision card" src="cards/salvador_perez_light.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="cards/salvador_perez_dark.webp">
+  <img alt="Salvador Pérez decision card" src="cards/salvador_perez_light.webp" width="900">
 </picture>
 
-[Printable card, two pages (PDF)](print/salvador_perez.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#salvador_perez) · [Printable card, two pages (PDF)](print/salvador_perez.pdf)
 
 **What to work on**
 
@@ -90,7 +94,7 @@ xChase+ 72 (255 of 261). Far-off chases cost 16.9 runs per 600 PA. Choices −23
 
 **Count check.** Two strikes: .226 xwOBA once there, league .234; allowing for noise, about average (.231). 0-1 or 1-1: .278 xwOBA once there, league .276; allowing for noise, about average (.280).
 
-**Target.** Leaks 1 to 3 together: you chased 24 points above the league's chase rate in 2026 (30 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 13 points above it in 2027. Under 13 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 24 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 13 points above it in 2027. Under 13 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** At 0-1 or 1-1, breaking balls below the zone: the plan's first line, where the take costs nothing in strikeouts. Volume, not contact: these chases turn out better than the league's, which softens every leak but erases none.
 
@@ -98,12 +102,7 @@ xChase+ 72 (255 of 261). Far-off chases cost 16.9 runs per 600 PA. Choices −23
 
 xChase+ 78 (248 of 261). Far-off chases cost 16.8 runs per 600 PA. Choices −21.7, contact +9.2.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/michael_harris_dark.png">
-  <img alt="Michael Harris decision card" src="cards/michael_harris_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/michael_harris.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#michael_harris) · [Printable card, two pages (PDF)](print/michael_harris.pdf)
 
 **What to work on**
 
@@ -114,7 +113,7 @@ xChase+ 78 (248 of 261). Far-off chases cost 16.8 runs per 600 PA. Choices −21
 
 **Count check.** Two strikes: .254 xwOBA once there, league .234; allowing for noise, hitting well (.252).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line. The breaking balls, changeups and splitters below the zone that right-handers throw him with two strikes are about half of what his chases cost him, net of contact; the changeups and splitters among them are the plan's second line. His contact is among the best two of the nine hitters noted as easiest to improve.
 
@@ -122,12 +121,7 @@ xChase+ 78 (248 of 261). Far-off chases cost 16.8 runs per 600 PA. Choices −21
 
 xChase+ 73 (254 of 261). Far-off chases cost 13.8 runs per 600 PA. Choices −17.2, contact +3.0.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/ernie_clement_dark.png">
-  <img alt="Ernie Clement decision card" src="cards/ernie_clement_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/ernie_clement.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#ernie_clement) · [Printable card, two pages (PDF)](print/ernie_clement.pdf)
 
 **What to work on**
 
@@ -138,7 +132,7 @@ xChase+ 73 (254 of 261). Far-off chases cost 13.8 runs per 600 PA. Choices −17
 
 **Count check.** Two strikes: .213 xwOBA once there, league .234; allowing for noise, struggling (.211). First pitch: .258 xwOBA once there, league .315; allowing for noise, struggling (.275).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (32 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (32 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** On the first pitch, fastballs above the zone: the plan's first line. Before two strikes he puts 44% of his chased fastballs above the zone in play (league 18%), so it never looks like a mistake, but it is weak contact (.173 xwOBA vs .283) that gives away a hitter's count.
 
@@ -146,12 +140,7 @@ xChase+ 73 (254 of 261). Far-off chases cost 13.8 runs per 600 PA. Choices −17
 
 xChase+ 87 (223 of 261). Far-off chases cost 12.6 runs per 600 PA. Choices −17.6, contact +8.9.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/angel_martinez_dark.png">
-  <img alt="Angel Martínez decision card" src="cards/angel_martinez_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/angel_martinez.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#angel_martinez) · [Printable card, two pages (PDF)](print/angel_martinez.pdf)
 
 **What to work on**
 
@@ -170,12 +159,7 @@ xChase+ 87 (223 of 261). Far-off chases cost 12.6 runs per 600 PA. Choices −17
 
 xChase+ 86 (224 of 261). Far-off chases cost 12.1 runs per 600 PA. Choices −16.5, contact +8.5.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/ceddanne_rafaela_dark.png">
-  <img alt="Ceddanne Rafaela decision card" src="cards/ceddanne_rafaela_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/ceddanne_rafaela.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#ceddanne_rafaela) · [Printable card, two pages (PDF)](print/ceddanne_rafaela.pdf)
 
 **What to work on**
 
@@ -186,7 +170,7 @@ xChase+ 86 (224 of 261). Far-off chases cost 12.1 runs per 600 PA. Choices −16
 
 **Count check.** Two strikes: .212 xwOBA once there, league .234; allowing for noise, struggling (.220). 0-1 or 1-1: .247 xwOBA once there, league .276; allowing for noise, struggling (.257).
 
-**Target.** Leaks 1 to 3 together: you chased 17 points above the league's chase rate in 2026 (21 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 17 points above the league's chase rate in 2026 (21 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, fastballs above the zone: the plan's first line. His early-count chasing came down in 2025 (35% to 28% of far-off pitches) and held at 27% in 2026, still well above the league's 17%; it costs about 4 runs per 600 PA, and it is next.
 
@@ -194,12 +178,7 @@ xChase+ 86 (224 of 261). Far-off chases cost 12.1 runs per 600 PA. Choices −16
 
 xChase+ 79 (244 of 261). Far-off chases cost 11.7 runs per 600 PA. Choices −13.4, contact +1.5.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/jose_caballero_dark.png">
-  <img alt="José Caballero decision card" src="cards/jose_caballero_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/jose_caballero.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#jose_caballero) · [Printable card, two pages (PDF)](print/jose_caballero.pdf)
 
 **What to work on**
 
@@ -218,12 +197,7 @@ xChase+ 79 (244 of 261). Far-off chases cost 11.7 runs per 600 PA. Choices −13
 
 xChase+ 78 (249 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14.7, contact +1.0.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/hunter_goodman_dark.png">
-  <img alt="Hunter Goodman decision card" src="cards/hunter_goodman_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/hunter_goodman.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#hunter_goodman) · [Printable card, two pages (PDF)](print/hunter_goodman.pdf)
 
 **What to work on**
 
@@ -234,7 +208,7 @@ xChase+ 78 (249 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14
 
 **Count check.** Two strikes: .226 xwOBA once there, league .234; allowing for noise, about average (.231). Ahead in the count: .410 xwOBA once there, league .358; allowing for noise, hitting well (.370).
 
-**Target.** Leaks 1 to 3 together: you chased 11 points above the league's chase rate in 2026 (19 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 4 points above it in 2027. Under 4 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 11 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 4 points above it in 2027. Under 4 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead in the count, breaking balls below the zone: the plan's first line, and the free part, since the take costs nothing in strikeouts. Across every count before two strikes, not only ahead, he chases them 48% of the time against 30% on the same pitches, about 5 runs per 600 PA net of contact. Fastballs above the zone before two strikes look worse than they are: his contact nearly pays for them. The two-strike breaking ball, the plan's second line, may be contact as much as choice.
 
@@ -242,12 +216,7 @@ xChase+ 78 (249 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14
 
 xChase+ 82 (239 of 261). Far-off chases cost 8.5 runs per 600 PA. Choices −13.2, contact +3.6.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/ozzie_albies_dark.png">
-  <img alt="Ozzie Albies decision card" src="cards/ozzie_albies_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/ozzie_albies.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#ozzie_albies) · [Printable card, two pages (PDF)](print/ozzie_albies.pdf)
 
 **What to work on**
 
@@ -258,7 +227,7 @@ xChase+ 82 (239 of 261). Far-off chases cost 8.5 runs per 600 PA. Choices −13.
 
 **Count check.** Two strikes: .224 xwOBA once there, league .234; allowing for noise, about average (.224). 0-1 or 1-1: .262 xwOBA once there, league .276; allowing for noise, struggling (.258).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, changeups and splitters below the zone: the plan's first line and his biggest leak. He chases them in every count and from both hands, and at 0-1 or 1-1 they are the plan's second line. Against left-handers he chases far-off pitches more (35% vs 18%, the vs LHP table's All counts).
 
@@ -266,12 +235,7 @@ xChase+ 82 (239 of 261). Far-off chases cost 8.5 runs per 600 PA. Choices −13.
 
 xChase+ 85 (226 of 261). Far-off chases cost 8.4 runs per 600 PA. Choices −14.7, contact +5.5.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/luis_garcia_dark.png">
-  <img alt="Luis García decision card" src="cards/luis_garcia_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/luis_garcia.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#luis_garcia) · [Printable card, two pages (PDF)](print/luis_garcia.pdf)
 
 **What to work on**
 
@@ -282,7 +246,7 @@ xChase+ 85 (226 of 261). Far-off chases cost 8.4 runs per 600 PA. Choices −14.
 
 **Count check.** Ahead in the count: .369 xwOBA once there, league .358; allowing for noise, hitting well (.377). Two strikes: .285 xwOBA once there, league .234; allowing for noise, hitting well (.269).
 
-**Target.** Leaks 1 to 3 together: you chased 14 points above the league's chase rate in 2026 (20 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 6 points above it in 2027. Under 6 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 14 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 6 points above it in 2027. Under 6 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead in the count, fastballs above the zone: the plan's first line, on 14 pitches so far. Three-ball counts sit inside it and in the 3-2 part of 'Two strikes', and with three balls his choices cost about 5 runs per 600 PA; the card cannot show those counts on their own yet, so swinging only at strikes there is the staff's rule to add, not the card's. With two strikes he chases nine fastballs above the zone in ten, but his contact there pays for it, so don't coach that one.
 
@@ -294,12 +258,7 @@ The rest of the bottom 10 by xChase+. Larger losses, but spread wider, and for t
 
 xChase+ 54 (261 of 261). Far-off chases cost 13.5 runs per 600 PA. Choices −18.4, contact −6.9.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/mickey_moniak_dark.png">
-  <img alt="Mickey Moniak decision card" src="cards/mickey_moniak_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/mickey_moniak.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#mickey_moniak) · [Printable card, two pages (PDF)](print/mickey_moniak.pdf)
 
 **What to work on**
 
@@ -311,7 +270,7 @@ xChase+ 54 (261 of 261). Far-off chases cost 13.5 runs per 600 PA. Choices −18
 
 **Count check.** Two strikes: .217 xwOBA once there, league .234; allowing for noise, about average (.224). Ahead in the count: .371 xwOBA once there, league .358; allowing for noise, struggling (.342).
 
-**Target.** Leaks 1 to 3 together: you chased 22 points above the league's chase rate in 2026 (27 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 12 points above it in 2027. Under 12 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 22 points above the league's chase rate in 2026 (27 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 12 points above it in 2027. Under 12 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead against right-handers, changeups and splitters below the zone: the plan's first line, a take that costs nothing in strikeouts, on 18 pitches so far. The second line, breaking balls below the zone with two strikes, mostly against right-handers, is the bigger leak; fix the early one first.
 
@@ -319,12 +278,7 @@ xChase+ 54 (261 of 261). Far-off chases cost 13.5 runs per 600 PA. Choices −18
 
 xChase+ 66 (260 of 261). Far-off chases cost 12.0 runs per 600 PA. Choices −18.0, contact −0.9.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/ezequiel_tovar_dark.png">
-  <img alt="Ezequiel Tovar decision card" src="cards/ezequiel_tovar_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/ezequiel_tovar.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#ezequiel_tovar) · [Printable card, two pages (PDF)](print/ezequiel_tovar.pdf)
 
 **What to work on**
 
@@ -335,7 +289,7 @@ xChase+ 66 (260 of 261). Far-off chases cost 12.0 runs per 600 PA. Choices −18
 
 **Count check.** Two strikes: .188 xwOBA once there, league .234; allowing for noise, struggling (.205).
 
-**Target.** Leaks 1 to 3 together: you chased 26 points above the league's chase rate in 2026 (30 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 15 points above it in 2027. Under 15 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 26 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 15 points above it in 2027. Under 15 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line, and he chases them above the league in every count, so after the plan's two lines the earlier counts are next. With two strikes, changeups and splitters below the zone are the plan's second line. The fastball decisions are fine.
 
@@ -343,12 +297,7 @@ xChase+ 66 (260 of 261). Far-off chases cost 12.0 runs per 600 PA. Choices −18
 
 xChase+ 70 (256 of 261). Far-off chases cost 10.5 runs per 600 PA. Choices −13.1, contact −3.0.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/zach_neto_dark.png">
-  <img alt="Zach Neto decision card" src="cards/zach_neto_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/zach_neto.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#zach_neto) · [Printable card, two pages (PDF)](print/zach_neto.pdf)
 
 **What to work on**
 
@@ -359,7 +308,7 @@ xChase+ 70 (256 of 261). Far-off chases cost 10.5 runs per 600 PA. Choices −13
 
 **Count check.** Two strikes: .214 xwOBA once there, league .234; allowing for noise, struggling (.221).
 
-**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (20 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line, from either hand. The sliders among them from right-handers are the steady part: he chased those well above league in 2024 and 2025 too, and in 2026 pitchers threw him far more (290 in any count, up from 184 in 2024). The fastball decisions are a strength.
 
@@ -367,12 +316,7 @@ xChase+ 70 (256 of 261). Far-off chases cost 10.5 runs per 600 PA. Choices −13
 
 xChase+ 67 (259 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14.6, contact −2.5.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/andres_gimenez_dark.png">
-  <img alt="Andrés Giménez decision card" src="cards/andres_gimenez_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/andres_gimenez.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#andres_gimenez) · [Printable card, two pages (PDF)](print/andres_gimenez.pdf)
 
 **What to work on**
 
@@ -383,7 +327,7 @@ xChase+ 67 (259 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14
 
 **Count check.** Two strikes: .223 xwOBA once there, league .234; allowing for noise, about average (.227).
 
-**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (19 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, mostly against right-handers, fastballs above the zone, then breaking balls below the zone: the plan's two lines, the cheap rules while the staff looks into the rest. Not new: xChase+ 69 and 74 in 2022-23, then 95 and 105, and back to 67, so find out what made 2024-25 work before any mechanical change. His biggest net loss by count is at 0-1 and 1-1, where none of his three biggest leaks sits, which is why the plan starts with two strikes.
 
@@ -391,12 +335,7 @@ xChase+ 67 (259 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14
 
 xChase+ 76 (252 of 261). Far-off chases cost 8.8 runs per 600 PA. Choices −12.6, contact −1.8.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/jeremy_pena_dark.png">
-  <img alt="Jeremy Peña decision card" src="cards/jeremy_pena_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/jeremy_pena.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#jeremy_pena) · [Printable card, two pages (PDF)](print/jeremy_pena.pdf)
 
 **What to work on**
 
@@ -415,12 +354,7 @@ xChase+ 76 (252 of 261). Far-off chases cost 8.8 runs per 600 PA. Choices −12.
 
 xChase+ 75 (253 of 261). Far-off chases cost 7.6 runs per 600 PA. Choices −13.7, contact −1.5.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/oswald_peraza_dark.png">
-  <img alt="Oswald Peraza decision card" src="cards/oswald_peraza_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/oswald_peraza.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#oswald_peraza) · [Printable card, two pages (PDF)](print/oswald_peraza.pdf)
 
 **What to work on**
 
@@ -431,7 +365,7 @@ xChase+ 75 (253 of 261). Far-off chases cost 7.6 runs per 600 PA. Choices −13.
 
 **Count check.** Two strikes: .175 xwOBA once there, league .234; allowing for noise, struggling (.201).
 
-**Target.** Leaks 1 to 3 together: you chased 15 points above the league's chase rate in 2026 (19 on the rows above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 15 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line and his biggest leak. The second line is breaking balls down and away, mostly from right-handers. Three-ball counts are a separate piece the card cannot show on its own yet (62% chase against about 40%, about 5 runs per 600 PA net of contact, from 45 pitches; they sit inside 'Ahead in the count' and the 3-2 part of 'Two strikes'): swinging only at strikes there is the staff's rule to add, not the card's. Fewest plate appearances of the 17, so flag the sample on anything beyond these.
 
@@ -439,12 +373,7 @@ xChase+ 75 (253 of 261). Far-off chases cost 7.6 runs per 600 PA. Choices −13.
 
 xChase+ 67 (258 of 261). Far-off chases cost 4.6 runs per 600 PA. Choices −6.7, contact −10.1.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/jarren_duran_dark.png">
-  <img alt="Jarren Duran decision card" src="cards/jarren_duran_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/jarren_duran.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#jarren_duran) · [Printable card, two pages (PDF)](print/jarren_duran.pdf)
 
 **What to work on**
 
@@ -463,12 +392,7 @@ xChase+ 67 (258 of 261). Far-off chases cost 4.6 runs per 600 PA. Choices −6.7
 
 xChase+ 68 (257 of 261). Far-off chases cost 3.1 runs per 600 PA. Choices −3.5, contact −12.7.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="cards/colson_montgomery_dark.png">
-  <img alt="Colson Montgomery decision card" src="cards/colson_montgomery_light.png" width="900">
-</picture>
-
-[Printable card, two pages (PDF)](print/colson_montgomery.pdf)
+[Card on the site](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#colson_montgomery) · [Printable card, two pages (PDF)](print/colson_montgomery.pdf)
 
 **What to work on**
 

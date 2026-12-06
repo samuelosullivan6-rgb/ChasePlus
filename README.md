@@ -200,8 +200,8 @@ Start with the average right-handed hitter: his chase rate by spot, count
 and pitcher hand. Everyone chases more with two strikes.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/player_cards/2026/reference/average_rhb_dark.png">
-  <img alt="The average right-handed hitter's chase rate by location, count and pitcher hand, with a numbered guide to reading a player card" src="results/xchase/player_cards/2026/reference/average_rhb_light.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/player_cards/2026/reference/average_rhb_dark.webp">
+  <img alt="The average right-handed hitter's chase rate by location, count and pitcher hand, with a numbered guide to reading a player card" src="results/xchase/player_cards/2026/reference/average_rhb_light.webp" width="900">
 </picture>
 
 A player card shows the difference from that baseline, red where he
@@ -209,8 +209,8 @@ swings more than average and blue where he takes more. Salvador Pérez,
 255th of 261:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/noted_players/cards/salvador_perez_dark.png">
-  <img alt="Salvador Pérez's 2026 decision card: red below and away from the zone in every count, with a plan, leaks, a count table and a season trend" src="results/xchase/noted_players/cards/salvador_perez_light.png" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/noted_players/cards/salvador_perez_dark.webp">
+  <img alt="Salvador Pérez's 2026 decision card: red below and away from the zone in every count, with a plan, leaks, a count table and a season trend" src="results/xchase/noted_players/cards/salvador_perez_light.webp" width="900">
 </picture>
 
 Top to bottom: the **header** names the problem (Pérez's choices cost
@@ -338,8 +338,9 @@ counts, not a better line. Measure against the target, not the current
 rate: 15 falling to 7 is regression, not the plan. The card says where,
 not why. It is the far-off pitch, every time, because a two-strike take
 of a borderline pitch is a called third strike. Start before two strikes.
-The 17 noted hitters' cards and printable versions are in
-[`results/xchase/noted_players/`](results/xchase/noted_players/README.md).
+The 17 noted hitters' plans, coach's notes and printable cards are in
+[`results/xchase/noted_players/`](results/xchase/noted_players/README.md),
+with a link from each hitter to that hitter's card on the site.
 
 ## How it works
 
@@ -360,7 +361,8 @@ The 17 noted hitters' cards and printable versions are in
    qualify chase worse. The other 1.7 to 3.3 points are the weights: heavy
    chasers have larger standard errors, so they count for less. A second
    number, `xchase_plus_two_part`, shrinks choices and contact as two
-   parts and is carried beside the headline; see Limitations.
+   parts toward their plain means and is carried beside the headline;
+   see Limitations.
 4. **Put it on a 100 scale:**
    `xchase_plus = 100 + 100 * runs_saved_shrunk / league_chase_cost_per_600_pa`
 
@@ -400,24 +402,30 @@ out-of-zone pitches and 300 PA, prorated in-season.
   than its number and the most selective tenth 1.3 runs (3.6 points)
   better. For a full season three indirect readings put it at 5.5 to 6.2
   points at the heavy end and 1.4 to 2.8 at the selective end.
-  `xchase_plus_two_part` shrinks choices and contact as two parts. It
-  removes 70-90% of that miss at the heavy end and about 40% at the
-  selective end, and its error variance is about a fifth lower (an
-  eighth when one half of the calendar predicts the other). It is not
-  the headline. It is no better at next season (0.9% lower squared
-  error, interval through zero; next season sides with 0.56 of the move
-  and break-even is 0.5). It overstates how bad its own bottom 15 are
-  by 1.7 runs against 0.9. It follows chase rate more closely (72-85%
-  of its variance against 57-71%). And it sits about 0.12 runs (0.3
-  points) below the plain mean of the same hitters' raw numbers (0.3
-  runs when fit on half a season), because its fitted mean of contact
-  is pulled low: small, but detectable, and low in all six seasons. On
-  Chase+ the same rule prints adopt, for a number that sits about half
-  a run (1.3 points) low, a full run when fit on half a season; the
-  headline is unchanged there too. The rule was set on these six
-  seasons. The one test it could not shape, on 2027, is written into
-  `scripts/27_check_shrinkage.py` and prints "waiting for 2027" until
-  that season is finished. The tables are in `shrinkage_check.md`.
+  `xchase_plus_two_part` shrinks choices and contact as two parts,
+  toward the plain means of the two. It removes 83-95% of that miss at
+  the heavy end and about half at the selective end, and its error
+  variance is about a fifth lower (an eighth when one half of the
+  calendar predicts the other). It is not the headline. It is no better
+  at next season (0.9% lower squared error, interval through zero; next
+  season sides with 0.56 of the move and break-even is 0.5). It
+  overstates how bad its own bottom 15 are by 1.4 runs against 0.9. It
+  follows chase rate more closely (72-85% of its variance against
+  57-71%). And it sits about 0.04 runs (0.1 points) below the plain mean
+  of the same hitters' raw numbers, about the same when fit on half a
+  season (0.05): small but detectable, 0.00 to 0.06 runs a season. Until
+  2026-12-06 it shrank toward the fitted means of the two parts, which
+  put it 0.12 runs low; the plain means were chosen after that miss was
+  seen on these seasons, so those seasons describe the choice and do not
+  test it. On Chase+ the same rule prints adopt, for a number that sits
+  about 0.16 runs (0.4 points) low, 0.11 to 0.20 a season and about the
+  same on half a season (0.21); the headline is unchanged there too. The
+  rule was set on these six seasons. The one test it could not shape, on
+  2027, is written into `scripts/27_check_shrinkage.py` and prints
+  "waiting for 2027" until that season is finished. The column it tests
+  became the plain-mean version on 2026-12-06, before any 2027 pitch;
+  the fitted-mean version is still scored there as its own row. The
+  tables are in `shrinkage_check.md`.
 - **The shrink target sits above the plain mean** (103-105 against
   101-103), so the headline sits 0.3 runs (0.8 points) above the plain
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
@@ -557,7 +565,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 6 | `scripts/06_build_chase_reliability.py` | Tests year-to-year repeatability |
 | 7 | `scripts/07_check_chase_invariants.py` | Runs the consistency checks (below) |
 | | `scripts/chase_model.py` | Shared by steps 02, 04, 12, 13, 27 and the college path: zone geometry, pitch groups, the called-strike model, DerSimonian-Laird, the two-part shrinkage. Tested by `tests/test_chase_model.py` |
-| | `scripts/ci_checks.py` | The checks that need no `data/`, run by hand and, once the workflows in `ci/` are pasted, by GitHub Actions on every push: the plans on every committed page, the pages' scripts, page against template, pitch files, tracked files, the frozen 2026 predictions and step 20's pre-registered criterion (see Checks). Tested by `tests/test_ci_checks.py` |
+| | `scripts/ci_checks.py` | The checks that need no `data/`, run by hand and by GitHub Actions on every push: the plans on every committed page, the pages' scripts, page against template, pitch files, tracked files and README links (a link to a card on the site must name a hitter on its season page), the frozen 2026 predictions and step 20's pre-registered criterion (see Checks). Tested by `tests/test_ci_checks.py` |
 | 8 | `scripts/08_make_figures.py` | Draws the charts and prints the README tables |
 | 9 | `scripts/09_build_xchase_comparison.py` | Lines up Chase+ and xChase+, tests both against wOBA / xwOBA (needs step 4 both ways) |
 | 10 | `scripts/10_make_xchase_figures.py` | Draws the two charts that compare them |
@@ -567,9 +575,9 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 14 | `scripts/14_test_take_advice.py` | Checks whether hitters who cut far-off chases from one season to the next walked more, struck out less and gained xwOBA, and what it cost in swings at strikes |
 | 15 | `scripts/15_build_count_check.py` | The count check: each hitter's xwOBA once a plate appearance reaches each count group, against the league's in the same counts, shrunk for noise, and how much each part repeats (needs step 4 with `--expected-contact`) |
 | 16 | `scripts/16_backtest_leak_fixes.py` | Finds every hitter's card leaks in one season or half and checks what happened when he cut them the next: xChase+, offense runs, walks, strikeouts and swings at strikes, and whether the count check changes the payoff (needs step 15) |
-| 17 | `scripts/17_build_player_cards.py` | Draws a decision card for every qualified hitter in one season: the interactive page, with its roster view, and its pitches (`player_cards/<season>/`), the CSVs behind them with each hitter's team, the noted hitters' cards and report, and the average-hitter reference cards, of which only the 2026 right-handed pair is committed (needs steps 13, 15 and 16, and the raw files from step 01 for the teams; `--data-only` writes just the card data for an earlier season) |
+| 17 | `scripts/17_build_player_cards.py` | Draws a decision card for every qualified hitter in one season: the interactive page, with its roster view, and its pitches (`player_cards/<season>/`), the CSVs behind them with each hitter's team, the noted hitters' report and printable cards (the report links each hitter to that hitter's card on the site and shows one card image, Pérez's, as the example), and the average-hitter reference cards (card images are lossless WebP), of which only the 2026 right-handed pair is committed (needs steps 13, 15 and 16, and the raw files from step 01 for the teams; `--data-only` writes just the card data for an earlier season) |
 | 18 | `scripts/18_make_terrain_figures.py` | Draws the same surfaces in 3D as still images: the average hitter's chase terrain by count, and one hitter's costliest panel (needs step 17) |
-| | `scripts/stable_png.py` | Shared by the steps that draw (06, 08, 10, 16, 17, 18): saves a PNG only when its pixels changed, counts the files written and left alone for the line each step prints, and tells steps 08, 10, 16, 17 and 18 when the font their pictures are set in is not installed, so they skip the drawing. Tested by `tests/test_stable_png.py` |
+| | `scripts/stable_png.py` | Shared by the steps that draw (06, 08, 10, 16, 17, 18): saves a picture only when its pixels changed, as PNG or, for step 17's card images, as lossless WebP (the file's suffix decides), counts the files written and left alone for the line each step prints, and tells steps 08, 10, 16, 17 and 18 when the font their pictures are set in is not installed, so they skip the drawing. Tested by `tests/test_stable_png.py` |
 | 19 | `scripts/19_freeze_leak_predictions.py` | Writes down, before the 2027 season, a prediction for every 2026 card's leaks, for step 20 to score out of sample. Run once: a later run only checks the frozen file (needs steps 16 and 17). `--season <year> --retrospective` writes the same file for an earlier season (2022 to 2025), marked as not out of sample, to test the loop |
 | 20 | `scripts/20_score_leak_predictions.py` | Scores a frozen file on the season that followed: is the actual leak chasing centered on the prediction, and did the frozen payoffs hold on the frozen cells? Run after the next season is in (needs step 19). `--period h1` scores the first half only, for a midseason check |
 | 22 | `scripts/22_build_season_pages.py` | The card site for every season: runs step 17 per season, freezing an earlier season's targets first (step 19 `--retrospective`) when its frozen file is missing, so every page carries the same wording and the same season switcher (needs the inputs of step 17 for each season) |
@@ -641,25 +649,29 @@ it again and re-read the two called-strike bullets under Limitations,
 which quote it. Run with `--verify-stamp` it only says whether the files
 on disk are current.
 
-The PNG and PDF cards and the charts are drawn on the Mac. They are set in
-Avenir Next and Helvetica Neue, which ship with macOS. On a machine
-without the font, steps 08, 10, 16 and 18 skip their drawing, and only
-their drawing. Step 17 skips its PNG and PDF cards and the two files
-written with them, the noted hitters' report and its list of leak
-pitches (`results/xchase/noted_players/README.md` and
+The card images, the PDF cards and the charts are drawn on the Mac. They
+are set in Avenir Next and Helvetica Neue, which ship with macOS. On a
+machine without the font, steps 08, 10, 16 and 18 skip their drawing,
+and only their drawing. Step 17 skips its card images and PDF cards and
+the two files written with them, the noted hitters' report and its list
+of leak pitches (`results/xchase/noted_players/README.md` and
 `leak_pitches_2026.csv`); the page, its pitches and the CSVs are still
 written. `--any-font` draws anyway, and step 22 passes it to step 17. A
 picture whose pixels did not change is not rewritten and the PDFs carry
 no date, so a rebuild on the same data and code changes no committed
-image. Of the average-hitter cards only the 2026 right-handed pair shown
-above is committed. A full clone is over 400 MB, most of it earlier
-drawings of the cards; `git clone --depth 1` is about 55 MB.
+image. The card images are lossless WebP, the same pixels as a PNG in
+about 60% of the bytes; the charts stay PNG. Four card images are
+committed, the two shown above in light and dark; the noted hitters'
+report shows Pérez's and links all 17 to their cards on the page. A
+full clone is over 400 MB, most of it earlier drawings of the cards;
+`git clone --depth 1` is about 38 MB.
 
 ## Checks
 
 `07_check_chase_invariants.py` rebuilds the key numbers from the pitch
 level and runs 23 checks: league Chase+ is exactly 100, shrinkage never
-overshoots, the two-part number is the posterior of its saved prior, the
+overshoots, the two-part number is the posterior of its saved prior
+(the plain means of its two parts, with the EM's covariance), the
 called-strike rate never rises with distance, the
 out-of-fold check doesn't leak, and the results on disk match the current
 script and data. The pieces of the method that more than one script
@@ -733,7 +745,7 @@ commit's own source. The source is step 17, the modules in `scripts/` it
 imports and the two page templates, 11 files today, found from the
 imports and not listed by hand. An edit to any of them fails `--local`
 until step 22 is rerun, even an edit to `card_style.py`, which only draws
-the PNG cards, or a comment in `chase_model.py`. The stamp does not cover
+the card images and PDF cards, or a comment in `chase_model.py`. The stamp does not cover
 the result files step 17 reads (steps 13, 15, 16, 19 and 20 write them):
 a rerun of one of those needs step 22 too, and `--local` cannot say so.
 A rebuild from the same source and the same step 04 run that changes no
@@ -754,16 +766,17 @@ copy of it. What can run there is every unit test in `tests/` and
 `plan_checks.py` on every season's page, the pages' scripts
 parsed in Node, each page against the committed template, each
 `pitches.bin` against the page that indexes it, every file the site
-fetches and every README link tracked by git, the page's JavaScript
+fetches and every README link tracked by git (a link to a card on the site must name a hitter on a tracked season page), the page's JavaScript
 smoother against the Python one, and the frozen 2026 prediction file and
 step 20's pre-registered criterion (its three constants, the docstring
 paragraph that states it, the block of code that applies it and the
 lines that print it) against the day they were written. It cannot tell
 whether the committed leaderboards were written by the committed step
 04: step 07's fingerprint answers that, and it needs `data/`.
-GitHub does not run these yet. The two workflows that will are in
-`ci/`, and each starts once it is pasted into `.github/workflows/` by
-hand (`ci/README.md` says why and how). By hand:
+GitHub runs these on every push, with the unit tests, and checks after
+every push to `main` and once a day that the hosted site serves the
+commit. The two workflows are kept in `ci/` and pasted into
+`.github/workflows/` by hand (`ci/README.md` says why and how). By hand:
 
 ```
 python -m unittest discover tests
@@ -894,6 +907,19 @@ Full boards: `results/xchase/matchups/`.
 
 ## Version history
 
+- **2026-12-06, no version change.** `xchase_plus_two_part` and
+  `chase_plus_two_part` now shrink toward the plain means of choices and
+  contact, keeping the EM's 2 x 2 prior covariance, instead of the EM's
+  fitted means. The column rises 0.2-0.4 points a season on xChase+ and
+  0.7-1.1 on Chase+, and its level goes from 0.12 to 0.04 runs low
+  (0.48 to 0.16 on Chase+). The headline and every column outside the
+  two-part block are unchanged, so neither version number moves. In the
+  block, `choices_shrunk`, `contact_shrunk`,
+  `runs_saved_shrunk_two_part`, the two-part column and
+  `two_part_shift` change. In `shrinkage_comparison.csv`,
+  `prior_mean_*` now holds the plain means used; the fitted means moved
+  to `fitted_mean_*`, and `plain_mean_*` is gone. Step 27 keeps the
+  fitted-mean version as a diagnostic row.
 - **xChase+ 1.1, Chase+ 2.0.** Balls in play priced context neutral
   (league-average outcome value instead of RE24). xChase+ barely moved
   (r = 0.999 with 1.0); Chase+ moved more (r = 0.95). Luck is now contact
