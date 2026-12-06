@@ -37,14 +37,15 @@ and scored on games it did not see:
   joint_count                  the two count groups shrunk together
                                under a 2 x 2 prior fit by EM
   two_part                     choices and contact shrunk together under
-                               a 2 x 2 prior (step 04's
-                               chase_plus_two_part)
-  two_part_plain_mean          the same prior spread, with the prior
-                               means set to the plain means of the two
-                               parts. Added after the two-part number's
-                               level miss was seen (see THE LEVEL), so
-                               it describes that miss; it is not a
-                               tested proposal.
+                               a 2 x 2 prior: the covariance fit by EM,
+                               the means the plain means of the two
+                               parts (step 04's chase_plus_two_part,
+                               chase_model.two_part_prior)
+  two_part_fitted_mean         the same prior spread, with the prior
+                               means the EM's fitted means: what step 04
+                               saved until 2026-12-06. Kept as a
+                               diagnostic, to show what the plain means
+                               change (see THE LEVEL).
   count_x_mechanism            the four count x mechanism parts under a
                                4 x 4 prior
 
@@ -125,32 +126,45 @@ level by that much. It needs no held-out games.
                       the same on those fits, to show how the level
                       moves with the size of the sample
 
-The level is a function of the fit: the two-part number's is exactly
-the plain mean minus its fitted prior mean, and today's moves with its
-target and tau. So its standard error on full seasons resamples whole
-hitters (all their seasons) and refits every number on each resample
-(LEVEL_REFIT_RESAMPLES, level_refit below). The two-part prior's EM runs
-fewer steps on a resample, checked against the full count on the real
-sample every run. The designs fit on part of a season, and the two joint
-models other than the two-part one, keep a hitter-resampled SE with the
-fits held fixed, labelled "fits held fixed (overstates the level's
-uncertainty)" in the CSV and the report: it measures how much the pull
-differs between hitters, runs several times the refit figure on full
-seasons (the report prints the ratio), and no significance is read
-from it. Every level row also
-carries the season-to-season SE (SD of the season means / sqrt of the
-seasons) and the seasons with the level's sign.
+The level is a function of the fit. The fitted-mean two-part number's
+is exactly the plain mean minus its fitted prior mean. The saved
+two-part number's, shrunk toward the plain means, works part by part:
+each part's gap (plain minus fitted mean) times the share of that part
+a hitter's shrunk total keeps, averaged over hitters and added up
+(chase_model.two_part_prior). The fitted mean of choices sits above its
+plain mean and the fitted mean of contact below, so the choices term
+cancels most of the contact term on xChase+ and 35-50% of it on Chase+.
+Today's moves with its target and tau. So its standard error on full
+seasons resamples whole hitters (all their seasons) and refits every
+number on each resample (LEVEL_REFIT_RESAMPLES, level_refit below): both
+two-part rows refit the prior covariance by EM on the resample; the
+saved row shrinks toward the resample's plain means, the fitted-mean row
+toward its fitted means. The two-part prior's EM runs fewer steps on a
+resample, checked against the full count on the real sample every run.
+The designs fit on part of a season, and the two joint models other than
+the two-part one, keep a hitter-resampled SE with the fits held fixed,
+labelled "fits held fixed (overstates the level's uncertainty)" in the
+CSV and the report: it measures how much the pull differs between
+hitters, runs several times the refit figure on full seasons (the report
+prints the ratio), and no significance is read from it. Every level row
+also carries the season-to-season SE (SD of the season means / sqrt of
+the seasons) and the seasons with the level's sign.
 
 
 Today's number sits above the plain mean of raw, because its target
 weights hitters by 1 / SE^2 and light chasers have the smaller standard
-errors. The two-part number sits below it, because its prior mean of
-contact is fit with weights (prior + sampling)^-1 and a hitter's contact
-is noisier the better it is. That sampling noise shrinks as games are
-added, so the two-part number is furthest off when fit on half a season
-and closer on a full one: the half-season figure is not the level of the
-saved column. A verdict of ADOPT is a verdict on the squared error and
-the four calibration places; read the level before acting on it.
+errors. The fitted-mean two-part number sits below it, because its prior
+mean of contact is fit with weights (prior + sampling)^-1 and a hitter's
+contact is noisier the better it is. That sampling noise shrinks as
+games are added, so it is furthest off when fit on half a season and
+closer on a full one. Step 04 saved that version until 2026-12-06 (about
+0.12 runs low on xChase+, 0.48 on Chase+). It now saves the two-part
+number shrunk toward the plain means, which still sits a little low
+(about 0.04 and 0.16). That choice was made after the fitted-mean
+version's miss was seen on these six seasons, so the in-sample numbers
+here describe it and are not a test of it; the 2027 fold below is the
+clean test. A verdict of ADOPT is a verdict on the squared error and the
+four calibration places; read the level before acting on it.
 
 The correlation with offense is reported and is not a gate: the unshrunk
 number has the highest correlation with offense of anything here, so it
@@ -196,6 +210,13 @@ OUT_OF_SAMPLE_SCORE_SEASON the script prints "waiting for 2027" (with
 the share so far once there is any), and no reading, so there is no
 looking in June and again in October. Do not edit those settings once
 the season has started.
+
+Note, 2026-12-06, before any 2027 pitch: the 'two_part' column the fold
+tests was switched to the plain-mean version (the prior means set to the
+plain means of the two parts, the EM's covariance kept), which step 04
+now saves. The fold reads every method, so the fitted-mean version that
+was the subject on 2026-12-05 is still scored, as
+'two_part_fitted_mean'. The settings above are unchanged.
 
 Inputs:  data/cleaned/chase_costs_by_pitch.parquet or
              xchase_costs_by_pitch.parquet (step 04's priced pitches)
@@ -262,9 +283,12 @@ BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 20261205
 
 # THE LEVEL'S STANDARD ERROR on full seasons (level_refit below). The
-# level of a shrunk number is a function of its fit (for the two-part
-# number it is exactly the plain mean minus the fitted prior mean), so
-# whole hitters are resampled and every number is refit on each resample.
+# level of a shrunk number is a function of its fit (for the fitted-mean
+# two-part number it is exactly the plain mean minus the fitted prior
+# mean; for the saved one, each part's gap times the share of that part
+# kept, added up), so whole hitters are resampled and every number is
+# refit on each resample: for both two-part rows, the prior covariance by
+# EM (and the resample's plain or fitted means).
 # The EM of the two-part prior runs LEVEL_REFIT_EM_ITERATIONS steps on a
 # resample instead of chase_model's 400: on the real sample the level at
 # that count is checked against the full count every run, and the run
@@ -311,7 +335,7 @@ METHODS = {
     "raw_choices_shrunk_contact": "Raw choices plus shrunk contact",
     "joint_count": "Count groups shrunk together",
     "two_part": "Choices and contact shrunk together (two-part)",
-    "two_part_plain_mean": "Two-part, prior means set to the plain means",
+    "two_part_fitted_mean": "Two-part, fitted prior means (saved until 2026-12-06)",
     "count_x_mechanism": "Count x mechanism shrunk together (four parts)",
 }
 
@@ -620,8 +644,9 @@ def shrink_every_way(parts, covariance, iterations=cm.SHRINKAGE_EM_ITERATIONS,
 
     Returns a DataFrame with one column per method, in runs per 600 PA,
     and a dict of what the tables need beside it: the targets, tau, the
-    fitted two-part prior, the posterior parts, and each model's own
-    posterior variance of the total.
+    two-part prior (the plain means used, the EM's fitted means and its
+    covariance), the posterior parts, and each model's own posterior
+    variance of the total.
 
     iterations and joint are for the level's resamples only (level_refit):
     fewer EM steps, and only the joint models named (the columns of the
@@ -679,7 +704,15 @@ def shrink_every_way(parts, covariance, iterations=cm.SHRINKAGE_EM_ITERATIONS,
         if name not in joint:
             continue
 
-        prior_mean, prior = cm.fit_component_prior(values, sampling, iterations=iterations)
+        if name == "two_part":
+            # step 04's prior: the plain means, with the free-mean EM's
+            # covariance
+            prior_mean, fitted_mean, prior = cm.two_part_prior(
+                values, sampling, iterations=iterations
+            )
+        else:
+            prior_mean, prior = cm.fit_component_prior(values, sampling, iterations=iterations)
+
         posterior, posterior_covariance, _ = cm.shrink_components(
             values, sampling, prior_mean, prior
         )
@@ -688,21 +721,20 @@ def shrink_every_way(parts, covariance, iterations=cm.SHRINKAGE_EM_ITERATIONS,
 
         if name == "two_part":
             details["prior_mean"] = prior_mean
+            details["fitted_mean"] = fitted_mean
             details["prior"] = prior
             details["raw_parts"] = values
             details["sampling"] = sampling
             details["posterior_parts"] = posterior
 
-            # The same fitted spread with the prior means at the plain
-            # means of the two parts: what the two-part number would be
-            # without the level shift its fitted mean of contact brings.
-            plain_means = values.mean(axis=0)
-            plain_posterior, plain_covariance, _ = cm.shrink_components(
-                values, sampling, plain_means, prior
+            # The same spread with the prior means at the EM's fitted
+            # means: the version step 04 saved until 2026-12-06. Its
+            # posterior covariance is the same as the saved number's.
+            fitted_posterior, fitted_covariance, _ = cm.shrink_components(
+                values, sampling, fitted_mean, prior
             )
-            estimates["two_part_plain_mean"] = plain_posterior.sum(axis=1)
-            details["posterior_variance"]["two_part_plain_mean"] = plain_covariance.sum(axis=(1, 2))
-            details["plain_means"] = plain_means
+            estimates["two_part_fitted_mean"] = fitted_posterior.sum(axis=1)
+            details["posterior_variance"]["two_part_fitted_mean"] = fitted_covariance.sum(axis=(1, 2))
 
     return pd.DataFrame(estimates)[[method for method in METHODS if method in estimates]], details
 
@@ -1766,16 +1798,17 @@ def describe_full_seasons(data, fits, offense):
                 row["target_points"] = float(100 + details["random_effects_mean"] * points[0])
             elif method == "total_plain_target":
                 row["target_points"] = float(100 + details["plain_mean"] * points[0])
-            elif method == "two_part_plain_mean":
-                row["target_points"] = float(100 + details["plain_means"].sum() * points[0])
+            elif method == "two_part_fitted_mean":
+                row["target_points"] = float(100 + details["fitted_mean"].sum() * points[0])
             elif method == "two_part":
                 prior_mean, prior = details["prior_mean"], details["prior"]
                 row["target_points"] = float(100 + prior_mean.sum() * points[0])
-                # the fitted prior means beside the plain means of the two
-                # parts, and how each part's noise goes with its value
+                # the prior means used (the plain means of the two parts)
+                # beside the EM's fitted means, and how each part's noise
+                # goes with its value
                 for k, part in enumerate(("choices", "contact")):
                     row[f"prior_mean_{part}"] = float(prior_mean[k])
-                    row[f"plain_mean_{part}"] = float(details["plain_means"][k])
+                    row[f"fitted_mean_{part}"] = float(details["fitted_mean"][k])
                     row[f"r_sampling_variance_with_value_{part}"] = float(
                         np.corrcoef(details["sampling"][:, k, k], details["raw_parts"][:, k])[0, 1]
                     )
@@ -1795,9 +1828,22 @@ def describe_full_seasons(data, fits, offense):
                 row["reliability_total"] = float(
                     details["tau"] ** 2 / (details["tau"] ** 2 + np.median(variance))
                 )
+                # each part about its fitted (GLS) mean, as the total is
+                # about the random-effects mean
+                fitted_mean = details["fitted_mean"]
                 for k, part in enumerate(("choices", "contact")):
-                    scaled = (raw_parts[:, k] - prior_mean[k]) / np.sqrt(prior[k, k] + sampling[:, k, k])
+                    scaled = (raw_parts[:, k] - fitted_mean[k]) / np.sqrt(prior[k, k] + sampling[:, k, k])
                     row[f"skewness_{part}"] = float(stats.skew(scaled))
+                # the level of the saved number, part by part: each part's
+                # gap (plain minus fitted mean) times the share of that
+                # part a hitter's shrunk total keeps (column sums of W_i),
+                # averaged over hitters; the two terms add up to the
+                # season's mean of (raw minus the saved number)
+                _, _, weights = cm.shrink_components(raw_parts, sampling, prior_mean, prior)
+                kept = weights.sum(axis=1).mean(axis=0)
+                for k, part in enumerate(("choices", "contact")):
+                    row[f"weight_kept_{part}"] = float(kept[k])
+                    row[f"level_term_{part}"] = float(kept[k] * (prior_mean[k] - fitted_mean[k]))
                 # the spread between hitters, fit separately on the
                 # heavier- and the lighter-chasing half
                 heavier = chase_rate > np.median(chase_rate)
@@ -2065,6 +2111,28 @@ def level_sentence(level):
     return sentence
 
 
+def level_grows_on_fewer_games(level):
+    """Whether the two-part number fit on half a season sits further off
+    than on full seasons by more than the half-season figure's own SE
+    (fits held fixed). Anything less is read as about the same level at
+    every sample size: the half-season SE is several times the
+    full-season one, so a bare comparison of the two points says
+    nothing."""
+
+    by = level.set_index(["test", "method"])
+
+    if ("level_split_half", "two_part") not in by.index:
+        return False
+
+    half = by.loc[("level_split_half", "two_part")]
+    full = by.loc[("level_full_season", "two_part")]
+
+    return (
+        abs(half["raw_minus_number"]) - abs(full["raw_minus_number"])
+        > half["raw_minus_number_se"]
+    )
+
+
 def saved_column_sentence(level, column):
     """What the full-season level says about the two-part column step 04
     saves, beside today's number. The half-season figure is not used:
@@ -2131,12 +2199,20 @@ def saved_column_sentence(level, column):
         if (f"level_{design}", "two_part") in by.index
     ]
 
-    if shares:
+    if shares and level_grows_on_fewer_games(level):
         sentence += (
             " Fit on less of a season it is further off ("
             + ", ".join(f"{value:+.2f} on {words}" for words, value in shares)
             + f", {two_part['raw_minus_number']:+.2f} on a full season), so the half-season figure "
             "is not the level of the saved column."
+        )
+    elif shares:
+        half_error = by.loc[("level_split_half", "two_part"), "raw_minus_number_se"]
+        sentence += (
+            " Fit on less of a season its level is about the same ("
+            + ", ".join(f"{value:+.2f} on {words}" for words, value in shares)
+            + f", {two_part['raw_minus_number']:+.2f} on a full season; the half-season figure is "
+            f"within its own SE of {half_error:.2f}, fits held fixed, of the full-season one)."
         )
 
     return sentence
@@ -2151,7 +2227,7 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     level_by = level.set_index(["test", "method"])
     full_level_today = level_by.loc[("level_full_season", TODAY)]
     full_level_two = level_by.loc[("level_full_season", "two_part")]
-    full_level_plain = level_by.loc[("level_full_season", "two_part_plain_mean")]
+    full_level_fitted = level_by.loc[("level_full_season", "two_part_fitted_mean")]
     column_name = f"{'x' if stat == 'xChase+' else ''}chase_plus_two_part"
     verdicts = rule.set_index("method")
     two = verdicts.loc["two_part"]
@@ -2160,11 +2236,12 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     full = described[described["method"].isin(METHODS)]
     mean_by_method = full.groupby("method", sort=False).mean(numeric_only=True)
     two_part_seasons = full[full["method"] == "two_part"].set_index("season")
+    fitted_seasons = full[full["method"] == "two_part_fitted_mean"].set_index("season")
     today_seasons = full[full["method"] == TODAY].set_index("season")
     raw_seasons = full[full["method"] == "raw"].set_index("season")
     re_seasons = full[full["method"] == "total_re_target"].set_index("season")
     ends_by = ends.set_index(["test", "end"])
-    half_plain = by.loc[("split_half", "two_part_plain_mean")]
+    half_fitted = by.loc[("split_half", "two_part_fitted_mean")]
 
     # How much larger the fits-held-fixed SE of the full-season level is
     # than the refit one, for today's number and the two-part number.
@@ -2185,13 +2262,16 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     level_lines = [
         level_sentence(level),
         saved_column_sentence(level, column_name),
-        "The cause is the two-part prior's fitted mean of contact (see The shrink target and the "
-        "level). With the prior means set to the plain means, the same shrinkage sits "
-        f"{full_level_plain['raw_minus_number']:+.2f} ({level_error_words(full_level_plain)}) on "
-        f"full seasons and {half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}, "
+        "Since 2026-12-06 step 04 saves the two-part number shrunk toward the plain means of the "
+        "two parts. Until then it shrank toward the EM's fitted means, and that version sits "
+        f"{full_level_fitted['raw_minus_number']:+.2f} ({level_error_words(full_level_fitted)}) on "
+        f"full seasons and {half_fitted['mean_miss']:+.2f} (SE {half_fitted['mean_miss_se']:.2f}, "
         f"fits held fixed) on half a season, with a squared error "
-        f"{half_plain['difference_pct']:+.1f}% against today's on split halves, against "
-        f"{half_two['difference_pct']:+.1f}% as saved.",
+        f"{half_fitted['difference_pct']:+.1f}% against today's on split halves, against "
+        f"{half_two['difference_pct']:+.1f}% as saved (see The shrink target and the level). The "
+        "plain means were chosen after the fitted-mean version's level miss was seen on these "
+        "seasons, so these figures describe the saved column and are not a test of it; the "
+        f"{OUT_OF_SAMPLE_SCORE_SEASON} fold is the clean test.",
     ]
 
     if two["verdict"] == "ADOPT" and level_errors(full_level_two) > 2:
@@ -2277,15 +2357,17 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "scored it is identically the mean of (raw minus the number) on the fit halves, which is "
         "why the unshrunk row reads +0.00 (0.00). So it is the level of a number fit on half a "
         "season, and the last column is the same statistic on full seasons, the columns step 04 "
-        "saves. The level is a function of the fit (the two-part number's is exactly the plain "
-        "mean minus its fitted prior mean), so only the last column's SE, which refits every "
+        "saves. The level is a function of the fit (the fitted-mean two-part number's is exactly "
+        "the plain mean minus its fitted prior mean; the saved one's is each part's gap between "
+        "the plain and the fitted mean times the share of that part a hitter's number keeps, "
+        "added up), so only the last column's SE, which refits every "
         "number on each hitter resample, measures how uncertain the level is; the half-season SE "
         "holds the fits fixed and measures how much the pull differs between hitters (on full "
         f"seasons that figure is {fixed_over_refit_words} the refit one for today's number and "
-        "the two-part number). The two rows that only move today's target, and the two-part row "
-        "with plain means, "
-        "were added to describe the level; the last of them after the two-part number's level miss "
-        "was seen.",
+        "the two-part number). The two rows that only move today's target were added to describe "
+        "the level. The two-part row with the fitted prior means is the version step 04 saved "
+        "until 2026-12-06; the plain means of the saved row were chosen after its level miss was "
+        "seen.",
         "",
         "## This season's level: games the fit did not see",
         "",
@@ -2467,7 +2549,7 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
             "A full season cannot be scored against itself. Three readings of it, none a direct "
             "measurement: (a) the miss at half and three quarters of a season continued in a "
             "straight line to a whole one; (b) the full-season pull at each end times the share of "
-            "the pull not backed at three quarters; (c) how far the fitted two-part model moves that "
+            "the pull not backed at three quarters; (c) how far the saved two-part number moves that "
             "tenth on full seasons, with the two-part number's own level error "
             f"({heavy['two_part_own_level_points']:+.1f} points: its mean minus the plain mean of "
             "the same hitters' raw numbers, see The shrink target and the level) taken out. All "
@@ -2627,13 +2709,21 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "A shrunk number is only as well centred as what it shrinks toward, and none of the gates "
         "looks at that. Today's target is the 1/SE^2-weighted mean of the qualified hitters. Heavy "
         "chasers have larger standard errors, so they count for less and the target sits above "
-        "the plain mean of the same hitters. The two-part prior's means are fit by maximum "
-        "likelihood, each hitter weighted by the inverse of (prior + his sampling covariance) over "
-        "the two parts. That is not the plain mean and not the random-effects mean of the total "
-        "either: it comes out below both, because a hitter's contact part is noisier the better it "
-        "is (one long hit on a chase raises his mean and his variance together), so the hitters "
-        "with the best contact count for less and the fitted mean of contact sits under the plain "
-        "mean of contact.",
+        "the plain mean of the same hitters. The two-part number as saved shrinks toward the plain "
+        "means of its two parts, so its target is the plain mean of raw. Its covariance is fit by "
+        "maximum likelihood with the mean left free, and the mean that fit gives, each hitter "
+        "weighted by the inverse of (prior + his sampling covariance) over the two parts, is not "
+        "the plain mean and not the random-effects mean of the total either: it comes out below "
+        "both, because a hitter's contact part is noisier the better it is (one long hit on a "
+        "chase raises his mean and his variance together), so the hitters with the best contact "
+        "count for less and the fitted mean of contact sits under the plain mean of contact. Step "
+        "04 shrank toward those fitted means until 2026-12-06 (the fitted-mean row). Shrunk toward "
+        "the plain means the number still sits a little under them. The mean of (raw minus the "
+        "number) then works part by part: each part's gap (plain minus fitted mean) times the "
+        "share of that part a hitter's number keeps, averaged over hitters, and the two terms "
+        "added up (the last rows of the parts table below). The fitted mean of choices sits "
+        "above its plain mean, the other way from contact, and choices keep more of themselves, "
+        "so the choices term takes back part of the contact term.",
         "",
         f"{stat} points, full seasons:",
         "",
@@ -2647,8 +2737,10 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
             + [plain(re_seasons.loc[season, "target_points"], 1) for season in seasons],
             ["Today's target (1/SE^2 weights)"]
             + [plain(today_seasons.loc[season, "target_points"], 1) for season in seasons],
-            ["Two-part target (sum of the fitted prior means)"]
+            ["Two-part target (sum of the plain means of the parts)"]
             + [plain(two_part_seasons.loc[season, "target_points"], 1) for season in seasons],
+            ["Fitted-mean target (sum of the fitted prior means, saved until 2026-12-06)"]
+            + [plain(fitted_seasons.loc[season, "target_points"], 1) for season in seasons],
             ["Mean of the headline"]
             + [plain(today_seasons.loc[season, "mean_points"], 1) for season in seasons],
             ["Mean of the two-part number"]
@@ -2671,24 +2763,35 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     lines += table(
         ["", *[str(season) for season in seasons]],
         [
-            ["Choices, plain mean"]
-            + [signed(two_part_seasons.loc[season, "plain_mean_choices"]) for season in seasons],
-            ["Choices, fitted prior mean"]
+            ["Choices, plain mean (the prior mean used)"]
             + [signed(two_part_seasons.loc[season, "prior_mean_choices"]) for season in seasons],
-            ["Contact, plain mean"]
-            + [signed(two_part_seasons.loc[season, "plain_mean_contact"]) for season in seasons],
-            ["Contact, fitted prior mean"]
+            ["Choices, fitted prior mean"]
+            + [signed(two_part_seasons.loc[season, "fitted_mean_choices"]) for season in seasons],
+            ["Contact, plain mean (the prior mean used)"]
             + [signed(two_part_seasons.loc[season, "prior_mean_contact"]) for season in seasons],
+            ["Contact, fitted prior mean"]
+            + [signed(two_part_seasons.loc[season, "fitted_mean_contact"]) for season in seasons],
             ["r(sampling variance, value), choices"]
             + [signed(two_part_seasons.loc[season, "r_sampling_variance_with_value_choices"])
                for season in seasons],
             ["r(sampling variance, value), contact"]
             + [signed(two_part_seasons.loc[season, "r_sampling_variance_with_value_contact"])
                for season in seasons],
+            ["Share kept, choices (mean over hitters)"]
+            + [plain(two_part_seasons.loc[season, "weight_kept_choices"], 2) for season in seasons],
+            ["Share kept, contact (mean over hitters)"]
+            + [plain(two_part_seasons.loc[season, "weight_kept_contact"], 2) for season in seasons],
+            ["Level term, choices (plain minus fitted mean, times the share kept)"]
+            + [signed(two_part_seasons.loc[season, "level_term_choices"]) for season in seasons],
+            ["Level term, contact"]
+            + [signed(two_part_seasons.loc[season, "level_term_contact"]) for season in seasons],
+            ["Level of the saved number (the two terms added)"]
+            + [signed(two_part_seasons.loc[season, "level_term_choices"]
+                      + two_part_seasons.loc[season, "level_term_contact"]) for season in seasons],
         ]
     )
 
-    level_methods = [TODAY, "total_re_target", "total_plain_target", "two_part", "two_part_plain_mean"]
+    level_methods = [TODAY, "total_re_target", "total_plain_target", "two_part", "two_part_fitted_mean"]
 
     def miss_cell(test, method):
         if (test, method) not in by.index:
@@ -2812,7 +2915,7 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     plain_target_half = by.loc[("split_half", "total_plain_target")]
     contact_r = two_part_seasons["r_sampling_variance_with_value_contact"]
 
-    if half_plain["mse"] <= half_two["mse"]:
+    if half_two["mse"] <= half_fitted["mse"]:
         what_the_level_buys = (
             "So the fitted prior means buy nothing over the plain ones: the gain is the two "
             "spreads, and the lower level that comes with the fitted means has no return."
@@ -2820,9 +2923,19 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     else:
         what_the_level_buys = (
             "So the fitted means buy "
-            f"{half_plain['difference_pct'] - half_two['difference_pct']:.1f} points of squared "
+            f"{half_two['difference_pct'] - half_fitted['difference_pct']:.1f} points of squared "
             "error over the plain means, at the price of the level."
         )
+    further_on_fewer_games = level_grows_on_fewer_games(level)
+    gap_choices = two_part_seasons["prior_mean_choices"] - two_part_seasons["fitted_mean_choices"]
+    gap_contact = two_part_seasons["prior_mean_contact"] - two_part_seasons["fitted_mean_contact"]
+
+    def span(values, digits=2, sign=True):
+        form = f"{{:{'+' if sign else ''}.{digits}f}}"
+        return f"{form.format(values.min())} to {form.format(values.max())}"
+
+    contact_side = "above" if gap_contact.mean() > 0 else "below"
+    opposite = np.sign(gap_choices.mean()) != np.sign(gap_contact.mean())
 
     full_level_re = level_by.loc[("level_full_season", "total_re_target")]
     full_level_plain_target = level_by.loc[("level_full_season", "total_plain_target")]
@@ -2848,29 +2961,46 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         f"(the random-effects target is better in {int(re_half['seasons_better'])} of "
         f"{int(re_half['seasons'])} seasons).",
         "",
-        "The two-part number as step 04 saves it sits "
+        "The two-part number as step 04 saves it, shrunk toward the plain means, sits "
         + level_cell(full_level_two, points=True, than="the plain mean of raw")
         + ". Fit "
         f"on half a season it sits {level_words(half_two)} it (SE {half_two['mean_miss_se']:.2f} "
         "with the fits held fixed, so no significance is read from it; too low in "
         f"{int(half_two['folds_with_positive_mean_miss'])} of {int(half_two['folds'])} folds)"
         + (", " + " and ".join(between) if between else "")
-        + ". It is further off on fewer games because the cause is sampling noise: the "
-        "correlation between a hitter's contact sampling variance and his contact value is "
+        + ". What is left of its level works part by part (the last rows of the parts table): "
+        "each part's gap between the plain and the fitted mean, times the share of that part a "
+        f"hitter's number keeps, added up. The plain mean of contact sits {contact_side} its "
+        f"fitted mean ({span(gap_contact)} runs a season). That gap comes from sampling noise: "
+        "the correlation between a hitter's contact sampling variance and his contact value is "
         f"{contact_r.min():+.2f} to {contact_r.max():+.2f} a season, and that variance is larger "
-        "the fewer games the fit sees. So the half-season figure overstates how far the saved "
-        "column is off. With the prior means set to the plain means and the fitted spread kept, "
-        f"the level is {full_level_plain['raw_minus_number']:+.2f} (SE "
-        f"{full_level_plain['raw_minus_number_se']:.2f}, every number refit) on full seasons and "
-        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}, fits held fixed) on "
+        "the fewer games the fit sees. The gap in choices goes "
+        + ("the other way" if opposite else "the same way")
+        + f" ({span(gap_choices)}), and choices keep "
+        f"{span(two_part_seasons['weight_kept_choices'], sign=False)} of themselves against "
+        f"{span(two_part_seasons['weight_kept_contact'], sign=False)} for contact, so the choices "
+        f"term ({span(two_part_seasons['level_term_choices'])}) "
+        + ("offsets" if opposite else "adds to")
+        + f" the contact term ({span(two_part_seasons['level_term_contact'])})"
+        + (
+            ". So the half-season figure overstates how far the saved column is off. "
+            if further_on_fewer_games else
+            ". On fewer games the level is about the same: the half-season figure is within its "
+            "own SE of the full-season one. "
+        )
+        + "With the prior means at the fitted means, as step 04 saved it until 2026-12-06, "
+        f"the level is {full_level_fitted['raw_minus_number']:+.2f} (SE "
+        f"{full_level_fitted['raw_minus_number_se']:.2f}, every number refit) on full seasons and "
+        f"{half_fitted['mean_miss']:+.2f} (SE {half_fitted['mean_miss_se']:.2f}, fits held fixed) on "
         "half a season, "
-        f"the mean squared error on split halves {half_plain['difference_pct']:+.1f}% against "
+        f"the mean squared error on split halves {half_fitted['difference_pct']:+.1f}% against "
         f"today's ({half_two['difference_pct']:+.1f}% "
         f"as saved) and the four squared calibration misses add up to "
-        f"{half_plain['sum_of_squared_misses']:.2f} ({half_two['sum_of_squared_misses']:.2f} as "
+        f"{half_fitted['sum_of_squared_misses']:.2f} ({half_two['sum_of_squared_misses']:.2f} as "
         f"saved, {half_today['sum_of_squared_misses']:.2f} today's). " + what_the_level_buys
-        + " That row was added after the level miss was seen, so it describes the miss and is not "
-        "a tested proposal; step 04 saves the fitted-mean version.",
+        + " The plain means were chosen on 2026-12-06, after the fitted-mean version's level miss "
+        "was seen on these six seasons, so these in-sample numbers describe the saved column and "
+        f"are not a test of it; the {OUT_OF_SAMPLE_SCORE_SEASON} fold is the clean test.",
         "",
         "The mean of (two-part minus headline) above is both levels at once: on average over the "
         f"seasons, {today_seasons['mean_minus_raw_mean_points'].mean():+.1f} points of the headline "
@@ -2882,7 +3012,8 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "## Shape of the spread between hitters",
         "",
         "A normal prior is symmetric. Skewness and excess kurtosis of (raw minus the "
-        "random-effects mean) / sqrt(SE^2 + tau^2), and of the two parts scaled the same way; "
+        "random-effects mean) / sqrt(SE^2 + tau^2), and of the two parts the same way (each "
+        "about its fitted prior mean, over sqrt(sampling + prior variance)); "
         f"with about {int(raw_seasons['hitters'].mean())} hitters a season the standard error of "
         f"a skewness is about {np.sqrt(6 / raw_seasons['hitters'].mean()):.2f}.",
         "",
@@ -2952,10 +3083,11 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "",
         "A ratio of 1.010 is a standard error 1% too small. Nothing here is corrected for it.",
         "",
-        "## The fitted two-part prior",
+        "## The two-part prior",
         "",
-        "Runs per 600 PA. Reliability is the prior variance over itself plus the median hitter's "
-        "sampling variance.",
+        "Runs per 600 PA. The spreads and the correlation are the EM's fit; the means are in The "
+        "shrink target and the level. Reliability is the prior variance over itself plus the "
+        "median hitter's sampling variance.",
         "",
     ]
     lines += table(
@@ -3059,6 +3191,11 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "",
         f"## The {OUT_OF_SAMPLE_SCORE_SEASON} fold (written 2026-12-05, before any "
         f"{OUT_OF_SAMPLE_SCORE_SEASON} pitch)",
+        "",
+        f"Changed 2026-12-06, before any {OUT_OF_SAMPLE_SCORE_SEASON} pitch: the two-part column "
+        "the fold tests became the plain-mean version step 04 now saves. The fitted-mean version, "
+        "the subject when the fold was written, is still scored as its own row "
+        f"({METHODS['two_part_fitted_mean']}). The settings are unchanged.",
         "",
         f"Fit on {OUT_OF_SAMPLE_FIT_SEASON}, score {OUT_OF_SAMPLE_SCORE_SEASON}'s raw value "
         "(hitters qualified in both, and the 100 PA sample weighted by second-season pitches); fit "

@@ -137,6 +137,7 @@ SETTINGS = read_settings([
     "OUT_OF_FOLD_SEED",
     "OUT_OF_FOLD_GAP_SHARE_OF_OPTIMISM",
     "SHRINKAGE_METHOD",
+    "TWO_PART_PRIOR_MEAN",
 ])
 
 PER_PA = SETTINGS["PLATE_APPEARANCES_PER_SEASON"]
@@ -604,9 +605,18 @@ def test_two_part_shrinkage_matches_its_prior():
     """
     The two-part columns carried beside the headline: the parts are the
     runs saved split in two, the saved prior reproduces every shrunk part
-    in closed form and is the fitted prior (one more EM step leaves it
-    where it is), and the Chase+ columns follow from the shrunk parts.
+    in closed form, its mean is the plain mean of the raw parts and its
+    covariance the EM's (one more step of the free-mean EM leaves it
+    where it is, and the saved fitted means are that EM's means), and the
+    Chase+ columns follow from the shrunk parts.
     """
+
+    # chase_model.TWO_PART_PRIOR_MEAN records what the two-part number
+    # shrinks toward; item 3 below checks the plain means.
+    assert SETTINGS["TWO_PART_PRIOR_MEAN"] == "plain", (
+        f'chase_model.TWO_PART_PRIOR_MEAN is "{SETTINGS["TWO_PART_PRIOR_MEAN"]}", '
+        'but the two-part columns are checked as shrunk toward the plain means'
+    )
 
     board = by_season().merge(
         rebuilt_choices_and_contact(),
@@ -685,15 +695,24 @@ def test_two_part_shrinkage_matches_its_prior():
             f"{year}: contact_shrunk is not the posterior under the saved prior"
         )
 
-        # 3. the saved prior is the fitted one: the likelihood's mean for
-        #    this covariance is the saved mean, and one more EM step
-        #    returns the same covariance
+        # 3. the saved prior: its mean is the plain mean of the saved raw
+        #    parts (every hitter once), the saved fitted means are the
+        #    likelihood's mean for the saved covariance, and the covariance
+        #    is the free-mean EM's fixed point: with the posteriors taken
+        #    under the fitted mean, one more EM step returns it
+        plain_mean = season[["choices_per_600_pa", "contact_per_600_pa"]].to_numpy().mean(axis=0)
+        assert np.abs(plain_mean - mean).max() < 1e-7, (
+            f"{year}: the saved prior mean is not the plain mean of the raw parts"
+        )
+        fitted_mean = np.array([row["fitted_mean_choices"], row["fitted_mean_contact"]])
         best_mean = np.linalg.solve(precision.sum(axis=0), np.einsum("nij,nj->i", precision, raw))
-        away = posterior - mean
+        assert np.abs(best_mean - fitted_mean).max() < 1e-6, (
+            f"{year}: the saved fitted mean is not the likelihood's mean for the saved covariance"
+        )
+        away = np.einsum("nij,nj->ni", weights, raw - fitted_mean)
         next_prior = (posterior_covariance + np.einsum("ni,nj->nij", away, away)).mean(axis=0)
-        assert np.abs(best_mean - mean).max() < 1e-6, f"{year}: the saved prior mean is not the fitted mean"
         assert np.abs(next_prior - prior).max() < 1e-6, (
-            f"{year}: one more EM step moves the saved prior, so it had not converged"
+            f"{year}: one more EM step moves the saved covariance, so it had not converged"
         )
 
         # 4. the shrunk total and what follows from it

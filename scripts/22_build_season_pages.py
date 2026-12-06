@@ -21,9 +21,11 @@ For each season, oldest first:
      frozen here: that is step 19 run by hand before the next season starts,
      and a frozen file is never rewritten.
   2. step 17 --season <season>: the page (cards and roster), pitches.bin,
-     the reference cards (drawn for every season; only the 2026
-     right-handed pair the READMEs embed is committed, .gitignore), and
-     for 2026 the noted hitters' cards and report.
+     the reference cards as lossless WebP (drawn for every season; only
+     the 2026 right-handed pair the READMEs embed is committed,
+     .gitignore), and for 2026 the noted hitters' report, their printable
+     PDF cards and the one card image the report shows (Salvador Pérez's;
+     the report links the other hitters to their cards on the page).
 
 The season switcher on every page reads player_cards/seasons.js, which
 step 17 rewrites from the folders on disk, so a season built later
@@ -38,10 +40,10 @@ is serving it.
 
 Options: --seasons 2024 2025 (default: every season with an xChase+
 leaderboard), --skip-freeze (build the pages with whatever frozen files
-exist), --skip-png (passed to step 17: no reference or noted cards),
---any-font (passed to step 17: draw the cards even where the card font
-is not installed; without it step 17 builds the pages there and skips
-the PNG and PDF cards).
+exist), --skip-png (passed to step 17: no card images, PDF cards,
+noted report or leak-pitch list), --any-font (passed to step 17: draw
+the cards even where the card font is not installed; without it step
+17 builds the pages there and skips the card images and PDF cards).
 
 Needs the inputs of step 17 for each season: steps 04
 (--expected-contact), 13, 15 and 16, and the raw Statcast files (step 01)

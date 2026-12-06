@@ -277,6 +277,45 @@ class TestTwoPartShrinkage(unittest.TestCase):
         mean2, prior2 = cm.fit_component_prior(observed, sampling)
         self.assertTrue(np.array_equal(mean, mean2) and np.array_equal(prior, prior2))
 
+    def test_the_two_part_prior_is_the_plain_mean_with_the_fitted_covariance(self):
+        # a record of what the two-part number shrinks toward, not a switch
+        self.assertEqual(cm.TWO_PART_PRIOR_MEAN, "plain")
+        _, observed, sampling, _, _ = synthetic_parts(600, seed=6)
+        used, fitted_mean, covariance = cm.two_part_prior(observed, sampling)
+        self.assertTrue(np.array_equal(used, observed.mean(axis=0)))
+        expected_mean, expected_covariance = cm.fit_component_prior(observed, sampling)
+        self.assertTrue(np.array_equal(fitted_mean, expected_mean))
+        self.assertTrue(np.array_equal(covariance, expected_covariance))
+        # the iterations pass through to the EM
+        _, few_mean, few = cm.two_part_prior(observed, sampling, iterations=3)
+        expected_mean, expected_covariance = cm.fit_component_prior(observed, sampling, iterations=3)
+        self.assertTrue(np.array_equal(few_mean, expected_mean) and np.array_equal(few, expected_covariance))
+        # the plain mean is not the fitted one on this sample
+        self.assertGreater(np.abs(used - fitted_mean).max(), 1e-6)
+
+    def test_the_prior_mean_moves_the_level_and_nothing_else(self):
+        _, observed, sampling, _, _ = synthetic_parts(600, seed=7)
+        used, fitted_mean, covariance = cm.two_part_prior(observed, sampling)
+        plain, plain_covariance, plain_weights = cm.shrink_components(observed, sampling, used, covariance)
+        fitted, fitted_covariance, fitted_weights = cm.shrink_components(
+            observed, sampling, fitted_mean, covariance
+        )
+        # the weights and the posterior covariance depend on the covariance only
+        self.assertTrue(np.array_equal(plain_covariance, fitted_covariance))
+        self.assertTrue(np.array_equal(plain_weights, fitted_weights))
+        # toward the fitted mean the average posterior is the fitted mean;
+        # toward the plain mean, raw minus the number averages
+        # mean_i(W_i) (plain - fitted)
+        self.assertLess(np.abs(fitted.mean(axis=0) - fitted_mean).max(), 1e-9)
+        gap = plain_weights.mean(axis=0) @ (used - fitted_mean)
+        self.assertLess(np.abs((observed - plain).mean(axis=0) - gap).max(), 1e-9)
+        # and for the total, part by part: each part's gap times the share
+        # of that part kept (column sums of W_i, step 04's *_weight_kept)
+        kept = plain_weights.sum(axis=1).mean(axis=0)
+        self.assertAlmostEqual(
+            (observed - plain).sum(axis=1).mean(), (kept * (used - fitted_mean)).sum(), places=9
+        )
+
     def test_shrinking_together_beats_the_raw_parts_and_the_total(self):
         truth, observed, sampling, _, _ = synthetic_parts()
         mean, prior = cm.fit_component_prior(observed, sampling)

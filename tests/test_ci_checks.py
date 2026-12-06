@@ -33,6 +33,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
 import ci_checks as ci  # noqa: E402
+from card_site import SITE_URL  # noqa: E402
 
 NODE = shutil.which("node")
 GIT = shutil.which("git")
@@ -106,7 +107,8 @@ class MadeUpProject(unittest.TestCase):
 
         at, rows = 0, []
         for name, n in players:
-            rows.append({"name": name, "off": at, "n": n, "plan_items": []})
+            rows.append({"name": name, "slug": name.lower().replace(" ", "_"), "teams": ["NYY"],
+                         "off": at, "n": n, "plan_items": []})
             at += n
         data = {"season": season, "seasons": list(SEASONS), "pitchFile": "pitches.bin", "recordBytes": RECORD,
                 "players": rows}
@@ -292,6 +294,69 @@ class TestReadmeLinks(MadeUpProject):
         self.assertIn("1 linked files", ci.check_readme_links())
         edit(self.root / "README.md", "~~~~\n[also", "~~~~\n\n~~~~\n[also")
         self.fails(ci.check_readme_links, "results/also_gone.md")
+
+    def site(self, season, fragment):
+        return f"{SITE_URL}results/xchase/player_cards/{season}/index.html#{fragment}"
+
+    def test_a_link_to_a_card_on_the_site_passes(self):
+        write(self.root / "results" / "xchase" / "noted_players" / "README.md",
+              f"[Card on the site]({self.site(2026, 'first_hitter')}) · "
+              f'<a href="{self.site(2025, "second_hitter")}">x</a> '
+              f"[roster]({self.site(2026, 'roster/NYY')}) "
+              f"[the redirect]({SITE_URL}results/xchase/player_cards/index.html#nobody)\n")
+        said = ci.check_readme_links()
+        self.assertIn("3 site links to a season page checked", said)
+        self.assertIn("are there", said)
+
+    def test_a_link_to_a_hitter_not_on_the_page_fails(self):
+        write(self.root / "results" / "xchase" / "noted_players" / "README.md",
+              f"[Card on the site]({self.site(2026, 'first_hitter')})\n"
+              f"[Card on the site]({self.site(2026, 'third_hitter')})\n")
+        self.fails(ci.check_readme_links, "noted_players/README.md links 2026/index.html#third_hitter",
+                   "no hitter on that page has the slug third_hitter")
+
+    def test_a_link_to_a_season_with_no_page_fails(self):
+        write(self.root / "README.md", "![a figure](results/figure.png)\n"
+              f"[Card on the site]({self.site(2024, 'first_hitter')})\n")
+        self.fails(ci.check_readme_links, "results/xchase/player_cards/2024/index.html",
+                   "its card on the site is linked from README.md", "not there")
+
+    def test_every_form_the_page_opens_is_read_and_counted(self):
+        # the folder without index.html, http, the slug in another case and
+        # with an accent (the page matches them all), and the same card twice
+        folder = f"{SITE_URL}results/xchase/player_cards/2026/#first_hitter"
+        plain = self.site(2026, "first_hitter").replace("https://", "http://")
+        write(self.root / "results" / "xchase" / "noted_players" / "README.md",
+              f"[a]({folder}) [b]({plain}) [c]({self.site(2026, 'First_Hitter')}) "
+              f"[d]({self.site(2026, 'first_h%C3%ADtter')}) [e]({self.site(2026, 'first_hitter')})\n")
+        self.assertIn("5 site links to a season page checked", ci.check_readme_links())
+
+    def test_the_folder_form_is_checked_too(self):
+        folder = f"{SITE_URL}results/xchase/player_cards/2026/#nobody"
+        write(self.root / "results" / "xchase" / "noted_players" / "README.md", f"[a]({folder})\n")
+        self.fails(ci.check_readme_links, "no hitter on that page has the slug nobody")
+
+    def test_a_roster_link_to_a_team_not_on_the_page_fails(self):
+        write(self.root / "results" / "xchase" / "noted_players" / "README.md",
+              f"[roster]({self.site(2026, 'roster/ZZZ')})\n")
+        self.fails(ci.check_readme_links, "#roster/ZZZ", "no hitter on that page plays for ZZZ")
+
+    def test_site_links_come_back_one_per_link(self):
+        text = (f"[a]({self.site(2026, 'x')}) [b]({self.site(2026, 'x')}) "
+                f"[c](https://example.test/results/xchase/player_cards/2026/index.html#x)")
+        self.assertEqual(ci.site_card_links(text), [(2026, "x"), (2026, "x")])
+
+    def test_slug_key_is_the_pages(self):
+        self.assertEqual(ci.slug_key("Salvador_Pérez"), ci.slug_key("salvador_perez"))
+        self.assertEqual(ci.slug_key("Salvador_Pérez"), "salvadorperez")
+
+    @unittest.skipUnless(GIT, "git not found")
+    def test_a_link_to_a_card_on_an_untracked_season_page_fails(self):
+        write(self.root / ".gitignore", "results/xchase/player_cards/2025/\n")
+        self.git_add_all()
+        write(self.root / "README.md", "![a figure](results/figure.png)\n"
+              f"[Card on the site]({self.site(2025, 'first_hitter')})\n")
+        self.fails(ci.check_readme_links, "player_cards/2025/index.html", "not tracked by git")
 
     @unittest.skipUnless(GIT, "git not found")
     def test_a_picture_in_the_folder_that_git_ignores_fails(self):

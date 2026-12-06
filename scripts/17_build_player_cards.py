@@ -89,10 +89,11 @@ OUTPUTS
       will not load it from a file:// address: open the page from the
       hosted site or a local web server (python -m http.server from the
       project folder).
-  results/xchase/player_cards/<season>/reference/*.png
-      the average right- and left-handed hitter, for comparison. Only
-      the pair the READMEs embed (2026, right-handed) is committed; the
-      page draws its own from the data (.gitignore)
+  results/xchase/player_cards/<season>/reference/*.webp
+      the average right- and left-handed hitter, for comparison, as
+      lossless WebP (stable_png.py). Only the pair the READMEs embed
+      (2026, right-handed) is committed; the page draws its own from the
+      data (.gitignore)
   index.html (the project root), results/xchase/player_cards/index.html,
   teams.html and seasons.js, results/xchase/player_cards/<season>/teams.html
       the site's front door and the old addresses, sent on to the page
@@ -112,9 +113,11 @@ OUTPUTS
       one of those ids changes, so such a rebuild leaves this file as it
       was too (card_site.py)
   results/xchase/noted_players/
-      README.md, a card and a short write-up for the 17 hitters named in
-      the step 12 and 13 reports, and cards/*.png (light and dark); for
-      2026 only, the season the coach's notes describe
+      README.md, a short write-up for the 17 hitters named in the step 12
+      and 13 reports, each with a link to the hitter's card on the
+      season's page; one card, Salvador Pérez's (README_EXAMPLE), is
+      drawn into the README as the example, as cards/<slug>_{light,dark}.webp
+      (lossless WebP); for 2026 only, the season the coach's notes describe
   results/xchase/player_cards/player_cards_<season>.csv
       one row per hitter: the team and the numbers behind the header
       and plan
@@ -149,15 +152,17 @@ paid. --print NAME [NAME ...] draws the same for any hitter into
 player_cards/<season>/print/ (not committed).
 
 Options: --season (default 2026), --static NAME [NAME ...] to also draw
-PNG cards for any hitters by name, --static-all to draw every hitter
-(into player_cards/<season>/static/, which is not committed), --print NAME
+cards for any hitters by name, --static-all to draw every hitter
+(into player_cards/<season>/static/, which is not committed; these stay
+PNG, which the layout harness reads), --print NAME
 [NAME ...] for printable PDFs, --data-only to
 write just the card data (card_players_<season>.json, the CSV) for an
 earlier season, so step 19 can freeze it retrospectively and step 20
-score it, and --any-font to draw the PNG and PDF cards in a stand-in font:
-where Avenir Next is not installed the build otherwise writes the card
-data and the page but draws no PNG or PDF cards (noted, reference,
---static, --static-all and --print alike) and skips the noted report
+score it, and --any-font to draw the card images and PDF cards in a
+stand-in font: where Avenir Next is not installed the build otherwise
+writes the card data and the page but draws no card images or PDF cards
+(noted, reference, --static, --static-all and --print alike) and skips
+the noted report
 (noted_players/README.md and leak_pitches_<season>.csv), since another
 font would wrap the text differently. The coach's notes are for 2026
 only.
@@ -206,18 +211,20 @@ HOME_NOTED = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/result
 parser = argparse.ArgumentParser(description="Player decision cards.")
 parser.add_argument("--season", type=int, default=2026)
 parser.add_argument("--static", nargs="*", default=[],
-                    help="also draw PNG cards for these hitters (by name)")
+                    help="also draw cards for these hitters (by name) as PNG into "
+                         "<season>/static/ (not committed; PNG for the layout harness)")
 parser.add_argument("--static-all", action="store_true",
-                    help="draw a PNG card for every qualified hitter")
+                    help="draw a card for every qualified hitter, as PNG into <season>/static/")
 parser.add_argument("--print", nargs="*", default=[], dest="print_names",
                     help="also write printable two-page PDFs for these hitters (by name)")
 parser.add_argument("--skip-png", action="store_true",
-                    help="build the data and the HTML page only")
+                    help="build the data and the HTML page only (no card images, PDFs, noted report "
+                         "or leak-pitch list)")
 parser.add_argument("--any-font", action="store_true",
-                    help="draw the PNG and PDF cards even when the card font is not installed "
+                    help="draw the card images and PDF cards even when the card font is not installed "
                          "(they will not match the committed ones)")
 parser.add_argument("--data-only", action="store_true",
-                    help="write card_players_<season>.json and the CSV only: no page, no PNGs, "
+                    help="write card_players_<season>.json and the CSV only: no page, no card images, "
                          "no noted report (for freezing an earlier season retrospectively)")
 args = parser.parse_args()
 SEASON = args.season
@@ -1759,7 +1766,8 @@ class Card:
         a.set_aspect("equal")
 
     def save(self, path):
-        # written only when the pixels changed (stable_png.py)
+        # written only when the pixels changed, as PNG or lossless WebP by
+        # the path's suffix (stable_png.py)
         save_png(self.fig, path, dpi=DPI, facecolor=self.t["surface"])
         plt.close(self.fig)
 
@@ -2869,6 +2877,20 @@ def picture(rel_light, rel_dark, alt, width=900):
             f'  <img alt="{alt}" src="{rel_light}" width="{width}">\n</picture>')
 
 
+def card_link(season, name):
+    """The address of a hitter's card on the season's page. It names the
+    season's own page, not the player_cards/ redirect, which moves to the
+    newest season when one is added."""
+    return f"{card_site.SITE_URL}results/xchase/player_cards/{season}/index.html#{slug(name)}"
+
+
+def noted_links(season, name):
+    """The line under a noted hitter's numbers: his card on the site and
+    his printable card."""
+    return (f"[Card on the site]({card_link(season, name)}) · "
+            f"[Printable card, two pages (PDF)](print/{slug(name)}.pdf)")
+
+
 STATUS_WORDS = {"struggling": "struggling", "average": "about average",
                 "productive": "hitting well"}
 
@@ -2925,18 +2947,26 @@ def write_leak_pitches():
 
 def write_noted_report():
     by_name = {p["name"]: p for p in players}
+    page = f"{card_site.SITE_URL}results/xchase/player_cards/{SEASON}/index.html"
+    host = card_site.SITE_URL.removeprefix("https://").rstrip("/")
+    example = ([f"{README_EXAMPLE}'s card is also drawn in his section, as the example."]
+               if any(p["noted"] and p["name"] == README_EXAMPLE for p in players) else [])
     lines = [
         f"# Noted hitters, {SEASON}",
         "",
-        "Decision cards for the 17 hitters named in the two coaching reports:",
+        "The 17 hitters named in the two coaching reports:",
         "the nine whose chase losses look easiest to fix",
         "([actionable_hitters_2026.md](../coaching/actionable_hitters_2026.md)) and the",
         "bottom 10 by xChase+",
         "([bottom10_2026_coaching_notes.md](../coaching/bottom10_2026_coaching_notes.md)).",
-        "Every other qualified hitter has the same card in the interactive page,",
+        "Their decision cards are on the interactive page with every other qualified hitter's,",
         f"`results/xchase/player_cards/{SEASON}/index.html` (hosted at",
-        f"[samuelosullivan6-rgb.github.io/ChasePlus](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/{SEASON}/index.html),",
-        "with a switcher to every other season). Each hitter below also has a printable",
+        f"[{host}]({page}),",
+        "with a switcher to every other season), and each hitter below links to his own",
+        "card there. The leak numbers in his plan are the ones on that card, which lists",
+        "the leaks and draws them on its pictures.",
+        *example,
+        "Each hitter also has a printable",
         "two-page card in `print/`: the plan, the target, the coach's note, the pictures the",
         "leaks are numbered on (a leak named for a pitcher hand on that hand's row, as on the",
         "web card) and the leaks, then a guide to the card in the player's own words and the",
@@ -2968,8 +2998,8 @@ def write_noted_report():
         "drill is different for each, so the card says where to point the camera. For",
         "what a normal card looks like, compare with the average hitter:",
         "",
-        picture(f"../player_cards/{SEASON}/reference/average_rhb_light.png",
-                f"../player_cards/{SEASON}/reference/average_rhb_dark.png",
+        picture(f"../player_cards/{SEASON}/reference/average_rhb_light.webp",
+                f"../player_cards/{SEASON}/reference/average_rhb_dark.webp",
                 "The average right-handed hitter's chase rate by location and count, with a guide to reading the cards"),
         "",
         f"**{EVIDENCE_QUESTION}** " + EVIDENCE_DETAIL,
@@ -3016,10 +3046,13 @@ def write_noted_report():
                 f"Far-off chases cost {p['runs_at_stake']:.1f} runs per 600 PA. "
                 f"Choices {fmt_runs(p['choices'])}, contact {fmt_runs(p['contact'])}.",
                 "",
-                picture(f"cards/{sl}_light.png", f"cards/{sl}_dark.png",
-                        f"{p['name']} decision card"),
-                "",
-                f"[Printable card, two pages (PDF)](print/{sl}.pdf)",
+            ]
+            if p["name"] == README_EXAMPLE:
+                # the one card drawn into the README; the rest are linked
+                lines += [picture(f"cards/{sl}_light.webp", f"cards/{sl}_dark.webp",
+                                  f"{p['name']} decision card"), ""]
+            lines += [
+                noted_links(SEASON, p["name"]),
                 "",
                 "**What to work on**",
                 "",
@@ -3103,23 +3136,28 @@ print(f"  wrote player_cards/player_cards_{SEASON}.csv and team_view_{SEASON}.cs
       f"({len(cards_csv)} hitters, {cards_csv['team'].nunique()} teams)")
 
 if args.data_only:
-    print("  --data-only: no page, PNGs or noted report")
+    print("  --data-only: no page, card images or noted report")
 elif not args.skip_png and not args.any_font and font_missing(FONT[0]):
     # like --skip-png: another font would wrap the text differently and
-    # rewrite every committed PNG and PDF card with a different look
-    print("  " + no_font_line(FONT[0], "no PNG or PDF cards and no noted report, "
+    # rewrite every committed card image and PDF card with a different look
+    print("  " + no_font_line(FONT[0], "no card images or PDF cards and no noted report, "
                               "--static, --static-all and --print included"))
 elif not args.skip_png:
     by_name = {p["name"]: p for p in players}
     for stand, word in (("R", "rhb"), ("L", "lhb")):
         for theme in THEMES:
-            league_card(stand, theme, SEASON_DIR / "reference" / f"average_{word}_{theme}.png")
+            league_card(stand, theme, SEASON_DIR / "reference" / f"average_{word}_{theme}.webp")
     noted = [p for p in players if p["noted"]]
-    for p in noted:
+    # only the noted README's example is drawn; the README links the other
+    # noted hitters to their cards on the page
+    drawn = [p for p in noted if p["name"] == README_EXAMPLE]
+    for p in drawn:
         for theme in THEMES:
-            player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.png")
-    print(f"  drew {len(noted)} noted cards and 2 reference cards, light and dark "
-          f"({png_tally()})")
+            player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.webp")
+    print(f"  drew {len(drawn)} of {len(noted)} noted cards"
+          + (f" ({README_EXAMPLE}, the noted README's example; the rest are linked to the page)"
+             if drawn else "")
+          + f" and 2 reference cards, light and dark ({png_tally()})")
     for p in noted:
         print_pages(p, NOTED_DIR / "print" / f"{slug(p['name'])}.pdf")
     print(f"  wrote {len(noted)} printable cards into noted_players/print/")

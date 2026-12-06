@@ -1,6 +1,7 @@
 """Tests for scripts/stable_png.py: a figure saved twice is written once,
-a changed picture is written again, and the font test tells an installed
-family from a missing one.
+a changed picture is written again, as PNG and as lossless WebP (the
+card images), and the font test tells an installed family from a
+missing one.
 
 The font test's own logic, the line a step prints and the module's
 import are tested with the standard library and numpy alone (matplotlib
@@ -11,6 +12,7 @@ without them those cases are skipped, not failed.
     python -m unittest tests/test_stable_png.py
 """
 
+import io
 import os
 import subprocess
 import sys
@@ -29,10 +31,12 @@ try:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from PIL import Image, PngImagePlugin
+    import numpy as np
+    from PIL import Image, PngImagePlugin, features
     HAVE_DRAWING = True
+    HAVE_WEBP = features.check("webp")
 except ImportError:
-    HAVE_DRAWING = False
+    HAVE_DRAWING = HAVE_WEBP = False
 
 
 def stand_in_matplotlib(findfont):
@@ -126,6 +130,142 @@ class TestSavePng(unittest.TestCase):
         stable_png.save_png(figure(), self.path, dpi=50)
         self.assertEqual(stable_png.png_tally(), "1 file written, 2 unchanged and left alone")
         self.assertEqual(stable_png.png_tally(), "0 files written, 0 unchanged and left alone")
+
+
+def rendered(fig, **savefig_kwargs):
+    """The pixels matplotlib draws for this figure, read from its PNG."""
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", **savefig_kwargs)
+    with Image.open(buf) as picture:
+        return picture.convert("RGBA")
+
+
+@unittest.skipUnless(HAVE_WEBP, "matplotlib, or Pillow with WebP, is not installed")
+class TestSaveWebp(unittest.TestCase):
+    """A path ending in .webp: the card images."""
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.addCleanup(plt.close, "all")
+        self.path = Path(self.folder.name) / "deep" / "card.webp"
+
+    def test_first_save_writes_lossless_webp_and_makes_the_folder(self):
+        self.assertTrue(stable_png.save_png(figure(), self.path, dpi=50))
+        with Image.open(self.path) as picture:
+            self.assertEqual(picture.format, "WEBP")
+            self.assertEqual(picture.size, (100, 50))
+            # matplotlib draws RGBA; opaque everywhere, it is kept as RGB
+            self.assertEqual(picture.mode, "RGB")
+
+    def test_the_pixels_read_back_are_the_ones_drawn(self):
+        stable_png.save_png(figure(), self.path, dpi=50, facecolor="#1a1a19")
+        drawn = rendered(figure(), dpi=50, facecolor="#1a1a19")
+        self.assertEqual(drawn.getextrema()[3], (255, 255))
+        with Image.open(self.path) as picture:
+            self.assertTrue(np.array_equal(np.asarray(picture.convert("RGBA")), np.asarray(drawn)))
+
+    def test_same_pixels_are_left_alone(self):
+        # matplotlib renders RGBA; the file is saved and read back as RGB
+        stable_png.save_png(figure(), self.path, dpi=50)
+        before = self.path.read_bytes()
+        os.utime(self.path, (1, 1))
+        self.assertFalse(stable_png.save_png(figure(), self.path, dpi=50))
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.path.stat().st_mtime, 1)
+
+    def test_other_bytes_same_pixels_are_left_alone(self):
+        # what another libwebp does: other bytes around the same picture,
+        # here from other encoder settings and the RGBA render as it came
+        stable_png.save_png(figure(), self.path, dpi=50)
+        fresh = self.path.read_bytes()
+        rendered(figure(), dpi=50).save(self.path, "WEBP", lossless=True, quality=0, method=0, exact=True)
+        old = self.path.read_bytes()
+        self.assertNotEqual(old, fresh)
+        self.assertFalse(stable_png.save_png(figure(), self.path, dpi=50))
+        self.assertEqual(self.path.read_bytes(), old)
+
+    def test_an_opaque_rgba_file_with_the_same_pixels_is_left_alone(self):
+        # another encoder may keep an alpha channel that is 255 everywhere,
+        # so the file reads back as RGBA while the new picture is RGB; the
+        # libwebp here drops it, so Image.open is made to read it that way
+        stable_png.save_png(figure(), self.path, dpi=50)
+        before = self.path.read_bytes()
+        real_open = Image.open
+
+        def open_as_rgba(target, *args, **kwargs):
+            picture = real_open(target, *args, **kwargs)
+            if target != self.path:
+                return picture
+            with picture:
+                as_rgba = picture.convert("RGBA")
+            as_rgba.format = "WEBP"
+            return as_rgba
+
+        with mock.patch.object(Image, "open", side_effect=open_as_rgba) as opened:
+            self.assertFalse(stable_png.save_png(figure(), self.path, dpi=50))
+        self.assertIn(mock.call(self.path), opened.call_args_list)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_a_transparent_file_with_the_same_colours_is_rewritten(self):
+        # the opaque render and an old file with the same RGB whose alpha
+        # differs are not the same picture
+        self.path.parent.mkdir(parents=True)
+        drawn = rendered(figure(), dpi=50)
+        for alpha in (0, 128):
+            with self.subTest(alpha=alpha):
+                transparent = drawn.copy()
+                transparent.putalpha(alpha)
+                transparent.save(self.path, "WEBP", lossless=True, exact=True)
+                with Image.open(self.path) as old:
+                    self.assertEqual(old.mode, "RGBA")
+                self.assertTrue(stable_png.save_png(figure(), self.path, dpi=50))
+                with Image.open(self.path) as picture:
+                    self.assertEqual(picture.mode, "RGB")
+                    self.assertTrue(np.array_equal(np.asarray(picture.convert("RGBA")), np.asarray(drawn)))
+
+    def test_a_png_under_the_webp_name_is_replaced(self):
+        self.path.parent.mkdir(parents=True)
+        rendered(figure(), dpi=50).save(self.path, "PNG")
+        self.assertTrue(stable_png.save_png(figure(), self.path, dpi=50))
+        with Image.open(self.path) as picture:
+            self.assertEqual(picture.format, "WEBP")
+
+    def test_changed_picture_is_written(self):
+        stable_png.save_png(figure(), self.path, dpi=50)
+        before = self.path.read_bytes()
+        self.assertTrue(stable_png.save_png(figure("other"), self.path, dpi=50))
+        self.assertNotEqual(self.path.read_bytes(), before)
+        self.assertFalse(stable_png.save_png(figure("other"), self.path, dpi=50))
+
+    def test_changed_size_is_written(self):
+        stable_png.save_png(figure(), self.path, dpi=50)
+        self.assertTrue(stable_png.save_png(figure(), self.path, dpi=60))
+        with Image.open(self.path) as picture:
+            self.assertEqual(picture.size, (120, 60))
+
+    def test_corrupt_file_is_replaced(self):
+        self.path.parent.mkdir(parents=True)
+        self.path.write_bytes(b"RIFF\x10\x00\x00\x00WEBPVP8L not a picture")
+        self.assertTrue(stable_png.save_png(figure(), self.path, dpi=50))
+        with Image.open(self.path) as picture:
+            self.assertEqual(picture.format, "WEBP")
+
+    def test_a_transparent_picture_keeps_its_alpha(self):
+        fig = figure()
+        fig.patch.set_alpha(0)
+        self.assertTrue(stable_png.save_png(fig, self.path, dpi=50))
+        drawn = rendered(fig, dpi=50)
+        with Image.open(self.path) as picture:
+            self.assertEqual(picture.mode, "RGBA")
+            self.assertTrue(np.array_equal(np.asarray(picture), np.asarray(drawn)))
+        self.assertFalse(stable_png.save_png(fig, self.path, dpi=50))
+
+    def test_the_tally_counts_webp_too(self):
+        stable_png.png_tally()
+        stable_png.save_png(figure(), self.path, dpi=50)
+        stable_png.save_png(figure(), self.path, dpi=50)
+        self.assertEqual(stable_png.png_tally(), "1 file written, 1 unchanged and left alone")
 
 
 @unittest.skipUnless(HAVE_DRAWING, "matplotlib and Pillow are not installed")

@@ -58,12 +58,18 @@ results/xchase/player_cards/*/static/
 # Printable PDFs for hitters beyond the 17 noted ones (step 17 --print).
 results/xchase/player_cards/*/print/
 
-# The average-hitter PNG cards (step 17 draws four per season). The page
-# draws its own from the data, so only the pair the READMEs embed is
-# committed. Change the two lines below when a README points at another.
+# The average-hitter cards (step 17 draws four per season, as lossless
+# WebP). The page draws its own from the data, so only the pair the
+# READMEs embed is committed. Change the two lines below when a README
+# points at another.
 results/xchase/player_cards/*/reference/*
-!results/xchase/player_cards/2026/reference/average_rhb_light.png
-!results/xchase/player_cards/2026/reference/average_rhb_dark.png
+!results/xchase/player_cards/2026/reference/average_rhb_light.webp
+!results/xchase/player_cards/2026/reference/average_rhb_dark.webp
+
+# The noted hitters' card images were PNG until 2026-12; step 17 now draws
+# only the README's example, as WebP. PNGs left on a disk from before stay
+# out of git status.
+results/xchase/noted_players/cards/*.png
 
 # Screenshots behind each card evaluation (results/xchase/evaluation/<date>/),
 # about 50 MB a review. Kept locally beside the write-up, which names every

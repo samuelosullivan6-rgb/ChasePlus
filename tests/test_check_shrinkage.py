@@ -216,25 +216,55 @@ class TestEstimators(unittest.TestCase):
         shift = self.parts.sum(axis=1).mean() - self.details["target"]
         self.assertTrue(np.allclose(gap, factor * shift))
 
-    def test_the_plain_mean_two_part_row_keeps_the_fitted_spread(self):
+    def test_the_fitted_mean_two_part_row_keeps_the_same_spread(self):
         parts, covariance = check.project(self.parts, self.covariance, check.MECHANISM)
-        _, prior = cm.fit_component_prior(parts, covariance)
-        posterior, _, weights = cm.shrink_components(parts, covariance, parts.mean(axis=0), prior)
-        self.assertTrue(np.allclose(self.estimates["two_part_plain_mean"], posterior.sum(axis=1)))
+        fitted_mean, prior = cm.fit_component_prior(parts, covariance)
+        posterior, _, weights = cm.shrink_components(parts, covariance, fitted_mean, prior)
+        self.assertTrue(np.allclose(self.estimates["two_part_fitted_mean"], posterior.sum(axis=1)))
+        self.assertTrue(np.allclose(self.details["fitted_mean"], fitted_mean))
         # against the saved two-part number it differs by the prior means only
-        shift = parts.mean(axis=0) - self.details["prior_mean"]
-        gap = self.estimates["two_part_plain_mean"] - self.estimates["two_part"]
+        shift = fitted_mean - self.details["prior_mean"]
+        gap = self.estimates["two_part_fitted_mean"] - self.estimates["two_part"]
         expected = np.einsum("nij,j->n", np.eye(2)[None] - weights, shift)
         self.assertTrue(np.allclose(gap, expected))
+        # and the two have the same posterior variance
+        self.assertTrue(np.allclose(
+            self.details["posterior_variance"]["two_part_fitted_mean"],
+            self.details["posterior_variance"]["two_part"],
+        ))
 
-    def test_two_part_is_chase_models_joint_shrinkage(self):
+    def test_two_part_is_step_04s_shrinkage_toward_the_plain_means(self):
         parts, covariance = check.project(self.parts, self.covariance, check.MECHANISM)
-        mean, prior = cm.fit_component_prior(parts, covariance)
+        mean, fitted_mean, prior = cm.two_part_prior(parts, covariance)
         posterior, _, _ = cm.shrink_components(parts, covariance, mean, prior)
         self.assertTrue(np.allclose(self.estimates["two_part"], posterior.sum(axis=1)))
+        self.assertTrue(np.allclose(self.details["prior_mean"], parts.mean(axis=0)))
+        self.assertTrue(np.allclose(self.details["prior"], prior))
+        self.assertTrue(np.allclose(self.details["fitted_mean"], fitted_mean))
         # the projection keeps the total and its variance
         self.assertTrue(np.allclose(parts.sum(axis=1), self.parts.sum(axis=1)))
         self.assertTrue(np.allclose(covariance.sum(axis=(1, 2)), self.covariance.sum(axis=(1, 2))))
+
+    def test_the_two_part_levels(self):
+        # shrunk toward the fitted mean, the hitters' average sits exactly
+        # on it; toward the plain mean, the level is mean_i(W_i) times the
+        # gap, which for the total is each part's gap times the share of
+        # that part kept (column sums of W_i), added up
+        parts, covariance = check.project(self.parts, self.covariance, check.MECHANISM)
+        mean, fitted_mean, prior = cm.two_part_prior(parts, covariance)
+        _, _, weights = cm.shrink_components(parts, covariance, mean, prior)
+        raw = self.estimates["raw"].to_numpy()
+        self.assertAlmostEqual(
+            np.mean(raw - self.estimates["two_part_fitted_mean"]), (mean - fitted_mean).sum(), places=9
+        )
+        self.assertAlmostEqual(
+            np.mean(raw - self.estimates["two_part"]),
+            (weights.mean(axis=0) @ (mean - fitted_mean)).sum(), places=9
+        )
+        kept = weights.sum(axis=1).mean(axis=0)
+        self.assertAlmostEqual(
+            np.mean(raw - self.estimates["two_part"]), (kept * (mean - fitted_mean)).sum(), places=9
+        )
 
 
 class TestRule(unittest.TestCase):
@@ -434,7 +464,7 @@ class TestRun(unittest.TestCase):
         fits, _ = check.full_season_fits(data, [2025, 2026])
         rows = check.full_season_rows(fits)
         self.assertEqual(len(rows), sum(len(estimates) for estimates, _ in fits.values()))
-        for method in ("total", "two_part", "two_part_plain_mean"):
+        for method in ("total", "two_part", "two_part_fitted_mean"):
             gap = pd.concat([
                 estimates["raw"] - estimates[method] for estimates, _ in fits.values()
             ]).to_numpy()
@@ -456,6 +486,13 @@ class TestRun(unittest.TestCase):
                     -np.mean((estimates["raw"] - estimates[method]).to_numpy() * details["points_per_run"]),
                     places=9,
                 )
+        # the saved number's level per season is its two part terms added up
+        mine = described[described["method"] == "two_part"]
+        self.assertTrue(np.allclose(
+            mine["level_term_choices"] + mine["level_term_contact"],
+            mine["mean_raw_minus_number_runs"], atol=1e-9,
+        ))
+        self.assertTrue(np.isfinite(mine[["weight_kept_choices", "weight_kept_contact"]].to_numpy()).all())
 
     def test_the_level_resamples_whole_hitters(self):
         rows = pd.DataFrame({
@@ -510,7 +547,7 @@ class TestRun(unittest.TestCase):
         # on every hitter once, the refit reproduces the fits the level is read on
         once = check.refit_levels(inputs, np.arange(len(inputs["season"])), cm.SHRINKAGE_EM_ITERATIONS)
         fixed = check.level_against_raw(check.full_season_rows(fits), "full_season").set_index("method")
-        for method in ("total", "two_part", "two_part_plain_mean", "independent_parts"):
+        for method in ("total", "two_part", "two_part_fitted_mean", "independent_parts"):
             self.assertAlmostEqual(once[method][0], fixed.loc[method, "raw_minus_number"], places=9)
         self.assertNotIn("joint_count", once)
         refit = check.level_refit(inputs, resamples=60)
@@ -580,6 +617,15 @@ class TestRun(unittest.TestCase):
         self.assertIn("about 1.6 times as far off as today's number is the other way", sentence)
         self.assertNotIn("small but", sentence)
         self.assertNotIn("1.02 runs", sentence.split("Fit on less")[0])
+        # a half-season figure within its own SE of the full-season one is
+        # not called further off, though the point is larger
+        sentence = check.saved_column_sentence(level(-0.30, 0.035, 0.048), "xchase_plus_two_part")
+        self.assertNotIn("further off", sentence)
+        self.assertIn("Fit on less of a season its level is about the same (+0.05 on half a season, "
+                      "+0.04 on a full season; the half-season figure is within its own SE of 0.12",
+                      sentence)
+        self.assertFalse(check.level_grows_on_fewer_games(level(-0.30, 0.035, 0.048)))
+        self.assertTrue(check.level_grows_on_fewer_games(level(-0.30, 0.12, 0.34)))
 
     def test_the_full_season_reading_takes_out_only_the_two_part_numbers_own_level(self):
         described = pd.DataFrame([
@@ -680,6 +726,18 @@ class TestRun(unittest.TestCase):
 
                 self.assertNotIn("beyond the level", text)
                 self.assertIn("## The shrink target and the level", text)
+                # the saved column is the plain-mean version, and the report says when and why
+                self.assertIn("Since 2026-12-06 step 04 saves the two-part number shrunk toward the "
+                              "plain means", text)
+                self.assertIn("are not a test of it; the 2027 fold is the clean test", text)
+                self.assertIn(check.METHODS["two_part_fitted_mean"], text)
+                self.assertNotIn("step 04 saves the fitted-mean version", text)
+                self.assertNotIn("average weight", text)
+                self.assertIn("Level term, choices", text)
+                self.assertIn("Changed 2026-12-06, before any 2027 pitch: the two-part column the "
+                              "fold tests became the plain-mean version", text)
+                self.assertIn("each about its fitted prior mean", text)
+                self.assertNotIn("not a tested proposal", text)
                 self.assertIn("Halves by date", text)
                 self.assertNotIn("hronological", text)
                 self.assertIn("INCONCLUSIVE", text)

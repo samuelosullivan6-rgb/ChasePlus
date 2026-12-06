@@ -12,7 +12,8 @@ place so they cannot drift apart:
     one distance curve per side, plus the two comparison models;
   - the DerSimonian-Laird estimator the headline shrinkage uses, and the
     two-part shrinkage step 04 carries beside it (choices and contact
-    shrunk together under a 2 x 2 prior fit by EM).
+    shrunk together under a 2 x 2 prior: the covariance fit by EM, the
+    means the plain means of the two parts; two_part_prior below).
 
 Step 04 imports from here and the college path (college_method.py) does
 too, so the college build prices a take exactly as the MLB build does.
@@ -503,10 +504,25 @@ def shrink(effects, standard_errors, tau_squared, toward):
 # replaces it; scripts/27_check_shrinkage.py says why.
 SHRINKAGE_METHOD = "total"
 
+# What the two-part number shrinks toward. This is a record, not a
+# switch: "plain" means the prior means are the plain means of the two
+# parts over the season's qualified hitters (every hitter-season counted
+# once), with the 2 x 2 covariance from the free-mean EM fit below
+# (two_part_prior). Step 04 refuses any other value and step 07 asserts
+# it; step 27 calls two_part_prior and does not read it. Until 2026-12-06 the saved number shrank toward the
+# fitted means instead (fit_component_prior's mean). That version sat
+# about 0.12 runs per 600 PA low on xChase+ and 0.48 on Chase+; the plain
+# means leave about 0.04 and 0.16 (27_check_shrinkage.py, which still
+# carries the fitted-mean version as a diagnostic row). The choice was
+# made after that miss was seen on 2021-2026, so those seasons describe
+# it and do not test it; the 2027 fold in step 27 is the test.
+TWO_PART_PRIOR_MEAN = "plain"
+
 # The EM that fits the two-part prior runs a fixed number of steps, so a
 # rerun is identical to the last digit. 400 is far past convergence: one
 # more step moves the prior by less than 1e-12 on every season, half
-# season and both runs (step 07 checks the saved prior is a fixed point).
+# season and both runs (step 07 checks the saved covariance is a fixed
+# point of the free-mean EM).
 SHRINKAGE_EM_ITERATIONS = 400
 
 
@@ -616,8 +632,10 @@ def fit_component_prior(parts, sampling_covariances,
     It is not the plain mean of the parts either. A part whose sampling
     variance rises with its value (contact does: a hitter's best contact
     on chases is also his noisiest) gets a fitted mean below its plain
-    mean, and the shrunk numbers sit lower with it.
-    scripts/27_check_shrinkage.py measures that on held-out games.
+    mean, and numbers shrunk toward it sit lower with it. So the saved
+    two-part number keeps this covariance and shrinks toward the plain
+    means instead (two_part_prior below); the fitted mean is kept for
+    step 07's check and step 27's diagnostic row.
     """
 
     parts = np.asarray(parts, dtype=float)
@@ -635,6 +653,51 @@ def fit_component_prior(parts, sampling_covariances,
     mean = _prior_mean(parts, np.linalg.inv(prior_covariance[None] + sampling))
 
     return mean, prior_covariance
+
+
+def two_part_prior(parts, sampling_covariances,
+                   iterations=SHRINKAGE_EM_ITERATIONS):
+    """
+    The prior the two-part number is shrunk under (TWO_PART_PRIOR_MEAN).
+    Steps 04 and 27 both call this, so the saved column and the check of
+    it cannot drift apart.
+
+    Returns three things:
+
+      - the prior mean used (k,): the plain mean of each part over the
+        hitters passed in, every hitter counted once, not weighted by
+        plate appearances or by precision;
+      - the fitted mean (k,): fit_component_prior's mean, the
+        maximum-likelihood mean for the covariance below. Not used to
+        shrink. It is returned so the old version can be rebuilt;
+      - the covariance (k, k): fit_component_prior's, with the mean left
+        free in the EM. It is not refit with the mean fixed at the plain
+        means.
+
+    The weights W_i and the posterior covariance depend on the
+    covariance only, so they are the same under either mean. What the
+    mean changes is the level. Shrunk toward the fitted mean, the
+    hitters' average posterior is exactly the fitted mean. Shrunk toward
+    the plain mean, the average of (raw minus posterior) is
+    mean_i(W_i) (plain mean - fitted mean). For the total this works
+    part by part: each part's gap (plain minus fitted mean) times the
+    share of that part a hitter's shrunk total keeps (the column sums of
+    W_i, step 04's choices_weight_kept and contact_weight_kept), averaged
+    over hitters and added up. The two gaps have opposite signs. The
+    fitted mean of contact sits below the plain mean and the fitted mean
+    of choices above it, and choices keep more of themselves (0.78 to
+    0.87 against 0.40 to 0.63). On 2021-2026 the choices term is -0.09
+    to -0.14 runs per 600 PA. It cancels most of the contact term on
+    xChase+ (+0.12 to +0.18) and 35-50% of it on Chase+ (+0.22 to
+    +0.31).
+    """
+
+    parts = np.asarray(parts, dtype=float)
+    fitted_mean, covariance = fit_component_prior(
+        parts, sampling_covariances, iterations=iterations
+    )
+
+    return parts.mean(axis=0), fitted_mean, covariance
 
 
 def shrink_components(parts, sampling_covariances, prior_mean, prior_covariance):

@@ -9,7 +9,9 @@ the page's scripts in Node (the parse step 17 does), and the facts that
 tie the committed files to each other: the page is the committed
 template with its data filled in, pitches.bin has the pitches the page
 indexes, seasons.js and the redirects name the seasons that have a page,
-everything the site fetches and every README link is a file git tracks,
+everything the site fetches and every README link is a file git tracks
+(and every README link to a card on the site names a hitter on a
+tracked season page),
 the page's JavaScript smoother matches the Python one, and the frozen
 2026 prediction file and step 20's pre-registered criterion are what
 they were on the day they were written.
@@ -39,6 +41,7 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -75,6 +78,7 @@ CRITERION_RECORDS = 4                                  # record("pre-registered:
 NODE_PARSE = "new (require('vm').Script)(require('fs').readFileSync(0, 'utf8'))"   # step 17's
 SURFACE_TOLERANCE = 1e-9                                                           # step 17's
 LINK = re.compile(r"""(?:src|srcset|href)=(?:"([^"]+)"|'([^']+)')|\]\(([^)\s]+)\)""")
+SEASON_PAGE = re.compile(r"results/xchase/player_cards/(\d{4})/(?:index\.html)?")   # after the site's address
 LFS_POINTER = b"version https://git-lfs"
 
 
@@ -228,6 +232,37 @@ def local_links(text, static_only=False):
             continue
         found.add(target)
     return sorted(found)
+
+
+def site_card_links(text):
+    """The links in a README to a season's page on the hosted site
+    (card_site.SITE_URL + results/xchase/player_cards/<season>/, with or
+    without index.html, over https or http), as (season, the fragment
+    after # or ""), one per link in the order written. A link to the
+    player_cards/ redirect or to any other address is not one of them."""
+
+    from card_site import SITE_URL
+
+    site = SITE_URL.split("://", 1)[1]
+    found = []
+    for m in LINK.finditer(text):
+        target = next(g for g in m.groups() if g)
+        scheme, sep, rest = target.partition("://")
+        if not sep or scheme.lower() not in ("http", "https") or not rest.startswith(site):
+            continue
+        address, _, fragment = rest[len(site):].partition("#")
+        page = SEASON_PAGE.fullmatch(address.split("?")[0])
+        if page:
+            found.append((int(page.group(1)), unquote(fragment)))
+    return found
+
+
+def slug_key(text):
+    """The page's slugKey: accents dropped, lower case, letters and digits
+    only. A #fragment opens the card whose slug has the same key, so
+    #Salvador_Perez opens salvador_perez."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", text) if not "\u0300" <= c <= "\u036f")
+    return re.sub(r"[^a-z0-9]", "", plain.lower())
 
 
 def without_fenced_code(text):
@@ -663,7 +698,16 @@ def check_readme_links():
     """Every relative link and picture in README.md and the write-ups under
     results/ (the dated reviews aside: they cite local screenshots by
     name) points at a file that is there and that git tracks. Fenced code
-    blocks are left out: GitHub draws no link there."""
+    blocks are left out: GitHub draws no link there.
+
+    The same documents' links to a card on the hosted site
+    (<SITE_URL>results/xchase/player_cards/<season>/index.html#<slug>, as
+    the noted hitters' write-up has for each hitter; see site_card_links
+    for the forms read) must name a season page that git tracks and a
+    hitter in that page's player data, matched as the page matches them
+    (slug_key). A wrong slug would open the page on the average hitter
+    with a "no card" notice. #roster is the roster view, and
+    #roster/<team> must name a team on that page."""
 
     tracked = tracked_files()
     if tracked is None:
@@ -673,15 +717,35 @@ def check_readme_links():
     notes = [p for p in notes if "evaluation" not in p.relative_to(PROJECT_DIR).parts and p.exists()]
     readme = PROJECT_DIR / "README.md"
     need(readme.exists(), "README.md is missing")
-    count, problems = 0, []
+    count, site_count, problems = 0, 0, []
     for doc in [readme] + notes:
-        links = local_links(without_fenced_code(read(doc)))
+        text = without_fenced_code(read(doc))
+        links = local_links(text)
         need(links or doc != readme, "README.md has no relative link or picture: the link pattern has stopped matching")
         count += len(links)
         problems += [p for p in (unpublished(doc.parent / t, f"linked from {rel(doc)}") for t in links) if p]
+        for season, fragment in site_card_links(text):
+            site_count += 1
+            page = CARDS_DIR / str(season) / "index.html"
+            missing = unpublished(page, f"its card on the site is linked from {rel(doc)}")
+            if missing:
+                problems.append(missing)
+            elif fragment.startswith("roster/"):
+                team = fragment[len("roster/"):].strip().upper()
+                teams = {t for p in payload(season)["players"] for t in p.get("teams") or []}
+                if team and team not in teams:
+                    problems.append(f"{rel(doc)} links {season}/index.html#{fragment} on the site, "
+                                    f"and no hitter on that page plays for {team}")
+            elif fragment and fragment != "roster":
+                keys = {slug_key(p.get("slug") or "") for p in payload(season)["players"]}
+                if slug_key(fragment) not in keys:
+                    problems.append(f"{rel(doc)} links {season}/index.html#{fragment} on the site, "
+                                    f"and no hitter on that page has the slug {fragment}")
     need(not problems, "links GitHub would show broken: " + "; ".join(problems))
     return (f"{count} linked files in README.md and {len(notes)} write-ups under results/ are "
-            + ("tracked" if tracked is not None else "there"))
+            + ("tracked" if tracked is not None else "there")
+            + f"; {site_count} site link{'' if site_count == 1 else 's'} to a season page checked "
+            "against the tracked pages and their hitters' slugs")
 
 
 def check_workflows():
