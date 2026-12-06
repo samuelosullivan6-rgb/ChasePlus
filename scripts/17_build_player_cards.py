@@ -154,7 +154,13 @@ PNG cards for any hitters by name, --static-all to draw every hitter
 [NAME ...] for printable PDFs, --data-only to
 write just the card data (card_players_<season>.json, the CSV) for an
 earlier season, so step 19 can freeze it retrospectively and step 20
-score it. The coach's notes are for 2026 only.
+score it, and --any-font to draw the PNG and PDF cards in a stand-in font:
+where Avenir Next is not installed the build otherwise writes the card
+data and the page but draws no PNG or PDF cards (noted, reference,
+--static, --static-all and --print alike) and skips the noted report
+(noted_players/README.md and leak_pitches_<season>.csv), since another
+font would wrap the text differently. The coach's notes are for 2026
+only.
 
 Needs steps 04 (--expected-contact), 13, 15 and 16 first, and the raw
 Statcast files from step 01 for the teams. Step 22 runs this step for
@@ -2703,10 +2709,11 @@ def model_run():
     numbers come from; None when the file carries none (a college build)."""
     try:
         prints = set(pd.read_csv(XCHASE / "chase_plus_league_scale.csv",
-                                 usecols=["run_fingerprint"])["run_fingerprint"].astype(str))
+                                 usecols=["run_fingerprint"], dtype=str,
+                                 keep_default_na=False)["run_fingerprint"])
     except (OSError, ValueError):
         return None
-    return prints.pop() if len(prints) == 1 else None
+    return prints.pop() if len(prints) == 1 and "" not in prints else None
 
 
 def build_page():

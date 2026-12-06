@@ -121,6 +121,16 @@ def say(line):
     print(line, flush=True)
 
 
+def tolerate_any_console():
+    """A console that cannot encode a character (a commit subject with an
+    arrow, on a cp1252 Windows console) shows a ? for it instead of
+    stopping the check with UnicodeEncodeError. On UTF-8 nothing printed
+    changes."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+
 def git(*args):
     return card_site.git(*args)
 
@@ -593,4 +603,5 @@ def parse_args(argv=None):
 
 
 if __name__ == "__main__":
+    tolerate_any_console()
     sys.exit(run(parse_args()))

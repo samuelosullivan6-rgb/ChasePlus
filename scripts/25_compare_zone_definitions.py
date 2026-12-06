@@ -1565,9 +1565,16 @@ def build_markdown(edges, flips, trend, rise, summary, verdict, scope, reasons, 
     add(f"- **The bottom** is the flag's in every season (within "
         f"{(bottoms - 12 * BALL_RADIUS).abs().max():.2f} in). Before {after} that is not a clean "
         "reading of umpires: see the step below.")
+    outside_r = 12 * (edges.loc[stance_seasons, "away_edge_R"] - HALF_PLATE_PLUS_BALL)
+    if outside_r.is_monotonic_decreasing and outside_r.is_unique:
+        outside_trend = "less each season"
+    elif outside_r.is_monotonic_increasing and outside_r.is_unique:
+        outside_trend = "more each season"
+    else:
+        outside_trend = f"the most in {outside_r.idxmax()} and the least in {outside_r.idxmin()}"
     add(f"- **The sides.** Umpires gave right-handed batters "
-        f"{spread(12 * (edges.loc[stance_seasons, 'away_edge_R'] - HALF_PLATE_PLUS_BALL), 1)} in off "
-        f"the outside edge in {stance_seasons[0]}-{stance_seasons[-1]}, less each season. In {after} "
+        f"{spread(outside_r, 1)} in off "
+        f"the outside edge in {stance_seasons[0]}-{stance_seasons[-1]}, {outside_trend}. In {after} "
         f"it is {12 * (new['away_edge_R'] - HALF_PLATE_PLUS_BALL):.1f} in, and {unmoved_sides} of the "
         "four side edges sit on the flag's.")
     odd_even = max(

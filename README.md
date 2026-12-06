@@ -171,6 +171,22 @@ at 0.03, so xChase+ is the main number. Chase rate repeats at
 0.85 but only counts; the part of xChase+ it doesn't explain still
 repeats at 0.49, and that part is what pricing adds.
 
+Those pairs are survivors: 29% of a season's qualifiers don't qualify
+the next year. With the ones who still came to the plate 100 times put
+back (241 hitters a pair instead of 188), chase rate repeats at 0.84,
+xChase+ at 0.72, the part chase rate doesn't explain at 0.50 (0.495 in
+both samples), Chase+ at 0.64 and luck at 0.03 (step 24). One season
+measures chase rate with reliability 0.94, xChase+ 0.80 and the part
+pricing adds 0.54. With that sampling noise taken out, chase rate and
+xChase+ each repeat at 0.90 to 0.91 and the part pricing adds at 0.92
+to 0.96, whichever playing-time floor the second season is held to
+(qualified, or anything from 200 PA down to 20). So the gap between
+0.85, 0.73 and 0.49 is how well one season measures each, not how long
+each lasts. Two cautions. Those figures are the persistence of whatever
+the number measures, which includes the pitches a hitter keeps being
+shown, not only his own habit. And for the part pricing adds the
+interval runs from 0.84 to 1.03, so its second decimal is not known.
+
 ### From a number to a plan: player decision cards
 
 xChase+ says how many runs a hitter loses; a card says where and what to
@@ -219,7 +235,16 @@ rate, −1.5 of strikeout rate, +.021 xwOBA and −2.7 points of swings at
 strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.4): a
 small cost next to the gain. Without the 2025-2026 pair, which straddles
 the ABS zone change, the figures are +3.5, −1.4, +.022 and −3.0 over 753
-pairs.
+pairs. With the second season open to anyone with 100 PA (1,204 pairs)
+the xwOBA gain is +.023 and the cost in swings at strikes −2.3 points.
+The differences from the survivor figures are +.002 ± .002 (1.3
+standard errors) and +0.3 ± 0.2 (1.7). The second depends on the floor
+and grows as it drops: at 20 PA the cost is −2.1 points, 2.6 standard
+errors from the survivor figure. Weighted by second-season PA, so that a
+short season counts for less, it moves less: −2.6 at 100 PA and at 20
+PA, against −2.8 for the survivors. So −2.7 may overstate the cost: at
+the 20 PA floor by 0.6 points unweighted and 0.2 weighted, each set
+against its own survivor figure (step 24).
 
 ### Checking the advice
 
@@ -263,7 +288,13 @@ are the runs a hitter gets back. The count check doesn't change the
 payoff, so every leak stays in the plan.
 
 **Limits.** Association, not an experiment, on hitters qualified in both
-periods. Season to season most of the effect is hitters who chased
+periods (with the season pairs opened to anyone with 100 PA the next
+year, 967 pairs, the offense payoff is +1.7 ± 0.4 and each run of
+choices recovered comes back as 0.87 ± 0.29: no smaller, and the
+differences are within sampling error. At floors from 20 to 200 PA the
+offense payoff runs from +1.5 to +1.8. The wOBA version depends on the
+floor: +0.5 to +1.1, against +0.9 for the survivors; step 24). Season
+to season most of the effect is hitters who chased
 *more* than predicted losing offense (−3.0 ± 1.1 runs); those who cut
 more gained xChase+ but about broke even. So the first promise is fewer
 wasted counts, not a better slash line.
@@ -354,19 +385,81 @@ out-of-zone pitches and 300 PA, prorated in-season.
 - **Shrinkage is a little strong at the extremes** (7-8 points).
 - **The called-strike model knows the side of the zone but not the
   pitch**: no pitch type, catcher, umpire or challenge.
+  `results/xchase/called_strike_variants.md` measures what the pitch
+  would add. A version with a level for breaking and offspeed pitches on
+  each side of the zone calls takes 0.1 to 0.5% better out of fold and
+  removes its largest pitch-group miss, the breaking ball: one taken in
+  the borderline bucket (0 to 0.15 ft off the zone) is a called strike
+  16 to 31 times per 1,000 more often than today's model says, one in
+  the just-off bucket 6 to 16. It does not make the model right by
+  pitch. Inside the fastball group the four-seam is still called a
+  strike 4 to 10 times per 1,000 less often than it says and the sinker
+  6 to 16 more. The gain on takes is small (0.23% on average, under the
+  1% the check's rule asks for) and no hitter's xChase+ moves by a point
+  (SD 0.16, largest 0.7), so the simpler model stays. A version that
+  also knows movement, handedness and where along the edge the pitch
+  crossed calls takes 5 to 7% better, but on takes that look like the
+  pitches hitters chase it is 0.8 to 1.0 points of strike chance too
+  high in every season (SE 0.2), so it is not used either.
 - **The model is fit on takes and applied to swings.** A pitch a hitter
-  swung at looks more like a strike than a pitch he took at the same
-  distance, so the chance it would have been called a strike is
-  understated on chases and the value of taking overstated. That only
-  matters where the chance is material, the borderline bucket: 12% of
-  chase cost and 11% of the between-hitter spread in runs saved. The
-  other three buckets are called strikes under 7% of the time.
+  swung at may look more like a strike than one he took at the same
+  distance. What he saw and Statcast did not record cannot be checked on
+  takes. What can be checked is small: on takes that look like the
+  pitches hitters chase (weighted by a league swing model), today's
+  model is within half a point of strike chance of the calls in 2021 to
+  2025 (0.2 to 0.4 too high, SE about 0.25 a season) and 0.9 too low in
+  2026 (SE 0.23), the first season on the ABS box. One indirect check
+  runs against the usual story: in 2021 to 2025 the more a hitter chased
+  near the zone, the more his near-zone takes were called strikes beyond
+  what the model says (about 0.1 points of strike chance per point of
+  chase rate, 3 to 4 SE each season). Patient hitters' takes ran 0.6 to
+  1.2 points under the model in all five seasons, free swingers' 0.7 to
+  1.4 over it in 2022 to 2025. If that carried to their chases it would
+  pull xChase+ toward the middle by SD 0.5 to 0.9 points, largest 2.9.
+  It is gone in 2026. The chance matters most in the borderline bucket
+  (0 to 0.15 ft off the zone): 12% of chase cost and 11% of the
+  between-hitter spread in runs saved. Takes there are called strikes 26
+  to 43% of the time, just-off takes (0.15 to 0.35 ft) 7 to 13% (8.6% in
+  2026) and the two farther buckets under 1%. Details in
+  `results/xchase/called_strike_variants.md`.
 - **xChase+ is mostly chase rate.** Within a season chase rate explains
   57-71% of its variance (r = -0.76 to -0.84). The part pricing adds is
   real and repeats (0.49), but it is the smaller part.
 - **Every year-to-year and next-season test is on survivors**: hitters
   qualified in both seasons (181-192 of 250-280). Hitters who chased
-  more and lost playing time are not in those pairs.
+  more and lost playing time are not in those pairs, and step 24
+  measures it (`results/xchase/survivorship.md`). The 29% who drop were
+  0.3 SD lower in xChase+ and 0.7 SD lower in xwOBA to begin with, and
+  in the season they lost the job the xChase+ of those who still batted
+  (332 of 392) fell a further 5.5 ± 1.4 points while the stayers' held.
+  In a logit for qualifying again, xChase+ on its own carries
+  +0.32 ± 0.07 per SD: a low xChase+ does go with losing the job. With
+  playing time and xwOBA in the model it carries +0.04 ± 0.07: it says
+  nothing about who drops that those two don't. The second figure is
+  not "chasing does not cost jobs", because xwOBA is downstream of swing
+  decisions. 88% of the hitters who dropped batted again. With those at
+  100 PA or more back in, the repeat correlations move by at most 0.014
+  and the payoff tests (steps 14 and 16) are no smaller; the differences
+  are within sampling error. The 100 PA floor is a convention, and at
+  other floors from 20 to 200 PA some figures move further from the
+  survivors'. With the noise out, the part pricing adds repeats more.
+  Step 14's cost in swings at strikes is smaller. Step 16's payoff per
+  run recovered is larger. Its wOBA payoff is larger at the high floors
+  and smaller at the low ones (+0.5 at 20 PA against +0.9), the one case
+  where the survivor number is the flattering one. The rule step 24 uses
+  to decide which number is quoted first was set after these numbers
+  were known, so it describes 2021-2026 and binds from 2027. The
+  survivor numbers stay the headline because the wider sample is
+  selected too: a season that ends at 100-199 PA was mostly cut short
+  after a bad stretch (that group lost 25 points of xwOBA and 8.6 of
+  xChase+ from the year before), so the 100 PA numbers are the other
+  side of a bracket, not the unselected truth. 9% of first-season
+  qualifiers had fewer than 100 PA the next season (10% are outside the
+  sample once its pitch floor is applied, 5% at the 20 PA floor) and
+  can't be checked, and nothing corrects for who reaches 300 PA in the
+  first place. Not rerun with the leavers back: the count check's
+  year-to-year correlations (step 15), the matchup boards (step 11),
+  step 20's retrospective scores and step 16's half-season pairs.
 - **The baseline does not know the pitch either.** Hitters shown more
   breaking balls off the zone score lower: the share of breaking and
   offspeed pitches a hitter saw correlates r = -0.36 with xChase+ and
@@ -384,10 +477,22 @@ out-of-zone pitches and 300 PA, prorated in-season.
   targeted, so it also removes part of what the stat measures. Details
   in `results/xchase/pitch_mix_confound.md`.
 - **2026 is measured against a shorter zone.** Statcast now records the
-  ABS box set from height, 2.86 inches shorter than 2025's, while umpires
-  kept calling the taller one. About 2.1 of the 2.6-point rise in chase
-  rate is the box; rankings within 2026 are unaffected, but a 2026 trend
-  point sits on a different box.
+  ABS box set from height, 2.86 inches shorter than 2025's. The zone as
+  called got shorter too, by about 1.6 inches by step 25's fit of the
+  calls and 1.0 by a fit on the middle of each side: before 2026 umpires
+  called a top under Statcast's, and in 2026 the calls follow the box.
+  The league's chase rate rose 2.3 points (28.3% to 30.5%), and 1.6 to
+  2.0 of that is the box: 2.0 with the 2026 box put on 2025's pitches,
+  1.6 with the 2025 box put on 2026's. Rankings within 2026 are
+  unaffected, but a 2026 trend point sits on a different box. A box read
+  off each season's calls is kept beside the recorded zone
+  ([results/xchase/zone_definition/zone_definition.md](results/xchase/zone_definition/zone_definition.md)).
+  It agrees with more calls than Statcast's flag in 2021 to 2025 and
+  only matches it in 2026. Priced under it, hitters move by an SD of 2.6
+  to 3.4 points in 2021 to 2025 and 1.1 in 2026. The number is not
+  clearly more repeatable (+0.009 in year-to-year r, with an interval
+  that reaches zero) and no closer to offense, so the recorded zone
+  stays the definition of a chase.
 
 ## Running it
 
@@ -413,6 +518,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 6 | `scripts/06_build_chase_reliability.py` | Tests year-to-year repeatability |
 | 7 | `scripts/07_check_chase_invariants.py` | Runs the consistency checks (below) |
 | | `scripts/chase_model.py` | Shared by steps 02, 04, 12, 13 and the college path: zone geometry, pitch groups, the called-strike model, DerSimonian-Laird. Tested by `tests/test_chase_model.py` |
+| | `scripts/ci_checks.py` | The checks that need no `data/`, run by hand and, once the workflows in `ci/` are pasted, by GitHub Actions on every push: the plans on every committed page, the pages' scripts, page against template, pitch files, tracked files, the frozen 2026 predictions and step 20's pre-registered criterion (see Checks). Tested by `tests/test_ci_checks.py` |
 | 8 | `scripts/08_make_figures.py` | Draws the charts and prints the README tables |
 | 9 | `scripts/09_build_xchase_comparison.py` | Lines up Chase+ and xChase+, tests both against wOBA / xwOBA (needs step 4 both ways) |
 | 10 | `scripts/10_make_xchase_figures.py` | Draws the two charts that compare them |
@@ -422,11 +528,20 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 14 | `scripts/14_test_take_advice.py` | Checks whether hitters who cut far-off chases from one season to the next walked more, struck out less and gained xwOBA, and what it cost in swings at strikes |
 | 15 | `scripts/15_build_count_check.py` | The count check: each hitter's xwOBA once a plate appearance reaches each count group, against the league's in the same counts, shrunk for noise, and how much each part repeats (needs step 4 with `--expected-contact`) |
 | 16 | `scripts/16_backtest_leak_fixes.py` | Finds every hitter's card leaks in one season or half and checks what happened when he cut them the next: xChase+, offense runs, walks, strikeouts and swings at strikes, and whether the count check changes the payoff (needs step 15) |
-| 17 | `scripts/17_build_player_cards.py` | Draws a decision card for every qualified hitter in one season: the interactive page, with its roster view, and its pitches (`player_cards/<season>/`), the CSVs behind them with each hitter's team, the noted hitters' cards and report, and the average-hitter reference cards (needs steps 13, 15 and 16, and the raw files from step 01 for the teams; `--data-only` writes just the card data for an earlier season) |
+| 17 | `scripts/17_build_player_cards.py` | Draws a decision card for every qualified hitter in one season: the interactive page, with its roster view, and its pitches (`player_cards/<season>/`), the CSVs behind them with each hitter's team, the noted hitters' cards and report, and the average-hitter reference cards, of which only the 2026 right-handed pair is committed (needs steps 13, 15 and 16, and the raw files from step 01 for the teams; `--data-only` writes just the card data for an earlier season) |
 | 18 | `scripts/18_make_terrain_figures.py` | Draws the same surfaces in 3D as still images: the average hitter's chase terrain by count, and one hitter's costliest panel (needs step 17) |
+| | `scripts/stable_png.py` | Shared by the steps that draw (06, 08, 10, 16, 17, 18): saves a PNG only when its pixels changed, counts the files written and left alone for the line each step prints, and tells steps 08, 10, 16, 17 and 18 when the font their pictures are set in is not installed, so they skip the drawing. Tested by `tests/test_stable_png.py` |
 | 19 | `scripts/19_freeze_leak_predictions.py` | Writes down, before the 2027 season, a prediction for every 2026 card's leaks, for step 20 to score out of sample. Run once: a later run only checks the frozen file (needs steps 16 and 17). `--season <year> --retrospective` writes the same file for an earlier season (2022 to 2025), marked as not out of sample, to test the loop |
 | 20 | `scripts/20_score_leak_predictions.py` | Scores a frozen file on the season that followed: is the actual leak chasing centered on the prediction, and did the frozen payoffs hold on the frozen cells? Run after the next season is in (needs step 19). `--period h1` scores the first half only, for a midseason check |
 | 22 | `scripts/22_build_season_pages.py` | The card site for every season: runs step 17 per season, freezing an earlier season's targets first (step 19 `--retrospective`) when its frozen file is missing, so every page carries the same wording and the same season switcher (needs the inputs of step 17 for each season) |
+| 23 | `scripts/23_check_pitch_mix_confound.py` | A diagnostic that nothing downstream reads: how much of xChase+ follows the kind of off-zone pitches a hitter was shown, across hitters and within each hitter (odd against even games), into `results/xchase/pitch_mix_confound.md` and its two CSVs (needs step 4 with `--expected-contact`) |
+| 24 | `scripts/24_check_survivorship.py` | Survivorship check: who stops qualifying between seasons, how they differed, and every year-to-year test (steps 9, 14 and 16, and the frozen files step 20 scores) rerun with the second season open to hitters who did not qualify. A diagnostic beside the survivor numbers, which it reproduces first; nothing reads its outputs (needs steps 4 in both modes, 6, 9, 14 and 16, and step 20's score files). `--label <name>` puts a variant definition through the same tables |
+| | `scripts/survivorship.py` | Used by step 24: every hitter-season rebuilt from the priced pitches, the second-season floors, the noise-corrected correlation, the hitter bootstrap, trimming bounds, and the rule for which number is quoted. Tested by `tests/test_survivorship.py` |
+| 25 | `scripts/25_compare_zone_definitions.py` | A diagnostic beside the pipeline, read by nothing: fits a box to each season's called takes, tests it on games it was not fitted on, puts the league's chase rate on the recorded zone, the called box and each hitter's 2025 box, takes the 2026 rise apart, and prices every hitter under the called box against the headline, into `results/xchase/zone_definition/` (needs steps 2 and 3, step 4 with `--expected-contact` and step 9; about 12 minutes) |
+| | `scripts/called_zone.py` | The called box for step 25: the fit, the labels and the two held-out tests it has to pass. Tested by `tests/test_called_zone.py` |
+| 26 | `scripts/26_check_called_strike_variants.py` | A check beside the pipeline that nothing downstream reads: what would the called-strike model gain from knowing the pitch, and how far off is it on takes that look like the pitches hitters chase? Writes `results/xchase/called_strike_variants.md` and `.csv` with a verdict for each variant. `--pitch-file` and `--label` run it on another pitch table (needs step 9, and `data/raw/` for the version that knows movement; 10 to 20 minutes) |
+| | `scripts/called_strike_variants.py` | The variant models, their solver and the rule step 26 judges them by. Tested by `tests/test_called_strike_variants.py` |
+| | `scripts/check_live.py` | Says whether the hosted site is serving the commit `main`: fetches the site's pages, redirects and pitch files and compares each with the same file in the commit. `--local` checks the build stamp (`player_cards/build.js`, written by step 17) against the commit with no network. Not a pipeline step. Tested by `tests/test_build_stamp.py` |
 
 </details>
 
@@ -455,12 +570,48 @@ python scripts/13_build_actionability_profiles.py
 python scripts/14_test_take_advice.py
 python scripts/15_build_count_check.py
 python scripts/16_backtest_leak_fixes.py
+python scripts/24_check_survivorship.py
 python scripts/22_build_season_pages.py
 python scripts/18_make_terrain_figures.py
+python scripts/23_check_pitch_mix_confound.py
+python scripts/25_compare_zone_definitions.py
 ```
 
 Step 19 was run once before 2027; step 20 runs after 2027 is in. `data/`
 is not committed; `results/` is, and GitHub Pages serves main as it is.
+Each page's footer says the day it was built (UTC) and the commit the
+build started from; step 17 writes that into
+`results/xchase/player_cards/build.js`, the build stamp. After a push,
+`python scripts/check_live.py --wait 900` says whether the hosted site is
+serving the commit.
+
+Steps 23, 24 and 25 are diagnostics: nothing downstream reads their
+files, so the rest of the run is the same without them.
+
+Step 26 is a check beside the pipeline. Nothing reads its files:
+
+```
+python scripts/26_check_called_strike_variants.py
+```
+
+Its files carry step 04's fingerprint. After any rerun of step 04, run
+it again and re-read the two called-strike bullets under Limitations,
+which quote it. Run with `--verify-stamp` it only says whether the files
+on disk are current.
+
+The PNG and PDF cards and the charts are drawn on the Mac. They are set in
+Avenir Next and Helvetica Neue, which ship with macOS. On a machine
+without the font, steps 08, 10, 16 and 18 skip their drawing, and only
+their drawing. Step 17 skips its PNG and PDF cards and the two files
+written with them, the noted hitters' report and its list of leak
+pitches (`results/xchase/noted_players/README.md` and
+`leak_pitches_2026.csv`); the page, its pitches and the CSVs are still
+written. `--any-font` draws anyway, and step 22 passes it to step 17. A
+picture whose pixels did not change is not rewritten and the PDFs carry
+no date, so a rebuild on the same data and code changes no committed
+image. Of the average-hitter cards only the 2026 right-handed pair shown
+above is committed. A full clone is over 400 MB, most of it earlier
+drawings of the cards; `git clone --depth 1` is about 55 MB.
 
 ## Checks
 
@@ -472,14 +623,106 @@ script and data. The pieces of the method that more than one script
 needs (the zone geometry, the pitch groups, the called-strike model and
 the DerSimonian-Laird estimator) live in `scripts/chase_model.py`, which
 step 04 and the college path both import, and
-`tests/test_chase_model.py` exercises them on a synthetic season:
+`tests/test_chase_model.py` exercises them on a synthetic season.
+`tests/test_survivorship.py` does the same for the pieces of the
+survivorship check (step 24). It also holds the survivor rows of
+`results/xchase/survivorship.csv` to the committed files they mirror, so
+a rerun of step 9, 14 or 16 without step 24 is noticed, and every
+recorded verdict of step 24's rule to the rule as written.
+`tests/test_called_strike_variants.py` does the same for step 26: the
+variant models and their solver, the pricing through `college_method`,
+the chase-weighted residual and the rule. `tests/test_called_zone.py`
+tests step 25's called box:
 
 ```
-python -m unittest tests.test_chase_model -v
+python -m unittest tests.test_chase_model tests.test_called_zone tests.test_survivorship tests.test_called_strike_variants -v
 ```
- Step 17 tests every fact in the hand-written coach's
+
+`tests/test_script_numbers.py` checks that no two scripts share a step
+number, that 21 stays retired, and that every numbered script has a row
+in the table above and a line in the run order (steps 17, 19 and 20,
+which step 22 runs or which are run by hand, need only the row).
+
+Step 17 tests every fact in the hand-written coach's
 notes, and `scripts/plan_checks.py` tests every generated plan against
 the numbers beside it; any failure stops the run and names the card.
+
+The wording has its own tests, in five files that need no `data/` and
+take about ten seconds on their own:
+
+```
+python -m unittest tests.test_plan_checks tests.test_plan_wording tests.test_coach_notes tests.test_leak_rules tests.test_card_site
+```
+
+Each of `plan_checks.py`'s checks is run against a card built to break
+it. The sentences step 17 writes are pinned, and so are the numbers that
+choose between them: each threshold is read from the card exactly on it
+and the card just off it. The leak rule and the count check run on
+synthetic pitches, and the redirects run in Node. Every card on the
+committed pages is written again from its own numbers, so a change to a
+sentence is checked on every card before step 22 rebuilds the pages (10 to
+17 minutes).
+
+After a change to a sentence in step 17, one of these tests fails until
+step 22 has rebuilt the pages. That failure is the test saying the pages
+are stale.
+
+`scripts/check_live.py` compares the hosted site with the commit `main`:
+every page, redirect and pitch file the site serves against the same file
+in the commit. GitHub Pages serves the committed files unchanged, so
+git's own ids are the reference. It exits 0 when they are the same, 1
+when the site is behind (not pushed, not published yet, or Pages has
+stopped publishing, as it had from 2026-10-23 to 2026-12-05) and 2 when
+it could not look. It asks for the build stamp first. When the site
+serves another build's stamp it asks for nothing else, and it does not
+look at all for a commit that is not pushed: the CDN keeps a "not found"
+answer for a file asked for before the site has it (at least 29 minutes,
+measured, against 10 for a file it has). `--full` compares the 2.5 MB
+pages byte for byte instead of by size.
+
+`--local` needs no network. It checks that the stamp in a commit
+describes that commit: each season's entry carries the ids of the page
+and pitch file committed beside it, and the pages were built from the
+commit's own source. The source is step 17, the modules in `scripts/` it
+imports and the two page templates, 11 files today, found from the
+imports and not listed by hand. An edit to any of them fails `--local`
+until step 22 is rerun, even an edit to `card_style.py`, which only draws
+the PNG cards, or a comment in `chase_model.py`. The stamp does not cover
+the result files step 17 reads (steps 13, 15, 16, 19 and 20 write them):
+a rerun of one of those needs step 22 too, and `--local` cannot say so.
+A rebuild from the same source and the same step 04 run that changes no
+page changes no file, the stamp included.
+`tests/test_build_stamp.py` tests the stamp, the footer and the check on
+a throwaway folder, with no data and no network:
+
+```
+python scripts/check_live.py
+python scripts/check_live.py --local --ref HEAD
+python -m unittest tests.test_build_stamp -v
+```
+
+A second set of checks needs no `data/`. `data/` is not in the
+repository, so the numbered steps and step 07 cannot run on a clean
+copy of it. What can run there is every unit test in `tests/` and
+`scripts/ci_checks.py`, 14 checks that need only what is committed:
+`plan_checks.py` on every season's page, the pages' scripts
+parsed in Node, each page against the committed template, each
+`pitches.bin` against the page that indexes it, every file the site
+fetches and every README link tracked by git, the page's JavaScript
+smoother against the Python one, and the frozen 2026 prediction file and
+step 20's pre-registered criterion (its three constants, the docstring
+paragraph that states it, the block of code that applies it and the
+lines that print it) against the day they were written. It cannot tell
+whether the committed leaderboards were written by the committed step
+04: step 07's fingerprint answers that, and it needs `data/`.
+GitHub does not run these yet. The two workflows that will are in
+`ci/`, and each starts once it is pasted into `.github/workflows/` by
+hand (`ci/README.md` says why and how). By hand:
+
+```
+python -m unittest discover tests
+python scripts/ci_checks.py
+```
 
 ## TrackMan files: the college path
 

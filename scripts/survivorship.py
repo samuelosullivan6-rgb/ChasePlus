@@ -40,10 +40,11 @@ THE RULE, AND WHEN IT WAS SET
   out and why.
 
   The rule is read at one second-season floor, REPORTED_FLOOR_PA. That
-  floor is a convention and the verdict depends on it: on 2021-2026 data
-  it is the only one of the floors at which no governed number reads
-  "moves". Step 24 reads the rule at every other floor too and records
-  the verdicts for information; they are not part of the rule.
+  floor is a convention and the verdict can depend on it: the table under
+  "The same rule read at the other floors" in results/xchase/survivorship.md
+  names, for each governed number, the floors at which it reads "moves".
+  Step 24 reads the rule at every other floor too and records the
+  verdicts for information; they are not part of the rule.
 
 Nothing here touches a model, a baseline, a leaderboard or a card.
 Tested by tests/test_survivorship.py on synthetic data.

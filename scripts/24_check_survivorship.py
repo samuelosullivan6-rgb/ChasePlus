@@ -59,12 +59,10 @@ WHAT IS DONE
 THE REPORTED FLOOR
 
 100 PA (and 200 off-zone pitches, prorated like step 04's floors). A
-convention, and the choice matters to the rule: the verdicts at the
-other floors are in survivorship.csv (section "G rule") and
-survivorship.md, and on 2021-2026 data they differ from the 100 PA
-verdicts for step 14's swings at strikes, step 16's wOBA payoff and
-per-run payoff, and the part beyond chase rate. 100 PA is the only floor
-at which no governed number reads "moves".
+convention, and the choice can matter to the rule: the verdicts at the
+other floors are in survivorship.csv (section "G rule"), and the table
+under "The same rule read at the other floors" in survivorship.md names,
+for each governed number, the floors at which it reads "moves".
 
 WHY THE SURVIVOR NUMBERS STAY THE HEADLINE
 
@@ -74,9 +72,9 @@ way through 2027. And the wider sample is selected too. A season that
 ends at 100-199 PA was mostly cut short after a bad stretch (benched,
 demoted, hurt), so it is stopped on the outcome, which pushes the payoff
 slopes the other way from dropping the hitter altogether. The 100 PA
-numbers are the other side of a bracket, not the unselected truth. That
-no governed number moves at the reported floor is a weaker reason: it
-does not hold at the other floors.
+numbers are the other side of a bracket, not the unselected truth. The
+rule's verdict at the reported floor is a weaker reason: it can differ
+at the other floors (the same table in survivorship.md).
 
 THE RULE, AND WHEN IT WAS SET
 
@@ -1441,6 +1439,15 @@ def pm(value, se, digits=2, signed=True):
     return f"{value:{sign}.{digits}f} ± {se:.{digits}f}"
 
 
+def fell_or_rose(value, digits=1):
+    """'fell 1.2' or 'rose 1.2': the word follows the sign, the number is
+    the size."""
+    size = f"{abs(value):.{digits}f}"
+    if float(size) == 0:
+        return f"moved {size}"
+    return f"{'fell' if value < 0 else 'rose'} {size}"
+
+
 def in_se(difference, se):
     """|difference| in standard errors, to two decimals, or to as many as
     it takes to show which side of the rule's threshold it is on."""
@@ -1527,7 +1534,7 @@ md.append(
     f"the next season. {batted_again} of them ({batted_again / N_DROP:.0%}) batted again. They "
     f"were {abs(xgap[5]):.2f} SD lower in unshrunk xChase+ and {abs(wgap[5]):.2f} SD lower in xwOBA to "
     f"begin with, and in the season they lost the job the xChase+ of those who still batted "
-    f"({N_LEAVERS_SEEN} of the {N_DROP} had {sv.MIN_PA_ANY} PA) fell a further "
+    f"({N_LEAVERS_SEEN} of the {N_DROP} had {sv.MIN_PA_ANY} or more PA) fell a further "
     f"{abs(change_gap['change_xchase_plus_raw'][0]):.1f} ± "
     f"{change_gap['change_xchase_plus_raw'][1]:.1f} points against the stayers'. "
     + says(xgap[3] < -2 * xgap[4] and change_gap["change_xchase_plus_raw"][0]
@@ -1580,7 +1587,7 @@ md.append(md_table(
     [(row[0], row[1], pm(row[2], row[3], 1), pm(row[4], row[5], 1), pm(row[6], row[7], 1),
       pm(row[8], row[9], 0)) for row in change_table]))
 md.append(
-    f"Second season minus first, for every first-season qualifier with {sv.MIN_PA_ANY} PA the "
+    f"Second season minus first, for every first-season qualifier with {sv.MIN_PA_ANY} or more PA the "
     f"next season: {N_LEAVERS_SEEN} of the {N_DROP} leavers, so the "
     f"{N_DROP - N_LEAVERS_SEEN} with fewer or none are not in this table. Standard errors "
     "clustered by hitter. "
@@ -1750,8 +1757,8 @@ md.append(
     "construction: "
     + ("leavers with big leaks keep more of them" if al["slope"] > 1 else
        "leavers with big leaks keep no more of them than the line says")
-    + f". Their offense fell {abs(al['offense']):.1f} runs per 600 PA against "
-    f"{abs(LEAVERS16['stayers']['offense']):.1f} for the stayers.")
+    + f". Their offense {fell_or_rose(al['offense'])} runs per 600 PA, and the stayers' "
+    f"{fell_or_rose(LEAVERS16['stayers']['offense'])}.")
 pa_only_x, pa_only_w = PA_ONLY16[("offense_runs", PER_CUT)], PA_ONLY16[("woba_runs", PER_CUT)]
 wide_n = E[("offense_runs", PER_CUT, REPORTED)]["n"]
 md.append(

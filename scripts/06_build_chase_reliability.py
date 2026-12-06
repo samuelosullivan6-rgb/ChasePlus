@@ -509,4 +509,5 @@ summary.to_csv(OUTPUT_PAIRS, index=False)
 print()
 print("Saved (overwriting the previous run):")
 print(OUTPUT_PAIRS)
-print(OUTPUT_FIGURE)
+if figure_written:
+    print(OUTPUT_FIGURE)

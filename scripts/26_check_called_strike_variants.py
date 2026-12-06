@@ -241,7 +241,8 @@ def read_step_04_settings(names):
 def step_04_fingerprint():
     """The run_fingerprint step 04 stamped on the xChase+ scale file."""
 
-    stamps = pd.read_csv(SCALE_FILE)["run_fingerprint"].astype(str).unique()
+    stamps = pd.read_csv(SCALE_FILE, dtype={"run_fingerprint": str},
+                         keep_default_na=False)["run_fingerprint"].unique()
 
     if len(stamps) != 1:
         raise SystemExit(f"{SCALE_FILE.name} carries {len(stamps)} run fingerprints.")
@@ -1144,7 +1145,10 @@ def hitter_checks(results, prices, default_run, add, notices):
 
     pairs = {}
 
+    # Only consecutive seasons make a pair: --seasons 2021 2023 has none.
     for first, second in zip(seasons[:-1], seasons[1:]):
+        if second != first + 1:
+            continue
         a = wide[wide["game_year"] == first].set_index("batter")
         b = wide[wide["game_year"] == second].set_index("batter")
         both = a.index.intersection(b.index)
@@ -1246,34 +1250,46 @@ def hitter_checks(results, prices, default_run, add, notices):
 
     # ---------- check 3, second half: the correlations step 09 wrote ----------
 
-    if default_run and pairs:
+    if default_run:
 
-        reliability = pd.read_csv(RELIABILITY_FILE)
-        reliability = reliability[
-            (reliability["first_season"].astype(int).astype(str) + "-"
-             + reliability["second_season"].astype(int).astype(str)).isin(list(pairs))
-        ]
+        def largest_gap(label, mine, theirs):
+            # Matched by season or season pair, so an order or a row
+            # missing from step 09's file cannot slip through.
+            missing = [key for key in mine if key not in theirs.index]
+            if missing:
+                raise SystemExit(f"{label} has no row for {missing}. Run step 09.")
+            return float(max(abs(mine[key] - theirs[key]) for key in mine))
+
+        def pair_label(frame):
+            return (frame["first_season"].astype(int).astype(str) + "-"
+                    + frame["second_season"].astype(int).astype(str))
+
+        gaps = {}
+
+        if pairs:
+            reliability = pd.read_csv(RELIABILITY_FILE)
+            reliability = reliability.set_index(pair_label(reliability))
+            following = pd.read_csv(NEXT_SEASON_FILE)
+            following = following[following["stat"] == "xChase+"].set_index("seasons")
+            for column, yardstick in (
+                ("xchase_plus_r", "year-to-year r, unshrunk xChase+"),
+                ("xchase_plus_beyond_chase_rate_r", "year-to-year r, beyond chase rate"),
+            ):
+                gaps[f"xchase_reliability.csv, {column}"] = largest_gap(
+                    RELIABILITY_FILE.name,
+                    dict(zip(pairs, point[(yardstick, "side", "main")])),
+                    reliability[column])
+            gaps["offense_next_season.csv, r_with_next_xwoba"] = largest_gap(
+                NEXT_SEASON_FILE.name,
+                dict(zip(pairs, point[("next-season xwOBA r", "side", "main")])),
+                following["r_with_next_xwoba"])
+
         same = pd.read_csv(SAME_SEASON_FILE)
-        same = same[same["game_year"].isin(seasons)]
-        following = pd.read_csv(NEXT_SEASON_FILE)
-        following = following[
-            (following["stat"] == "xChase+") & following["seasons"].isin(list(pairs))
-        ]
-
-        gaps = {
-            "xchase_reliability.csv, xchase_plus_r": np.abs(
-                np.array(point[("year-to-year r, unshrunk xChase+", "side", "main")])
-                - reliability["xchase_plus_r"].to_numpy()).max(),
-            "xchase_reliability.csv, xchase_plus_beyond_chase_rate_r": np.abs(
-                np.array(point[("year-to-year r, beyond chase rate", "side", "main")])
-                - reliability["xchase_plus_beyond_chase_rate_r"].to_numpy()).max(),
-            "offense_next_season.csv, r_with_next_xwoba": np.abs(
-                np.array(point[("next-season xwOBA r", "side", "main")])
-                - following["r_with_next_xwoba"].to_numpy()).max(),
-            "offense_same_season.csv, xchase_plus_vs_xwoba": np.abs(
-                np.array(point[(same_season, "side", "main")])
-                - same["xchase_plus_vs_xwoba"].to_numpy()).max(),
-        }
+        same = same.set_index(same["game_year"].astype(int))
+        gaps["offense_same_season.csv, xchase_plus_vs_xwoba"] = largest_gap(
+            SAME_SEASON_FILE.name,
+            dict(zip(by_season, point[(same_season, "side", "main")])),
+            same["xchase_plus_vs_xwoba"])
 
         for label, gap in gaps.items():
             add("all", "side", "reproduction", f"{label}, largest difference", float(gap))
@@ -2018,7 +2034,8 @@ def main():
     if args.verify_stamp:
         if not output_csv.exists():
             raise SystemExit(f"{output_csv.name} is not there. Run this script.")
-        on_disk = pd.read_csv(output_csv)["run_fingerprint"].astype(str).unique()
+        on_disk = pd.read_csv(output_csv, dtype={"run_fingerprint": str},
+                              keep_default_na=False)["run_fingerprint"].unique()
         if list(on_disk) != [stamp]:
             raise SystemExit(
                 f"{output_csv.name} carries {list(on_disk)}, the current stamp is "

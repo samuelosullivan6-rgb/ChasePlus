@@ -27,9 +27,13 @@ runs:
       run: python -m pip install --disable-pip-version-check -r ci/requirements.txt -c requirements.txt
 
     - name: Unit tests (tests/)
+      id: unit-tests
       shell: bash
       run: python -m unittest discover tests -v
 
+    # Runs when the unit tests failed too (not when they never ran), so
+    # one push shows both; either failing still fails the job.
     - name: Checks on the committed pages and files (scripts/ci_checks.py)
+      if: ${{ !cancelled() && steps.unit-tests.outcome != 'skipped' }}
       shell: bash
       run: python scripts/ci_checks.py

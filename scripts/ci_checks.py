@@ -230,6 +230,24 @@ def local_links(text, static_only=False):
     return sorted(found)
 
 
+def without_fenced_code(text):
+    """Markdown with its fenced code blocks (``` or ~~~) taken out: a link
+    shown as code is not a link GitHub draws. A block left open runs to
+    the end, as GitHub reads it."""
+
+    kept, fence = [], None
+    for line in text.splitlines(keepends=True):
+        m = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence is None:
+            if m and not (m.group(1)[0] == "`" and "`" in line[m.end():]):
+                fence = m.group(1)
+            else:
+                kept.append(line)
+        elif m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not line[m.end():].strip():
+            fence = None
+    return "".join(kept)
+
+
 # --------------------------------------------------
 # THE CHECKS
 # --------------------------------------------------
@@ -644,7 +662,8 @@ def check_imports():
 def check_readme_links():
     """Every relative link and picture in README.md and the write-ups under
     results/ (the dated reviews aside: they cite local screenshots by
-    name) points at a file that is there and that git tracks."""
+    name) points at a file that is there and that git tracks. Fenced code
+    blocks are left out: GitHub draws no link there."""
 
     tracked = tracked_files()
     if tracked is None:
@@ -656,7 +675,7 @@ def check_readme_links():
     need(readme.exists(), "README.md is missing")
     count, problems = 0, []
     for doc in [readme] + notes:
-        links = local_links(read(doc))
+        links = local_links(without_fenced_code(read(doc)))
         need(links or doc != readme, "README.md has no relative link or picture: the link pattern has stopped matching")
         count += len(links)
         problems += [p for p in (unpublished(doc.parent / t, f"linked from {rel(doc)}") for t in links) if p]

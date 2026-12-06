@@ -285,6 +285,14 @@ class TestReadmeLinks(MadeUpProject):
         write(self.root / "README.md", "![x](results/two%20words.png) [the results](results/)\n")
         self.assertIn("2 linked files", ci.check_readme_links())
 
+    def test_a_link_inside_a_fenced_code_block_is_not_followed(self):
+        write(self.root / "README.md",
+              "![x](results/figure.png)\n\n```markdown\n![gone](results/gone.png)\n```\n\n"
+              "~~~~\n[also gone](results/also_gone.md)\n~~~\nstill code\n~~~~\n")
+        self.assertIn("1 linked files", ci.check_readme_links())
+        edit(self.root / "README.md", "~~~~\n[also", "~~~~\n\n~~~~\n[also")
+        self.fails(ci.check_readme_links, "results/also_gone.md")
+
     @unittest.skipUnless(GIT, "git not found")
     def test_a_picture_in_the_folder_that_git_ignores_fails(self):
         """The case that passes on the Mac and is a broken picture on GitHub."""
@@ -489,6 +497,18 @@ class TestWorkflows(MadeUpProject):
         self.assertGreaterEqual(text.count("      shell: bash\n"), 2)
         write(action, text.replace("      shell: bash\n", "", 1))
         self.fails(ci.check_workflows, "run steps without a shell", "name: Install")
+
+    def test_the_checks_run_when_the_unit_tests_fail(self):
+        """One push shows both: the ci_checks.py step runs after a failed
+        unit-test step (a failed step still fails the job)."""
+
+        text = (self.root / "ci" / "tests" / "action.yml").read_text(encoding="utf-8")
+        unit = re.search(r"(?ms)^    - name: Unit tests.*?(?=^    - |\Z)", text).group(0)
+        checks = re.search(r"(?ms)^    - name: Checks.*?(?=^    - |\Z)", text).group(0)
+        step_id = re.search(r"^      id: (\S+)$", unit, re.M).group(1)
+        self.assertRegex(checks, r"(?m)^      if: \$\{\{ !cancelled\(\) && steps\." + re.escape(step_id)
+                         + r"\.outcome != 'skipped' \}\}$")
+        self.assertIn("run: python scripts/ci_checks.py", checks)
 
     def test_no_workflow_in_ci_fails(self):
         for name in self.names:
