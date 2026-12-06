@@ -6,6 +6,11 @@ the uncommitted step 22 pitch-mix check and README edit. The website, card
 pictures and prose were out of scope. Every number here was recomputed from
 the committed CSVs or the pitch parquet unless marked "from the code".
 
+Note, 2026-12-05: the pitch-mix check this review calls step 22
+(`scripts/22_check_pitch_mix_confound.py`) is now
+`scripts/23_check_pitch_mix_confound.py`, step 23, so that step 22 means
+only `22_build_season_pages.py`. Nothing else below was changed.
+
 ## Verdict in one paragraph
 
 The pricing core is sound, carefully checked and reproducible: the cost
