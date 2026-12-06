@@ -51,6 +51,12 @@ Realmuto's 2026 two-strike choices print −0.8 against contact +5.1, and
 95 lines over six seasons (16 in 2026) were in a count like that with no
 word of it. Any count whose choices print as a loss now counts.
 
+The unit tests in tests/test_plan_checks.py build a card to break each
+kind (2026-12-05). The first run found the miss-rate patterns matching
+only the lower-case contact line, so the sentence folded into a take
+line, which opens with a capital, went unread on 267 cards. None was
+wrong.
+
 Run on a built page it counts each kind without stopping, which is how
 the before and after counts were taken:
 
@@ -325,9 +331,10 @@ def sentence_problems(items, rows, player):
     texts = " ".join(it["text"] for it in items)
     # the contact sentence fits the miss rates as they print, and only a contact card has one
     mine, theirs = page_whole(player["whiff"], 100), page_whole(player["whiff_league"], 100)
-    more = re.search(r"you miss on (\d+)% of your chases, against (\d+)%", texts)
-    less = re.search(r"you miss less often than other hitters \((\d+)% of your chases against (\d+)%\)", texts)
-    same = "you miss about as often as other hitters" in texts
+    more = re.search(r"you miss on (\d+)% of your chases, against (\d+)%", texts, re.I)
+    less = re.search(r"you miss less often than other hitters \((\d+)% of your chases against (\d+)%\)", texts,
+                     re.I)
+    same = "you miss about as often as other hitters" in texts.lower()
     gap, wide = mine - theirs, RULES["WHIFF_GAP_MIN_PTS"]
     if ((more and (gap < wide or (int(more.group(1)), int(more.group(2))) != (mine, theirs)))
             or (less and (-gap < wide or (int(less.group(1)), int(less.group(2))) != (mine, theirs)))
@@ -708,7 +715,8 @@ def check(players):
 
 
 def load_page(path):
-    html = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
     m = re.search(r'<script type="application/json" id="card-data">(.*?)</script>', html, re.S)
     return json.loads(m.group(1).replace("<\\/", "</"))["players"]
 
