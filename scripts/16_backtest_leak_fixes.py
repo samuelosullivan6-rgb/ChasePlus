@@ -62,6 +62,10 @@ OUTPUTS, in results/xchase/coaching/
   leak_backtest_pairs.csv     one row per hitter pair of periods
   leak_backtest_summary.csv   every number quoted in the README and on
                               the cards
+  leak_backtest_pairs_all.csv the season pairs again, with the ones whose
+                              second season did not qualify (20+ PA) kept
+                              and marked, at full precision: read only by
+                              the survivorship check (step 24)
 and in results/xchase/figures/
   leak_fix_direction.png      (and _dark) every pair's change in offense
                               against its fix, with the three groups'
@@ -88,6 +92,7 @@ OUT = XCHASE / "coaching"
 PA_SCALE = 600
 FAR_OFF_FT = 0.35
 MIN_SECOND_PERIOD_PITCHES = 10     # in the first period's leak cells
+MIN_PA_ANY = 20                    # an unqualified second season kept for step 24
 GROUP_CUTOFF = 0.08                # fix of 8+ points either way, for the group table
 
 # Which outcomes are evidence and which are accounting. xChase+, the
@@ -186,7 +191,13 @@ for season in sorted(boards["game_year"].unique()):
         p = pick(pas, season, period)
         pw = p[p["in_woba"]]
         st = pd.DataFrame({"pa": pick(plate_apps, season, period).groupby("batter").size()})
-        st = st[st.index.isin(hitters)]
+        # Unqualified hitters keep a full-season row so step 24 can pair a
+        # qualified season with whatever its hitter did next (leaks are still
+        # found, and the count check still fit, on qualified hitters only).
+        keep = st.index.isin(hitters)
+        if period == "full":
+            keep = keep | (st["pa"] >= MIN_PA_ANY).to_numpy()
+        st = st[keep]
         st["runs_saved"] = d.groupby("batter")["runs_saved"].sum()
         st["xwoba"] = pw.groupby("batter")["x"].mean()
         st["woba"] = pw.groupby("batter")["w"].mean()
@@ -200,7 +211,7 @@ for season in sorted(boards["game_year"].unique()):
         st["game_year"], st["period"] = season, period
         stats.append(st.reset_index())
 
-        for batter, mine in d[d["batter"].isin(st.index)].groupby("batter"):
+        for batter, mine in d[d["batter"].isin(hitters)].groupby("batter"):
             lk = lr.leak_cells(mine, PA_SCALE / st.loc[batter, "pa"], "e").head(lr.LEAK_TOP)
             lk["batter"], lk["game_year"], lk["period"] = batter, season, period
             leaks.append(lk)
@@ -270,6 +281,23 @@ pairs = pd.concat(pairs, ignore_index=True)
 pairs = pairs[pairs["pitches_2"] >= MIN_SECOND_PERIOD_PITCHES].copy()
 pairs = pairs.merge(boards.rename(columns={"game_year": "season_1"}), on=["batter", "season_1"])
 pairs["change_leak_choices"] = pairs["leak_choices_per_600_2"] - pairs["leak_choices_per_600_1"]
+
+# Season pairs whose second season did not qualify: written for step 24
+# (full precision, so it can reproduce the summary below), then dropped,
+# so every test and file below is what it has always been.
+pairs["qualified_2"] = pd.MultiIndex.from_frame(pairs[["batter", "season_2"]]).isin(
+    pd.MultiIndex.from_frame(boards[["batter", "game_year"]]))
+ALL_KEEP = (["kind", "player", "batter", "season_1", "season_2", "qualified_2", "leaks",
+             "pitches_1", "pitches_2", "leak_excess_1", "leak_excess_2", "leak_chase_rate_1",
+             "leak_chase_rate_2", "leak_choices_per_600_1", "leak_choices_per_600_2",
+             "change_leak_choices"]
+            + [f"{m}_{i}" for m in OUTCOMES + ["pa"] for i in (1, 2)]
+            + [f"change_{m}" for m in OUTCOMES])
+pairs["pitches_2"] = pairs["pitches_2"].astype("int64")   # the wider frame made it float
+OUT.mkdir(parents=True, exist_ok=True)
+(pairs[pairs["kind"] == "season"][ALL_KEEP].sort_values(["season_1", "player", "batter"])
+ .to_csv(OUT / "leak_backtest_pairs_all.csv", index=False, encoding="utf-8"))
+pairs = pairs[pairs["qualified_2"]].drop(columns="qualified_2").reset_index(drop=True)
 
 # --------------------------------------------------
 # TESTS

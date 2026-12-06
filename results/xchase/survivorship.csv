@@ -1,0 +1,1613 @@
+section,measure,sample,statistic,value,se,n_pairs,n_hitters,first_season
+B attrition,first-season qualifiers,all,count,251.00000000,,251.00000000,,2021.00000000
+B attrition,fate: qualified,all,count,181.00000000,,251.00000000,,2021.00000000
+B attrition,"fate: 200+ PA, not qualified",all,count,30.00000000,,251.00000000,,2021.00000000
+B attrition,fate: 100-199 PA,all,count,17.00000000,,251.00000000,,2021.00000000
+B attrition,fate: 1-99 PA,all,count,14.00000000,,251.00000000,,2021.00000000
+B attrition,fate: no PA,all,count,9.00000000,,251.00000000,,2021.00000000
+B attrition,drop share,all,share,0.27888446,,251.00000000,,2021.00000000
+B attrition,first-season qualifiers,all,count,267.00000000,,267.00000000,,2022.00000000
+B attrition,fate: qualified,all,count,191.00000000,,267.00000000,,2022.00000000
+B attrition,"fate: 200+ PA, not qualified",all,count,25.00000000,,267.00000000,,2022.00000000
+B attrition,fate: 100-199 PA,all,count,26.00000000,,267.00000000,,2022.00000000
+B attrition,fate: 1-99 PA,all,count,13.00000000,,267.00000000,,2022.00000000
+B attrition,fate: no PA,all,count,12.00000000,,267.00000000,,2022.00000000
+B attrition,drop share,all,share,0.28464419,,267.00000000,,2022.00000000
+B attrition,first-season qualifiers,all,count,280.00000000,,280.00000000,,2023.00000000
+B attrition,fate: qualified,all,count,192.00000000,,280.00000000,,2023.00000000
+B attrition,"fate: 200+ PA, not qualified",all,count,41.00000000,,280.00000000,,2023.00000000
+B attrition,fate: 100-199 PA,all,count,22.00000000,,280.00000000,,2023.00000000
+B attrition,fate: 1-99 PA,all,count,16.00000000,,280.00000000,,2023.00000000
+B attrition,fate: no PA,all,count,9.00000000,,280.00000000,,2023.00000000
+B attrition,drop share,all,share,0.31428571,,280.00000000,,2023.00000000
+B attrition,first-season qualifiers,all,count,269.00000000,,269.00000000,,2024.00000000
+B attrition,fate: qualified,all,count,189.00000000,,269.00000000,,2024.00000000
+B attrition,"fate: 200+ PA, not qualified",all,count,31.00000000,,269.00000000,,2024.00000000
+B attrition,fate: 100-199 PA,all,count,23.00000000,,269.00000000,,2024.00000000
+B attrition,fate: 1-99 PA,all,count,17.00000000,,269.00000000,,2024.00000000
+B attrition,fate: no PA,all,count,9.00000000,,269.00000000,,2024.00000000
+B attrition,drop share,all,share,0.29739777,,269.00000000,,2024.00000000
+B attrition,first-season qualifiers,all,count,266.00000000,,266.00000000,,2025.00000000
+B attrition,fate: qualified,all,count,188.00000000,,266.00000000,,2025.00000000
+B attrition,"fate: 200+ PA, not qualified",all,count,32.00000000,,266.00000000,,2025.00000000
+B attrition,fate: 100-199 PA,all,count,23.00000000,,266.00000000,,2025.00000000
+B attrition,fate: 1-99 PA,all,count,14.00000000,,266.00000000,,2025.00000000
+B attrition,fate: no PA,all,count,9.00000000,,266.00000000,,2025.00000000
+B attrition,drop share,all,share,0.29323308,,266.00000000,,2025.00000000
+B attrition,first-season qualifiers,all,count,1333.00000000,,1333.00000000,,
+B attrition,fate: qualified,all,count,941.00000000,,1333.00000000,,
+B attrition,"fate: 200+ PA, not qualified",all,count,159.00000000,,1333.00000000,,
+B attrition,fate: 100-199 PA,all,count,111.00000000,,1333.00000000,,
+B attrition,fate: 1-99 PA,all,count,74.00000000,,1333.00000000,,
+B attrition,fate: no PA,all,count,48.00000000,,1333.00000000,,
+B attrition,drop share,all,share,0.29407352,,1333.00000000,,
+B attrition,outside the sample,200+ PA,share,0.18454614,,1333.00000000,,
+B attrition,fewer than 200 PA the next season,all,share,0.17479370,,1333.00000000,,
+B attrition,outside the sample,150+ PA,share,0.13728432,,1333.00000000,,
+B attrition,fewer than 150 PA the next season,all,share,0.12978245,,1333.00000000,,
+B attrition,outside the sample,100+ PA,share,0.09677419,,1333.00000000,,
+B attrition,fewer than 100 PA the next season,all,share,0.09152288,,1333.00000000,,
+B attrition,outside the sample,50+ PA,share,0.06226557,,1333.00000000,,
+B attrition,fewer than 50 PA the next season,all,share,0.06076519,,1333.00000000,,
+B attrition,outside the sample,20+ PA,share,0.04651163,,1333.00000000,,
+B attrition,fewer than 20 PA the next season,all,share,0.04501125,,1333.00000000,,
+B first season,xchase_plus,stayers,mean,104.11183917,,941.00000000,,
+B first season,xchase_plus,leavers,mean,98.58144948,,392.00000000,,
+B first season,xchase_plus,leavers minus stayers,difference,-5.53038969,1.17340623,1333.00000000,,
+B first season,xchase_plus,leavers minus stayers,difference in within-season SD,-0.30498495,0.06416237,1333.00000000,,
+B first season,xchase_plus_raw,stayers,mean,103.69382174,,941.00000000,,
+B first season,xchase_plus_raw,leavers,mean,96.68420917,,392.00000000,,
+B first season,xchase_plus_raw,leavers minus stayers,difference,-7.00961257,1.46865480,1333.00000000,,
+B first season,xchase_plus_raw,leavers minus stayers,difference in within-season SD,-0.30849141,0.06431510,1333.00000000,,
+B first season,chase_rate,stayers,mean,28.30409414,,941.00000000,,
+B first season,chase_rate,leavers,mean,29.09609479,,392.00000000,,
+B first season,chase_rate,leavers minus stayers,difference,0.79200066,0.37995724,1333.00000000,,
+B first season,chase_rate,leavers minus stayers,difference in within-season SD,0.13324578,0.06417072,1333.00000000,,
+B first season,far_off_chase_rate,stayers,mean,19.05259197,,941.00000000,,
+B first season,far_off_chase_rate,leavers,mean,19.80312231,,392.00000000,,
+B first season,far_off_chase_rate,leavers minus stayers,difference,0.75053034,0.36846141,1333.00000000,,
+B first season,xwoba,stayers,mean,0.33195389,,941.00000000,,
+B first season,xwoba,leavers,mean,0.30842118,,392.00000000,,
+B first season,xwoba,leavers minus stayers,difference,-0.02353271,0.00189791,1333.00000000,,
+B first season,xwoba,leavers minus stayers,difference in within-season SD,-0.70694010,0.05674325,1333.00000000,,
+B first season,plate_appearances,stayers,mean,532.77577046,,941.00000000,,
+B first season,plate_appearances,leavers,mean,431.40306122,,392.00000000,,
+B first season,plate_appearances,leavers minus stayers,difference,-101.37270923,6.48802658,1333.00000000,,
+B first season,plate_appearances,leavers minus stayers,difference in within-season SD,-0.88301594,0.05642125,1333.00000000,,
+B first season,k_rate,stayers,mean,21.31479750,,941.00000000,,
+B first season,k_rate,leavers,mean,23.22929896,,392.00000000,,
+B first season,k_rate,leavers minus stayers,difference,1.91450146,0.38152040,1333.00000000,,
+B first season,bb_rate,stayers,mean,8.48338833,,941.00000000,,
+B first season,bb_rate,leavers,mean,7.82607227,,392.00000000,,
+B first season,bb_rate,leavers minus stayers,difference,-0.65731606,0.17533344,1333.00000000,,
+B first season,xchase_plus,quintile 1 (lowest = 1),drop share,0.37174721,,269.00000000,,
+B first season,xchase_plus,quintile 2 (lowest = 1),drop share,0.34962406,,266.00000000,,
+B first season,xchase_plus,quintile 3 (lowest = 1),drop share,0.29811321,,265.00000000,,
+B first season,xchase_plus,quintile 4 (lowest = 1),drop share,0.24060150,,266.00000000,,
+B first season,xchase_plus,quintile 5 (lowest = 1),drop share,0.20973783,,267.00000000,,
+B first season,chase_rate,quintile 1 (lowest = 1),drop share,0.26765799,,269.00000000,,
+B first season,chase_rate,quintile 2 (lowest = 1),drop share,0.24812030,,266.00000000,,
+B first season,chase_rate,quintile 3 (lowest = 1),drop share,0.30188679,,265.00000000,,
+B first season,chase_rate,quintile 4 (lowest = 1),drop share,0.29323308,,266.00000000,,
+B first season,chase_rate,quintile 5 (lowest = 1),drop share,0.35955056,,267.00000000,,
+B first season,xwoba,quintile 1 (lowest = 1),drop share,0.52044610,,269.00000000,,
+B first season,xwoba,quintile 2 (lowest = 1),drop share,0.40601504,,266.00000000,,
+B first season,xwoba,quintile 3 (lowest = 1),drop share,0.26415094,,265.00000000,,
+B first season,xwoba,quintile 4 (lowest = 1),drop share,0.18421053,,266.00000000,,
+B first season,xwoba,quintile 5 (lowest = 1),drop share,0.09363296,,267.00000000,,
+B first season,plate_appearances,quintile 1 (lowest = 1),drop share,0.54744526,,274.00000000,,
+B first season,plate_appearances,quintile 2 (lowest = 1),drop share,0.40996169,,261.00000000,,
+B first season,plate_appearances,quintile 3 (lowest = 1),drop share,0.30337079,,267.00000000,,
+B first season,plate_appearances,quintile 4 (lowest = 1),drop share,0.14925373,,268.00000000,,
+B first season,plate_appearances,quintile 5 (lowest = 1),drop share,0.05323194,,263.00000000,,
+B second season,change_xchase_plus_raw,qualified,"mean change, second season minus first",-0.55385901,0.39123864,941.00000000,369.00000000,
+B second season,change_chase_rate,qualified,"mean change, second season minus first",0.57794737,0.08088142,941.00000000,369.00000000,
+B second season,change_far_off_chase_rate,qualified,"mean change, second season minus first",0.70093567,0.07941161,941.00000000,369.00000000,
+B second season,change_xwoba,qualified,"mean change, second season minus first",-4.93163059,0.65272579,941.00000000,369.00000000,
+B second season,change_xchase_plus_raw,"200+ PA, not qualified","mean change, second season minus first",-5.51205991,1.46830168,159.00000000,148.00000000,
+B second season,change_chase_rate,"200+ PA, not qualified","mean change, second season minus first",1.25245897,0.29565106,159.00000000,148.00000000,
+B second season,change_far_off_chase_rate,"200+ PA, not qualified","mean change, second season minus first",1.26430092,0.31909846,159.00000000,148.00000000,
+B second season,change_xwoba,"200+ PA, not qualified","mean change, second season minus first",-17.22214745,2.40633007,159.00000000,148.00000000,
+B second season,change_xchase_plus_raw,100-199 PA,"mean change, second season minus first",-8.63513846,1.80957439,111.00000000,107.00000000,
+B second season,change_chase_rate,100-199 PA,"mean change, second season minus first",1.20792655,0.37782995,111.00000000,107.00000000,
+B second season,change_far_off_chase_rate,100-199 PA,"mean change, second season minus first",1.03654171,0.43994191,111.00000000,107.00000000,
+B second season,change_xwoba,100-199 PA,"mean change, second season minus first",-25.12338382,3.51109166,111.00000000,107.00000000,
+B second season,change_xchase_plus_raw,20-99 PA,"mean change, second season minus first",-2.96933443,3.99304713,62.00000000,62.00000000,
+B second season,change_chase_rate,20-99 PA,"mean change, second season minus first",-0.10340747,0.65949737,62.00000000,62.00000000,
+B second season,change_far_off_chase_rate,20-99 PA,"mean change, second season minus first",0.36862404,0.73403668,62.00000000,62.00000000,
+B second season,change_xwoba,20-99 PA,"mean change, second season minus first",-25.10722476,6.53742218,62.00000000,62.00000000,
+B second season,change_xchase_plus_raw,all leavers with 20+ PA,"mean change, second season minus first",-6.08137539,1.22691488,332.00000000,297.00000000,
+B second season,change_chase_rate,all leavers with 20+ PA,"mean change, second season minus first",0.98436614,0.22902783,332.00000000,297.00000000,
+B second season,change_far_off_chase_rate,all leavers with 20+ PA,"mean change, second season minus first",1.02088755,0.25177129,332.00000000,297.00000000,
+B second season,change_xwoba,all leavers with 20+ PA,"mean change, second season minus first",-21.33634031,2.10599899,332.00000000,297.00000000,
+B second season,change_xchase_plus_raw,leavers minus stayers,difference in the change,-5.52751638,1.36237404,1273.00000000,492.00000000,
+B second season,change_chase_rate,leavers minus stayers,difference in the change,0.40641877,0.25949228,1273.00000000,492.00000000,
+B second season,change_far_off_chase_rate,leavers minus stayers,difference in the change,0.31995188,0.27707660,1273.00000000,492.00000000,
+B second season,change_xwoba,leavers minus stayers,difference in the change,-16.40470972,2.30221683,1273.00000000,492.00000000,
+B second season,leavers with 20+ PA the next season,all,count,332.00000000,,392.00000000,,
+B second season,xchase_plus_raw,stayers,"PA-weighted mean, season 1",104.39421152,,941.00000000,,
+B second season,xchase_plus_raw,stayers,"PA-weighted mean, season 2",103.94510328,,941.00000000,,
+B second season,xchase_plus_raw,leavers,"PA-weighted mean, season 1",96.37456710,,332.00000000,,
+B second season,xchase_plus_raw,leavers,"PA-weighted mean, season 2",91.16163140,,332.00000000,,
+B logit: qualifies next season,z_xchase_plus,xChase+ alone,coefficient per within-season SD,0.31689235,0.06731403,1333.00000000,513.00000000,
+B logit: qualifies next season,model,xChase+ alone,AUC,0.58984417,,1333.00000000,,
+B logit: qualifies next season,model,xChase+ alone,McFadden pseudo R2,0.01691274,,1333.00000000,,
+B logit: qualifies next season,z_chase_rate,chase rate alone,coefficient per within-season SD,-0.13311659,0.06518521,1333.00000000,513.00000000,
+B logit: qualifies next season,model,chase rate alone,AUC,0.54423757,,1333.00000000,,
+B logit: qualifies next season,model,chase rate alone,McFadden pseudo R2,0.00363485,,1333.00000000,,
+B logit: qualifies next season,z_xwoba,xwOBA alone,coefficient per within-season SD,0.91439936,0.08822700,1333.00000000,513.00000000,
+B logit: qualifies next season,model,xwOBA alone,AUC,0.71901906,,1333.00000000,,
+B logit: qualifies next season,model,xwOBA alone,McFadden pseudo R2,0.10024693,,1333.00000000,,
+B logit: qualifies next season,z_xchase_plus,"xChase+, PA, xwOBA",coefficient per within-season SD,0.04002797,0.07472137,1333.00000000,513.00000000,
+B logit: qualifies next season,z_plate_appearances,"xChase+, PA, xwOBA",coefficient per within-season SD,0.86977177,0.07925721,1333.00000000,513.00000000,
+B logit: qualifies next season,z_xwoba,"xChase+, PA, xwOBA",coefficient per within-season SD,0.60261415,0.09244329,1333.00000000,513.00000000,
+B logit: qualifies next season,model,"xChase+, PA, xwOBA",AUC,0.78715110,,1333.00000000,,
+B logit: qualifies next season,model,"xChase+, PA, xwOBA",McFadden pseudo R2,0.18301357,,1333.00000000,,
+B logit: qualifies next season,z_chase_rate,"chase rate, PA, xwOBA",coefficient per within-season SD,0.01845552,0.06706745,1333.00000000,513.00000000,
+B logit: qualifies next season,z_plate_appearances,"chase rate, PA, xwOBA",coefficient per within-season SD,0.86943211,0.07956721,1333.00000000,513.00000000,
+B logit: qualifies next season,z_xwoba,"chase rate, PA, xwOBA",coefficient per within-season SD,0.62251300,0.08907438,1333.00000000,513.00000000,
+B logit: qualifies next season,model,"chase rate, PA, xwOBA",AUC,0.78724327,,1333.00000000,,
+B logit: qualifies next season,model,"chase rate, PA, xwOBA",McFadden pseudo R2,0.18287705,,1333.00000000,,
+B logit: qualifies next season,z_xchase_plus,everything,coefficient per within-season SD,0.14272343,0.12488308,1333.00000000,513.00000000,
+B logit: qualifies next season,z_chase_rate,everything,coefficient per within-season SD,0.12257309,0.11219888,1333.00000000,513.00000000,
+B logit: qualifies next season,z_plate_appearances,everything,coefficient per within-season SD,0.86296870,0.08242698,1333.00000000,513.00000000,
+B logit: qualifies next season,z_xwoba,everything,coefficient per within-season SD,0.60048970,0.09225785,1333.00000000,513.00000000,
+B logit: qualifies next season,qualified_before,everything,coefficient per within-season SD,-0.02856933,0.15206741,1333.00000000,513.00000000,
+B logit: qualifies next season,model,everything,AUC,0.78781800,,1333.00000000,,
+B logit: qualifies next season,model,everything,McFadden pseudo R2,0.18377998,,1333.00000000,,
+C repeat,xchase_plus,qualified both,r,0.72602456,0.01987076,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,r true,0.90111028,0.01745519,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,r weighted by second-season pitches,0.73177032,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,r true weighted by second-season pitches,0.90180324,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,first-season reliability,0.80816886,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,second-season reliability,0.80316355,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,hitters per pair,188.20000000,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,"r true, bootstrap 2.5%",0.86791268,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,"r true, bootstrap 97.5%",0.93490650,,941.00000000,369.00000000,
+C repeat,xchase_plus,qualified both,r,0.70012402,,181.00000000,181.00000000,2021.00000000
+C repeat,xchase_plus,qualified both,r true,0.88375028,,181.00000000,181.00000000,2021.00000000
+C repeat,xchase_plus,qualified both,r,0.76093150,,191.00000000,191.00000000,2022.00000000
+C repeat,xchase_plus,qualified both,r true,0.94165586,,191.00000000,191.00000000,2022.00000000
+C repeat,xchase_plus,qualified both,r,0.75173370,,192.00000000,192.00000000,2023.00000000
+C repeat,xchase_plus,qualified both,r true,0.91793445,,192.00000000,192.00000000,2023.00000000
+C repeat,xchase_plus,qualified both,r,0.71970895,,189.00000000,189.00000000,2024.00000000
+C repeat,xchase_plus,qualified both,r true,0.90206719,,189.00000000,189.00000000,2024.00000000
+C repeat,xchase_plus,qualified both,r,0.69762461,,188.00000000,188.00000000,2025.00000000
+C repeat,xchase_plus,qualified both,r true,0.86014364,,188.00000000,188.00000000,2025.00000000
+C repeat,chase_rate,qualified both,r,0.84737563,0.01298655,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,r true,0.90084543,0.01063025,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,r weighted by second-season pitches,0.84711216,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,r true weighted by second-season pitches,0.89867847,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,first-season reliability,0.94130883,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,second-season reliability,0.93999004,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,hitters per pair,188.20000000,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,"r true, bootstrap 2.5%",0.87986581,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,"r true, bootstrap 97.5%",0.92019157,,941.00000000,369.00000000,
+C repeat,chase_rate,qualified both,r,0.84913005,,181.00000000,181.00000000,2021.00000000
+C repeat,chase_rate,qualified both,r true,0.90198122,,181.00000000,181.00000000,2021.00000000
+C repeat,chase_rate,qualified both,r,0.84496173,,191.00000000,191.00000000,2022.00000000
+C repeat,chase_rate,qualified both,r true,0.89668811,,191.00000000,191.00000000,2022.00000000
+C repeat,chase_rate,qualified both,r,0.86146204,,192.00000000,192.00000000,2023.00000000
+C repeat,chase_rate,qualified both,r true,0.91555624,,192.00000000,192.00000000,2023.00000000
+C repeat,chase_rate,qualified both,r,0.83824222,,189.00000000,189.00000000,2024.00000000
+C repeat,chase_rate,qualified both,r true,0.89376414,,189.00000000,189.00000000,2024.00000000
+C repeat,chase_rate,qualified both,r,0.84308209,,188.00000000,188.00000000,2025.00000000
+C repeat,chase_rate,qualified both,r true,0.89623743,,188.00000000,188.00000000,2025.00000000
+C repeat,beyond_chase_rate,qualified both,r,0.49473706,0.03348224,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,r true,0.91576869,0.04923185,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,r weighted by second-season pitches,0.50419179,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,r true weighted by second-season pitches,0.92678826,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,first-season reliability,0.52430721,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,second-season reliability,0.56609792,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,hitters per pair,188.20000000,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,"r true, bootstrap 2.5%",0.83579262,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,"r true, bootstrap 97.5%",1.02985329,,941.00000000,369.00000000,
+C repeat,beyond_chase_rate,qualified both,r,0.43882159,,181.00000000,181.00000000,2021.00000000
+C repeat,beyond_chase_rate,qualified both,r true,0.89993252,,181.00000000,181.00000000,2021.00000000
+C repeat,beyond_chase_rate,qualified both,r,0.48715284,,191.00000000,191.00000000,2022.00000000
+C repeat,beyond_chase_rate,qualified both,r true,1.06606048,,191.00000000,191.00000000,2022.00000000
+C repeat,beyond_chase_rate,qualified both,r,0.51426130,,192.00000000,192.00000000,2023.00000000
+C repeat,beyond_chase_rate,qualified both,r true,0.89270638,,192.00000000,192.00000000,2023.00000000
+C repeat,beyond_chase_rate,qualified both,r,0.48269798,,189.00000000,189.00000000,2024.00000000
+C repeat,beyond_chase_rate,qualified both,r true,0.81415355,,189.00000000,189.00000000,2024.00000000
+C repeat,beyond_chase_rate,qualified both,r,0.55075158,,188.00000000,188.00000000,2025.00000000
+C repeat,beyond_chase_rate,qualified both,r true,0.90599052,,188.00000000,188.00000000,2025.00000000
+C repeat,chase_plus,qualified both,r,0.65215489,0.02472163,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,r true,0.92207128,0.02569795,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,r weighted by second-season pitches,0.65719102,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,r true weighted by second-season pitches,0.91809085,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,first-season reliability,0.70806455,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,second-season reliability,0.70739620,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,hitters per pair,188.20000000,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,"r true, bootstrap 2.5%",0.87080897,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,"r true, bootstrap 97.5%",0.97511725,,941.00000000,369.00000000,
+C repeat,chase_plus,qualified both,r,0.60720744,,181.00000000,181.00000000,2021.00000000
+C repeat,chase_plus,qualified both,r true,0.90636153,,181.00000000,181.00000000,2021.00000000
+C repeat,chase_plus,qualified both,r,0.66219659,,191.00000000,191.00000000,2022.00000000
+C repeat,chase_plus,qualified both,r true,0.93700272,,191.00000000,191.00000000,2022.00000000
+C repeat,chase_plus,qualified both,r,0.71124838,,192.00000000,192.00000000,2023.00000000
+C repeat,chase_plus,qualified both,r true,0.96899450,,192.00000000,192.00000000,2023.00000000
+C repeat,chase_plus,qualified both,r,0.68273878,,189.00000000,189.00000000,2024.00000000
+C repeat,chase_plus,qualified both,r true,0.96863801,,189.00000000,189.00000000,2024.00000000
+C repeat,chase_plus,qualified both,r,0.59738326,,188.00000000,188.00000000,2025.00000000
+C repeat,chase_plus,qualified both,r true,0.82935963,,188.00000000,188.00000000,2025.00000000
+C repeat,luck,qualified both,r,0.02858736,0.03909060,941.00000000,369.00000000,
+C repeat,luck,qualified both,r true,,,941.00000000,369.00000000,
+C repeat,luck,qualified both,r weighted by second-season pitches,0.03019638,,941.00000000,369.00000000,
+C repeat,luck,qualified both,r true weighted by second-season pitches,,,941.00000000,369.00000000,
+C repeat,luck,qualified both,first-season reliability,0.06405850,,941.00000000,369.00000000,
+C repeat,luck,qualified both,second-season reliability,0.08439970,,941.00000000,369.00000000,
+C repeat,luck,qualified both,hitters per pair,188.20000000,,941.00000000,369.00000000,
+C repeat,luck,qualified both,r,0.04825351,,181.00000000,181.00000000,2021.00000000
+C repeat,luck,qualified both,r true,,,181.00000000,181.00000000,2021.00000000
+C repeat,luck,qualified both,r,0.05902474,,191.00000000,191.00000000,2022.00000000
+C repeat,luck,qualified both,r true,,,191.00000000,191.00000000,2022.00000000
+C repeat,luck,qualified both,r,-0.00922775,,192.00000000,192.00000000,2023.00000000
+C repeat,luck,qualified both,r true,,,192.00000000,192.00000000,2023.00000000
+C repeat,luck,qualified both,r,0.11175024,,189.00000000,189.00000000,2024.00000000
+C repeat,luck,qualified both,r true,,,189.00000000,189.00000000,2024.00000000
+C repeat,luck,qualified both,r,-0.06686392,,188.00000000,188.00000000,2025.00000000
+C repeat,luck,qualified both,r true,,,188.00000000,188.00000000,2025.00000000
+C repeat,xchase_plus,200+ PA,r,0.71369162,0.01961519,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r true,0.90024906,0.01695819,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r weighted by second-season pitches,0.72540019,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r true weighted by second-season pitches,0.90081528,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,first-season reliability,0.80152177,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,second-season reliability,0.78418894,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,hitters per pair,217.40000000,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,"r true, bootstrap 2.5%",0.86926969,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,"r true, bootstrap 97.5%",0.93292879,,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r minus the survivor r,-0.01233294,0.00543660,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r true minus the survivor r true,-0.00086123,0.00635611,1087.00000000,421.00000000,
+C repeat,xchase_plus,200+ PA,r,0.68908203,,210.00000000,210.00000000,2021.00000000
+C repeat,xchase_plus,200+ PA,r true,0.88935880,,210.00000000,210.00000000,2021.00000000
+C repeat,xchase_plus,200+ PA,r,0.74541891,,214.00000000,214.00000000,2022.00000000
+C repeat,xchase_plus,200+ PA,r true,0.94186472,,214.00000000,214.00000000,2022.00000000
+C repeat,xchase_plus,200+ PA,r,0.74622592,,232.00000000,232.00000000,2023.00000000
+C repeat,xchase_plus,200+ PA,r true,0.91536810,,232.00000000,232.00000000,2023.00000000
+C repeat,xchase_plus,200+ PA,r,0.69826286,,214.00000000,214.00000000,2024.00000000
+C repeat,xchase_plus,200+ PA,r true,0.89591215,,214.00000000,214.00000000,2024.00000000
+C repeat,xchase_plus,200+ PA,r,0.68946838,,217.00000000,217.00000000,2025.00000000
+C repeat,xchase_plus,200+ PA,r true,0.85874150,,217.00000000,217.00000000,2025.00000000
+C repeat,chase_rate,200+ PA,r,0.84428449,0.01203111,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r true,0.90139946,0.00982594,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r weighted by second-season pitches,0.84566235,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r true weighted by second-season pitches,0.89916410,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,first-season reliability,0.93958450,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,second-season reliability,0.93365754,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,hitters per pair,217.40000000,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,"r true, bootstrap 2.5%",0.88218140,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,"r true, bootstrap 97.5%",0.92019008,,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r minus the survivor r,-0.00309113,0.00373398,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r true minus the survivor r true,0.00055404,0.00344105,1087.00000000,421.00000000,
+C repeat,chase_rate,200+ PA,r,0.84745962,,210.00000000,210.00000000,2021.00000000
+C repeat,chase_rate,200+ PA,r true,0.90383773,,210.00000000,210.00000000,2021.00000000
+C repeat,chase_rate,200+ PA,r,0.84154608,,214.00000000,214.00000000,2022.00000000
+C repeat,chase_rate,200+ PA,r true,0.89781823,,214.00000000,214.00000000,2022.00000000
+C repeat,chase_rate,200+ PA,r,0.86712594,,232.00000000,232.00000000,2023.00000000
+C repeat,chase_rate,200+ PA,r true,0.92268040,,232.00000000,232.00000000,2023.00000000
+C repeat,chase_rate,200+ PA,r,0.82825241,,214.00000000,214.00000000,2024.00000000
+C repeat,chase_rate,200+ PA,r true,0.88822817,,214.00000000,214.00000000,2024.00000000
+C repeat,chase_rate,200+ PA,r,0.83703841,,217.00000000,217.00000000,2025.00000000
+C repeat,chase_rate,200+ PA,r true,0.89443279,,217.00000000,217.00000000,2025.00000000
+C repeat,beyond_chase_rate,200+ PA,r,0.48095187,0.03250985,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r true,0.91693664,0.05064378,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r weighted by second-season pitches,0.49559931,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r true weighted by second-season pitches,0.92236407,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,first-season reliability,0.52159204,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,second-season reliability,0.53615044,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,hitters per pair,217.40000000,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,"r true, bootstrap 2.5%",0.83127484,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,"r true, bootstrap 97.5%",1.03540072,,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r minus the survivor r,-0.01378519,0.01115694,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r true minus the survivor r true,0.00116795,0.02544246,1087.00000000,421.00000000,
+C repeat,beyond_chase_rate,200+ PA,r,0.42916095,,210.00000000,210.00000000,2021.00000000
+C repeat,beyond_chase_rate,200+ PA,r true,0.91557494,,210.00000000,210.00000000,2021.00000000
+C repeat,beyond_chase_rate,200+ PA,r,0.45634484,,214.00000000,214.00000000,2022.00000000
+C repeat,beyond_chase_rate,200+ PA,r true,1.02733440,,214.00000000,214.00000000,2022.00000000
+C repeat,beyond_chase_rate,200+ PA,r,0.50867283,,232.00000000,232.00000000,2023.00000000
+C repeat,beyond_chase_rate,200+ PA,r true,0.94167998,,232.00000000,232.00000000,2023.00000000
+C repeat,beyond_chase_rate,200+ PA,r,0.47269660,,214.00000000,214.00000000,2024.00000000
+C repeat,beyond_chase_rate,200+ PA,r true,0.80671300,,214.00000000,214.00000000,2024.00000000
+C repeat,beyond_chase_rate,200+ PA,r,0.53788411,,217.00000000,217.00000000,2025.00000000
+C repeat,beyond_chase_rate,200+ PA,r true,0.89338090,,217.00000000,217.00000000,2025.00000000
+C repeat,chase_plus,200+ PA,r,0.63174226,0.02529147,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r true,0.91466442,0.02665871,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r weighted by second-season pitches,0.64688365,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r true weighted by second-season pitches,0.91382674,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,first-season reliability,0.69859832,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,second-season reliability,0.68372446,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,hitters per pair,217.40000000,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,"r true, bootstrap 2.5%",0.86796095,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,"r true, bootstrap 97.5%",0.96830434,,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r minus the survivor r,-0.02041262,0.00930859,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r true minus the survivor r true,-0.00740686,0.01394726,1087.00000000,421.00000000,
+C repeat,chase_plus,200+ PA,r,0.57986967,,210.00000000,210.00000000,2021.00000000
+C repeat,chase_plus,200+ PA,r true,0.89817249,,210.00000000,210.00000000,2021.00000000
+C repeat,chase_plus,200+ PA,r,0.62634328,,214.00000000,214.00000000,2022.00000000
+C repeat,chase_plus,200+ PA,r true,0.91535420,,214.00000000,214.00000000,2022.00000000
+C repeat,chase_plus,200+ PA,r,0.71019863,,232.00000000,232.00000000,2023.00000000
+C repeat,chase_plus,200+ PA,r true,0.97045889,,232.00000000,232.00000000,2023.00000000
+C repeat,chase_plus,200+ PA,r,0.65137655,,214.00000000,214.00000000,2024.00000000
+C repeat,chase_plus,200+ PA,r true,0.96023776,,214.00000000,214.00000000,2024.00000000
+C repeat,chase_plus,200+ PA,r,0.59092319,,217.00000000,217.00000000,2025.00000000
+C repeat,chase_plus,200+ PA,r true,0.82909878,,217.00000000,217.00000000,2025.00000000
+C repeat,luck,200+ PA,r,0.02665823,0.03594183,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r true,,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r weighted by second-season pitches,0.03015862,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r true weighted by second-season pitches,,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,first-season reliability,0.07460288,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,second-season reliability,0.08284014,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,hitters per pair,217.40000000,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r minus the survivor r,-0.00192913,0.01967415,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r true minus the survivor r true,,,1087.00000000,421.00000000,
+C repeat,luck,200+ PA,r,0.04362665,,210.00000000,210.00000000,2021.00000000
+C repeat,luck,200+ PA,r true,,,210.00000000,210.00000000,2021.00000000
+C repeat,luck,200+ PA,r,0.03990019,,214.00000000,214.00000000,2022.00000000
+C repeat,luck,200+ PA,r true,,,214.00000000,214.00000000,2022.00000000
+C repeat,luck,200+ PA,r,0.04843436,,232.00000000,232.00000000,2023.00000000
+C repeat,luck,200+ PA,r true,,,232.00000000,232.00000000,2023.00000000
+C repeat,luck,200+ PA,r,0.08179885,,214.00000000,214.00000000,2024.00000000
+C repeat,luck,200+ PA,r true,,,214.00000000,214.00000000,2024.00000000
+C repeat,luck,200+ PA,r,-0.08046888,,217.00000000,217.00000000,2025.00000000
+C repeat,luck,200+ PA,r true,,,217.00000000,217.00000000,2025.00000000
+C repeat,xchase_plus,150+ PA,r,0.71715719,0.01883725,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r true,0.90855736,0.01620229,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r weighted by second-season pitches,0.72663204,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r true weighted by second-season pitches,0.90389000,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,first-season reliability,0.80185686,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,second-season reliability,0.77697092,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,hitters per pair,230.00000000,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,"r true, bootstrap 2.5%",0.88040643,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,"r true, bootstrap 97.5%",0.93998661,,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r minus the survivor r,-0.00886737,0.00657357,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r true minus the survivor r true,0.00744708,0.00725565,1150.00000000,445.00000000,
+C repeat,xchase_plus,150+ PA,r,0.68984801,,221.00000000,221.00000000,2021.00000000
+C repeat,xchase_plus,150+ PA,r true,0.89469525,,221.00000000,221.00000000,2021.00000000
+C repeat,xchase_plus,150+ PA,r,0.75724061,,229.00000000,229.00000000,2022.00000000
+C repeat,xchase_plus,150+ PA,r true,0.95584835,,229.00000000,229.00000000,2022.00000000
+C repeat,xchase_plus,150+ PA,r,0.74557035,,243.00000000,243.00000000,2023.00000000
+C repeat,xchase_plus,150+ PA,r true,0.92310080,,243.00000000,243.00000000,2023.00000000
+C repeat,xchase_plus,150+ PA,r,0.69567993,,230.00000000,230.00000000,2024.00000000
+C repeat,xchase_plus,150+ PA,r true,0.89979337,,230.00000000,230.00000000,2024.00000000
+C repeat,xchase_plus,150+ PA,r,0.69744706,,227.00000000,227.00000000,2025.00000000
+C repeat,xchase_plus,150+ PA,r true,0.86934903,,227.00000000,227.00000000,2025.00000000
+C repeat,chase_rate,150+ PA,r,0.84443793,0.01179843,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r true,0.90337335,0.00950790,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r weighted by second-season pitches,0.84577319,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r true weighted by second-season pitches,0.90003093,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,first-season reliability,0.93963242,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,second-season reliability,0.92987760,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,hitters per pair,230.00000000,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,"r true, bootstrap 2.5%",0.88532205,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,"r true, bootstrap 97.5%",0.92168527,,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r minus the survivor r,-0.00293770,0.00485838,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r true minus the survivor r true,0.00252792,0.00437152,1150.00000000,445.00000000,
+C repeat,chase_rate,150+ PA,r,0.84294845,,221.00000000,221.00000000,2021.00000000
+C repeat,chase_rate,150+ PA,r true,0.90140904,,221.00000000,221.00000000,2021.00000000
+C repeat,chase_rate,150+ PA,r,0.85148347,,229.00000000,229.00000000,2022.00000000
+C repeat,chase_rate,150+ PA,r true,0.90891059,,229.00000000,229.00000000,2022.00000000
+C repeat,chase_rate,150+ PA,r,0.86236747,,243.00000000,243.00000000,2023.00000000
+C repeat,chase_rate,150+ PA,r true,0.92050024,,243.00000000,243.00000000,2023.00000000
+C repeat,chase_rate,150+ PA,r,0.82777751,,230.00000000,230.00000000,2024.00000000
+C repeat,chase_rate,150+ PA,r true,0.88985477,,230.00000000,230.00000000,2024.00000000
+C repeat,chase_rate,150+ PA,r,0.83761275,,227.00000000,227.00000000,2025.00000000
+C repeat,chase_rate,150+ PA,r true,0.89619209,,227.00000000,227.00000000,2025.00000000
+C repeat,beyond_chase_rate,150+ PA,r,0.49450283,0.03050427,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r true,0.95635547,0.04913386,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r weighted by second-season pitches,0.50098639,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r true weighted by second-season pitches,0.93610865,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,first-season reliability,0.52101318,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,second-season reliability,0.52271523,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,hitters per pair,230.00000000,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,"r true, bootstrap 2.5%",0.87179633,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,"r true, bootstrap 97.5%",1.07200440,,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r minus the survivor r,-0.00023423,0.01222666,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r true minus the survivor r true,0.04058678,0.02764552,1150.00000000,445.00000000,
+C repeat,beyond_chase_rate,150+ PA,r,0.45435130,,221.00000000,221.00000000,2021.00000000
+C repeat,beyond_chase_rate,150+ PA,r true,0.94142407,,221.00000000,221.00000000,2021.00000000
+C repeat,beyond_chase_rate,150+ PA,r,0.47434385,,229.00000000,229.00000000,2022.00000000
+C repeat,beyond_chase_rate,150+ PA,r true,1.09052951,,229.00000000,229.00000000,2022.00000000
+C repeat,beyond_chase_rate,150+ PA,r,0.51747276,,243.00000000,243.00000000,2023.00000000
+C repeat,beyond_chase_rate,150+ PA,r true,0.97832091,,243.00000000,243.00000000,2023.00000000
+C repeat,beyond_chase_rate,150+ PA,r,0.47751670,,230.00000000,230.00000000,2024.00000000
+C repeat,beyond_chase_rate,150+ PA,r true,0.85510768,,230.00000000,230.00000000,2024.00000000
+C repeat,beyond_chase_rate,150+ PA,r,0.54882954,,227.00000000,227.00000000,2025.00000000
+C repeat,beyond_chase_rate,150+ PA,r true,0.91639517,,227.00000000,227.00000000,2025.00000000
+C repeat,chase_plus,150+ PA,r,0.63376256,0.02378213,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r true,0.92573736,0.02504804,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r weighted by second-season pitches,0.64760739,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r true weighted by second-season pitches,0.91778779,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,first-season reliability,0.69853430,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,second-season reliability,0.67180259,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,hitters per pair,230.00000000,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,"r true, bootstrap 2.5%",0.88245479,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,"r true, bootstrap 97.5%",0.97916964,,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r minus the survivor r,-0.01839233,0.01040876,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r true minus the survivor r true,0.00366608,0.01510504,1150.00000000,445.00000000,
+C repeat,chase_plus,150+ PA,r,0.58287762,,221.00000000,221.00000000,2021.00000000
+C repeat,chase_plus,150+ PA,r true,0.90024335,,221.00000000,221.00000000,2021.00000000
+C repeat,chase_plus,150+ PA,r,0.63366740,,229.00000000,229.00000000,2022.00000000
+C repeat,chase_plus,150+ PA,r true,0.93094569,,229.00000000,229.00000000,2022.00000000
+C repeat,chase_plus,150+ PA,r,0.70964024,,243.00000000,243.00000000,2023.00000000
+C repeat,chase_plus,150+ PA,r true,0.98282052,,243.00000000,243.00000000,2023.00000000
+C repeat,chase_plus,150+ PA,r,0.65263419,,230.00000000,230.00000000,2024.00000000
+C repeat,chase_plus,150+ PA,r true,0.98177567,,230.00000000,230.00000000,2024.00000000
+C repeat,chase_plus,150+ PA,r,0.58999335,,227.00000000,227.00000000,2025.00000000
+C repeat,chase_plus,150+ PA,r true,0.83290154,,227.00000000,227.00000000,2025.00000000
+C repeat,luck,150+ PA,r,0.04867361,0.03378462,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r true,,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r weighted by second-season pitches,0.03866801,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r true weighted by second-season pitches,,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,first-season reliability,0.07704795,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,second-season reliability,0.05834458,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,hitters per pair,230.00000000,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r minus the survivor r,0.02008625,0.02388638,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r true minus the survivor r true,,,1150.00000000,445.00000000,
+C repeat,luck,150+ PA,r,0.07585942,,221.00000000,221.00000000,2021.00000000
+C repeat,luck,150+ PA,r true,,,221.00000000,221.00000000,2021.00000000
+C repeat,luck,150+ PA,r,0.02628280,,229.00000000,229.00000000,2022.00000000
+C repeat,luck,150+ PA,r true,,,229.00000000,229.00000000,2022.00000000
+C repeat,luck,150+ PA,r,0.07093537,,243.00000000,243.00000000,2023.00000000
+C repeat,luck,150+ PA,r true,,,243.00000000,243.00000000,2023.00000000
+C repeat,luck,150+ PA,r,0.14377093,,230.00000000,230.00000000,2024.00000000
+C repeat,luck,150+ PA,r true,,,230.00000000,230.00000000,2024.00000000
+C repeat,luck,150+ PA,r,-0.07348047,,227.00000000,227.00000000,2025.00000000
+C repeat,luck,150+ PA,r true,,,227.00000000,227.00000000,2025.00000000
+C repeat,xchase_plus,100+ PA,r,0.71747310,0.01789101,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r true,0.91099453,0.01547652,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r weighted by second-season pitches,0.72667265,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r true weighted by second-season pitches,0.90459405,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,first-season reliability,0.80204003,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,second-season reliability,0.77307387,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,hitters per pair,240.80000000,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,"r true, bootstrap 2.5%",0.88244694,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,"r true, bootstrap 97.5%",0.94269917,,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r minus the survivor r,-0.00855146,0.00834943,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r true minus the survivor r true,0.00988425,0.00916460,1204.00000000,464.00000000,
+C repeat,xchase_plus,100+ PA,r,0.67925249,,228.00000000,228.00000000,2021.00000000
+C repeat,xchase_plus,100+ PA,r true,0.87964560,,228.00000000,228.00000000,2021.00000000
+C repeat,xchase_plus,100+ PA,r,0.75089323,,240.00000000,240.00000000,2022.00000000
+C repeat,xchase_plus,100+ PA,r true,0.95453142,,240.00000000,240.00000000,2022.00000000
+C repeat,xchase_plus,100+ PA,r,0.75819663,,254.00000000,254.00000000,2023.00000000
+C repeat,xchase_plus,100+ PA,r true,0.93843287,,254.00000000,254.00000000,2023.00000000
+C repeat,xchase_plus,100+ PA,r,0.69354918,,240.00000000,240.00000000,2024.00000000
+C repeat,xchase_plus,100+ PA,r true,0.90160673,,240.00000000,240.00000000,2024.00000000
+C repeat,xchase_plus,100+ PA,r,0.70547396,,242.00000000,242.00000000,2025.00000000
+C repeat,xchase_plus,100+ PA,r true,0.88075604,,242.00000000,242.00000000,2025.00000000
+C repeat,chase_rate,100+ PA,r,0.84168480,0.01157492,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r true,0.90358328,0.00923080,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r weighted by second-season pitches,0.84505272,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r true weighted by second-season pitches,0.90018272,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,first-season reliability,0.93907710,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,second-season reliability,0.92388094,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,hitters per pair,240.80000000,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,"r true, bootstrap 2.5%",0.88593835,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,"r true, bootstrap 97.5%",0.92146001,,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r minus the survivor r,-0.00569083,0.00535309,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r true minus the survivor r true,0.00273785,0.00483474,1204.00000000,464.00000000,
+C repeat,chase_rate,100+ PA,r,0.83589004,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_rate,100+ PA,r true,0.89726996,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_rate,100+ PA,r,0.84675308,,240.00000000,240.00000000,2022.00000000
+C repeat,chase_rate,100+ PA,r true,0.90722131,,240.00000000,240.00000000,2022.00000000
+C repeat,chase_rate,100+ PA,r,0.86912946,,254.00000000,254.00000000,2023.00000000
+C repeat,chase_rate,100+ PA,r true,0.92764281,,254.00000000,254.00000000,2023.00000000
+C repeat,chase_rate,100+ PA,r,0.82317681,,240.00000000,240.00000000,2024.00000000
+C repeat,chase_rate,100+ PA,r true,0.89027492,,240.00000000,240.00000000,2024.00000000
+C repeat,chase_rate,100+ PA,r,0.83347460,,242.00000000,242.00000000,2025.00000000
+C repeat,chase_rate,100+ PA,r true,0.89550742,,242.00000000,242.00000000,2025.00000000
+C repeat,beyond_chase_rate,100+ PA,r,0.49512984,0.02940398,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r true,0.94291366,0.05077733,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r weighted by second-season pitches,0.50124343,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r true weighted by second-season pitches,0.93264234,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,first-season reliability,0.52794144,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,second-season reliability,0.52833690,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,hitters per pair,240.80000000,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,"r true, bootstrap 2.5%",0.86642209,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,"r true, bootstrap 97.5%",1.06699262,,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r minus the survivor r,0.00039278,0.01621093,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r true minus the survivor r true,0.02714497,0.03446674,1204.00000000,464.00000000,
+C repeat,beyond_chase_rate,100+ PA,r,0.45996456,,228.00000000,228.00000000,2021.00000000
+C repeat,beyond_chase_rate,100+ PA,r true,0.89583370,,228.00000000,228.00000000,2021.00000000
+C repeat,beyond_chase_rate,100+ PA,r,0.45317964,,240.00000000,240.00000000,2022.00000000
+C repeat,beyond_chase_rate,100+ PA,r true,1.02632155,,240.00000000,240.00000000,2022.00000000
+C repeat,beyond_chase_rate,100+ PA,r,0.52217955,,254.00000000,254.00000000,2023.00000000
+C repeat,beyond_chase_rate,100+ PA,r true,1.01005345,,254.00000000,254.00000000,2023.00000000
+C repeat,beyond_chase_rate,100+ PA,r,0.49253084,,240.00000000,240.00000000,2024.00000000
+C repeat,beyond_chase_rate,100+ PA,r true,0.86646847,,240.00000000,240.00000000,2024.00000000
+C repeat,beyond_chase_rate,100+ PA,r,0.54779463,,242.00000000,242.00000000,2025.00000000
+C repeat,beyond_chase_rate,100+ PA,r true,0.91589114,,242.00000000,242.00000000,2025.00000000
+C repeat,chase_plus,100+ PA,r,0.63783470,0.02242621,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r true,0.92879561,0.02382351,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r weighted by second-season pitches,0.64866059,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r true weighted by second-season pitches,0.91857335,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,first-season reliability,0.69972418,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,second-season reliability,0.67463023,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,hitters per pair,240.80000000,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,"r true, bootstrap 2.5%",0.88400243,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,"r true, bootstrap 97.5%",0.97968301,,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r minus the survivor r,-0.01432019,0.01151513,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r true minus the survivor r true,0.00672433,0.01669083,1204.00000000,464.00000000,
+C repeat,chase_plus,100+ PA,r,0.57865467,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_plus,100+ PA,r true,0.89003804,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_plus,100+ PA,r,0.63788398,,240.00000000,240.00000000,2022.00000000
+C repeat,chase_plus,100+ PA,r true,0.93727429,,240.00000000,240.00000000,2022.00000000
+C repeat,chase_plus,100+ PA,r,0.72643137,,254.00000000,254.00000000,2023.00000000
+C repeat,chase_plus,100+ PA,r true,1.00573236,,254.00000000,254.00000000,2023.00000000
+C repeat,chase_plus,100+ PA,r,0.64611577,,240.00000000,240.00000000,2024.00000000
+C repeat,chase_plus,100+ PA,r true,0.97695002,,240.00000000,240.00000000,2024.00000000
+C repeat,chase_plus,100+ PA,r,0.60008769,,242.00000000,242.00000000,2025.00000000
+C repeat,chase_plus,100+ PA,r true,0.83398334,,242.00000000,242.00000000,2025.00000000
+C repeat,luck,100+ PA,r,0.03464698,0.03343212,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r true,,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r weighted by second-season pitches,0.03422914,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r true weighted by second-season pitches,,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,first-season reliability,0.07408689,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,second-season reliability,0.08298962,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,hitters per pair,240.80000000,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r minus the survivor r,0.00605962,0.02871413,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r true minus the survivor r true,,,1204.00000000,464.00000000,
+C repeat,luck,100+ PA,r,0.07145299,,228.00000000,228.00000000,2021.00000000
+C repeat,luck,100+ PA,r true,,,228.00000000,228.00000000,2021.00000000
+C repeat,luck,100+ PA,r,0.05173804,,240.00000000,240.00000000,2022.00000000
+C repeat,luck,100+ PA,r true,,,240.00000000,240.00000000,2022.00000000
+C repeat,luck,100+ PA,r,0.07709419,,254.00000000,254.00000000,2023.00000000
+C repeat,luck,100+ PA,r true,,,254.00000000,254.00000000,2023.00000000
+C repeat,luck,100+ PA,r,0.09479005,,240.00000000,240.00000000,2024.00000000
+C repeat,luck,100+ PA,r true,,,240.00000000,240.00000000,2024.00000000
+C repeat,luck,100+ PA,r,-0.12184037,,242.00000000,242.00000000,2025.00000000
+C repeat,luck,100+ PA,r true,,,242.00000000,242.00000000,2025.00000000
+C repeat,xchase_plus,50+ PA,r,0.70422170,0.01832845,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r true,0.90515361,0.01633321,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r weighted by second-season pitches,0.72402661,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r true weighted by second-season pitches,0.90321549,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,first-season reliability,0.80057286,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,second-season reliability,0.75611851,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,hitters per pair,250.00000000,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,"r true, bootstrap 2.5%",0.87218994,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,"r true, bootstrap 97.5%",0.93614245,,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r minus the survivor r,-0.02180286,0.01019005,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r true minus the survivor r true,0.00404333,0.01124648,1250.00000000,481.00000000,
+C repeat,xchase_plus,50+ PA,r,0.67454463,,235.00000000,235.00000000,2021.00000000
+C repeat,xchase_plus,50+ PA,r true,0.89000031,,235.00000000,235.00000000,2021.00000000
+C repeat,xchase_plus,50+ PA,r,0.73724113,,251.00000000,251.00000000,2022.00000000
+C repeat,xchase_plus,50+ PA,r true,0.94972949,,251.00000000,251.00000000,2022.00000000
+C repeat,xchase_plus,50+ PA,r,0.73773289,,263.00000000,263.00000000,2023.00000000
+C repeat,xchase_plus,50+ PA,r true,0.91927617,,263.00000000,263.00000000,2023.00000000
+C repeat,xchase_plus,50+ PA,r,0.68761829,,250.00000000,250.00000000,2024.00000000
+C repeat,xchase_plus,50+ PA,r true,0.90271941,,250.00000000,250.00000000,2024.00000000
+C repeat,xchase_plus,50+ PA,r,0.68397154,,251.00000000,251.00000000,2025.00000000
+C repeat,xchase_plus,50+ PA,r true,0.86404266,,251.00000000,251.00000000,2025.00000000
+C repeat,chase_rate,50+ PA,r,0.83785320,0.01130110,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r true,0.90467363,0.00894325,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r weighted by second-season pitches,0.84431954,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r true weighted by second-season pitches,0.90036336,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,first-season reliability,0.93819493,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,second-season reliability,0.91415510,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,hitters per pair,250.00000000,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,"r true, bootstrap 2.5%",0.88812639,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,"r true, bootstrap 97.5%",0.92316789,,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r minus the survivor r,-0.00952243,0.00575372,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r true minus the survivor r true,0.00382821,0.00534039,1250.00000000,481.00000000,
+C repeat,chase_rate,50+ PA,r,0.82597599,,235.00000000,235.00000000,2021.00000000
+C repeat,chase_rate,50+ PA,r true,0.89133240,,235.00000000,235.00000000,2021.00000000
+C repeat,chase_rate,50+ PA,r,0.84064294,,251.00000000,251.00000000,2022.00000000
+C repeat,chase_rate,50+ PA,r true,0.90629000,,251.00000000,251.00000000,2022.00000000
+C repeat,chase_rate,50+ PA,r,0.86642011,,263.00000000,263.00000000,2023.00000000
+C repeat,chase_rate,50+ PA,r true,0.92914030,,263.00000000,263.00000000,2023.00000000
+C repeat,chase_rate,50+ PA,r,0.82546612,,250.00000000,250.00000000,2024.00000000
+C repeat,chase_rate,50+ PA,r true,0.89866381,,250.00000000,250.00000000,2024.00000000
+C repeat,chase_rate,50+ PA,r,0.83076084,,251.00000000,251.00000000,2025.00000000
+C repeat,chase_rate,50+ PA,r true,0.89794166,,251.00000000,251.00000000,2025.00000000
+C repeat,beyond_chase_rate,50+ PA,r,0.48086887,0.02931582,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r true,0.92895578,0.05022600,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r weighted by second-season pitches,0.49858450,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r true weighted by second-season pitches,0.92943032,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,first-season reliability,0.53197114,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,second-season reliability,0.51160997,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,hitters per pair,250.00000000,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,"r true, bootstrap 2.5%",0.85259085,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,"r true, bootstrap 97.5%",1.04417190,,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r minus the survivor r,-0.01386819,0.01917512,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r true minus the survivor r true,0.01318709,0.03899291,1250.00000000,481.00000000,
+C repeat,beyond_chase_rate,50+ PA,r,0.46707460,,235.00000000,235.00000000,2021.00000000
+C repeat,beyond_chase_rate,50+ PA,r true,0.94174296,,235.00000000,235.00000000,2021.00000000
+C repeat,beyond_chase_rate,50+ PA,r,0.45946526,,251.00000000,251.00000000,2022.00000000
+C repeat,beyond_chase_rate,50+ PA,r true,1.02337463,,251.00000000,251.00000000,2022.00000000
+C repeat,beyond_chase_rate,50+ PA,r,0.49739131,,263.00000000,263.00000000,2023.00000000
+C repeat,beyond_chase_rate,50+ PA,r true,0.97422690,,263.00000000,263.00000000,2023.00000000
+C repeat,beyond_chase_rate,50+ PA,r,0.46776937,,250.00000000,250.00000000,2024.00000000
+C repeat,beyond_chase_rate,50+ PA,r true,0.83547473,,250.00000000,250.00000000,2024.00000000
+C repeat,beyond_chase_rate,50+ PA,r,0.51264382,,251.00000000,251.00000000,2025.00000000
+C repeat,beyond_chase_rate,50+ PA,r true,0.86995969,,251.00000000,251.00000000,2025.00000000
+C repeat,chase_plus,50+ PA,r,0.63034881,0.02229008,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r true,0.93400991,0.02507552,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r weighted by second-season pitches,0.64747371,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r true weighted by second-season pitches,0.91963376,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,first-season reliability,0.70023768,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,second-season reliability,0.65152875,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,hitters per pair,250.00000000,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,"r true, bootstrap 2.5%",0.89054838,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,"r true, bootstrap 97.5%",0.98973089,,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r minus the survivor r,-0.02180608,0.01276555,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r true minus the survivor r true,0.01193863,0.01930752,1250.00000000,481.00000000,
+C repeat,chase_plus,50+ PA,r,0.58083359,,235.00000000,235.00000000,2021.00000000
+C repeat,chase_plus,50+ PA,r true,0.92312601,,235.00000000,235.00000000,2021.00000000
+C repeat,chase_plus,50+ PA,r,0.63779460,,251.00000000,251.00000000,2022.00000000
+C repeat,chase_plus,50+ PA,r true,0.94964753,,251.00000000,251.00000000,2022.00000000
+C repeat,chase_plus,50+ PA,r,0.70510158,,263.00000000,263.00000000,2023.00000000
+C repeat,chase_plus,50+ PA,r true,0.98340806,,263.00000000,263.00000000,2023.00000000
+C repeat,chase_plus,50+ PA,r,0.64719268,,250.00000000,250.00000000,2024.00000000
+C repeat,chase_plus,50+ PA,r true,0.98804383,,250.00000000,250.00000000,2024.00000000
+C repeat,chase_plus,50+ PA,r,0.58082159,,251.00000000,251.00000000,2025.00000000
+C repeat,chase_plus,50+ PA,r true,0.82582413,,251.00000000,251.00000000,2025.00000000
+C repeat,luck,50+ PA,r,0.03068287,0.03286296,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r true,,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r weighted by second-season pitches,0.03358862,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r true weighted by second-season pitches,,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,first-season reliability,0.07522333,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,second-season reliability,0.06414546,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,hitters per pair,250.00000000,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r minus the survivor r,0.00209551,0.03030084,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r true minus the survivor r true,,,1250.00000000,481.00000000,
+C repeat,luck,50+ PA,r,0.09355372,,235.00000000,235.00000000,2021.00000000
+C repeat,luck,50+ PA,r true,,,235.00000000,235.00000000,2021.00000000
+C repeat,luck,50+ PA,r,0.03299257,,251.00000000,251.00000000,2022.00000000
+C repeat,luck,50+ PA,r true,,,251.00000000,251.00000000,2022.00000000
+C repeat,luck,50+ PA,r,0.07715884,,263.00000000,263.00000000,2023.00000000
+C repeat,luck,50+ PA,r true,,,263.00000000,263.00000000,2023.00000000
+C repeat,luck,50+ PA,r,0.04878675,,250.00000000,250.00000000,2024.00000000
+C repeat,luck,50+ PA,r true,,,250.00000000,250.00000000,2024.00000000
+C repeat,luck,50+ PA,r,-0.09907753,,251.00000000,251.00000000,2025.00000000
+C repeat,luck,50+ PA,r true,,,251.00000000,251.00000000,2025.00000000
+C repeat,xchase_plus,20+ PA,r,0.69957323,0.01816860,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r true,0.91309504,0.01681685,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r weighted by second-season pitches,0.72363010,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r true weighted by second-season pitches,0.90393185,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,first-season reliability,0.80058418,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,second-season reliability,0.73308200,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,hitters per pair,254.20000000,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,"r true, bootstrap 2.5%",0.88093308,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,"r true, bootstrap 97.5%",0.94610591,,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r minus the survivor r,-0.02645133,0.01047883,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r true minus the survivor r true,0.01198476,0.01220313,1271.00000000,492.00000000,
+C repeat,xchase_plus,20+ PA,r,0.66659360,,240.00000000,240.00000000,2021.00000000
+C repeat,xchase_plus,20+ PA,r true,0.90384505,,240.00000000,240.00000000,2021.00000000
+C repeat,xchase_plus,20+ PA,r,0.74062752,,252.00000000,252.00000000,2022.00000000
+C repeat,xchase_plus,20+ PA,r true,0.95593260,,252.00000000,252.00000000,2022.00000000
+C repeat,xchase_plus,20+ PA,r,0.72875025,,267.00000000,267.00000000,2023.00000000
+C repeat,xchase_plus,20+ PA,r true,0.91949780,,267.00000000,267.00000000,2023.00000000
+C repeat,xchase_plus,20+ PA,r,0.68250803,,257.00000000,257.00000000,2024.00000000
+C repeat,xchase_plus,20+ PA,r true,0.90921339,,257.00000000,257.00000000,2024.00000000
+C repeat,xchase_plus,20+ PA,r,0.67938674,,255.00000000,255.00000000,2025.00000000
+C repeat,xchase_plus,20+ PA,r true,0.87698638,,255.00000000,255.00000000,2025.00000000
+C repeat,chase_rate,20+ PA,r,0.83297782,0.01185467,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r true,0.90508630,0.00967636,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r weighted by second-season pitches,0.84397208,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r true weighted by second-season pitches,0.90048605,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,first-season reliability,0.93760637,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,second-season reliability,0.90327333,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,hitters per pair,254.20000000,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,"r true, bootstrap 2.5%",0.88664703,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,"r true, bootstrap 97.5%",0.92392008,,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r minus the survivor r,-0.01439781,0.00626728,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r true minus the survivor r true,0.00424087,0.00601644,1271.00000000,492.00000000,
+C repeat,chase_rate,20+ PA,r,0.81650841,,240.00000000,240.00000000,2021.00000000
+C repeat,chase_rate,20+ PA,r true,0.88806767,,240.00000000,240.00000000,2021.00000000
+C repeat,chase_rate,20+ PA,r,0.84068169,,252.00000000,252.00000000,2022.00000000
+C repeat,chase_rate,20+ PA,r true,0.90766929,,252.00000000,252.00000000,2022.00000000
+C repeat,chase_rate,20+ PA,r,0.86494097,,267.00000000,267.00000000,2023.00000000
+C repeat,chase_rate,20+ PA,r true,0.93460938,,267.00000000,267.00000000,2023.00000000
+C repeat,chase_rate,20+ PA,r,0.81816654,,257.00000000,257.00000000,2024.00000000
+C repeat,chase_rate,20+ PA,r true,0.89752643,,257.00000000,257.00000000,2024.00000000
+C repeat,chase_rate,20+ PA,r,0.82459148,,255.00000000,255.00000000,2025.00000000
+C repeat,chase_rate,20+ PA,r true,0.89755872,,255.00000000,255.00000000,2025.00000000
+C repeat,beyond_chase_rate,20+ PA,r,0.48226806,0.02825843,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r true,0.95190345,0.05220355,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r weighted by second-season pitches,0.49871715,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r true weighted by second-season pitches,0.93119903,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,first-season reliability,0.53376206,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,second-season reliability,0.48669905,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,hitters per pair,254.20000000,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,"r true, bootstrap 2.5%",0.86996464,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,"r true, bootstrap 97.5%",1.07251483,,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r minus the survivor r,-0.01246900,0.01964617,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r true minus the survivor r true,0.03613476,0.04228806,1271.00000000,492.00000000,
+C repeat,beyond_chase_rate,20+ PA,r,0.45714764,,240.00000000,240.00000000,2021.00000000
+C repeat,beyond_chase_rate,20+ PA,r true,0.95447289,,240.00000000,240.00000000,2021.00000000
+C repeat,beyond_chase_rate,20+ PA,r,0.47602982,,252.00000000,252.00000000,2022.00000000
+C repeat,beyond_chase_rate,20+ PA,r true,1.04001523,,252.00000000,252.00000000,2022.00000000
+C repeat,beyond_chase_rate,20+ PA,r,0.49309708,,267.00000000,267.00000000,2023.00000000
+C repeat,beyond_chase_rate,20+ PA,r true,0.95453599,,267.00000000,267.00000000,2023.00000000
+C repeat,beyond_chase_rate,20+ PA,r,0.46241763,,257.00000000,257.00000000,2024.00000000
+C repeat,beyond_chase_rate,20+ PA,r true,0.89683914,,257.00000000,257.00000000,2024.00000000
+C repeat,beyond_chase_rate,20+ PA,r,0.52264813,,255.00000000,255.00000000,2025.00000000
+C repeat,beyond_chase_rate,20+ PA,r true,0.91365399,,255.00000000,255.00000000,2025.00000000
+C repeat,chase_plus,20+ PA,r,0.61937549,0.02184325,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r true,0.92467445,0.02492119,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r weighted by second-season pitches,0.64640552,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r true weighted by second-season pitches,0.91869212,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,first-season reliability,0.70184057,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,second-season reliability,0.64039122,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,hitters per pair,254.20000000,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,"r true, bootstrap 2.5%",0.88533767,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,"r true, bootstrap 97.5%",0.97946454,,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r minus the survivor r,-0.03277940,0.01322064,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r true minus the survivor r true,0.00260317,0.01980044,1271.00000000,492.00000000,
+C repeat,chase_plus,20+ PA,r,0.57243624,,240.00000000,240.00000000,2021.00000000
+C repeat,chase_plus,20+ PA,r true,0.93602097,,240.00000000,240.00000000,2021.00000000
+C repeat,chase_plus,20+ PA,r,0.63984746,,252.00000000,252.00000000,2022.00000000
+C repeat,chase_plus,20+ PA,r true,0.95461636,,252.00000000,252.00000000,2022.00000000
+C repeat,chase_plus,20+ PA,r,0.69027235,,267.00000000,267.00000000,2023.00000000
+C repeat,chase_plus,20+ PA,r true,0.97777885,,267.00000000,267.00000000,2023.00000000
+C repeat,chase_plus,20+ PA,r,0.62612383,,257.00000000,257.00000000,2024.00000000
+C repeat,chase_plus,20+ PA,r true,0.93497829,,257.00000000,257.00000000,2024.00000000
+C repeat,chase_plus,20+ PA,r,0.56819758,,255.00000000,255.00000000,2025.00000000
+C repeat,chase_plus,20+ PA,r true,0.81997778,,255.00000000,255.00000000,2025.00000000
+C repeat,luck,20+ PA,r,0.02672238,0.03197113,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r true,,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r weighted by second-season pitches,0.03299693,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r true weighted by second-season pitches,,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,first-season reliability,0.07926982,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,second-season reliability,0.08569330,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,hitters per pair,254.20000000,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r minus the survivor r,-0.00186499,0.02973340,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r true minus the survivor r true,,,1271.00000000,492.00000000,
+C repeat,luck,20+ PA,r,0.10036487,,240.00000000,240.00000000,2021.00000000
+C repeat,luck,20+ PA,r true,,,240.00000000,240.00000000,2021.00000000
+C repeat,luck,20+ PA,r,0.02804418,,252.00000000,252.00000000,2022.00000000
+C repeat,luck,20+ PA,r true,,,252.00000000,252.00000000,2022.00000000
+C repeat,luck,20+ PA,r,0.08154886,,267.00000000,267.00000000,2023.00000000
+C repeat,luck,20+ PA,r true,,,267.00000000,267.00000000,2023.00000000
+C repeat,luck,20+ PA,r,0.03400695,,257.00000000,257.00000000,2024.00000000
+C repeat,luck,20+ PA,r true,,,257.00000000,257.00000000,2024.00000000
+C repeat,luck,20+ PA,r,-0.11035296,,255.00000000,255.00000000,2025.00000000
+C repeat,luck,20+ PA,r true,,,255.00000000,255.00000000,2025.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.71601853,0.01789910,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.91097227,0.01547038,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r weighted by second-season pitches,0.72637295,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true weighted by second-season pitches,0.90459516,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",first-season reliability,0.80128236,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",second-season reliability,0.77074110,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",hitters per pair,242.20000000,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor","r true, bootstrap 2.5%",0.88219265,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor","r true, bootstrap 97.5%",0.94229867,,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r minus the survivor r,-0.01000603,0.00848202,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true minus the survivor r true,0.00986198,0.00917546,1211.00000000,465.00000000,
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.67925249,,228.00000000,228.00000000,2021.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.87964560,,228.00000000,228.00000000,2021.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.74894006,,242.00000000,242.00000000,2022.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.95429264,,242.00000000,242.00000000,2022.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.75651972,,255.00000000,255.00000000,2023.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.93795733,,255.00000000,255.00000000,2023.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.69174235,,243.00000000,243.00000000,2024.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.90275493,,243.00000000,243.00000000,2024.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r,0.70363804,,243.00000000,243.00000000,2025.00000000
+C repeat,xchase_plus,"100+ PA, no pitch floor",r true,0.88021083,,243.00000000,243.00000000,2025.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.84122079,0.01154262,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.90398881,0.00919668,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r weighted by second-season pitches,0.84495657,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r true weighted by second-season pitches,0.90026940,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",first-season reliability,0.93882627,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",second-season reliability,0.92228552,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",hitters per pair,242.20000000,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor","r true, bootstrap 2.5%",0.88615646,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor","r true, bootstrap 97.5%",0.92212738,,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r minus the survivor r,-0.00615484,0.00540659,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r true minus the survivor r true,0.00314338,0.00487949,1211.00000000,465.00000000,
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.83589004,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.89726996,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.84468065,,242.00000000,242.00000000,2022.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.90641353,,242.00000000,242.00000000,2022.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.86852983,,255.00000000,255.00000000,2023.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.92773776,,255.00000000,255.00000000,2023.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.82334601,,243.00000000,243.00000000,2024.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.89207166,,243.00000000,243.00000000,2024.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r,0.83365740,,243.00000000,243.00000000,2025.00000000
+C repeat,chase_rate,"100+ PA, no pitch floor",r true,0.89645113,,243.00000000,243.00000000,2025.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.49456859,0.02923676,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,0.94614073,0.05086934,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r weighted by second-season pitches,0.50113863,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true weighted by second-season pitches,0.93325935,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",first-season reliability,0.52696202,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",second-season reliability,0.52527805,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",hitters per pair,242.20000000,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor","r true, bootstrap 2.5%",0.86916921,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor","r true, bootstrap 97.5%",1.07293132,,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r minus the survivor r,-0.00016847,0.01627824,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true minus the survivor r true,0.03037204,0.03477964,1211.00000000,465.00000000,
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.45996456,,228.00000000,228.00000000,2021.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,0.89583370,,228.00000000,228.00000000,2021.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.45777898,,242.00000000,242.00000000,2022.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,1.04035570,,242.00000000,242.00000000,2022.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.52163937,,255.00000000,255.00000000,2023.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,1.01561843,,255.00000000,255.00000000,2023.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.49064110,,243.00000000,243.00000000,2024.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,0.86747694,,243.00000000,243.00000000,2024.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r,0.54281894,,243.00000000,243.00000000,2025.00000000
+C repeat,beyond_chase_rate,"100+ PA, no pitch floor",r true,0.91141888,,243.00000000,243.00000000,2025.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.63809510,0.02239727,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,0.93373073,0.02392938,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r weighted by second-season pitches,0.64872314,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r true weighted by second-season pitches,0.91957138,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",first-season reliability,0.69864866,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",second-season reliability,0.66913423,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",hitters per pair,242.20000000,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor","r true, bootstrap 2.5%",0.89102090,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor","r true, bootstrap 97.5%",0.98550488,,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r minus the survivor r,-0.01405979,0.01151715,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r true minus the survivor r true,0.01165946,0.01670008,1211.00000000,465.00000000,
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.57865467,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,0.89003804,,228.00000000,228.00000000,2021.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.63889971,,242.00000000,242.00000000,2022.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,0.94406050,,242.00000000,242.00000000,2022.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.72670061,,255.00000000,255.00000000,2023.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,1.00872717,,255.00000000,255.00000000,2023.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.64607856,,243.00000000,243.00000000,2024.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,0.98680197,,243.00000000,243.00000000,2024.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r,0.60014196,,243.00000000,243.00000000,2025.00000000
+C repeat,chase_plus,"100+ PA, no pitch floor",r true,0.83902598,,243.00000000,243.00000000,2025.00000000
+C repeat,luck,"100+ PA, no pitch floor",r,0.03416544,0.03388702,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r true,,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r weighted by second-season pitches,0.03401958,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r true weighted by second-season pitches,,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",first-season reliability,0.07693103,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",second-season reliability,0.08704673,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",hitters per pair,242.20000000,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r minus the survivor r,0.00557807,0.03002341,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r true minus the survivor r true,,,1211.00000000,465.00000000,
+C repeat,luck,"100+ PA, no pitch floor",r,0.07145299,,228.00000000,228.00000000,2021.00000000
+C repeat,luck,"100+ PA, no pitch floor",r true,,,228.00000000,228.00000000,2021.00000000
+C repeat,luck,"100+ PA, no pitch floor",r,0.05387148,,242.00000000,242.00000000,2022.00000000
+C repeat,luck,"100+ PA, no pitch floor",r true,,,242.00000000,242.00000000,2022.00000000
+C repeat,luck,"100+ PA, no pitch floor",r,0.07234641,,255.00000000,255.00000000,2023.00000000
+C repeat,luck,"100+ PA, no pitch floor",r true,,,255.00000000,255.00000000,2023.00000000
+C repeat,luck,"100+ PA, no pitch floor",r,0.06917240,,243.00000000,243.00000000,2024.00000000
+C repeat,luck,"100+ PA, no pitch floor",r true,,,243.00000000,243.00000000,2024.00000000
+C repeat,luck,"100+ PA, no pitch floor",r,-0.09601610,,243.00000000,243.00000000,2025.00000000
+C repeat,luck,"100+ PA, no pitch floor",r true,,,243.00000000,243.00000000,2025.00000000
+C repeat,xchase_plus,qualified both,r weighted by 1 / fitted chance of qualifying,0.71675655,,941.00000000,,
+C repeat,chase_rate,qualified both,r weighted by 1 / fitted chance of qualifying,0.84611475,,941.00000000,,
+C repeat,beyond_chase_rate,qualified both,r weighted by 1 / fitted chance of qualifying,0.49087022,,941.00000000,,
+C repeat,chase_plus,qualified both,r weighted by 1 / fitted chance of qualifying,0.65210595,,941.00000000,,
+C repeat,luck,qualified both,r weighted by 1 / fitted chance of qualifying,0.03333552,,941.00000000,,
+C repeat,xchase_plus,qualified hitter-seasons,one-season reliability,0.79703060,,1594.00000000,,
+C repeat,chase_rate,qualified hitter-seasons,one-season reliability,0.93732324,,1594.00000000,,
+C repeat,beyond_chase_rate,qualified hitter-seasons,one-season reliability,0.53918652,,1594.00000000,,
+C repeat,chase_plus,qualified hitter-seasons,one-season reliability,0.69586325,,1594.00000000,,
+C repeat,luck,qualified hitter-seasons,one-season reliability,0.07565781,,1594.00000000,,
+C repeat,xchase_plus,both seasons 100+ PA,r,0.68552630,,1740.00000000,621.00000000,
+C repeat,xchase_plus,both seasons 100+ PA,r true,0.90713410,,1740.00000000,621.00000000,
+C repeat,xchase_plus,both seasons 100+ PA,hitters per pair,348.00000000,,1740.00000000,,
+C repeat,chase_rate,both seasons 100+ PA,r,0.82737141,,1740.00000000,621.00000000,
+C repeat,chase_rate,both seasons 100+ PA,r true,0.90157271,,1740.00000000,621.00000000,
+C repeat,chase_rate,both seasons 100+ PA,hitters per pair,348.00000000,,1740.00000000,,
+C repeat,beyond_chase_rate,both seasons 100+ PA,r,0.43860580,,1740.00000000,621.00000000,
+C repeat,beyond_chase_rate,both seasons 100+ PA,r true,0.94778058,,1740.00000000,621.00000000,
+C repeat,beyond_chase_rate,both seasons 100+ PA,hitters per pair,348.00000000,,1740.00000000,,
+C repeat,xchase_plus,both seasons 50+ PA,r,0.64659877,,2052.00000000,731.00000000,
+C repeat,xchase_plus,both seasons 50+ PA,r true,0.90840112,,2052.00000000,731.00000000,
+C repeat,xchase_plus,both seasons 50+ PA,hitters per pair,410.40000000,,2052.00000000,,
+C repeat,chase_rate,both seasons 50+ PA,r,0.80565049,,2052.00000000,731.00000000,
+C repeat,chase_rate,both seasons 50+ PA,r true,0.89928657,,2052.00000000,731.00000000,
+C repeat,chase_rate,both seasons 50+ PA,hitters per pair,410.40000000,,2052.00000000,,
+C repeat,beyond_chase_rate,both seasons 50+ PA,r,0.39970926,,2052.00000000,731.00000000,
+C repeat,beyond_chase_rate,both seasons 50+ PA,r true,0.95492495,,2052.00000000,731.00000000,
+C repeat,beyond_chase_rate,both seasons 50+ PA,hitters per pair,410.40000000,,2052.00000000,,
+D step 14,xwoba,qualified both,per 10-pt cut in far-off chase rate,0.02084984,0.00257370,941.00000000,369.00000000,
+D step 14,xwoba,qualified both,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02247299,0.00253767,941.00000000,369.00000000,
+D step 14,k_rate,qualified both,per 10-pt cut in far-off chase rate,-0.01505570,0.00332366,941.00000000,369.00000000,
+D step 14,k_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01492128,0.00326362,941.00000000,369.00000000,
+D step 14,zone_swing_rate,qualified both,per 10-pt cut in far-off chase rate,-0.02690122,0.00345869,941.00000000,369.00000000,
+D step 14,zone_swing_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02762867,0.00352553,941.00000000,369.00000000,
+D step 14,bb_rate,qualified both,per 10-pt cut in far-off chase rate,0.03064329,0.00184641,941.00000000,369.00000000,
+D step 14,bb_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.03112545,0.00196148,941.00000000,369.00000000,
+D step 14,xwoba,200+ PA,per 10-pt cut in far-off chase rate,0.02273827,0.00230398,1087.00000000,421.00000000,
+D step 14,xwoba,200+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02334165,0.00230858,1087.00000000,421.00000000,
+D step 14,xwoba,200+ PA,minus the survivor slope,0.00188844,0.00122370,1087.00000000,421.00000000,
+D step 14,k_rate,200+ PA,per 10-pt cut in far-off chase rate,-0.01398407,0.00308177,1087.00000000,421.00000000,
+D step 14,k_rate,200+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01433638,0.00301613,1087.00000000,421.00000000,
+D step 14,k_rate,200+ PA,minus the survivor slope,0.00107164,0.00170334,1087.00000000,421.00000000,
+D step 14,zone_swing_rate,200+ PA,per 10-pt cut in far-off chase rate,-0.02581600,0.00316718,1087.00000000,421.00000000,
+D step 14,zone_swing_rate,200+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02699565,0.00325859,1087.00000000,421.00000000,
+D step 14,zone_swing_rate,200+ PA,minus the survivor slope,0.00108522,0.00148035,1087.00000000,421.00000000,
+D step 14,bb_rate,200+ PA,per 10-pt cut in far-off chase rate,0.02980980,0.00164722,1087.00000000,421.00000000,
+D step 14,bb_rate,200+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.03059158,0.00179467,1087.00000000,421.00000000,
+D step 14,bb_rate,200+ PA,minus the survivor slope,-0.00083349,0.00075374,1087.00000000,421.00000000,
+D step 14,xwoba,150+ PA,per 10-pt cut in far-off chase rate,0.02264974,0.00222714,1150.00000000,445.00000000,
+D step 14,xwoba,150+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02332585,0.00226753,1150.00000000,445.00000000,
+D step 14,xwoba,150+ PA,minus the survivor slope,0.00179991,0.00133794,1150.00000000,445.00000000,
+D step 14,k_rate,150+ PA,per 10-pt cut in far-off chase rate,-0.01506165,0.00313210,1150.00000000,445.00000000,
+D step 14,k_rate,150+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01484641,0.00300590,1150.00000000,445.00000000,
+D step 14,k_rate,150+ PA,minus the survivor slope,-0.00000595,0.00188643,1150.00000000,445.00000000,
+D step 14,zone_swing_rate,150+ PA,per 10-pt cut in far-off chase rate,-0.02471732,0.00305201,1150.00000000,445.00000000,
+D step 14,zone_swing_rate,150+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02651016,0.00318852,1150.00000000,445.00000000,
+D step 14,zone_swing_rate,150+ PA,minus the survivor slope,0.00218390,0.00165504,1150.00000000,445.00000000,
+D step 14,bb_rate,150+ PA,per 10-pt cut in far-off chase rate,0.02854645,0.00159832,1150.00000000,445.00000000,
+D step 14,bb_rate,150+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.03004202,0.00175713,1150.00000000,445.00000000,
+D step 14,bb_rate,150+ PA,minus the survivor slope,-0.00209684,0.00086984,1150.00000000,445.00000000,
+D step 14,xwoba,100+ PA,per 10-pt cut in far-off chase rate,0.02313269,0.00224821,1204.00000000,464.00000000,
+D step 14,xwoba,100+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02349142,0.00221813,1204.00000000,464.00000000,
+D step 14,xwoba,100+ PA,minus the survivor slope,0.00228285,0.00170897,1204.00000000,464.00000000,
+D step 14,k_rate,100+ PA,per 10-pt cut in far-off chase rate,-0.01558554,0.00303508,1204.00000000,464.00000000,
+D step 14,k_rate,100+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01513578,0.00292356,1204.00000000,464.00000000,
+D step 14,k_rate,100+ PA,minus the survivor slope,-0.00052984,0.00228635,1204.00000000,464.00000000,
+D step 14,zone_swing_rate,100+ PA,per 10-pt cut in far-off chase rate,-0.02349348,0.00295505,1204.00000000,464.00000000,
+D step 14,zone_swing_rate,100+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02603868,0.00311235,1204.00000000,464.00000000,
+D step 14,zone_swing_rate,100+ PA,minus the survivor slope,0.00340774,0.00206042,1204.00000000,464.00000000,
+D step 14,bb_rate,100+ PA,per 10-pt cut in far-off chase rate,0.02872093,0.00152148,1204.00000000,464.00000000,
+D step 14,bb_rate,100+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.03005590,0.00171493,1204.00000000,464.00000000,
+D step 14,bb_rate,100+ PA,minus the survivor slope,-0.00192235,0.00099155,1204.00000000,464.00000000,
+D step 14,xwoba,50+ PA,per 10-pt cut in far-off chase rate,0.02234021,0.00222740,1250.00000000,481.00000000,
+D step 14,xwoba,50+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02338082,0.00219148,1250.00000000,481.00000000,
+D step 14,xwoba,50+ PA,minus the survivor slope,0.00149037,0.00185945,1250.00000000,481.00000000,
+D step 14,k_rate,50+ PA,per 10-pt cut in far-off chase rate,-0.01547685,0.00293436,1250.00000000,481.00000000,
+D step 14,k_rate,50+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01517929,0.00288219,1250.00000000,481.00000000,
+D step 14,k_rate,50+ PA,minus the survivor slope,-0.00042115,0.00232538,1250.00000000,481.00000000,
+D step 14,zone_swing_rate,50+ PA,per 10-pt cut in far-off chase rate,-0.02242734,0.00280625,1250.00000000,481.00000000,
+D step 14,zone_swing_rate,50+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02576323,0.00306672,1250.00000000,481.00000000,
+D step 14,zone_swing_rate,50+ PA,minus the survivor slope,0.00447388,0.00219585,1250.00000000,481.00000000,
+D step 14,bb_rate,50+ PA,per 10-pt cut in far-off chase rate,0.02854765,0.00145075,1250.00000000,481.00000000,
+D step 14,bb_rate,50+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02998479,0.00168870,1250.00000000,481.00000000,
+D step 14,bb_rate,50+ PA,minus the survivor slope,-0.00209564,0.00111320,1250.00000000,481.00000000,
+D step 14,xwoba,20+ PA,per 10-pt cut in far-off chase rate,0.02190450,0.00252010,1271.00000000,492.00000000,
+D step 14,xwoba,20+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02337258,0.00217903,1271.00000000,492.00000000,
+D step 14,xwoba,20+ PA,minus the survivor slope,0.00105466,0.00229757,1271.00000000,492.00000000,
+D step 14,k_rate,20+ PA,per 10-pt cut in far-off chase rate,-0.01605568,0.00310522,1271.00000000,492.00000000,
+D step 14,k_rate,20+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01526540,0.00287176,1271.00000000,492.00000000,
+D step 14,k_rate,20+ PA,minus the survivor slope,-0.00099997,0.00277383,1271.00000000,492.00000000,
+D step 14,zone_swing_rate,20+ PA,per 10-pt cut in far-off chase rate,-0.02067362,0.00284421,1271.00000000,492.00000000,
+D step 14,zone_swing_rate,20+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02562884,0.00305321,1271.00000000,492.00000000,
+D step 14,zone_swing_rate,20+ PA,minus the survivor slope,0.00622760,0.00239943,1271.00000000,492.00000000,
+D step 14,bb_rate,20+ PA,per 10-pt cut in far-off chase rate,0.02836332,0.00158441,1271.00000000,492.00000000,
+D step 14,bb_rate,20+ PA,"per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02998028,0.00168368,1271.00000000,492.00000000,
+D step 14,bb_rate,20+ PA,minus the survivor slope,-0.00227997,0.00134490,1271.00000000,492.00000000,
+D step 14,xwoba,"100+ PA, no pitch floor",per 10-pt cut in far-off chase rate,0.02306816,0.00222407,1211.00000000,465.00000000,
+D step 14,xwoba,"100+ PA, no pitch floor","per 10-pt cut in far-off chase rate, weighted by second-season PA",0.02349138,0.00220718,1211.00000000,465.00000000,
+D step 14,xwoba,"100+ PA, no pitch floor",minus the survivor slope,0.00221833,0.00173550,1211.00000000,465.00000000,
+D step 14,k_rate,"100+ PA, no pitch floor",per 10-pt cut in far-off chase rate,-0.01603453,0.00297982,1211.00000000,465.00000000,
+D step 14,k_rate,"100+ PA, no pitch floor","per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.01526310,0.00291017,1211.00000000,465.00000000,
+D step 14,k_rate,"100+ PA, no pitch floor",minus the survivor slope,-0.00097883,0.00226817,1211.00000000,465.00000000,
+D step 14,zone_swing_rate,"100+ PA, no pitch floor",per 10-pt cut in far-off chase rate,-0.02270539,0.00291267,1211.00000000,465.00000000,
+D step 14,zone_swing_rate,"100+ PA, no pitch floor","per 10-pt cut in far-off chase rate, weighted by second-season PA",-0.02582378,0.00309849,1211.00000000,465.00000000,
+D step 14,zone_swing_rate,"100+ PA, no pitch floor",minus the survivor slope,0.00419583,0.00209858,1211.00000000,465.00000000,
+D step 14,bb_rate,"100+ PA, no pitch floor",per 10-pt cut in far-off chase rate,0.02861783,0.00150018,1211.00000000,465.00000000,
+D step 14,bb_rate,"100+ PA, no pitch floor","per 10-pt cut in far-off chase rate, weighted by second-season PA",0.03002182,0.00170775,1211.00000000,465.00000000,
+D step 14,bb_rate,"100+ PA, no pitch floor",minus the survivor slope,-0.00202546,0.00099590,1211.00000000,465.00000000,
+D step 14,xwoba,qualified both,"per 10-pt cut in far-off chase rate, weighted by 1 / fitted chance of qualifying",0.01894045,0.00256867,941.00000000,369.00000000,
+D step 14,xwoba,"leavers only, 100+ PA",per 10-pt cut in far-off chase rate,0.02281846,0.00398153,263.00000000,239.00000000,
+D step 14,k_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by 1 / fitted chance of qualifying",-0.01525678,0.00360296,941.00000000,369.00000000,
+D step 14,k_rate,"leavers only, 100+ PA",per 10-pt cut in far-off chase rate,-0.01261729,0.00623472,263.00000000,239.00000000,
+D step 14,zone_swing_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by 1 / fitted chance of qualifying",-0.02453060,0.00358368,941.00000000,369.00000000,
+D step 14,zone_swing_rate,"leavers only, 100+ PA",per 10-pt cut in far-off chase rate,-0.01656394,0.00539286,263.00000000,239.00000000,
+D step 14,bb_rate,qualified both,"per 10-pt cut in far-off chase rate, weighted by 1 / fitted chance of qualifying",0.03002458,0.00194118,941.00000000,369.00000000,
+D step 14,bb_rate,"leavers only, 100+ PA",per 10-pt cut in far-off chase rate,0.02448760,0.00243818,263.00000000,239.00000000,
+E step 16,leak_excess,qualified both,carried over (slope),0.71489727,,756.00000000,333.00000000,
+E step 16,leak_excess,qualified both,carried over (intercept),-0.03768695,,756.00000000,333.00000000,
+E step 16,leak_excess,qualified both,first period mean,0.15091970,,756.00000000,333.00000000,
+E step 16,leak_excess,qualified both,second period mean,0.07020513,,756.00000000,333.00000000,
+E step 16,offense_runs,qualified both,per 10-pt cut beyond expected,1.44750749,0.46974183,756.00000000,333.00000000,
+E step 16,offense_runs,qualified both,"per 10-pt cut beyond expected, weighted by pitches",1.62442297,0.56794654,756.00000000,333.00000000,
+E step 16,woba_runs,qualified both,per 10-pt cut beyond expected,0.85995599,0.56174085,756.00000000,333.00000000,
+E step 16,woba_runs,qualified both,"per 10-pt cut beyond expected, weighted by pitches",0.95377258,0.68133835,756.00000000,333.00000000,
+E step 16,k_rate,qualified both,per 10-pt cut beyond expected,-0.00092506,0.00134218,756.00000000,333.00000000,
+E step 16,k_rate,qualified both,"per 10-pt cut beyond expected, weighted by pitches",0.00008570,0.00155418,756.00000000,333.00000000,
+E step 16,zone_swing_rate,qualified both,per 10-pt cut beyond expected,-0.00532947,0.00135844,756.00000000,333.00000000,
+E step 16,zone_swing_rate,qualified both,"per 10-pt cut beyond expected, weighted by pitches",-0.00824781,0.00168467,756.00000000,333.00000000,
+E step 16,offense_runs,qualified both,per run of leak choices recovered,0.74511222,0.30983338,756.00000000,333.00000000,
+E step 16,offense_runs,qualified both,group vs as expected: cut more than expected,0.22728916,1.21192586,135.00000000,116.00000000,
+E step 16,offense_runs,qualified both,group vs as expected: chased more than expected,-3.00809362,1.09566470,130.00000000,107.00000000,
+E step 16,leak_excess,200+ PA,carried over (slope),0.72664486,,879.00000000,388.00000000,
+E step 16,leak_excess,200+ PA,carried over (intercept),-0.03802632,,879.00000000,388.00000000,
+E step 16,leak_excess,200+ PA,first period mean,0.15165507,,879.00000000,388.00000000,
+E step 16,leak_excess,200+ PA,second period mean,0.07217306,,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,per 10-pt cut beyond expected,1.72746179,0.46255336,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,"per 10-pt cut beyond expected, weighted by pitches",1.69481126,0.53849457,879.00000000,388.00000000,
+E step 16,woba_runs,200+ PA,per 10-pt cut beyond expected,1.08163341,0.55496791,879.00000000,388.00000000,
+E step 16,woba_runs,200+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.98333894,0.66204104,879.00000000,388.00000000,
+E step 16,k_rate,200+ PA,per 10-pt cut beyond expected,-0.00147208,0.00130859,879.00000000,388.00000000,
+E step 16,k_rate,200+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.00010551,0.00147599,879.00000000,388.00000000,
+E step 16,zone_swing_rate,200+ PA,per 10-pt cut beyond expected,-0.00553659,0.00125603,879.00000000,388.00000000,
+E step 16,zone_swing_rate,200+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00813642,0.00156464,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,per run of leak choices recovered,0.98164273,0.30268900,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,group vs as expected: cut more than expected,0.71015919,1.18413514,158.00000000,135.00000000,
+E step 16,offense_runs,200+ PA,group vs as expected: chased more than expected,-3.11681125,1.10002514,148.00000000,122.00000000,
+E step 16,leak_excess,150+ PA,carried over (slope),0.75126189,,926.00000000,408.00000000,
+E step 16,leak_excess,150+ PA,carried over (intercept),-0.04200623,,926.00000000,408.00000000,
+E step 16,leak_excess,150+ PA,first period mean,0.15194714,,926.00000000,408.00000000,
+E step 16,leak_excess,150+ PA,second period mean,0.07214586,,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,per 10-pt cut beyond expected,1.77093380,0.44895243,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,"per 10-pt cut beyond expected, weighted by pitches",1.74600615,0.52537179,926.00000000,408.00000000,
+E step 16,woba_runs,150+ PA,per 10-pt cut beyond expected,1.09796059,0.54934680,926.00000000,408.00000000,
+E step 16,woba_runs,150+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.98374357,0.65257907,926.00000000,408.00000000,
+E step 16,k_rate,150+ PA,per 10-pt cut beyond expected,-0.00132154,0.00130517,926.00000000,408.00000000,
+E step 16,k_rate,150+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.00004351,0.00145032,926.00000000,408.00000000,
+E step 16,zone_swing_rate,150+ PA,per 10-pt cut beyond expected,-0.00521789,0.00122006,926.00000000,408.00000000,
+E step 16,zone_swing_rate,150+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00785262,0.00152585,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,per run of leak choices recovered,0.95350705,0.28704396,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,group vs as expected: cut more than expected,0.89760244,1.16085304,168.00000000,145.00000000,
+E step 16,offense_runs,150+ PA,group vs as expected: chased more than expected,-3.00858172,1.05539432,162.00000000,133.00000000,
+E step 16,leak_excess,100+ PA,carried over (slope),0.76330822,,967.00000000,425.00000000,
+E step 16,leak_excess,100+ PA,carried over (intercept),-0.04387609,,967.00000000,425.00000000,
+E step 16,leak_excess,100+ PA,first period mean,0.15261849,,967.00000000,425.00000000,
+E step 16,leak_excess,100+ PA,second period mean,0.07261886,,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,per 10-pt cut beyond expected,1.70281968,0.43612793,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,"per 10-pt cut beyond expected, weighted by pitches",1.69988516,0.51405813,967.00000000,425.00000000,
+E step 16,woba_runs,100+ PA,per 10-pt cut beyond expected,0.98440316,0.55131991,967.00000000,425.00000000,
+E step 16,woba_runs,100+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.93305867,0.64337052,967.00000000,425.00000000,
+E step 16,k_rate,100+ PA,per 10-pt cut beyond expected,-0.00170554,0.00127720,967.00000000,425.00000000,
+E step 16,k_rate,100+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.00000216,0.00142656,967.00000000,425.00000000,
+E step 16,zone_swing_rate,100+ PA,per 10-pt cut beyond expected,-0.00499221,0.00119175,967.00000000,425.00000000,
+E step 16,zone_swing_rate,100+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00771566,0.00148670,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,per run of leak choices recovered,0.87384613,0.28839777,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,group vs as expected: cut more than expected,0.61405742,1.16824007,179.00000000,154.00000000,
+E step 16,offense_runs,100+ PA,group vs as expected: chased more than expected,-3.14405205,1.07134151,173.00000000,144.00000000,
+E step 16,leak_excess,50+ PA,carried over (slope),0.77242257,,991.00000000,437.00000000,
+E step 16,leak_excess,50+ PA,carried over (intercept),-0.04610416,,991.00000000,437.00000000,
+E step 16,leak_excess,50+ PA,first period mean,0.15298193,,991.00000000,437.00000000,
+E step 16,leak_excess,50+ PA,second period mean,0.07206253,,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,per 10-pt cut beyond expected,1.55290693,0.44639431,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,"per 10-pt cut beyond expected, weighted by pitches",1.65004721,0.50779349,991.00000000,437.00000000,
+E step 16,woba_runs,50+ PA,per 10-pt cut beyond expected,0.60354564,0.58168023,991.00000000,437.00000000,
+E step 16,woba_runs,50+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.84855085,0.64449172,991.00000000,437.00000000,
+E step 16,k_rate,50+ PA,per 10-pt cut beyond expected,-0.00204213,0.00137322,991.00000000,437.00000000,
+E step 16,k_rate,50+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00025152,0.00144807,991.00000000,437.00000000,
+E step 16,zone_swing_rate,50+ PA,per 10-pt cut beyond expected,-0.00524997,0.00109632,991.00000000,437.00000000,
+E step 16,zone_swing_rate,50+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00779259,0.00145312,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,per run of leak choices recovered,0.90890345,0.27048001,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,group vs as expected: cut more than expected,-0.21508424,1.20956248,187.00000000,161.00000000,
+E step 16,offense_runs,50+ PA,group vs as expected: chased more than expected,-2.80601331,1.07218436,181.00000000,152.00000000,
+E step 16,leak_excess,20+ PA,carried over (slope),0.77411937,,997.00000000,439.00000000,
+E step 16,leak_excess,20+ PA,carried over (intercept),-0.04654616,,997.00000000,439.00000000,
+E step 16,leak_excess,20+ PA,first period mean,0.15298035,,997.00000000,439.00000000,
+E step 16,leak_excess,20+ PA,second period mean,0.07187888,,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,per 10-pt cut beyond expected,1.48630803,0.45226736,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,"per 10-pt cut beyond expected, weighted by pitches",1.63179845,0.50746271,997.00000000,439.00000000,
+E step 16,woba_runs,20+ PA,per 10-pt cut beyond expected,0.54202707,0.58867797,997.00000000,439.00000000,
+E step 16,woba_runs,20+ PA,"per 10-pt cut beyond expected, weighted by pitches",0.83156051,0.64355613,997.00000000,439.00000000,
+E step 16,k_rate,20+ PA,per 10-pt cut beyond expected,-0.00180871,0.00143662,997.00000000,439.00000000,
+E step 16,k_rate,20+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00019277,0.00145235,997.00000000,439.00000000,
+E step 16,zone_swing_rate,20+ PA,per 10-pt cut beyond expected,-0.00504571,0.00110323,997.00000000,439.00000000,
+E step 16,zone_swing_rate,20+ PA,"per 10-pt cut beyond expected, weighted by pitches",-0.00774331,0.00145165,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,per run of leak choices recovered,0.89677166,0.27900196,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,group vs as expected: cut more than expected,-0.48863915,1.22092478,186.00000000,162.00000000,
+E step 16,offense_runs,20+ PA,group vs as expected: chased more than expected,-2.82301119,1.08940900,183.00000000,153.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor",carried over (slope),0.76498833,,972.00000000,426.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor",carried over (intercept),-0.04438766,,972.00000000,426.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor",first period mean,0.15268733,,972.00000000,426.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor",second period mean,0.07241637,,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor",per 10-pt cut beyond expected,1.76871833,0.43444758,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor","per 10-pt cut beyond expected, weighted by pitches",1.71224260,0.51160681,972.00000000,426.00000000,
+E step 16,woba_runs,"100+ PA, no pitch floor",per 10-pt cut beyond expected,0.81483403,0.54535103,972.00000000,426.00000000,
+E step 16,woba_runs,"100+ PA, no pitch floor","per 10-pt cut beyond expected, weighted by pitches",0.89291857,0.64063789,972.00000000,426.00000000,
+E step 16,k_rate,"100+ PA, no pitch floor",per 10-pt cut beyond expected,-0.00197697,0.00124684,972.00000000,426.00000000,
+E step 16,k_rate,"100+ PA, no pitch floor","per 10-pt cut beyond expected, weighted by pitches",-0.00006318,0.00141710,972.00000000,426.00000000,
+E step 16,zone_swing_rate,"100+ PA, no pitch floor",per 10-pt cut beyond expected,-0.00479454,0.00116268,972.00000000,426.00000000,
+E step 16,zone_swing_rate,"100+ PA, no pitch floor","per 10-pt cut beyond expected, weighted by pitches",-0.00766147,0.00147918,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor",per run of leak choices recovered,0.90149722,0.28671076,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor",group vs as expected: cut more than expected,0.76114841,1.16881840,180.00000000,154.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor",group vs as expected: chased more than expected,-3.00315064,1.06389270,175.00000000,146.00000000,
+E step 16,offense_runs,200+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.27995431,0.22617471,879.00000000,388.00000000,
+E step 16,woba_runs,200+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.22167741,0.27918281,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,"per run of leak choices recovered, minus the survivor value",0.23653051,0.15249932,879.00000000,388.00000000,
+E step 16,offense_runs,200+ PA,"group vs as expected: chased more than expected, minus the survivor value",-0.10871763,0.62045468,148.00000000,122.00000000,
+E step 16,offense_runs,200+ PA,"group vs as expected: cut more than expected, minus the survivor value",0.48287003,0.59376090,158.00000000,135.00000000,
+E step 16,leak_excess,200+ PA,"carried over (slope), minus the survivor value",0.01174759,0.01903349,879.00000000,388.00000000,
+E step 16,leak_excess,200+ PA,"carried over (intercept), minus the survivor value",-0.00033937,0.00308943,879.00000000,388.00000000,
+E step 16,offense_runs,150+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.32342631,0.24006094,926.00000000,408.00000000,
+E step 16,woba_runs,150+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.23800460,0.31292574,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,"per run of leak choices recovered, minus the survivor value",0.20839484,0.17049180,926.00000000,408.00000000,
+E step 16,offense_runs,150+ PA,"group vs as expected: chased more than expected, minus the survivor value",-0.00048810,0.67556353,162.00000000,133.00000000,
+E step 16,offense_runs,150+ PA,"group vs as expected: cut more than expected, minus the survivor value",0.67031328,0.71292868,168.00000000,145.00000000,
+E step 16,leak_excess,150+ PA,"carried over (slope), minus the survivor value",0.03636461,0.02251650,926.00000000,408.00000000,
+E step 16,leak_excess,150+ PA,"carried over (intercept), minus the survivor value",-0.00431928,0.00359296,926.00000000,408.00000000,
+E step 16,offense_runs,100+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.25531219,0.29132645,967.00000000,425.00000000,
+E step 16,woba_runs,100+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.12444716,0.39574525,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,"per run of leak choices recovered, minus the survivor value",0.12873391,0.21429094,967.00000000,425.00000000,
+E step 16,offense_runs,100+ PA,"group vs as expected: chased more than expected, minus the survivor value",-0.13595842,0.80029031,173.00000000,144.00000000,
+E step 16,offense_runs,100+ PA,"group vs as expected: cut more than expected, minus the survivor value",0.38676826,0.89022574,179.00000000,154.00000000,
+E step 16,leak_excess,100+ PA,"carried over (slope), minus the survivor value",0.04841095,0.02313527,967.00000000,425.00000000,
+E step 16,leak_excess,100+ PA,"carried over (intercept), minus the survivor value",-0.00618913,0.00371261,967.00000000,425.00000000,
+E step 16,offense_runs,50+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.10539944,0.35234559,991.00000000,437.00000000,
+E step 16,woba_runs,50+ PA,"per 10-pt cut beyond expected, minus the survivor value",-0.25641036,0.47219550,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,"per run of leak choices recovered, minus the survivor value",0.16379124,0.24411520,991.00000000,437.00000000,
+E step 16,offense_runs,50+ PA,"group vs as expected: chased more than expected, minus the survivor value",0.20208031,0.83327267,181.00000000,152.00000000,
+E step 16,offense_runs,50+ PA,"group vs as expected: cut more than expected, minus the survivor value",-0.44237340,1.03935845,187.00000000,161.00000000,
+E step 16,leak_excess,50+ PA,"carried over (slope), minus the survivor value",0.05752530,0.02413147,991.00000000,437.00000000,
+E step 16,leak_excess,50+ PA,"carried over (intercept), minus the survivor value",-0.00841721,0.00388000,991.00000000,437.00000000,
+E step 16,offense_runs,20+ PA,"per 10-pt cut beyond expected, minus the survivor value",0.03880054,0.36662649,997.00000000,439.00000000,
+E step 16,woba_runs,20+ PA,"per 10-pt cut beyond expected, minus the survivor value",-0.31792892,0.49942599,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,"per run of leak choices recovered, minus the survivor value",0.15165944,0.26509815,997.00000000,439.00000000,
+E step 16,offense_runs,20+ PA,"group vs as expected: chased more than expected, minus the survivor value",0.18508243,0.87967666,183.00000000,153.00000000,
+E step 16,offense_runs,20+ PA,"group vs as expected: cut more than expected, minus the survivor value",-0.71592832,1.08835538,186.00000000,162.00000000,
+E step 16,leak_excess,20+ PA,"carried over (slope), minus the survivor value",0.05922210,0.02416306,997.00000000,439.00000000,
+E step 16,leak_excess,20+ PA,"carried over (intercept), minus the survivor value",-0.00885921,0.00390511,997.00000000,439.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor","per 10-pt cut beyond expected, minus the survivor value",0.32121084,0.30547397,972.00000000,426.00000000,
+E step 16,woba_runs,"100+ PA, no pitch floor","per 10-pt cut beyond expected, minus the survivor value",-0.04512196,0.40434110,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor","per run of leak choices recovered, minus the survivor value",0.15638501,0.22054941,972.00000000,426.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor","group vs as expected: chased more than expected, minus the survivor value",0.00494298,0.79402883,175.00000000,146.00000000,
+E step 16,offense_runs,"100+ PA, no pitch floor","group vs as expected: cut more than expected, minus the survivor value",0.53385925,0.90962339,180.00000000,154.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor","carried over (slope), minus the survivor value",0.05009106,0.02324819,972.00000000,426.00000000,
+E step 16,leak_excess,"100+ PA, no pitch floor","carried over (intercept), minus the survivor value",-0.00670070,0.00373967,972.00000000,426.00000000,
+E step 16,leak_excess,all leavers in the file,survivor line: actual minus predicted,0.00082989,0.00662224,241.00000000,220.00000000,
+E step 16,leak_excess,all leavers in the file,survivor line: calibration slope,1.36311677,,241.00000000,220.00000000,
+E step 16,offense_runs,all leavers in the file,mean change,-10.56747135,,241.00000000,220.00000000,
+E step 16,leak_excess,"leavers, 100+ PA",survivor line: actual minus predicted,0.00549618,0.00698782,211.00000000,193.00000000,
+E step 16,leak_excess,"leavers, 100+ PA",survivor line: calibration slope,1.31312299,,211.00000000,193.00000000,
+E step 16,offense_runs,"leavers, 100+ PA",mean change,-9.32218143,,211.00000000,193.00000000,
+E step 16,leak_excess,stayers,survivor line: actual minus predicted,-0.00000000,0.00364557,756.00000000,333.00000000,
+E step 16,leak_excess,stayers,survivor line: calibration slope,1.00000000,,756.00000000,333.00000000,
+E step 16,offense_runs,stayers,mean change,-1.65513912,,756.00000000,333.00000000,
+F step 09,next-season xwOBA,qualified both,r with first-season xChase+,0.21533303,,941.00000000,369.00000000,
+F step 09,next-season xwOBA,qualified both,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-0.97036940,0.77722507,941.00000000,369.00000000,
+F step 09,next-season xwOBA,qualified both,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.18421496,0.79499927,941.00000000,369.00000000,
+F step 09,next-season xwOBA,200+ PA,r with first-season xChase+,0.22303240,,1087.00000000,421.00000000,
+F step 09,next-season xwOBA,200+ PA,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-1.27881710,0.74710127,1087.00000000,421.00000000,
+F step 09,next-season xwOBA,200+ PA,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.30241664,0.75905523,1087.00000000,421.00000000,
+F step 09,next-season xwOBA,150+ PA,r with first-season xChase+,0.22487278,,1150.00000000,445.00000000,
+F step 09,next-season xwOBA,150+ PA,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-1.22438066,0.72880758,1150.00000000,445.00000000,
+F step 09,next-season xwOBA,150+ PA,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.25397582,0.74488783,1150.00000000,445.00000000,
+F step 09,next-season xwOBA,100+ PA,r with first-season xChase+,0.23272578,,1204.00000000,464.00000000,
+F step 09,next-season xwOBA,100+ PA,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-0.93343231,0.76283842,1204.00000000,464.00000000,
+F step 09,next-season xwOBA,100+ PA,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.15104930,0.73858957,1204.00000000,464.00000000,
+F step 09,next-season xwOBA,50+ PA,r with first-season xChase+,0.24138503,,1250.00000000,481.00000000,
+F step 09,next-season xwOBA,50+ PA,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-0.59665631,0.76114925,1250.00000000,481.00000000,
+F step 09,next-season xwOBA,50+ PA,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.07101406,0.73318619,1250.00000000,481.00000000,
+F step 09,next-season xwOBA,20+ PA,r with first-season xChase+,0.25148261,,1271.00000000,492.00000000,
+F step 09,next-season xwOBA,20+ PA,"xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-0.38075326,0.77429726,1271.00000000,492.00000000,
+F step 09,next-season xwOBA,20+ PA,"xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.05082098,0.73219479,1271.00000000,492.00000000,
+F step 09,next-season xwOBA,"100+ PA, no pitch floor",r with first-season xChase+,0.23405641,,1211.00000000,465.00000000,
+F step 09,next-season xwOBA,"100+ PA, no pitch floor","xwOBA points per 10 points of xChase+, beyond xwOBA and chase rate",-0.90465132,0.76233310,1211.00000000,465.00000000,
+F step 09,next-season xwOBA,"100+ PA, no pitch floor","xwOBA points per 10 points of xChase+, weighted by second-season PA",-1.14078047,0.73779022,1211.00000000,465.00000000,
+F step 09,next-season xwOBA,200+ PA,minus the survivor coefficient,-0.30844770,0.33492489,1087.00000000,,
+F step 09,next-season xwOBA,150+ PA,minus the survivor coefficient,-0.25401125,0.40544583,1150.00000000,,
+F step 09,next-season xwOBA,100+ PA,minus the survivor coefficient,0.03693709,0.54594785,1204.00000000,,
+F step 09,next-season xwOBA,50+ PA,minus the survivor coefficient,0.37371310,0.57558006,1250.00000000,,
+F step 09,next-season xwOBA,20+ PA,minus the survivor coefficient,0.58961615,0.61463583,1271.00000000,,
+F step 09,next-season xwOBA,"100+ PA, no pitch floor",minus the survivor coefficient,0.06571809,0.55065717,1211.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",first season,"gap, points",25.56739873,,891.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",qualified both,"share observed, top third",0.78202247,,631.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",qualified both,"share observed, bottom third",0.63452915,,631.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",qualified both,"next-season gap, points",15.43227301,,631.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",qualified both,"Lee lower bound, points",2.50512610,,631.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",qualified both,"Lee upper bound, points",25.66030191,,631.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",100+ PA,"share observed, top third",0.93258427,,804.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",100+ PA,"share observed, bottom third",0.87219731,,804.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",100+ PA,"next-season gap, points",18.49626685,,804.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",100+ PA,"Lee lower bound, points",12.07513594,,804.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",100+ PA,"Lee upper bound, points",23.16203488,,804.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",20+ PA,"share observed, top third",0.95505618,,846.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",20+ PA,"share observed, bottom third",0.94394619,,846.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",20+ PA,"next-season gap, points",21.52293771,,846.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",20+ PA,"Lee lower bound, points",19.85054932,,846.00000000,,
+F step 09,"xwOBA, top minus bottom third of xChase+",20+ PA,"Lee upper bound, points",22.53331015,,846.00000000,,
+G rule,repeat: xChase+,200+ PA,value,0.90024906,0.01695819,,,
+G rule,repeat: xChase+,200+ PA,difference from the survivor value,-0.00086123,0.00635611,,,
+G rule,repeat: xChase+,200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: chase rate,200+ PA,value,0.90139946,0.00982594,,,
+G rule,repeat: chase rate,200+ PA,difference from the survivor value,0.00055404,0.00344105,,,
+G rule,repeat: chase rate,200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,200+ PA,value,0.91693664,0.05064378,,,
+G rule,repeat: xChase+ beyond chase rate,200+ PA,difference from the survivor value,0.00116795,0.02544246,,,
+G rule,repeat: xChase+ beyond chase rate,200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: Chase+,200+ PA,value,0.91466442,0.02665871,,,
+G rule,repeat: Chase+,200+ PA,difference from the survivor value,-0.00740686,0.01394726,,,
+G rule,repeat: Chase+,200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",200+ PA,value,22.73827271,2.30398497,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",200+ PA,difference from the survivor value,1.88843688,1.22369838,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",200+ PA,value,-1.39840658,0.30817734,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",200+ PA,difference from the survivor value,0.10716363,0.17033351,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",200+ PA,value,-2.58160003,0.31671839,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",200+ PA,difference from the survivor value,0.10852202,0.14803527,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",200+ PA,value,1.72746179,0.46255336,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",200+ PA,difference from the survivor value,0.27995431,0.22617471,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",200+ PA,value,1.08163341,0.55496791,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",200+ PA,difference from the survivor value,0.22167741,0.27918281,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",200+ PA,value,0.98164273,0.30268900,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",200+ PA,difference from the survivor value,0.23653051,0.15249932,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected",200+ PA,value,-3.11681125,1.10002514,,,
+G rule,"payoff: step 16, chased more than expected against as expected",200+ PA,difference from the survivor value,-0.10871763,0.62045468,,,
+G rule,"payoff: step 16, chased more than expected against as expected",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",200+ PA,value,-1.27881710,0.74710127,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",200+ PA,difference from the survivor value,-0.30844770,0.33492489,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected",200+ PA,value,0.71015919,1.18413514,,,
+G rule,"null: step 16, cut more than expected against as expected",200+ PA,difference from the survivor value,0.48287003,0.59376090,,,
+G rule,"null: step 16, cut more than expected against as expected",200+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+,150+ PA,value,0.90855736,0.01620229,,,
+G rule,repeat: xChase+,150+ PA,difference from the survivor value,0.00744708,0.00725565,,,
+G rule,repeat: xChase+,150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: chase rate,150+ PA,value,0.90337335,0.00950790,,,
+G rule,repeat: chase rate,150+ PA,difference from the survivor value,0.00252792,0.00437152,,,
+G rule,repeat: chase rate,150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,150+ PA,value,0.95635547,0.04913386,,,
+G rule,repeat: xChase+ beyond chase rate,150+ PA,difference from the survivor value,0.04058678,0.02764552,,,
+G rule,repeat: xChase+ beyond chase rate,150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,repeat: Chase+,150+ PA,value,0.92573736,0.02504804,,,
+G rule,repeat: Chase+,150+ PA,difference from the survivor value,0.00366608,0.01510504,,,
+G rule,repeat: Chase+,150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",150+ PA,value,22.64974220,2.22714495,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",150+ PA,difference from the survivor value,1.79990636,1.33793774,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",150+ PA,value,-1.50616508,0.31320990,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",150+ PA,difference from the survivor value,-0.00059487,0.18864251,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",150+ PA,value,-2.47173202,0.30520080,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",150+ PA,difference from the survivor value,0.21839003,0.16550435,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",150+ PA,value,1.77093380,0.44895243,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",150+ PA,difference from the survivor value,0.32342631,0.24006094,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",150+ PA,value,1.09796059,0.54934680,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",150+ PA,difference from the survivor value,0.23800460,0.31292574,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",150+ PA,value,0.95350705,0.28704396,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",150+ PA,difference from the survivor value,0.20839484,0.17049180,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected",150+ PA,value,-3.00858172,1.05539432,,,
+G rule,"payoff: step 16, chased more than expected against as expected",150+ PA,difference from the survivor value,-0.00048810,0.67556353,,,
+G rule,"payoff: step 16, chased more than expected against as expected",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",150+ PA,value,-1.22438066,0.72880758,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",150+ PA,difference from the survivor value,-0.25401125,0.40544583,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected",150+ PA,value,0.89760244,1.16085304,,,
+G rule,"null: step 16, cut more than expected against as expected",150+ PA,difference from the survivor value,0.67031328,0.71292868,,,
+G rule,"null: step 16, cut more than expected against as expected",150+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+,qualified both,value,0.90111028,0.01745519,,,
+G rule,repeat: xChase+,100+ PA,value,0.91099453,0.01547652,,,
+G rule,repeat: xChase+,100+ PA,difference from the survivor value,0.00988425,0.00916460,,,
+G rule,repeat: xChase+,100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,repeat: chase rate,qualified both,value,0.90084543,0.01063025,,,
+G rule,repeat: chase rate,100+ PA,value,0.90358328,0.00923080,,,
+G rule,repeat: chase rate,100+ PA,difference from the survivor value,0.00273785,0.00483474,,,
+G rule,repeat: chase rate,100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,qualified both,value,0.91576869,0.04923185,,,
+G rule,repeat: xChase+ beyond chase rate,100+ PA,value,0.94291366,0.05077733,,,
+G rule,repeat: xChase+ beyond chase rate,100+ PA,difference from the survivor value,0.02714497,0.03446674,,,
+G rule,repeat: xChase+ beyond chase rate,100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,repeat: Chase+,qualified both,value,0.92207128,0.02569795,,,
+G rule,repeat: Chase+,100+ PA,value,0.92879561,0.02382351,,,
+G rule,repeat: Chase+,100+ PA,difference from the survivor value,0.00672433,0.01669083,,,
+G rule,repeat: Chase+,100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",qualified both,value,20.84983584,2.57370322,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",100+ PA,value,23.13268537,2.24820916,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",100+ PA,difference from the survivor value,2.28284953,1.70896576,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",qualified both,value,-1.50557021,0.33236566,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",100+ PA,value,-1.55855438,0.30350810,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",100+ PA,difference from the survivor value,-0.05298417,0.22863457,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",qualified both,value,-2.69012204,0.34586897,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",100+ PA,value,-2.34934791,0.29550466,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",100+ PA,difference from the survivor value,0.34077414,0.20604180,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",qualified both,value,1.44750749,0.46974183,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",100+ PA,value,1.70281968,0.43612793,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",100+ PA,difference from the survivor value,0.25531219,0.29132645,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",qualified both,value,0.85995599,0.56174085,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",100+ PA,value,0.98440316,0.55131991,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",100+ PA,difference from the survivor value,0.12444716,0.39574525,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",qualified both,value,0.74511222,0.30983338,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",100+ PA,value,0.87384613,0.28839777,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",100+ PA,difference from the survivor value,0.12873391,0.21429094,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected",qualified both,value,-3.00809362,1.09566470,,,
+G rule,"payoff: step 16, chased more than expected against as expected",100+ PA,value,-3.14405205,1.07134151,,,
+G rule,"payoff: step 16, chased more than expected against as expected",100+ PA,difference from the survivor value,-0.13595842,0.80029031,,,
+G rule,"payoff: step 16, chased more than expected against as expected",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",qualified both,value,-0.97036940,0.77722507,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",100+ PA,value,-0.93343231,0.76283842,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",100+ PA,difference from the survivor value,0.03693709,0.54594785,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected",qualified both,value,0.22728916,1.21192586,,,
+G rule,"null: step 16, cut more than expected against as expected",100+ PA,value,0.61405742,1.16824007,,,
+G rule,"null: step 16, cut more than expected against as expected",100+ PA,difference from the survivor value,0.38676826,0.89022574,,,
+G rule,"null: step 16, cut more than expected against as expected",100+ PA,"verdict (1 = stays, 0 = quote the 100 PA number first)",1.00000000,,,,
+G rule,repeat: xChase+,"100+ PA, no pitch floor",value,0.91097227,0.01547038,,,
+G rule,repeat: xChase+,"100+ PA, no pitch floor",difference from the survivor value,0.00986198,0.00917546,,,
+G rule,repeat: xChase+,"100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: chase rate,"100+ PA, no pitch floor",value,0.90398881,0.00919668,,,
+G rule,repeat: chase rate,"100+ PA, no pitch floor",difference from the survivor value,0.00314338,0.00487949,,,
+G rule,repeat: chase rate,"100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,"100+ PA, no pitch floor",value,0.94614073,0.05086934,,,
+G rule,repeat: xChase+ beyond chase rate,"100+ PA, no pitch floor",difference from the survivor value,0.03037204,0.03477964,,,
+G rule,repeat: xChase+ beyond chase rate,"100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,repeat: Chase+,"100+ PA, no pitch floor",value,0.93373073,0.02392938,,,
+G rule,repeat: Chase+,"100+ PA, no pitch floor",difference from the survivor value,0.01165946,0.01670008,,,
+G rule,repeat: Chase+,"100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate","100+ PA, no pitch floor",value,23.06816141,2.22407406,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate","100+ PA, no pitch floor",difference from the survivor value,2.21832557,1.73550365,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate","100+ PA, no pitch floor",value,-1.60345275,0.29798233,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate","100+ PA, no pitch floor",difference from the survivor value,-0.09788254,0.22681723,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate","100+ PA, no pitch floor",value,-2.27053896,0.29126714,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate","100+ PA, no pitch floor",difference from the survivor value,0.41958308,0.20985837,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected","100+ PA, no pitch floor",value,1.76871833,0.43444758,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected","100+ PA, no pitch floor",difference from the survivor value,0.32121084,0.30547397,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected","100+ PA, no pitch floor",value,0.81483403,0.54535103,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected","100+ PA, no pitch floor",difference from the survivor value,-0.04512196,0.40434110,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered","100+ PA, no pitch floor",value,0.90149722,0.28671076,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered","100+ PA, no pitch floor",difference from the survivor value,0.15638501,0.22054941,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected","100+ PA, no pitch floor",value,-3.00315064,1.06389270,,,
+G rule,"payoff: step 16, chased more than expected against as expected","100+ PA, no pitch floor",difference from the survivor value,0.00494298,0.79402883,,,
+G rule,"payoff: step 16, chased more than expected against as expected","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+","100+ PA, no pitch floor",value,-0.90465132,0.76233310,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+","100+ PA, no pitch floor",difference from the survivor value,0.06571809,0.55065717,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected","100+ PA, no pitch floor",value,0.76114841,1.16881840,,,
+G rule,"null: step 16, cut more than expected against as expected","100+ PA, no pitch floor",difference from the survivor value,0.53385925,0.90962339,,,
+G rule,"null: step 16, cut more than expected against as expected","100+ PA, no pitch floor","the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+,50+ PA,value,0.90515361,0.01633321,,,
+G rule,repeat: xChase+,50+ PA,difference from the survivor value,0.00404333,0.01124648,,,
+G rule,repeat: xChase+,50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: chase rate,50+ PA,value,0.90467363,0.00894325,,,
+G rule,repeat: chase rate,50+ PA,difference from the survivor value,0.00382821,0.00534039,,,
+G rule,repeat: chase rate,50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,50+ PA,value,0.92895578,0.05022600,,,
+G rule,repeat: xChase+ beyond chase rate,50+ PA,difference from the survivor value,0.01318709,0.03899291,,,
+G rule,repeat: xChase+ beyond chase rate,50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: Chase+,50+ PA,value,0.93400991,0.02507552,,,
+G rule,repeat: Chase+,50+ PA,difference from the survivor value,0.01193863,0.01930752,,,
+G rule,repeat: Chase+,50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",50+ PA,value,22.34020835,2.22739751,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",50+ PA,difference from the survivor value,1.49037251,1.85944913,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",50+ PA,value,-1.54768485,0.29343626,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",50+ PA,difference from the survivor value,-0.04211464,0.23253832,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",50+ PA,value,-2.24273384,0.28062514,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",50+ PA,difference from the survivor value,0.44738820,0.21958490,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",50+ PA,value,1.55290693,0.44639431,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",50+ PA,difference from the survivor value,0.10539944,0.35234559,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",50+ PA,value,0.60354564,0.58168023,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",50+ PA,difference from the survivor value,-0.25641036,0.47219550,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",50+ PA,value,0.90890345,0.27048001,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",50+ PA,difference from the survivor value,0.16379124,0.24411520,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected",50+ PA,value,-2.80601331,1.07218436,,,
+G rule,"payoff: step 16, chased more than expected against as expected",50+ PA,difference from the survivor value,0.20208031,0.83327267,,,
+G rule,"payoff: step 16, chased more than expected against as expected",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",50+ PA,value,-0.59665631,0.76114925,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",50+ PA,difference from the survivor value,0.37371310,0.57558006,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected",50+ PA,value,-0.21508424,1.20956248,,,
+G rule,"null: step 16, cut more than expected against as expected",50+ PA,difference from the survivor value,-0.44237340,1.03935845,,,
+G rule,"null: step 16, cut more than expected against as expected",50+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+,20+ PA,value,0.91309504,0.01681685,,,
+G rule,repeat: xChase+,20+ PA,difference from the survivor value,0.01198476,0.01220313,,,
+G rule,repeat: xChase+,20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: chase rate,20+ PA,value,0.90508630,0.00967636,,,
+G rule,repeat: chase rate,20+ PA,difference from the survivor value,0.00424087,0.00601644,,,
+G rule,repeat: chase rate,20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,repeat: xChase+ beyond chase rate,20+ PA,value,0.95190345,0.05220355,,,
+G rule,repeat: xChase+ beyond chase rate,20+ PA,difference from the survivor value,0.03613476,0.04228806,,,
+G rule,repeat: xChase+ beyond chase rate,20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,repeat: Chase+,20+ PA,value,0.92467445,0.02492119,,,
+G rule,repeat: Chase+,20+ PA,difference from the survivor value,0.00260317,0.01980044,,,
+G rule,repeat: Chase+,20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",20+ PA,value,21.90449645,2.52009969,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",20+ PA,difference from the survivor value,1.05466061,2.29756628,,,
+G rule,"payoff: step 14, xwOBA per 10-point cut in far-off chase rate",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",20+ PA,value,-1.60556761,0.31052208,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",20+ PA,difference from the survivor value,-0.09999740,0.27738275,,,
+G rule,"payoff: step 14, strikeout rate per 10-point cut in far-off chase rate",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",20+ PA,value,-2.06736213,0.28442138,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",20+ PA,difference from the survivor value,0.62275992,0.23994327,,,
+G rule,"payoff: step 14, swings at strikes per 10-point cut in far-off chase rate",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",20+ PA,value,1.48630803,0.45226736,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",20+ PA,difference from the survivor value,0.03880054,0.36662649,,,
+G rule,"payoff: step 16, offense runs (xwOBA) per 10-point cut beyond expected",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",20+ PA,value,0.54202707,0.58867797,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",20+ PA,difference from the survivor value,-0.31792892,0.49942599,,,
+G rule,"payoff: step 16, offense runs (wOBA) per 10-point cut beyond expected",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",0.00000000,,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",20+ PA,value,0.89677166,0.27900196,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",20+ PA,difference from the survivor value,0.15165944,0.26509815,,,
+G rule,"payoff: step 16, offense runs per run of leak choices recovered",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"payoff: step 16, chased more than expected against as expected",20+ PA,value,-2.82301119,1.08940900,,,
+G rule,"payoff: step 16, chased more than expected against as expected",20+ PA,difference from the survivor value,0.18508243,0.87967666,,,
+G rule,"payoff: step 16, chased more than expected against as expected",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",20+ PA,value,-0.38075326,0.77429726,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",20+ PA,difference from the survivor value,0.58961615,0.61463583,,,
+G rule,"null: step 09, next-season xwOBA per 10 points of xChase+",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+G rule,"null: step 16, cut more than expected against as expected",20+ PA,value,-0.48863915,1.22092478,,,
+G rule,"null: step 16, cut more than expected against as expected",20+ PA,difference from the survivor value,-0.71592832,1.08835538,,,
+G rule,"null: step 16, cut more than expected against as expected",20+ PA,"the rule read at this floor, for information (1 = stays, 0 = moves)",1.00000000,,,,
+H frozen files,leak_excess,2022 file on 2023: qualified the next season (step 20's sample),actual minus predicted,0.02064809,0.00690331,,159.00000000,
+H frozen files,leak_excess,2022 file on 2023: qualified the next season (step 20's sample),calibration slope,1.04374462,0.12194669,,159.00000000,
+H frozen files,leak_excess,2022 file on 2023: did not qualify the next season,actual minus predicted,0.01636636,0.01572682,,52.00000000,
+H frozen files,leak_excess,2022 file on 2023: did not qualify the next season,calibration slope,1.52458831,0.18317961,,52.00000000,
+H frozen files,leak_excess,2023 file on 2024: qualified the next season (step 20's sample),actual minus predicted,0.02262176,0.00682856,,161.00000000,
+H frozen files,leak_excess,2023 file on 2024: qualified the next season (step 20's sample),calibration slope,0.77698054,0.12235431,,161.00000000,
+H frozen files,leak_excess,2023 file on 2024: did not qualify the next season,actual minus predicted,0.00607491,0.01345877,,58.00000000,
+H frozen files,leak_excess,2023 file on 2024: did not qualify the next season,calibration slope,1.28347682,0.20311164,,58.00000000,
+H frozen files,leak_excess,2024 file on 2025: qualified the next season (step 20's sample),actual minus predicted,0.00042158,0.00710395,,160.00000000,
+H frozen files,leak_excess,2024 file on 2025: qualified the next season (step 20's sample),calibration slope,1.13841776,0.12412353,,160.00000000,
+H frozen files,leak_excess,2024 file on 2025: did not qualify the next season,actual minus predicted,-0.01214244,0.01405826,,48.00000000,
+H frozen files,leak_excess,2024 file on 2025: did not qualify the next season,calibration slope,1.34445333,0.26798996,,48.00000000,
+H frozen files,leak_excess,2025 file on 2026: qualified the next season (step 20's sample),actual minus predicted,-0.00642638,0.00679990,,160.00000000,
+H frozen files,leak_excess,2025 file on 2026: qualified the next season (step 20's sample),calibration slope,1.02005257,0.11704079,,160.00000000,
+H frozen files,leak_excess,2025 file on 2026: did not qualify the next season,actual minus predicted,0.00582322,0.01317366,,54.00000000,
+H frozen files,leak_excess,2025 file on 2026: did not qualify the next season,calibration slope,0.81365540,0.19265399,,54.00000000,
+H frozen files,leak_excess,2026 file on 2027,not scored: the next season is not in the data,,,,,
+Y variant yardstick,headline xChase+,qualified both,r,0.72602456,,941.00000000,369.00000000,
+Y variant yardstick,headline xChase+,qualified both,r weighted by second-season pitches,0.73177032,,941.00000000,369.00000000,
+Y variant yardstick,headline xChase+,qualified both,r true,0.90111028,,941.00000000,369.00000000,
+Y variant yardstick,headline xChase+,qualified both,first-season reliability,0.80816886,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline xChase+,qualified both,r,0.71287587,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline xChase+,qualified both,r weighted by second-season pitches,0.71888070,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline xChase+,qualified both,r true,0.89374127,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline xChase+,qualified both,first-season reliability,0.79984654,,941.00000000,369.00000000,
+Y variant yardstick,headline chase rate,qualified both,r,0.84737563,,941.00000000,369.00000000,
+Y variant yardstick,headline chase rate,qualified both,r weighted by second-season pitches,0.84711216,,941.00000000,369.00000000,
+Y variant yardstick,headline chase rate,qualified both,r true,0.90084543,,941.00000000,369.00000000,
+Y variant yardstick,headline chase rate,qualified both,first-season reliability,0.94130883,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline chase rate,qualified both,r,0.84737563,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline chase rate,qualified both,r weighted by second-season pitches,0.84711216,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline chase rate,qualified both,r true,0.90084543,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline chase rate,qualified both,first-season reliability,0.94130883,,941.00000000,369.00000000,
+Y variant yardstick,headline beyond chase rate,qualified both,r,0.49473706,,941.00000000,369.00000000,
+Y variant yardstick,headline beyond chase rate,qualified both,r weighted by second-season pitches,0.50419179,,941.00000000,369.00000000,
+Y variant yardstick,headline beyond chase rate,qualified both,r true,0.91576869,,941.00000000,369.00000000,
+Y variant yardstick,headline beyond chase rate,qualified both,first-season reliability,0.52430721,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,qualified both,r,0.46239836,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,qualified both,r weighted by second-season pitches,0.47201743,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,qualified both,r true,0.89945510,,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,qualified both,first-season reliability,0.49545222,,941.00000000,369.00000000,
+Y variant yardstick,headline xChase+,200+ PA,r,0.71369162,,1087.00000000,421.00000000,
+Y variant yardstick,headline xChase+,200+ PA,r weighted by second-season pitches,0.72540019,,1087.00000000,421.00000000,
+Y variant yardstick,headline xChase+,200+ PA,r true,0.90024906,,1087.00000000,421.00000000,
+Y variant yardstick,headline xChase+,200+ PA,first-season reliability,0.80152177,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline xChase+,200+ PA,r,0.70086499,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline xChase+,200+ PA,r weighted by second-season pitches,0.71270417,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline xChase+,200+ PA,r true,0.89333822,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline xChase+,200+ PA,first-season reliability,0.79317471,,1087.00000000,421.00000000,
+Y variant yardstick,headline chase rate,200+ PA,r,0.84428449,,1087.00000000,421.00000000,
+Y variant yardstick,headline chase rate,200+ PA,r weighted by second-season pitches,0.84566235,,1087.00000000,421.00000000,
+Y variant yardstick,headline chase rate,200+ PA,r true,0.90139946,,1087.00000000,421.00000000,
+Y variant yardstick,headline chase rate,200+ PA,first-season reliability,0.93958450,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline chase rate,200+ PA,r,0.84428449,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline chase rate,200+ PA,r weighted by second-season pitches,0.84566235,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline chase rate,200+ PA,r true,0.90139946,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline chase rate,200+ PA,first-season reliability,0.93958450,,1087.00000000,421.00000000,
+Y variant yardstick,headline beyond chase rate,200+ PA,r,0.48095187,,1087.00000000,421.00000000,
+Y variant yardstick,headline beyond chase rate,200+ PA,r weighted by second-season pitches,0.49559931,,1087.00000000,421.00000000,
+Y variant yardstick,headline beyond chase rate,200+ PA,r true,0.91693664,,1087.00000000,421.00000000,
+Y variant yardstick,headline beyond chase rate,200+ PA,first-season reliability,0.52159204,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,200+ PA,r,0.45086834,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,200+ PA,r weighted by second-season pitches,0.46472291,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,200+ PA,r true,0.90275860,,1087.00000000,421.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,200+ PA,first-season reliability,0.49085242,,1087.00000000,421.00000000,
+Y variant yardstick,headline xChase+,150+ PA,r,0.71715719,,1150.00000000,445.00000000,
+Y variant yardstick,headline xChase+,150+ PA,r weighted by second-season pitches,0.72663204,,1150.00000000,445.00000000,
+Y variant yardstick,headline xChase+,150+ PA,r true,0.90855736,,1150.00000000,445.00000000,
+Y variant yardstick,headline xChase+,150+ PA,first-season reliability,0.80185686,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline xChase+,150+ PA,r,0.70536458,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline xChase+,150+ PA,r weighted by second-season pitches,0.71440213,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline xChase+,150+ PA,r true,0.90314251,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline xChase+,150+ PA,first-season reliability,0.79390098,,1150.00000000,445.00000000,
+Y variant yardstick,headline chase rate,150+ PA,r,0.84443793,,1150.00000000,445.00000000,
+Y variant yardstick,headline chase rate,150+ PA,r weighted by second-season pitches,0.84577319,,1150.00000000,445.00000000,
+Y variant yardstick,headline chase rate,150+ PA,r true,0.90337335,,1150.00000000,445.00000000,
+Y variant yardstick,headline chase rate,150+ PA,first-season reliability,0.93963242,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline chase rate,150+ PA,r,0.84443793,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline chase rate,150+ PA,r weighted by second-season pitches,0.84577319,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline chase rate,150+ PA,r true,0.90337335,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline chase rate,150+ PA,first-season reliability,0.93963242,,1150.00000000,445.00000000,
+Y variant yardstick,headline beyond chase rate,150+ PA,r,0.49450283,,1150.00000000,445.00000000,
+Y variant yardstick,headline beyond chase rate,150+ PA,r weighted by second-season pitches,0.50098639,,1150.00000000,445.00000000,
+Y variant yardstick,headline beyond chase rate,150+ PA,r true,0.95635547,,1150.00000000,445.00000000,
+Y variant yardstick,headline beyond chase rate,150+ PA,first-season reliability,0.52101318,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,150+ PA,r,0.46679408,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,150+ PA,r weighted by second-season pitches,0.47126435,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,150+ PA,r true,0.94798391,,1150.00000000,445.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,150+ PA,first-season reliability,0.49137646,,1150.00000000,445.00000000,
+Y variant yardstick,headline xChase+,100+ PA,r,0.71747310,,1204.00000000,464.00000000,
+Y variant yardstick,headline xChase+,100+ PA,r weighted by second-season pitches,0.72667265,,1204.00000000,464.00000000,
+Y variant yardstick,headline xChase+,100+ PA,r true,0.91099453,,1204.00000000,464.00000000,
+Y variant yardstick,headline xChase+,100+ PA,first-season reliability,0.80204003,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline xChase+,100+ PA,r,0.70551813,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline xChase+,100+ PA,r weighted by second-season pitches,0.71443514,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline xChase+,100+ PA,r true,0.90491153,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline xChase+,100+ PA,first-season reliability,0.79387216,,1204.00000000,464.00000000,
+Y variant yardstick,headline chase rate,100+ PA,r,0.84168480,,1204.00000000,464.00000000,
+Y variant yardstick,headline chase rate,100+ PA,r weighted by second-season pitches,0.84505272,,1204.00000000,464.00000000,
+Y variant yardstick,headline chase rate,100+ PA,r true,0.90358328,,1204.00000000,464.00000000,
+Y variant yardstick,headline chase rate,100+ PA,first-season reliability,0.93907710,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline chase rate,100+ PA,r,0.84168480,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline chase rate,100+ PA,r weighted by second-season pitches,0.84505272,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline chase rate,100+ PA,r true,0.90358328,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline chase rate,100+ PA,first-season reliability,0.93907710,,1204.00000000,464.00000000,
+Y variant yardstick,headline beyond chase rate,100+ PA,r,0.49512984,,1204.00000000,464.00000000,
+Y variant yardstick,headline beyond chase rate,100+ PA,r weighted by second-season pitches,0.50124343,,1204.00000000,464.00000000,
+Y variant yardstick,headline beyond chase rate,100+ PA,r true,0.94291366,,1204.00000000,464.00000000,
+Y variant yardstick,headline beyond chase rate,100+ PA,first-season reliability,0.52794144,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,100+ PA,r,0.46997364,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,100+ PA,r weighted by second-season pitches,0.47242350,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,100+ PA,r true,0.93073898,,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,100+ PA,first-season reliability,0.50064552,,1204.00000000,464.00000000,
+Y variant yardstick,headline xChase+,50+ PA,r,0.70422170,,1250.00000000,481.00000000,
+Y variant yardstick,headline xChase+,50+ PA,r weighted by second-season pitches,0.72402661,,1250.00000000,481.00000000,
+Y variant yardstick,headline xChase+,50+ PA,r true,0.90515361,,1250.00000000,481.00000000,
+Y variant yardstick,headline xChase+,50+ PA,first-season reliability,0.80057286,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline xChase+,50+ PA,r,0.69184138,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline xChase+,50+ PA,r weighted by second-season pitches,0.71163705,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline xChase+,50+ PA,r true,0.89825738,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline xChase+,50+ PA,first-season reliability,0.79241167,,1250.00000000,481.00000000,
+Y variant yardstick,headline chase rate,50+ PA,r,0.83785320,,1250.00000000,481.00000000,
+Y variant yardstick,headline chase rate,50+ PA,r weighted by second-season pitches,0.84431954,,1250.00000000,481.00000000,
+Y variant yardstick,headline chase rate,50+ PA,r true,0.90467363,,1250.00000000,481.00000000,
+Y variant yardstick,headline chase rate,50+ PA,first-season reliability,0.93819493,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline chase rate,50+ PA,r,0.83785320,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline chase rate,50+ PA,r weighted by second-season pitches,0.84431954,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline chase rate,50+ PA,r true,0.90467363,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline chase rate,50+ PA,first-season reliability,0.93819493,,1250.00000000,481.00000000,
+Y variant yardstick,headline beyond chase rate,50+ PA,r,0.48086887,,1250.00000000,481.00000000,
+Y variant yardstick,headline beyond chase rate,50+ PA,r weighted by second-season pitches,0.49858450,,1250.00000000,481.00000000,
+Y variant yardstick,headline beyond chase rate,50+ PA,r true,0.92895578,,1250.00000000,481.00000000,
+Y variant yardstick,headline beyond chase rate,50+ PA,first-season reliability,0.53197114,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,50+ PA,r,0.45496696,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,50+ PA,r weighted by second-season pitches,0.46951472,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,50+ PA,r true,0.91372336,,1250.00000000,481.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,50+ PA,first-season reliability,0.50402680,,1250.00000000,481.00000000,
+Y variant yardstick,headline xChase+,20+ PA,r,0.69957323,,1271.00000000,492.00000000,
+Y variant yardstick,headline xChase+,20+ PA,r weighted by second-season pitches,0.72363010,,1271.00000000,492.00000000,
+Y variant yardstick,headline xChase+,20+ PA,r true,0.91309504,,1271.00000000,492.00000000,
+Y variant yardstick,headline xChase+,20+ PA,first-season reliability,0.80058418,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline xChase+,20+ PA,r,0.68745208,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline xChase+,20+ PA,r weighted by second-season pitches,0.71125770,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline xChase+,20+ PA,r true,0.90710361,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline xChase+,20+ PA,first-season reliability,0.79222833,,1271.00000000,492.00000000,
+Y variant yardstick,headline chase rate,20+ PA,r,0.83297782,,1271.00000000,492.00000000,
+Y variant yardstick,headline chase rate,20+ PA,r weighted by second-season pitches,0.84397208,,1271.00000000,492.00000000,
+Y variant yardstick,headline chase rate,20+ PA,r true,0.90508630,,1271.00000000,492.00000000,
+Y variant yardstick,headline chase rate,20+ PA,first-season reliability,0.93760637,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline chase rate,20+ PA,r,0.83297782,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline chase rate,20+ PA,r weighted by second-season pitches,0.84397208,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline chase rate,20+ PA,r true,0.90508630,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline chase rate,20+ PA,first-season reliability,0.93760637,,1271.00000000,492.00000000,
+Y variant yardstick,headline beyond chase rate,20+ PA,r,0.48226806,,1271.00000000,492.00000000,
+Y variant yardstick,headline beyond chase rate,20+ PA,r weighted by second-season pitches,0.49871715,,1271.00000000,492.00000000,
+Y variant yardstick,headline beyond chase rate,20+ PA,r true,0.95190345,,1271.00000000,492.00000000,
+Y variant yardstick,headline beyond chase rate,20+ PA,first-season reliability,0.53376206,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,20+ PA,r,0.45590967,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,20+ PA,r weighted by second-season pitches,0.46962466,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,20+ PA,r true,0.94007160,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline beyond chase rate,20+ PA,first-season reliability,0.50430318,,1271.00000000,492.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: headline s1 to headline s2,0.72602456,0.02051303,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: variant s1 to headline s2,0.71877339,0.02093497,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: headline s1 to variant s2,0.71533896,0.02137477,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: variant s1 to variant s2,0.71287587,0.02155901,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: headline s1 to xwOBA s2,0.21747694,0.04669981,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: variant s1 to xwOBA s2,0.23798289,0.04752835,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: variant s1 to headline s2 minus headline s1 to headline s2,-0.00725117,0.00201718,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,qualified both,cross-prediction: variant s1 to xwOBA s2 minus headline s1 to xwOBA s2,0.02050595,0.00493495,941.00000000,369.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: headline s1 to headline s2,0.71747310,0.01861963,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: variant s1 to headline s2,0.71359992,0.01859220,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: headline s1 to variant s2,0.70504123,0.01918439,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: variant s1 to variant s2,0.70551813,0.01897613,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: headline s1 to xwOBA s2,0.23496335,0.03894991,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: variant s1 to xwOBA s2,0.25463175,0.03935816,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: variant s1 to headline s2 minus headline s1 to headline s2,-0.00387318,0.00173577,1204.00000000,464.00000000,
+Y variant yardstick,pitch-group baseline,100+ PA,cross-prediction: variant s1 to xwOBA s2 minus headline s1 to xwOBA s2,0.01966840,0.00446769,1204.00000000,464.00000000,
+Y variant yardstick,headline shrunk xChase+,qualified both,shrinkage score: mean squared error,233.52689818,,941.00000000,369.00000000,
+Y variant yardstick,headline shrunk xChase+,qualified both,shrinkage score: calibration slope,0.87478037,,941.00000000,369.00000000,
+Y variant yardstick,headline shrunk xChase+,qualified both,shrinkage score: calibration intercept,12.53198123,,941.00000000,369.00000000,
+Y variant yardstick,headline shrunk xChase+,100+ PA,shrinkage score: mean squared error,248.67160962,,1204.00000000,464.00000000,
+Y variant yardstick,headline shrunk xChase+,100+ PA,shrinkage score: calibration slope,0.89315056,,1204.00000000,464.00000000,
+Y variant yardstick,headline shrunk xChase+,100+ PA,shrinkage score: calibration intercept,9.83081074,,1204.00000000,464.00000000,
