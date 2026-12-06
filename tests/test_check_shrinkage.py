@@ -407,10 +407,129 @@ class TestRun(unittest.TestCase):
             (rows["target"] - rows["prediction_two_part"]).groupby([rows["season"], rows["fold"]]).mean() > 0
         ).sum()
         self.assertEqual(summary.loc[("split_half", "two_part"), "folds_with_positive_mean_miss"], positive)
-        sentence = check.level_sentence(
-            summary.loc[("split_half", "total")], summary.loc[("split_half", "two_part")]
-        )
+        sentence = check.level_sentence(self.waiting["level"])
         self.assertIn("not a gate", sentence)
+        self.assertIn("on full seasons, which are the columns step 04 saves", sentence)
+
+    def test_the_split_half_mean_miss_is_the_level_of_the_fit_halves(self):
+        # with both directions of a season scored, the mean of (held-out
+        # raw minus the number) is the mean of (raw minus the number) on
+        # the fit halves: an identity, not a second test of the level
+        summary = self.waiting["summary"].set_index(["test", "method"])
+        level = self.waiting["level"].set_index(["test", "method"])
+        for design in ("split_half", "halves_by_date"):
+            for method in check.METHODS:
+                self.assertAlmostEqual(
+                    summary.loc[(design, method), "mean_miss"],
+                    level.loc[(f"level_{design}", method), "raw_minus_number"], places=9,
+                )
+            self.assertAlmostEqual(summary.loc[(design, "raw"), "mean_miss"], 0.0, places=9)
+            self.assertAlmostEqual(level.loc[(f"level_{design}", "raw"), "raw_minus_number"], 0.0)
+            self.assertEqual(level.loc[(f"level_{design}", "total"), "fit_share"], 0.5)
+
+    def test_the_full_season_level_is_read_on_the_numbers_step_04_saves(self):
+        level = self.waiting["level"].set_index(["test", "method"])
+        described = self.waiting["described"]
+        data = self.waiting["data"]
+        fits, _ = check.full_season_fits(data, [2025, 2026])
+        rows = check.full_season_rows(fits)
+        self.assertEqual(len(rows), sum(len(estimates) for estimates, _ in fits.values()))
+        for method in ("total", "two_part", "two_part_plain_mean"):
+            gap = pd.concat([
+                estimates["raw"] - estimates[method] for estimates, _ in fits.values()
+            ]).to_numpy()
+            row = level.loc[("level_full_season", method)]
+            self.assertAlmostEqual(row["raw_minus_number"], gap.mean(), places=12)
+            self.assertEqual(row["fit_share"], 1.0)
+            self.assertEqual(row["rows"], len(gap))
+            # the per-season figures in the detail file average to it, weighted by hitters
+            mine = described[described["method"] == method]
+            self.assertAlmostEqual(
+                np.average(mine["mean_raw_minus_number_runs"], weights=mine["hitters"]),
+                row["raw_minus_number"], places=12,
+            )
+            # and it is the points figure with the sign turned, season by season
+            for season, (estimates, details) in fits.items():
+                one = mine[mine["season"] == season].iloc[0]
+                self.assertAlmostEqual(
+                    one["mean_minus_raw_mean_points"],
+                    -np.mean((estimates["raw"] - estimates[method]).to_numpy() * details["points_per_run"]),
+                    places=9,
+                )
+
+    def test_the_level_resamples_whole_hitters(self):
+        rows = pd.DataFrame({
+            "season": [2025, 2025, 2026, 2026],
+            "batter": [1, 2, 1, 2],
+            "points_per_run": [2.0, 2.0, 4.0, 4.0],
+            "prediction_raw": [1.0, 3.0, 1.0, 3.0],
+        })
+        for method in check.METHODS:
+            rows[f"prediction_{method}"] = rows["prediction_raw"]
+        # one hitter half a run under raw in both seasons, the other at raw
+        rows["prediction_two_part"] = [0.5, 3.0, 0.5, 3.0]
+        rows["prediction_total"] = rows["prediction_raw"] + 0.25
+        level = check.level_against_raw(rows, "full_season").set_index("method")
+        self.assertAlmostEqual(level.loc["two_part", "raw_minus_number"], 0.25)
+        self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_points"], 0.75)
+        self.assertEqual(level.loc["two_part", "seasons_with_number_below_raw"], 2)
+        self.assertEqual(level.loc["two_part", "hitters"], 2)
+        # two hitters drawn whole: the mean is 0, 0.25 or 0.5, so the SE is near 0.25 / sqrt(2)
+        self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_se"], 0.25 / np.sqrt(2), delta=0.01)
+        # a number that is off by the same amount for everyone has no resampling error
+        self.assertAlmostEqual(level.loc["total", "raw_minus_number"], -0.25)
+        self.assertAlmostEqual(level.loc["total", "raw_minus_number_se"], 0.0)
+        self.assertEqual(level.loc["total", "seasons_with_number_below_raw"], 0)
+        self.assertEqual(level.loc["raw", "raw_minus_number"], 0.0)
+
+    def test_what_is_said_of_the_saved_column_comes_from_full_seasons(self):
+        def level(full_today, full_two, half_two):
+            rows = []
+            for test, method, value, error in (
+                ("level_full_season", "total", full_today, 0.07),
+                ("level_full_season", "two_part", full_two, 0.08),
+                ("level_split_half", "total", -0.4, 0.12),
+                ("level_split_half", "two_part", half_two, 0.12),
+            ):
+                rows.append({"test": test, "method": method, "raw_minus_number": value,
+                             "raw_minus_number_se": error, "raw_minus_number_points": 2.7 * value,
+                             "raw_minus_number_points_se": 2.7 * error})
+            return pd.DataFrame(rows)
+
+        # far off on half a season and within 2 SE on the full one: not called a bias
+        sentence = check.saved_column_sentence(level(-0.30, 0.12, 0.34), "xchase_plus_two_part")
+        self.assertIn("not a detectable bias", sentence)
+        self.assertIn("today's number is off by 2.5 times as much, the other way", sentence)
+        self.assertIn("the half-season figure is not the level of the saved column", sentence)
+        self.assertNotIn("about as far off", sentence)
+        # more than 2 SE off on the full season: a bias, and its size is the full-season one
+        sentence = check.saved_column_sentence(level(-0.30, 0.48, 1.02), "chase_plus_two_part")
+        self.assertIn("is biased low, by 0.48 runs (1.3 points)", sentence)
+        self.assertIn("1.6 times as far off as today's number is the other way", sentence)
+        self.assertNotIn("1.02 runs", sentence.split("Fit on less")[0])
+
+    def test_the_full_season_reading_takes_out_only_the_two_part_numbers_own_level(self):
+        described = pd.DataFrame([
+            {"test": "full_season", "method": "total", "heavy_decile_applied_shrink_runs": 2.6,
+             "heavy_decile_applied_shrink_points": 7.0, "selective_decile_applied_shrink_runs": -1.9,
+             "selective_decile_applied_shrink_points": -5.2, "heavy_decile_move_points": 0.0,
+             "selective_decile_move_points": 0.0, "move_mean_points": 0.0,
+             "mean_minus_raw_mean_points": 0.8},
+            {"test": "full_season", "method": "two_part", "heavy_decile_applied_shrink_runs": 0.2,
+             "heavy_decile_applied_shrink_points": 0.5, "selective_decile_applied_shrink_runs": -1.5,
+             "selective_decile_applied_shrink_points": -4.1, "heavy_decile_move_points": -6.5,
+             "selective_decile_move_points": 1.1, "move_mean_points": -1.1,
+             "mean_minus_raw_mean_points": -0.3},
+        ])
+        ends = {row["end"]: row for row in check.full_season_ends(described, [
+            {"test": "none", "end": "heaviest-chasing tenth"},
+        ])}
+        heavy, selective = ends["heaviest-chasing tenth"], ends["most selective tenth"]
+        # today's level error (0.8 of the 1.1) is part of today's miss and stays in
+        self.assertAlmostEqual(heavy["two_part_move_less_own_level_points"], -6.2)
+        self.assertAlmostEqual(selective["two_part_move_less_own_level_points"], 1.4)
+        self.assertAlmostEqual(heavy["two_part_own_level_points"], -0.3)
+        self.assertNotIn("two_part_move_beyond_level_points", heavy)
 
     def test_each_pair_is_read_on_its_own(self):
         pairs = self.waiting["one_pair"]
@@ -471,13 +590,18 @@ class TestRun(unittest.TestCase):
                 path = Path(folder) / name
                 check.write_report(
                     path, "xChase+", out["summary"], out["rule"], out["ends"], out["described"],
-                    out["reproduction"], *fold, out["seasons"], out["one_pair"],
+                    out["level"], out["reproduction"], *fold, out["seasons"], out["one_pair"],
                 )
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("## The verdict", text)
                 self.assertIn("not a pre-registration", text)
                 self.assertIn(f"**Status: {fold[0]}.**", text)
                 self.assertIn("The level (not a gate)", text)
+                self.assertIn("as step 04 saves it", text)
+                self.assertIn("Full season (as saved)", text)
+                self.assertIn("not an out-of-sample test of the level", text)
+                self.assertNotIn("biased the other way", text)
+                self.assertNotIn("beyond the level", text)
                 self.assertIn("## The shrink target and the level", text)
                 self.assertIn("Halves by date", text)
                 self.assertNotIn("hronological", text)

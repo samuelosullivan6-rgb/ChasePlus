@@ -104,15 +104,36 @@ written down so the verdict is printed, not argued.
 
 THE LEVEL
 
-None of A1-A3 looks at whether a number is centred: the mean of (held-out
-raw value minus prediction). It is reported beside every verdict. Today's
-number sits a little above the held-out games on average, because its
-target weights hitters by 1 / SE^2 and light chasers have the smaller
-standard errors. The two-part number sits below them, because its prior
-mean of contact is fit with weights (prior + sampling)^-1 and a hitter's
-contact is noisier the better it is. A verdict of ADOPT is a verdict on
-the squared error and the four calibration places; read the mean miss
-before acting on it.
+None of A1-A3 looks at whether a number is centred. The level is
+reported beside every verdict as one statistic at two sample sizes: the
+mean of (raw minus the number) over the hitters the number is fit on.
+Raw is unbiased for a hitter whatever the sample, so a number whose mean
+differs from the plain mean of the same hitters' raw numbers is off in
+level by that much. It needs no held-out games.
+
+  full seasons        the full-season fits, which are the columns step
+                      04 saves. This is the level of the saved column.
+  half a season       the fit halves of the split-half design. The "mean
+                      miss" printed with that design, the mean of
+                      (held-out raw value minus the number), is the same
+                      figure and not a second test: with both directions
+                      of a season scored it is identically the mean of
+                      (raw minus the number) on the fit halves, which is
+                      why the unshrunk number's own mean miss prints
+                      +0.00 with a standard error of 0.00.
+  two thirds, three quarters
+                      the same on those fits, to show how the level
+                      moves with the size of the sample
+
+Today's number sits above the plain mean of raw, because its target
+weights hitters by 1 / SE^2 and light chasers have the smaller standard
+errors. The two-part number sits below it, because its prior mean of
+contact is fit with weights (prior + sampling)^-1 and a hitter's contact
+is noisier the better it is. That sampling noise shrinks as games are
+added, so the two-part number is furthest off when fit on half a season
+and closer on a full one: the half-season figure is not the level of the
+saved column. A verdict of ADOPT is a verdict on the squared error and
+the four calibration places; read the level before acting on it.
 
 The correlation with offense is reported and is not a gate: the unshrunk
 number has the highest correlation with offense of anything here, so it
@@ -173,8 +194,10 @@ Outputs: results/<run>/shrinkage_check.csv
              season x method for the full-season fits
          results/<run>/shrinkage_check_summary.csv
              one row per test x method, the chase-rate ends by fit
-             share, the decision rule, and the 2027 fold's reading
-             applied to each 2021-2026 season pair on its own
+             share, the level by fit share (tests named level_...,
+             level_full_season being the columns step 04 saves), the
+             decision rule, and the 2027 fold's reading applied to each
+             2021-2026 season pair on its own
          results/<run>/shrinkage_check.md
              the tables and the verdict in plain words
 """
@@ -292,6 +315,10 @@ TEST_LABELS = {
 }
 
 FIT_SHARE = {"split_half": 1 / 2, "two_thirds": 2 / 3, "three_quarters": 3 / 4}
+
+# The samples the level is read on (see THE LEVEL), with the share of a
+# season each number is fit on.
+LEVEL_FIT_SHARE = {**FIT_SHARE, "halves_by_date": 1 / 2, "full_season": 1.0}
 
 # The designs that split a season's games at random (by game_pk), in the
 # order the report quotes them.
@@ -1096,6 +1123,72 @@ def chase_rate_ends(rows, test):
 
 
 # --------------------------------------------------
+# THE LEVEL, ON THE SAMPLE A NUMBER IS FIT ON
+# --------------------------------------------------
+
+def full_season_rows(fits):
+    """The full-season fits as one row per hitter-season, in the layout
+    of the scored rows (prediction_<method>, season, batter,
+    points_per_run). These are the numbers step 04 saves."""
+
+    out = []
+
+    for season, (estimates, details) in fits.items():
+        rows = estimates.add_prefix("prediction_").reset_index(drop=True)
+        rows.insert(0, "season", int(season))
+        rows.insert(1, "batter", estimates.index.to_numpy())
+        rows["points_per_run"] = details["points_per_run"]
+        out.append(rows)
+
+    return pd.concat(out, ignore_index=True)
+
+
+def level_against_raw(rows, design, seed=BOOTSTRAP_SEED):
+    """
+    Where each number's mean sits against the plain mean of the same
+    hitters' raw numbers: the mean of (raw minus the number) over the
+    rows, in runs per 600 PA and in points, with a standard error that
+    resamples whole hitters. Positive means the number sits below raw
+    (too low), negative above it (too high).
+
+    Every prediction_<method> column in rows is fit on the same sample
+    as prediction_raw, and raw is unbiased for a hitter whatever the
+    sample, so this is the level error of a number fit on that much of a
+    season. It uses no held-out games. On a design that scores both
+    directions of a season it equals that design's mean miss exactly.
+    """
+
+    bootstrap = HitterBootstrap(rows["batter"], seed)
+    raw = rows["prediction_raw"].to_numpy()
+    points = rows["points_per_run"].to_numpy()
+    season = rows["season"].to_numpy()
+    ones = np.ones(len(rows))
+    out = []
+
+    for method in METHODS:
+
+        gap = raw - rows[f"prediction_{method}"].to_numpy()
+        by_season = pd.Series(gap).groupby(season).mean()
+
+        out.append({
+            "test": f"level_{design}",
+            "method": method,
+            "label": METHODS[method],
+            "rows": len(rows),
+            "hitters": bootstrap.hitters,
+            "seasons": int(len(by_season)),
+            "fit_share": LEVEL_FIT_SHARE.get(design, np.nan),
+            "raw_minus_number": float(gap.mean()),
+            "raw_minus_number_se": float(bootstrap.ratio(gap, ones).std()),
+            "raw_minus_number_points": float((gap * points).mean()),
+            "raw_minus_number_points_se": float(bootstrap.ratio(gap * points, ones).std()),
+            "seasons_with_number_below_raw": int((by_season > 0).sum()),
+        })
+
+    return pd.DataFrame(out)
+
+
+# --------------------------------------------------
 # THE DECISION RULE
 # --------------------------------------------------
 
@@ -1436,6 +1529,9 @@ def describe_full_seasons(data, fits, offense):
                 "mean_points": float(np.mean(100 + value * points)),
                 # the level against the plain mean of the same hitters' raw numbers
                 "mean_minus_raw_mean_points": float(np.mean(100 + value * points)) - raw_mean_points,
+                # the same in runs per 600 PA and with the sign of a mean
+                # miss: positive means the number sits below raw
+                "mean_raw_minus_number_runs": float(np.mean(estimates["raw"].to_numpy() - value)),
                 "move_mean_points": float(move.mean()),
                 "move_sd_points": float(move.std(ddof=1)),
                 "move_max_abs_points": float(np.abs(move).max()),
@@ -1688,6 +1784,8 @@ def table(header, rows):
 
 
 def with_error(value, error, digits=2):
+    # an exact zero that floating point left at -1e-17 prints as +0.00
+    value = 0.0 if abs(value) < 1e-9 else value
     return f"{value:+.{digits}f} ({error:.{digits}f})"
 
 
@@ -1698,28 +1796,130 @@ def level_words(row):
     return f"{abs(row['mean_miss']):.2f} runs {'below' if row['mean_miss'] > 0 else 'above'}"
 
 
-def level_sentence(today, two_part):
-    """The level of today's number and of the two-part one on a test,
-    in one sentence. Not a gate."""
+def level_errors(row):
+    """How many standard errors a level row (level_against_raw) is from zero."""
 
-    def errors(row):
-        return abs(row["mean_miss"]) / row["mean_miss_se"] if row["mean_miss_se"] > 0 else np.inf
+    if not row["raw_minus_number_se"] > 0:
+        return np.inf if row["raw_minus_number"] != 0 else 0.0
+
+    return abs(row["raw_minus_number"]) / row["raw_minus_number_se"]
+
+
+def level_cell(row, points=False, than="it"):
+    """A level row as "0.30 runs (0.8 points) above it (SE 0.07, 4.3
+    standard errors from zero)": above for a number that sits over the
+    plain mean of raw, which is what `than` names."""
+
+    where = "below" if row["raw_minus_number"] > 0 else "above"
+    size = f"{abs(row['raw_minus_number']):.2f} runs"
+
+    if points:
+        size += f" ({abs(row['raw_minus_number_points']):.1f} points)"
 
     return (
-        f"The level (not a gate): today's number sits {level_words(today)} the held-out games on "
-        f"average (mean miss {today['mean_miss']:+.2f}, SE {today['mean_miss_se']:.2f}, "
-        f"{errors(today):.1f} standard errors from zero), the two-part number "
-        f"{level_words(two_part)} (mean miss {two_part['mean_miss']:+.2f}, SE "
-        f"{two_part['mean_miss_se']:.2f}, {errors(two_part):.1f} standard errors)."
+        f"{size} {where} {than} (SE {row['raw_minus_number_se']:.2f}, {level_errors(row):.1f} "
+        "standard errors from zero)"
     )
 
 
-def write_report(path, stat, summary, rule, ends, described, reproduction, fold_status,
+def level_sentence(level):
+    """The level of today's number and of the two-part one, on the full
+    seasons step 04 saves and fit on half a season. Not a gate."""
+
+    by = level.set_index(["test", "method"])
+
+    sentence = (
+        "The level (not a gate), as the mean of (raw minus the number) per 600 PA over the hitters "
+        "a number is fit on: on full seasons, which are the columns step 04 saves, today's number "
+        "sits "
+        + level_cell(by.loc[("level_full_season", TODAY)], points=True,
+                     than="the plain mean of the same hitters' raw numbers")
+        + " and the two-part number "
+        f"{level_cell(by.loc[('level_full_season', 'two_part')], points=True)}."
+    )
+
+    if ("level_split_half", TODAY) in by.index:
+        sentence += (
+            " Fit on half a season (the mean miss on split halves, which is the same statistic) "
+            f"today's sits {level_cell(by.loc[('level_split_half', TODAY)])} and the two-part "
+            f"number {level_cell(by.loc[('level_split_half', 'two_part')])}."
+        )
+
+    return sentence
+
+
+def saved_column_sentence(level, column):
+    """What the full-season level says about the two-part column step 04
+    saves, beside today's number. The half-season figure is not used:
+    it is the level of a number fit on half as many games."""
+
+    by = level.set_index(["test", "method"])
+    today = by.loc[("level_full_season", TODAY)]
+    two_part = by.loc[("level_full_season", "two_part")]
+    low = "low" if two_part["raw_minus_number"] > 0 else "high"
+    size = (
+        f"{abs(two_part['raw_minus_number']):.2f} runs "
+        f"({abs(two_part['raw_minus_number_points']):.1f} points)"
+    )
+
+    if level_errors(two_part) > 2:
+        sentence = f"So `{column}` as step 04 saves it is biased {low}, by {size}"
+    else:
+        sentence = (
+            f"So `{column}` as step 04 saves it sits {size} {low}, which is within 2 standard "
+            "errors of zero and not a detectable bias"
+        )
+
+    other_way = np.sign(today["raw_minus_number"]) != np.sign(two_part["raw_minus_number"])
+    ratio = (
+        abs(today["raw_minus_number"]) / abs(two_part["raw_minus_number"])
+        if two_part["raw_minus_number"] != 0 else np.inf
+    )
+
+    if ratio >= 1.5:
+        sentence += (
+            f"; today's number is off by {ratio:.1f} times as much"
+            + (", the other way." if other_way else ".")
+        )
+    elif ratio <= 1 / 1.5:
+        sentence += (
+            f", {1 / ratio:.1f} times as far off as today's number"
+            + (" is the other way." if other_way else ".")
+        )
+    else:
+        sentence += (
+            ", about as far off as today's number" + (" is the other way." if other_way else ".")
+        )
+
+    shares = [
+        (words, by.loc[(f"level_{design}", "two_part"), "raw_minus_number"])
+        for design, words in (("split_half", "half a season"), ("two_thirds", "two thirds"),
+                              ("three_quarters", "three quarters"))
+        if (f"level_{design}", "two_part") in by.index
+    ]
+
+    if shares:
+        sentence += (
+            " Fit on less of a season it is further off ("
+            + ", ".join(f"{value:+.2f} on {words}" for words, value in shares)
+            + f", {two_part['raw_minus_number']:+.2f} on a full season), so the half-season figure "
+            "is not the level of the saved column."
+        )
+
+    return sentence
+
+
+def write_report(path, stat, summary, rule, ends, described, level, reproduction, fold_status,
                  fold_summary, fold_rule, seasons, one_pair=None):
     """shrinkage_check.md: the tables and the verdict, from the same
     frames the two CSVs are written from."""
 
     by = summary.set_index(["test", "method"])
+    level_by = level.set_index(["test", "method"])
+    full_level_today = level_by.loc[("level_full_season", TODAY)]
+    full_level_two = level_by.loc[("level_full_season", "two_part")]
+    full_level_plain = level_by.loc[("level_full_season", "two_part_plain_mean")]
+    column_name = f"{'x' if stat == 'xChase+' else ''}chase_plus_two_part"
     verdicts = rule.set_index("method")
     two = verdicts.loc["two_part"]
     half_today = by.loc[("split_half", TODAY)]
@@ -1736,30 +1936,22 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
     def standard_errors_from_zero(row):
         return abs(row["mean_miss"]) / row["mean_miss_se"] if row["mean_miss_se"] > 0 else np.inf
 
-    # The level, beside the verdict. None of the gates looks at it.
-    level_lines = [level_sentence(half_today, half_two)]
+    # The level, beside the verdict. None of the gates looks at it. What is
+    # said about the saved column comes from the full-season fits; the
+    # half-season figure is the level of a number fit on half as many games.
+    level_lines = [
+        level_sentence(level),
+        saved_column_sentence(level, column_name),
+        "The cause is the two-part prior's fitted mean of contact (see The shrink target and the "
+        "level). With the prior means set to the plain means, the same shrinkage sits "
+        f"{full_level_plain['raw_minus_number']:+.2f} (SE "
+        f"{full_level_plain['raw_minus_number_se']:.2f}) on full seasons and "
+        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) on half a season, "
+        f"with a squared error {half_plain['difference_pct']:+.1f}% against today's on split "
+        f"halves, against {half_two['difference_pct']:+.1f}% as saved.",
+    ]
 
-    if standard_errors_from_zero(half_two) > 2:
-        level_lines.append(
-            f"So `{'x' if stat == 'xChase+' else ''}chase_plus_two_part` as step 04 saves it is "
-            f"biased {'low' if half_two['mean_miss'] > 0 else 'high'}"
-            + (
-                ", by about as much as today's number is biased the other way."
-                if standard_errors_from_zero(half_today) > 2
-                and np.sign(half_today["mean_miss"]) != np.sign(half_two["mean_miss"])
-                and 0.5 <= abs(half_two["mean_miss"] / half_today["mean_miss"]) <= 2
-                else ", and by more than today's number is off."
-                if abs(half_two["mean_miss"]) > abs(half_today["mean_miss"])
-                else "."
-            )
-            + " The cause is its fitted mean of contact (see The shrink target and the level). With "
-            "the prior means set to the plain means, the same shrinkage has a mean miss of "
-            f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) and a squared "
-            f"error {half_plain['difference_pct']:+.1f}% against today's, against "
-            f"{half_two['difference_pct']:+.1f}% as saved."
-        )
-
-    if two["verdict"] == "ADOPT" and standard_errors_from_zero(half_two) > 2:
+    if two["verdict"] == "ADOPT" and level_errors(full_level_two) > 2:
         level_lines.append(
             "Read ADOPT as: this way of shrinking beats today's by the rule. It does not say the "
             "saved column is ready to be the headline, since the rule never tested its level."
@@ -1801,7 +1993,8 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
 
     lines += table(
         ["Method", "A1 split halves", "A2 next season (qualified both / 100 PA)", "A3 calibration vs today's",
-         "Verdict", "Decided by", "Mean miss on split halves (SE), not a gate"],
+         "Verdict", "Decided by", "Level fit on half a season: mean miss on split halves (SE), not a gate",
+         "Level of the full-season number: raw minus the number (SE), not a gate"],
         [
             [
                 METHODS[method],
@@ -1813,6 +2006,8 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
                 row["verdict"],
                 row["decided_by"],
                 with_error(row["mean_miss"], row["mean_miss_se"]),
+                with_error(level_by.loc[("level_full_season", method), "raw_minus_number"],
+                           level_by.loc[("level_full_season", method), "raw_minus_number_se"]),
             ]
             for method, row in verdicts.iterrows()
         ]
@@ -1828,9 +2023,14 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
         f"{CALIBRATION_SE_ALLOWED:g} standard errors of the difference, and the four squared misses "
         "add up to less than today's. ADOPT needs all three, KEEP BESIDE needs A1, DROP is A1 "
         "failing. Offense is reported below and is not a gate. The mean miss is the average of "
-        "(held-out raw value minus the number): positive means the number sits too low. The two "
-        "rows that only move today's target, and the two-part row with plain means, were added to "
-        "describe the level; the last of them after the two-part number's level miss was seen.",
+        "(held-out raw value minus the number): positive means the number sits too low. On split "
+        "halves it is not an out-of-sample test of the level: with both directions of a season "
+        "scored it is identically the mean of (raw minus the number) on the fit halves, which is "
+        "why the unshrunk row reads +0.00 (0.00). So it is the level of a number fit on half a "
+        "season, and the last column is the same statistic on full seasons, the columns step 04 "
+        "saves. The two rows that only move today's target, and the two-part row with plain means, "
+        "were added to describe the level; the last of them after the two-part number's level miss "
+        "was seen.",
         "",
         "## This season's level: games the fit did not see",
         "",
@@ -2013,27 +2213,63 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
             "measurement: (a) the miss at half and three quarters of a season continued in a "
             "straight line to a whole one; (b) the full-season pull at each end times the share of "
             "the pull not backed at three quarters; (c) how far the fitted two-part model moves that "
-            "tenth on full seasons, with the level difference between the two numbers "
-            f"({heavy['two_part_move_mean_points']:+.1f} points on average, see The shrink target "
-            "and the level) taken out. The last column is (c) with the level left in, which is not "
-            "a reading of the miss by chase rate.",
+            "tenth on full seasons, with the two-part number's own level error "
+            f"({heavy['two_part_own_level_points']:+.1f} points: its mean minus the plain mean of "
+            "the same hitters' raw numbers, see The shrink target and the level) taken out. All "
+            "three are readings of today's miss as the tables above measure it, which includes "
+            "today's own level error, so (c) leaves that part in; the last column is the whole "
+            "two-part move, with the two-part number's level error in as well.",
             "",
         ]
         lines += table(
             ["End", "Full-season pull, points", "(a) trend, points", "(b) share, points",
-             "(c) two-part model beyond the level, points", "Two-part minus headline, level in, points"],
+             "(c) two-part move less its own level, points", "Two-part minus headline, points"],
             [
                 [
                     end,
                     signed(row["applied_shrink_points"], 1),
                     signed(row["projected_miss_points_trend"], 1),
                     signed(row["projected_miss_points_share"], 1),
-                    signed(row["two_part_move_beyond_level_points"], 1),
+                    signed(row["two_part_move_less_own_level_points"], 1),
                     signed(row["two_part_move_points"], 1),
                 ]
                 for end, row in (("heaviest-chasing tenth", heavy), ("most selective tenth", selective))
             ]
         )
+
+        share_sentences = []
+        for end in ("heaviest-chasing tenth", "most selective tenth"):
+            shares = [
+                ends_by.loc[(test, end), "unwarranted_share"]
+                for test in ("split_half", "two_thirds", "three_quarters")
+                if (test, end) in ends_by.index
+            ]
+            if len(shares) < 3:
+                continue
+            if shares[-1] - shares[0] > 0.05:
+                reading = (
+                    "it was higher at three quarters than at half a season, so (b) is more likely "
+                    "too small than too large there"
+                )
+            elif shares[0] - shares[-1] > 0.05:
+                reading = (
+                    "it was lower at three quarters than at half a season, so (b) is more likely "
+                    "too large than too small there"
+                )
+            else:
+                reading = "it barely moved with the fit share"
+            share_sentences.append(
+                f"at the {end} it was {shares[0]:.2f} at half a season, {shares[1]:.2f} at two "
+                f"thirds and {shares[2]:.2f} at three quarters: {reading}"
+            )
+
+        if share_sentences:
+            together = "; ".join(share_sentences)
+            lines += [
+                "",
+                "Reading (b) carries the share of the pull not backed at three quarters over to a "
+                "full season unchanged. " + together[0].upper() + together[1:] + ".",
+            ]
 
     top_errors = abs(half_today["own_top15"]) / half_today["own_top15_se"]
     bottom_errors = abs(half_today["own_bottom15"]) / half_today["own_bottom15_se"]
@@ -2209,11 +2445,51 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
             return ""
         return f"{by.loc[(test, method), 'difference_pct']:+.1f}%"
 
+    level_designs = [
+        (design, words) for design, words in (
+            ("split_half", "Half a season"), ("two_thirds", "Two thirds"),
+            ("three_quarters", "Three quarters"), ("full_season", "Full season (as saved)"),
+        ) if (f"level_{design}", TODAY) in level_by.index
+    ]
+
+    def level_table_cell(design, method, points=False):
+        row = level_by.loc[(f"level_{design}", method)]
+        if points:
+            return with_error(row["raw_minus_number_points"], row["raw_minus_number_points_se"], 1)
+        return with_error(row["raw_minus_number"], row["raw_minus_number_se"])
+
     lines += [
         "",
-        "The level on games the fit did not see. Mean miss is the average of (held-out raw value "
+        "The level by how much of a season a number is fit on. Each cell is the mean of (raw minus "
+        "the number) over the hitters the number is fit on, runs per 600 PA, hitter-resampled "
+        "standard error in brackets: negative means the number sits above the plain mean of the "
+        "same hitters' raw numbers (too high), positive below it (too low). Raw is unbiased for a "
+        "hitter whatever the sample, so this needs no held-out games. The full-season columns are "
+        "the level of the numbers step 04 saves.",
+        "",
+    ]
+    lines += table(
+        ["Method", *[words for _, words in level_designs], "Full season, points",
+         "Full seasons with the number below raw"],
+        [
+            [METHODS[method]]
+            + [level_table_cell(design, method) for design, _ in level_designs]
+            + [
+                level_table_cell("full_season", method, points=True),
+                f"{int(level_by.loc[('level_full_season', method), 'seasons_with_number_below_raw'])} "
+                f"of {int(level_by.loc[('level_full_season', method), 'seasons'])}",
+            ]
+            for method in level_methods
+        ]
+    )
+    lines += [
+        "",
+        "The same on games the fit did not see. Mean miss is the average of (held-out raw value "
         "minus the number), runs per 600 PA, standard error in brackets: negative means the number "
-        "sits too high, positive too low.",
+        "sits too high, positive too low. On split halves this is the half-season column above "
+        "and not a second test: with both directions of a season scored, the mean miss is "
+        "identically the mean of (raw minus the number) on the fit halves (the unshrunk number's "
+        "own mean miss is +0.00 with a standard error of 0.00). Next season is a separate sample.",
         "",
     ]
     lines += table(
@@ -2245,8 +2521,8 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
 
     if half_plain["mse"] <= half_two["mse"]:
         what_the_level_buys = (
-            "So the lower level of the saved two-part number is a cost with nothing bought for it: "
-            "the gain is the two spreads, not the fitted means."
+            "So the fitted prior means buy nothing over the plain ones: the gain is the two "
+            "spreads, and the lower level that comes with the fitted means has no return."
         )
     else:
         what_the_level_buys = (
@@ -2255,34 +2531,56 @@ def write_report(path, stat, summary, rule, ends, described, reproduction, fold_
             "error over the plain means, at the price of the level."
         )
 
+    full_level_re = level_by.loc[("level_full_season", "total_re_target")]
+    full_level_plain_target = level_by.loc[("level_full_season", "total_plain_target")]
+
+    between = [
+        f"{level_by.loc[(f'level_{design}', 'two_part'), 'raw_minus_number']:+.2f} at {words}"
+        for design, words in (("two_thirds", "two thirds"), ("three_quarters", "three quarters"))
+        if (f"level_{design}", "two_part") in level_by.index
+    ]
+
     lines += [
         "",
-        f"On split halves today's number sits {level_words(half_today)} the other half on average "
-        f"(SE {half_today['mean_miss_se']:.2f}). Moving only its target to the random-effects mean "
-        f"brings the mean miss to {re_half['mean_miss']:+.2f} and to the plain mean "
-        f"{plain_target_half['mean_miss']:+.2f}, and changes the mean squared error by "
-        f"{re_half['difference_pct']:+.1f}% and {plain_target_half['difference_pct']:+.1f}% "
+        "On full seasons today's number sits "
+        + level_cell(full_level_today, points=True, than="the plain mean of raw")
+        + f"; fit on half a season, {level_words(half_today)} it (SE "
+        f"{half_today['mean_miss_se']:.2f}). Moving only its target to the random-effects mean "
+        f"brings the full-season level to {full_level_re['raw_minus_number']:+.2f} and the "
+        f"half-season one to {re_half['mean_miss']:+.2f}; moving it to the plain mean, to "
+        f"{full_level_plain_target['raw_minus_number']:+.2f} and "
+        f"{plain_target_half['mean_miss']:+.2f}. On split halves that changes the mean squared "
+        f"error by {re_half['difference_pct']:+.1f}% and {plain_target_half['difference_pct']:+.1f}% "
         f"(the random-effects target is better in {int(re_half['seasons_better'])} of "
         f"{int(re_half['seasons'])} seasons).",
         "",
-        f"The two-part number sits {level_words(half_two)} the other half (SE "
-        f"{half_two['mean_miss_se']:.2f}, {standard_errors_from_zero(half_two):.1f} standard errors "
-        f"from zero; too low in {int(half_two['folds_with_positive_mean_miss'])} of "
-        f"{int(half_two['folds'])} folds), and its mean is below the plain mean of the same "
-        f"hitters' raw numbers in {seasons_below} of {len(seasons)} full seasons. The correlation "
-        "between a hitter's contact sampling variance and his contact value is "
-        f"{contact_r.min():+.2f} to {contact_r.max():+.2f} a season. With the prior means set to "
-        f"the plain means and the fitted spread kept, the mean miss is "
-        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}), the mean squared "
-        f"error {half_plain['difference_pct']:+.1f}% against today's ({half_two['difference_pct']:+.1f}% "
+        "The two-part number as step 04 saves it sits "
+        + level_cell(full_level_two, points=True, than="the plain mean of raw")
+        + f", below it in {seasons_below} of {len(seasons)} full seasons. Fit "
+        f"on half a season it sits {level_words(half_two)} it (SE {half_two['mean_miss_se']:.2f}, "
+        f"{standard_errors_from_zero(half_two):.1f} standard errors from zero; too low in "
+        f"{int(half_two['folds_with_positive_mean_miss'])} of {int(half_two['folds'])} folds)"
+        + (", " + " and ".join(between) if between else "")
+        + ". It is further off on fewer games because the cause is sampling noise: the "
+        "correlation between a hitter's contact sampling variance and his contact value is "
+        f"{contact_r.min():+.2f} to {contact_r.max():+.2f} a season, and that variance is larger "
+        "the fewer games the fit sees. So the half-season figure overstates how far the saved "
+        "column is off. With the prior means set to the plain means and the fitted spread kept, "
+        f"the level is {full_level_plain['raw_minus_number']:+.2f} (SE "
+        f"{full_level_plain['raw_minus_number_se']:.2f}) on full seasons and "
+        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) on half a season, "
+        f"the mean squared error on split halves {half_plain['difference_pct']:+.1f}% against "
+        f"today's ({half_two['difference_pct']:+.1f}% "
         f"as saved) and the four squared calibration misses add up to "
         f"{half_plain['sum_of_squared_misses']:.2f} ({half_two['sum_of_squared_misses']:.2f} as "
         f"saved, {half_today['sum_of_squared_misses']:.2f} today's). " + what_the_level_buys
         + " That row was added after the level miss was seen, so it describes the miss and is not "
         "a tested proposal; step 04 saves the fitted-mean version.",
         "",
-        "The mean of (two-part minus headline) above is both levels at once: the headline above "
-        "the plain mean and the two-part number below it. Next season's raw value is a weaker "
+        "The mean of (two-part minus headline) above is both levels at once: on average over the "
+        f"seasons, {today_seasons['mean_minus_raw_mean_points'].mean():+.1f} points of the headline "
+        f"against the plain mean of raw and {two_part_seasons['mean_minus_raw_mean_points'].mean():+.1f} "
+        "of the two-part number against it. Next season's raw value is a weaker "
         "test of a level, since the hitters who come back are not a random draw of those who "
         "qualified; it is shown for completeness.",
         "",
@@ -2580,10 +2878,14 @@ def full_season_ends(described, ends):
             "applied_shrink_points": today[f"{column}_applied_shrink_points"],
             "two_part_move_points": two_part[f"{column}_move_points"],
             "two_part_move_mean_points": two_part["move_mean_points"],
-            # the same move with the level difference between the two
-            # numbers taken out, which is the part that is about chase rate
-            "two_part_move_beyond_level_points": (
-                two_part[f"{column}_move_points"] - two_part["move_mean_points"]
+            # the two-part number's own level error: its mean minus the
+            # plain mean of the same hitters' raw numbers
+            "two_part_own_level_points": two_part["mean_minus_raw_mean_points"],
+            # (c) the same move with only that taken out. Today's own
+            # level error stays in, as it does in the measured miss that
+            # readings (a) and (b) are built from.
+            "two_part_move_less_own_level_points": (
+                two_part[f"{column}_move_points"] - two_part["mean_minus_raw_mean_points"]
             ),
         }
 
@@ -2598,7 +2900,9 @@ def full_season_ends(described, ends):
             trend = three["miss_today_runs"] + per_share * (1.0 - three["fit_share"])
             row["projected_miss_runs_trend"] = trend
             row["projected_miss_points_trend"] = trend * points_per_run
-            # (b) the full-season pull times the share not backed at three quarters
+            # (b) the full-season pull times the share not backed at three
+            # quarters. It takes that share as constant in the fit share,
+            # which the report checks against the shares it measured.
             share = -today[f"{column}_applied_shrink_runs"] * three["unwarranted_share"]
             row["projected_miss_runs_share"] = share
             row["projected_miss_points_share"] = share * points_per_run
@@ -2668,6 +2972,13 @@ def run(pitches, appearances, board, offense, seasons=None):
     ends += full_season_ends(described, ends)
     ends = pd.DataFrame(ends)
 
+    level = pd.concat(
+        [level_against_raw(tests[design], design) for design in LEVEL_FIT_SHARE
+         if design in tests and not tests[design].empty]
+        + [level_against_raw(full_season_rows(fits), "full_season")],
+        ignore_index=True
+    )
+
     fold_status, fold_summary, fold_rule = out_of_sample_fold(data)
 
     return {
@@ -2677,6 +2988,7 @@ def run(pitches, appearances, board, offense, seasons=None):
         "summary": summary,
         "detail": pd.concat(details + [described], ignore_index=True),
         "described": described,
+        "level": level,
         "rule": rule,
         "ends": ends,
         "reproduction": reproduction,
@@ -2706,7 +3018,7 @@ def main():
     out = run(pitches, appearances, board, offense)
 
     summary = pd.concat(
-        [out["summary"], out["ends"].assign(method="chase_rate_ends"), out["rule"],
+        [out["summary"], out["ends"].assign(method="chase_rate_ends"), out["level"], out["rule"],
          out["one_pair"], out["fold_summary"], out["fold_rule"]],
         ignore_index=True
     )
@@ -2719,7 +3031,8 @@ def main():
     summary.to_csv(output_summary, index=False, encoding="utf-8")
     write_report(
         output_report, stat, out["summary"], out["rule"], out["ends"], out["described"],
-        out["reproduction"], out["fold_status"], out["fold_summary"], out["fold_rule"], out["seasons"],
+        out["level"], out["reproduction"], out["fold_status"], out["fold_summary"], out["fold_rule"],
+        out["seasons"],
         out["one_pair"],
     )
 
@@ -2750,12 +3063,21 @@ def main():
     print()
     print("The decision rule (set on these seasons; not a pre-registration):")
     print()
+    full_level = out["level"][out["level"]["test"] == "level_full_season"].set_index("method")
     print(
         out["rule"].assign(
             level=lambda frame: frame["mean_miss"].map("{:+.2f}".format) + " ("
-            + frame["mean_miss_se"].map("{:.2f}".format) + ")"
-        )[["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by", "level"]]
-        .rename(columns={"level": "mean miss (SE), not a gate"})
+            + frame["mean_miss_se"].map("{:.2f}".format) + ")",
+            full=lambda frame: frame["method"].map(
+                lambda method: "{:+.2f} ({:.2f})".format(
+                    full_level.loc[method, "raw_minus_number"],
+                    full_level.loc[method, "raw_minus_number_se"],
+                )
+            ),
+        )[["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by", "level", "full"]]
+        .rename(columns={
+            "level": "level on half a season (SE)", "full": "level on full seasons (SE), neither a gate",
+        })
         .to_string(index=False)
     )
     print()
@@ -2763,7 +3085,10 @@ def main():
         f"Two-part, split halves: {by.loc[('split_half', 'two_part'), 'difference_pct']:+.1f}% "
         f"against today's; next season {by.loc[('next_season', 'two_part'), 'difference_pct']:+.1f}%."
     )
-    print(level_sentence(by.loc[("split_half", TODAY)], by.loc[("split_half", "two_part")]))
+    print(level_sentence(out["level"]))
+    print(saved_column_sentence(
+        out["level"], "xchase_plus_two_part" if arguments.expected_contact else "chase_plus_two_part"
+    ))
     print()
     print(
         f"The {OUT_OF_SAMPLE_SCORE_SEASON} fold (fit on {OUT_OF_SAMPLE_FIT_SEASON}, score "

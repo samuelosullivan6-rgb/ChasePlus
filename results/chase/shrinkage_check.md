@@ -12,22 +12,22 @@ The rule was set on these same seasons with the results in view. It is a decisio
 
 The verdict is for this run alone: Chase+ and xChase+ are checked separately and need not agree. Step 04's headline is the one factor on the total in both runs whatever is printed here (`SHRINKAGE_METHOD` in `scripts/chase_model.py`), and the two-part number is saved beside it.
 
-The level (not a gate): today's number sits 0.17 runs above the held-out games on average (mean miss -0.17, SE 0.16, 1.0 standard errors from zero), the two-part number 1.02 runs below (mean miss +1.02, SE 0.15, 6.6 standard errors). So `chase_plus_two_part` as step 04 saves it is biased low, and by more than today's number is off. The cause is its fitted mean of contact (see The shrink target and the level). With the prior means set to the plain means, the same shrinkage has a mean miss of +0.21 (SE 0.15) and a squared error -9.9% against today's, against -8.7% as saved. Read ADOPT as: this way of shrinking beats today's by the rule. It does not say the saved column is ready to be the headline, since the rule never tested its level.
+The level (not a gate), as the mean of (raw minus the number) per 600 PA over the hitters a number is fit on: on full seasons, which are the columns step 04 saves, today's number sits 0.30 runs (0.8 points) above the plain mean of the same hitters' raw numbers (SE 0.11, 2.7 standard errors from zero) and the two-part number 0.48 runs (1.3 points) below it (SE 0.12, 3.9 standard errors from zero). Fit on half a season (the mean miss on split halves, which is the same statistic) today's sits 0.17 runs above it (SE 0.16, 1.0 standard errors from zero) and the two-part number 1.02 runs below it (SE 0.15, 6.6 standard errors from zero). So `chase_plus_two_part` as step 04 saves it is biased low, by 0.48 runs (1.3 points), 1.6 times as far off as today's number is the other way. Fit on less of a season it is further off (+1.02 on half a season, +0.75 on two thirds, +0.66 on three quarters, +0.48 on a full season), so the half-season figure is not the level of the saved column. The cause is the two-part prior's fitted mean of contact (see The shrink target and the level). With the prior means set to the plain means, the same shrinkage sits +0.16 (SE 0.12) on full seasons and +0.21 (SE 0.15) on half a season, with a squared error -9.9% against today's on split halves, against -8.7% as saved. Read ADOPT as: this way of shrinking beats today's by the rule. It does not say the saved column is ready to be the headline, since the rule never tested its level.
 
-| Method | A1 split halves | A2 next season (qualified both / 100 PA) | A3 calibration vs today's | Verdict | Decided by | Mean miss on split halves (SE), not a gate |
-|---|---|---|---|---|---|---|
-| Unshrunk | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | -0.00 (0.00) |
-| Today's tau, random-effects target | holds | holds (holds / holds) | fails | KEEP BESIDE | A1 holds, A3 (calibration) fails | -0.07 (0.16) |
-| Today's tau, plain-mean target | fails | holds (holds / holds) | fails | DROP | A1 (split halves) fails | -0.04 (0.16) |
-| Count groups shrunk separately, summed | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +0.14 (0.20) |
-| Choices and contact shrunk separately, summed | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +1.85 (0.14) |
-| Raw choices plus shrunk contact | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +1.99 (0.15) |
-| Count groups shrunk together | holds | fails (fails / fails) | fails | KEEP BESIDE | A1 holds, A2 (next season) and A3 (calibration) fail | +0.38 (0.15) |
-| Choices and contact shrunk together (two-part) | holds | holds (holds / holds) | holds | ADOPT | A1, A2 and A3 all hold | +1.02 (0.15) |
-| Two-part, prior means set to the plain means | holds | holds (holds / holds) | holds | ADOPT | A1, A2 and A3 all hold | +0.21 (0.15) |
-| Count x mechanism shrunk together (four parts) | holds | holds (holds / holds) | fails | KEEP BESIDE | A1 holds, A3 (calibration) fails | +1.96 (0.14) |
+| Method | A1 split halves | A2 next season (qualified both / 100 PA) | A3 calibration vs today's | Verdict | Decided by | Level fit on half a season: mean miss on split halves (SE), not a gate | Level of the full-season number: raw minus the number (SE), not a gate |
+|---|---|---|---|---|---|---|---|
+| Unshrunk | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +0.00 (0.00) | +0.00 (0.00) |
+| Today's tau, random-effects target | holds | holds (holds / holds) | fails | KEEP BESIDE | A1 holds, A3 (calibration) fails | -0.07 (0.16) | -0.16 (0.11) |
+| Today's tau, plain-mean target | fails | holds (holds / holds) | fails | DROP | A1 (split halves) fails | -0.04 (0.16) | -0.12 (0.11) |
+| Count groups shrunk separately, summed | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +0.14 (0.20) | -0.28 (0.15) |
+| Choices and contact shrunk separately, summed | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +1.85 (0.14) | +1.07 (0.11) |
+| Raw choices plus shrunk contact | fails | fails (fails / fails) | fails | DROP | A1 (split halves) fails | +1.99 (0.15) | +1.13 (0.12) |
+| Count groups shrunk together | holds | fails (fails / fails) | fails | KEEP BESIDE | A1 holds, A2 (next season) and A3 (calibration) fail | +0.38 (0.15) | -0.00 (0.11) |
+| Choices and contact shrunk together (two-part) | holds | holds (holds / holds) | holds | ADOPT | A1, A2 and A3 all hold | +1.02 (0.15) | +0.48 (0.12) |
+| Two-part, prior means set to the plain means | holds | holds (holds / holds) | holds | ADOPT | A1, A2 and A3 all hold | +0.21 (0.15) | +0.16 (0.12) |
+| Count x mechanism shrunk together (four parts) | holds | holds (holds / holds) | fails | KEEP BESIDE | A1 holds, A3 (calibration) fails | +1.96 (0.14) | +0.97 (0.12) |
 
-A1: lower mean squared error on split halves, the 95% interval excludes zero, better in at least 5 of 6 seasons. A2: lower mean squared error next season, and the interval excludes zero or it is better in at least 4 of 5 season pairs, on both samples. A3: at none of four places is the miss larger than today's by more than 2 standard errors of the difference, and the four squared misses add up to less than today's. ADOPT needs all three, KEEP BESIDE needs A1, DROP is A1 failing. Offense is reported below and is not a gate. The mean miss is the average of (held-out raw value minus the number): positive means the number sits too low. The two rows that only move today's target, and the two-part row with plain means, were added to describe the level; the last of them after the two-part number's level miss was seen.
+A1: lower mean squared error on split halves, the 95% interval excludes zero, better in at least 5 of 6 seasons. A2: lower mean squared error next season, and the interval excludes zero or it is better in at least 4 of 5 season pairs, on both samples. A3: at none of four places is the miss larger than today's by more than 2 standard errors of the difference, and the four squared misses add up to less than today's. ADOPT needs all three, KEEP BESIDE needs A1, DROP is A1 failing. Offense is reported below and is not a gate. The mean miss is the average of (held-out raw value minus the number): positive means the number sits too low. On split halves it is not an out-of-sample test of the level: with both directions of a season scored it is identically the mean of (raw minus the number) on the fit halves, which is why the unshrunk row reads +0.00 (0.00). So it is the level of a number fit on half a season, and the last column is the same statistic on full seasons, the columns step 04 saves. The two rows that only move today's target, and the two-part row with plain means, were added to describe the level; the last of them after the two-part number's level miss was seen.
 
 ## This season's level: games the fit did not see
 
@@ -162,12 +162,14 @@ Hitters sorted by the fit sample's chase rate. Applied is how far today's shrink
 | three quarters | heaviest-chasing tenth | +4.39 | -3.65 (0.40) | -9.8 (1.1) | 0.83 | +1.00 (0.49) | 73% |
 | three quarters | most selective tenth | -3.47 | +2.34 (0.30) | +6.4 (0.8) | 0.68 | +1.20 (0.33) | 49% |
 
-A full season cannot be scored against itself. Three readings of it, none a direct measurement: (a) the miss at half and three quarters of a season continued in a straight line to a whole one; (b) the full-season pull at each end times the share of the pull not backed at three quarters; (c) how far the fitted two-part model moves that tenth on full seasons, with the level difference between the two numbers (-2.1 points on average, see The shrink target and the level) taken out. The last column is (c) with the level left in, which is not a reading of the miss by chase rate.
+A full season cannot be scored against itself. Three readings of it, none a direct measurement: (a) the miss at half and three quarters of a season continued in a straight line to a whole one; (b) the full-season pull at each end times the share of the pull not backed at three quarters; (c) how far the fitted two-part model moves that tenth on full seasons, with the two-part number's own level error (-1.3 points: its mean minus the plain mean of the same hitters' raw numbers, see The shrink target and the level) taken out. All three are readings of today's miss as the tables above measure it, which includes today's own level error, so (c) leaves that part in; the last column is the whole two-part move, with the two-part number's level error in as well.
 
-| End | Full-season pull, points | (a) trend, points | (b) share, points | (c) two-part model beyond the level, points | Two-part minus headline, level in, points |
+| End | Full-season pull, points | (a) trend, points | (b) share, points | (c) two-part move less its own level, points | Two-part minus headline, points |
 |---|---|---|---|---|---|
-| heaviest-chasing tenth | +9.7 | -9.0 | -8.1 | -8.9 | -11.0 |
-| most selective tenth | -7.4 | +4.4 | +5.0 | +4.6 | +2.5 |
+| heaviest-chasing tenth | +9.7 | -9.0 | -8.1 | -9.7 | -11.0 |
+| most selective tenth | -7.4 | +4.4 | +5.0 | +3.8 | +2.5 |
+
+Reading (b) carries the share of the pull not backed at three quarters over to a full season unchanged. At the heaviest-chasing tenth it was 0.75 at half a season, 0.87 at two thirds and 0.83 at three quarters: it was higher at three quarters than at half a season, so (b) is more likely too small than too large there; at the most selective tenth it was 0.64 at half a season, 0.68 at two thirds and 0.68 at three quarters: it barely moved with the fit share.
 
 Sorted by the number itself: on split halves today's own top 15 miss by +0.00 runs (SE 0.72) and its own bottom 15 by +2.05 (SE 0.90). The bottom 15 miss is more than 2 standard errors from zero (0.0 at the top, 2.3 at the bottom), so the one factor is not right at its own extremes either, though the miss by chase rate is larger.
 
@@ -241,7 +243,17 @@ The two parts, runs per 600 PA, full seasons:
 | r(sampling variance, value), choices | -0.23 | -0.25 | -0.22 | -0.18 | -0.13 | -0.06 |
 | r(sampling variance, value), contact | +0.70 | +0.57 | +0.54 | +0.61 | +0.62 | +0.57 |
 
-The level on games the fit did not see. Mean miss is the average of (held-out raw value minus the number), runs per 600 PA, standard error in brackets: negative means the number sits too high, positive too low.
+The level by how much of a season a number is fit on. Each cell is the mean of (raw minus the number) over the hitters the number is fit on, runs per 600 PA, hitter-resampled standard error in brackets: negative means the number sits above the plain mean of the same hitters' raw numbers (too high), positive below it (too low). Raw is unbiased for a hitter whatever the sample, so this needs no held-out games. The full-season columns are the level of the numbers step 04 saves.
+
+| Method | Half a season | Two thirds | Three quarters | Full season (as saved) | Full season, points | Full seasons with the number below raw |
+|---|---|---|---|---|---|---|
+| Today's: one factor on the total | -0.17 (0.16) | -0.25 (0.14) | -0.27 (0.13) | -0.30 (0.11) | -0.8 (0.3) | 0 of 6 |
+| Today's tau, random-effects target | -0.07 (0.16) | -0.13 (0.14) | -0.15 (0.13) | -0.16 (0.11) | -0.4 (0.3) | 0 of 6 |
+| Today's tau, plain-mean target | -0.04 (0.16) | -0.08 (0.14) | -0.10 (0.13) | -0.12 (0.11) | -0.3 (0.3) | 0 of 6 |
+| Choices and contact shrunk together (two-part) | +1.02 (0.15) | +0.75 (0.14) | +0.66 (0.14) | +0.48 (0.12) | +1.3 (0.3) | 6 of 6 |
+| Two-part, prior means set to the plain means | +0.21 (0.15) | +0.20 (0.14) | +0.19 (0.14) | +0.16 (0.12) | +0.4 (0.3) | 6 of 6 |
+
+The same on games the fit did not see. Mean miss is the average of (held-out raw value minus the number), runs per 600 PA, standard error in brackets: negative means the number sits too high, positive too low. On split halves this is the half-season column above and not a second test: with both directions of a season scored, the mean miss is identically the mean of (raw minus the number) on the fit halves (the unshrunk number's own mean miss is +0.00 with a standard error of 0.00). Next season is a separate sample.
 
 | Method | Split halves, mean miss (SE) | Folds with the number too low | Split halves, MSE vs today's | Sum of squared calibration misses | Next season, mean miss (SE) | Next season 100 PA, mean miss (SE) | Next season, MSE vs today's (qualified both / 100 PA) |
 |---|---|---|---|---|---|---|---|
@@ -251,11 +263,11 @@ The level on games the fit did not see. Mean miss is the average of (held-out ra
 | Choices and contact shrunk together (two-part) | +1.02 (0.15) | 12 of 12 | -8.7% | 14.49 | +0.57 (0.21) | +0.37 (0.21) | -4.3% / -5.0% |
 | Two-part, prior means set to the plain means | +0.21 (0.15) | 9 of 12 | -9.9% | 6.34 | +0.26 (0.21) | +0.06 (0.21) | -4.7% / -5.1% |
 
-On split halves today's number sits 0.17 runs above the other half on average (SE 0.16). Moving only its target to the random-effects mean brings the mean miss to -0.07 and to the plain mean -0.04, and changes the mean squared error by -0.2% and -0.2% (the random-effects target is better in 6 of 6 seasons).
+On full seasons today's number sits 0.30 runs (0.8 points) above the plain mean of raw (SE 0.11, 2.7 standard errors from zero); fit on half a season, 0.17 runs above it (SE 0.16). Moving only its target to the random-effects mean brings the full-season level to -0.16 and the half-season one to -0.07; moving it to the plain mean, to -0.12 and -0.04. On split halves that changes the mean squared error by -0.2% and -0.2% (the random-effects target is better in 6 of 6 seasons).
 
-The two-part number sits 1.02 runs below the other half (SE 0.15, 6.6 standard errors from zero; too low in 12 of 12 folds), and its mean is below the plain mean of the same hitters' raw numbers in 6 of 6 full seasons. The correlation between a hitter's contact sampling variance and his contact value is +0.54 to +0.70 a season. With the prior means set to the plain means and the fitted spread kept, the mean miss is +0.21 (SE 0.15), the mean squared error -9.9% against today's (-8.7% as saved) and the four squared calibration misses add up to 6.34 (14.49 as saved, 29.08 today's). So the lower level of the saved two-part number is a cost with nothing bought for it: the gain is the two spreads, not the fitted means. That row was added after the level miss was seen, so it describes the miss and is not a tested proposal; step 04 saves the fitted-mean version.
+The two-part number as step 04 saves it sits 0.48 runs (1.3 points) below the plain mean of raw (SE 0.12, 3.9 standard errors from zero), below it in 6 of 6 full seasons. Fit on half a season it sits 1.02 runs below it (SE 0.15, 6.6 standard errors from zero; too low in 12 of 12 folds), +0.75 at two thirds and +0.66 at three quarters. It is further off on fewer games because the cause is sampling noise: the correlation between a hitter's contact sampling variance and his contact value is +0.54 to +0.70 a season, and that variance is larger the fewer games the fit sees. So the half-season figure overstates how far the saved column is off. With the prior means set to the plain means and the fitted spread kept, the level is +0.16 (SE 0.12) on full seasons and +0.21 (SE 0.15) on half a season, the mean squared error on split halves -9.9% against today's (-8.7% as saved) and the four squared calibration misses add up to 6.34 (14.49 as saved, 29.08 today's). So the fitted prior means buy nothing over the plain ones: the gain is the two spreads, and the lower level that comes with the fitted means has no return. That row was added after the level miss was seen, so it describes the miss and is not a tested proposal; step 04 saves the fitted-mean version.
 
-The mean of (two-part minus headline) above is both levels at once: the headline above the plain mean and the two-part number below it. Next season's raw value is a weaker test of a level, since the hitters who come back are not a random draw of those who qualified; it is shown for completeness.
+The mean of (two-part minus headline) above is both levels at once: on average over the seasons, +0.8 points of the headline against the plain mean of raw and -1.3 of the two-part number against it. Next season's raw value is a weaker test of a level, since the hitters who come back are not a random draw of those who qualified; it is shown for completeness.
 
 ## Shape of the spread between hitters
 
