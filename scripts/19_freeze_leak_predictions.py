@@ -58,9 +58,11 @@ THE ZONE THE 2026 CELLS ARE ON
   2026 that is the ABS box set from each hitter's height (top at 53.5%
   of it, bottom at 27%), 2.86 inches shorter on average than the same
   hitters' 2025 stance zones (top 3.435 to 3.215 ft, bottom 1.605 to
-  1.622 ft), while umpires kept calling a taller zone. So the 2026 rates
-  are not on the same box as 2021 to 2025, and about 2.1 of the league's
-  2.6-point rise in chase rate from 2025 is the box. The frozen cells are
+  1.622 ft), while the zone as called got about 1.6 inches shorter by
+  step 25's fit (1.0 by a fit on the middle of each side). So the 2026
+  rates are not on the same box as 2021 to 2025, and 1.6 to 2.0 of the
+  league's 2.3-point rise in chase rate from 2025 is the box
+  (results/xchase/zone_definition/zone_definition.md). The frozen cells are
   the right yardstick for 2027 if 2027 keeps the box; if the zone changes
   again, the 2027 rates step 20 scores are on a different box from the
   frozen ones. This note was added after the freeze (October 2026); the

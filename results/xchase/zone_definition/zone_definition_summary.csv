@@ -1,0 +1,247 @@
+section,season,measure,recorded,called_box,called_minus_recorded,low,high,resamples_at_or_below_zero_pct,hitters,note,zone_fingerprint,headline_run_fingerprint
+recorded zone reproduces,all,largest xChase+ difference from the committed leaderboard,,,2.842170943040401e-14,,,,1594.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,"SD of the move, xChase+ points",,,3.3785513773121907,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,mean move,,,-0.16062193422550047,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,largest move,,,11.62389944838435,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,hitters moving 5 or more points,,,32.0,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,largest rank move,,,75.0,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,hitters who qualify at the 600 floor under the called box,,,248.0,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,Pearson r with the headline,,0.9823107331535296,,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,Spearman r with the headline,,0.974014797951053,,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,"chase rate, r between the two zones",,0.9927696623120044,,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,share of xChase+ variance that is chase rate,0.6571215428375133,0.645709407536352,,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,median opportunities,1011.0,983.0,,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,"SD of the move, xChase+ points",,,2.7013386890787943,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,mean move,,,-0.17453437324810342,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,largest move,,,11.191056027749553,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,hitters moving 5 or more points,,,15.0,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,largest rank move,,,50.0,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,hitters who qualify at the 600 floor under the called box,,,264.0,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,Pearson r with the headline,,0.9886779470804961,,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,Spearman r with the headline,,0.98768659868689,,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,"chase rate, r between the two zones",,0.9959604517298412,,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,share of xChase+ variance that is chase rate,0.6350055555875151,0.6652683231812371,,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,median opportunities,978.0,953.0,,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,"SD of the move, xChase+ points",,,2.812844817342594,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,mean move,,,-0.09587517191178126,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,largest move,,,7.069483411466635,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,hitters moving 5 or more points,,,27.0,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,largest rank move,,,35.0,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,hitters who qualify at the 600 floor under the called box,,,278.0,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,Pearson r with the headline,,0.9900896896350176,,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,Spearman r with the headline,,0.9889510252499577,,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,"chase rate, r between the two zones",,0.9971566031880155,,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,share of xChase+ variance that is chase rate,0.7060409105099946,0.7140582769777893,,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,median opportunities,973.5,956.5,,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,"SD of the move, xChase+ points",,,2.839352995182475,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,mean move,,,-0.19570323847069276,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,largest move,,,8.350217316578465,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,hitters moving 5 or more points,,,28.0,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,largest rank move,,,49.0,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,hitters who qualify at the 600 floor under the called box,,,263.0,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,Pearson r with the headline,,0.9873678097550908,,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,Spearman r with the headline,,0.9845660174961623,,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,"chase rate, r between the two zones",,0.9940912355934963,,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,share of xChase+ variance that is chase rate,0.5748280939383955,0.5908862891914115,,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,median opportunities,961.0,955.0,,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,"SD of the move, xChase+ points",,,2.591588899916207,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,mean move,,,0.08960011184009624,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,largest move,,,9.085515504703828,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,hitters moving 5 or more points,,,18.0,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,largest rank move,,,40.0,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,hitters who qualify at the 600 floor under the called box,,,265.0,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,Pearson r with the headline,,0.9894003342156221,,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,Spearman r with the headline,,0.98868147685304,,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,"chase rate, r between the two zones",,0.994682405559844,,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,share of xChase+ variance that is chase rate,0.6240767812972849,0.6186458065258674,,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,median opportunities,975.0,998.5,,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,"SD of the move, xChase+ points",,,1.1112047516556094,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,mean move,,,-0.058360389820810175,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,largest move,,,3.5291774729934673,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,hitters moving 5 or more points,,,0.0,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,largest rank move,,,22.0,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,hitters who qualify at the 600 floor under the called box,,,260.0,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,Pearson r with the headline,,0.9978334412194185,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,Spearman r with the headline,,0.9972212660551698,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,"chase rate, r between the two zones",,0.999381751189801,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,share of xChase+ variance that is chase rate,0.6089926073974907,0.6141353685473531,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,median opportunities,1039.0,1030.0,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2021,"league chase cost per 600 PA, runs",36.27191278239621,37.887109811996716,1.615197029600509,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2021,"league chase rate, %",27.779729933236283,27.78961297479816,0.009883041561877803,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2021,out-of-zone pitches per plate appearance,1.9818056208030508,1.9379725427775567,-0.04383307802549408,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2022,"league chase cost per 600 PA, runs",35.2344425609802,35.886095134095164,0.6516525731149656,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2022,"league chase rate, %",29.301990898432507,28.981892538315183,-0.3200983601173242,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2022,out-of-zone pitches per plate appearance,1.9825177906541231,1.9367192491572849,-0.04579854149683826,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2023,"league chase cost per 600 PA, runs",37.60374760660155,38.15056520926355,0.5468176026619957,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2023,"league chase rate, %",28.728332151597,28.62794244636589,-0.10038970523111246,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2023,out-of-zone pitches per plate appearance,1.974532598274209,1.943018391004968,-0.031514207269240924,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2024,"league chase cost per 600 PA, runs",35.812463826434815,36.3088432440196,0.49637941758478377,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2024,"league chase rate, %",28.62423195084485,28.31049435751459,-0.31373759333026285,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2024,out-of-zone pitches per plate appearance,1.946348782377867,1.899836771034278,-0.046512011343588844,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2025,"league chase cost per 600 PA, runs",36.77734294794753,37.948838511985535,1.171495564038004,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2025,"league chase rate, %",28.268958619755413,28.90206271583848,0.6331040960830663,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2025,out-of-zone pitches per plate appearance,1.901685439447505,1.937926158163601,0.03624071871609602,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2026,"league chase cost per 600 PA, runs",43.22350113314463,43.156211629022934,-0.0672895041216961,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2026,"league chase rate, %",30.53110716579156,30.439497577625776,-0.09160958816578457,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+league scale,2026,out-of-zone pitches per plate appearance,2.021677467216513,2.0120278850559665,-0.009649582160546455,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,2021-2022,r,0.7001240208217755,0.7214363725216749,0.021312351699899423,,,,181.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,2022-2023,r,0.7609315018062914,0.7701115241380811,0.009180022331789717,,,,191.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,2023-2024,r,0.75173370497951,0.7602624279105001,0.008528722930990162,,,,192.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,2024-2025,r,0.7197089514658107,0.7285721931853969,0.00886324171958619,,,,189.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,2025-2026,r,0.6976246105650821,0.6964526591943331,-0.0011719513707489915,,,,188.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,2021-2022,r,0.43882159216174066,0.46763314495283387,0.02881155279109321,,,,181.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,2022-2023,r,0.48715283673284265,0.47753092414949544,-0.009621912583347214,,,,191.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,2023-2024,r,0.5142613039508032,0.5005171032863627,-0.013744200664440487,,,,192.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,2024-2025,r,0.4826979835943171,0.5011326534038839,0.018434669809566817,,,,189.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,2025-2026,r,0.550751579742617,0.5167130735724831,-0.03403850617013393,,,,188.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,2021-2022,r,0.7001240208217755,0.7031547136025199,0.003030692780744415,,,,181.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,2022-2023,r,0.7609315018062914,0.7677026691000823,0.006771167293790903,,,,191.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,2023-2024,r,0.75173370497951,0.7502399139237236,-0.0014937910557863976,,,,192.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,2024-2025,r,0.7197089514658107,0.7272568820599534,0.0075479305941427155,,,,189.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,2025-2026,r,0.6976246105650821,0.6898463809713011,-0.007778229593780939,,,,188.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,2021-2022,r,0.22494584814749113,0.21980984770985326,-0.005136000437637872,,,,181.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,2022-2023,r,0.20177223308707048,0.19562145212916793,-0.006150780957902557,,,,191.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,2023-2024,r,0.2320027897528563,0.24354354607239703,0.01154075631954074,,,,192.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,2024-2025,r,0.28521256446802445,0.28255159820540693,-0.0026609662626175257,,,,189.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,2025-2026,r,0.13162994434719336,0.12913465309527036,-0.002495291251922993,,,,188.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2021,r,0.3516798398738507,0.3529481892897809,0.0012683494159301811,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2022,r,0.32636101366687303,0.3282165424894408,0.0018555288225677868,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2023,r,0.34811966806013955,0.3519881520169709,0.00386848395683137,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2024,r,0.30447405733883026,0.29712061306482246,-0.007353444274007803,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2025,r,0.32885392042086603,0.31561162765057227,-0.013242292770293762,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,2026,r,0.3232560635317919,0.3124579822108302,-0.010798081320961717,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,all,mean r,0.726024557927694,0.7353670353899971,0.0093424774623033,-0.00045352895623561144,0.01994567369077627,3.0,,"95% interval, 1000 resamples of hitters, seed 0",a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,all,mean r,0.4947370592364641,0.4927053798730118,-0.002031679363452321,-0.02602195710503029,0.021669491765437403,57.099999999999994,,"95% interval, 1000 resamples of hitters, seed 0",a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,all,mean r,0.726024557927694,0.727640111931516,0.0016155540038221394,-0.0052988289445721065,0.008503273195714933,32.9,,"95% interval, 1000 resamples of hitters, seed 0",a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,all,mean r,0.3304574271487253,0.3263905177870696,-0.004066909361655657,-0.011297344263497097,0.0025862600986202547,88.2,,"95% interval, 1000 resamples of hitters, seed 0",a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,all,mean r,0.21511267596052716,0.2141322194424191,-0.0009804565181080415,-0.011281771287159034,0.009313824927672075,59.199999999999996,,"95% interval, 1000 resamples of hitters, seed 0",a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,all,"lower end of the interval from 7 other seeds, smallest and largest",,,,-0.0011421039964959199,2.3014906699451265e-05,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+repeatability,all,"upper end of the interval from 7 other seeds, smallest and largest",,,,0.019394067124016864,0.02007790447976186,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,all,"lower end of the interval from 7 other seeds, smallest and largest",,,,-0.025754545600579794,-0.02360435964903873,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+what it adds,all,"upper end of the interval from 7 other seeds, smallest and largest",,,,0.019873917426302453,0.02217766881560732,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,all,"lower end of the interval from 7 other seeds, smallest and largest",,,,-0.005604216335849604,-0.0047399238163326,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+across definitions,all,"upper end of the interval from 7 other seeds, smallest and largest",,,,0.008040360654392292,0.009237615690618206,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,all,"lower end of the interval from 7 other seeds, smallest and largest",,,,-0.011811809960390442,-0.010621072754012946,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+offense same season,all,"upper end of the interval from 7 other seeds, smallest and largest",,,,0.002621216497203272,0.003677661546412126,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,all,"lower end of the interval from 7 other seeds, smallest and largest",,,,-0.012634121629575664,-0.011056924574092828,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+offense next season,all,"upper end of the interval from 7 other seeds, smallest and largest",,,,0.008351097333077194,0.009279779403839054,,,not read by the rule,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2021,r,0.3449841872335796,0.3464899036447464,0.001505716411166813,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2022,r,0.3232329115878431,0.3234548861202358,0.00022197453239269915,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2023,r,0.34238415548567563,0.348869103249065,0.00648494776338937,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2024,r,0.30078002073062327,0.2983928603396152,-0.0023871603910080585,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2025,r,0.3180827123748562,0.31318451232256744,-0.004898200052288748,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+"offense same season, each zone's own exclusion",2026,r,0.3216521478424679,0.3066258570580217,-0.015026290784446172,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+invariant,all,"runs saved sum to zero in every season (largest sum, runs)",,,2.409825811122701e-13,,,,,holds,a564f9c0abbd0a4c,cdad979c91f53a81
+invariant,all,the league averages 100 in every season (largest gap),,,0.0,,,,,holds,a564f9c0abbd0a4c,cdad979c91f53a81
+invariant,all,a take costs nothing (takes with a cost),,,0.0,,,,,holds,a564f9c0abbd0a4c,cdad979c91f53a81
+invariant,all,"out of the zone means distance above zero, but for pitches on the edge (others at distance zero)",,,0.0,,,,,holds,a564f9c0abbd0a4c,cdad979c91f53a81
+invariant,all,every called-strike chance is between 0 and 1 (and no curve rises: price() stops if one does),,,0.6724596527795378,,,,,holds,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2021,"out-of-zone pitches at distance zero (on the edge), %",,0.19164463608908053,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2022,"out-of-zone pitches at distance zero (on the edge), %",,0.1837194950273446,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2023,"out-of-zone pitches at distance zero (on the edge), %",,0.1771916248920589,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2024,"out-of-zone pitches at distance zero (on the edge), %",,0.18803463308657403,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2025,"out-of-zone pitches at distance zero (on the edge), %",,0.14594287298161857,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2026,"out-of-zone pitches at distance zero (on the edge), %",,0.25023518854394566,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2021,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.5298370207431218,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2021,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.5346873756547634,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2021,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.24871448559233358,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2021,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.17628856679514754,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2022,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.518610552790246,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2022,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.5146944416495612,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2022,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.2537425543729513,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2022,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.17546492233125147,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2023,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.5247685944369269,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2023,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.5165697191330524,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2023,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.2126991430729428,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2023,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.12437172498180021,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2024,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.5028027905899051,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2024,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.5500706548658941,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2024,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.20137631586690175,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2024,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.15200381704297677,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2025,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.5097124805862894,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2025,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.5604499947427768,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2025,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.2078266332679401,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2025,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.1710664441805729,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2026,"the pricing model's called-strike chance on the box's edge at 0-0, side",,0.46791817530106183,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2026,"the pricing model's called-strike chance on the box's edge at 0-0, above",,0.528865869540417,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2026,"the pricing model's called-strike chance on the box's edge at 0-0, below",,0.5077465622141241,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+pricing under the box,2026,"the pricing model's called-strike chance on the box's edge at 0-0, corner",,0.10036563025352127,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"called-strike rate of takes within 0.15 ft of the zone, %, above",28.75605815831987,33.858754442899084,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"called-strike rate of takes within 0.15 ft of the zone, %, away",53.18496898941992,32.27389400573758,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"called-strike rate of takes within 0.15 ft of the zone, %, below",20.043219881145326,16.946697566628043,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"called-strike rate of takes within 0.15 ft of the zone, %, corner",10.377358490566039,4.429735234215886,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"called-strike rate of takes within 0.15 ft of the zone, %, inside",33.52141203703704,28.993993993993993,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"called-strike rate of takes within 0.15 ft of the zone, %, above",28.71536523929471,31.92677629537698,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"called-strike rate of takes within 0.15 ft of the zone, %, away",47.99821733640348,30.5975852055632,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"called-strike rate of takes within 0.15 ft of the zone, %, below",20.71389940508383,18.11284046692607,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"called-strike rate of takes within 0.15 ft of the zone, %, corner",17.142857142857142,3.8520801232665636,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"called-strike rate of takes within 0.15 ft of the zone, %, inside",32.71380862494555,27.733451536643027,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"called-strike rate of takes within 0.15 ft of the zone, %, above",31.497975708502025,29.8827522369639,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"called-strike rate of takes within 0.15 ft of the zone, %, away",43.86611725583749,27.288312462731067,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"called-strike rate of takes within 0.15 ft of the zone, %, below",16.933066933066936,16.13540197461213,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"called-strike rate of takes within 0.15 ft of the zone, %, corner",6.857142857142858,3.265940902021773,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"called-strike rate of takes within 0.15 ft of the zone, %, inside",29.167854089484184,30.168475157053116,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"called-strike rate of takes within 0.15 ft of the zone, %, above",29.308909242298085,32.316434873635416,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"called-strike rate of takes within 0.15 ft of the zone, %, away",46.41025641025641,28.0561122244489,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"called-strike rate of takes within 0.15 ft of the zone, %, below",17.817606747496047,14.972946384653222,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"called-strike rate of takes within 0.15 ft of the zone, %, corner",11.013215859030836,3.6452665941240476,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"called-strike rate of takes within 0.15 ft of the zone, %, inside",29.954819277108435,24.118651964590775,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"called-strike rate of takes within 0.15 ft of the zone, %, above",20.85603112840467,28.078817733990146,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"called-strike rate of takes within 0.15 ft of the zone, %, away",35.20957235910507,29.759799587385793,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"called-strike rate of takes within 0.15 ft of the zone, %, below",15.672396359959556,12.86150712830957,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"called-strike rate of takes within 0.15 ft of the zone, %, corner",9.230769230769232,5.758354755784062,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"called-strike rate of takes within 0.15 ft of the zone, %, inside",24.009829430471235,28.030966988022204,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"called-strike rate of takes within 0.15 ft of the zone, %, above",44.71858134155744,29.177515699188238,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"called-strike rate of takes within 0.15 ft of the zone, %, away",27.126984126984127,24.79008082869026,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"called-strike rate of takes within 0.15 ft of the zone, %, below",36.33909287257019,22.778432843820344,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"called-strike rate of takes within 0.15 ft of the zone, %, corner",7.547169811320755,2.9382470119521913,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"called-strike rate of takes within 0.15 ft of the zone, %, inside",19.06017369727047,18.825324180015254,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2021,"share of chase cost in the borderline bucket, %",7.941701718363005,22.02761464206201,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2022,"share of chase cost in the borderline bucket, %",8.271443198959181,21.534580867409808,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2023,"share of chase cost in the borderline bucket, %",9.889326725204366,22.496226098179175,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2024,"share of chase cost in the borderline bucket, %",9.59918749064775,23.44334675046247,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2025,"share of chase cost in the borderline bucket, %",12.444069865067233,23.012226146449272,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+borderline takes,2026,"share of chase cost in the borderline bucket, %",12.584185787580386,23.51683508200473,,,,,,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.9790889952114122,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,largest move with the zone unchanged,,,3.092732333906426,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,SD of the rest of the move (called box minus the flag as a box),,,3.309702422460966,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2021,largest rest of the move,,,10.784221587972326,,,,251.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.8713026088729431,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,largest move with the zone unchanged,,,2.8770485078722885,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,SD of the rest of the move (called box minus the flag as a box),,,2.6060734317336474,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2022,largest rest of the move,,,10.50080155166853,,,,267.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.8712164730662273,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,largest move with the zone unchanged,,,2.220371068411538,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,SD of the rest of the move (called box minus the flag as a box),,,2.691188205797016,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2023,largest rest of the move,,,7.3770825393783355,,,,280.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.8333876953225117,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,largest move with the zone unchanged,,,3.006159481367206,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,SD of the rest of the move (called box minus the flag as a box),,,2.7606696217027533,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2024,largest rest of the move,,,8.583057525570311,,,,269.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.6870673304383679,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,largest move with the zone unchanged,,,2.0930527660933365,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,SD of the rest of the move (called box minus the flag as a box),,,2.59904811213083,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2025,largest rest of the move,,,9.357256554954759,,,,266.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,"SD of the move with the zone unchanged (the flag as a box), xChase+ points",,,0.5618015057128166,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,largest move with the zone unchanged,,,1.8284435398092853,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,SD of the rest of the move (called box minus the flag as a box),,,0.976008766795989,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+how far hitters move,2026,largest rest of the move,,,3.2814599635722743,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"largest difference of the called box priced alone from the six-season run, xChase+ points",,,0.0,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"SD of the move from the headline, edges back on the flag",,1.1112047516556094,0.9983650464021767,,,,261.0,called_box is the same SD under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"largest difference from the box as fitted, xChase+ points",,,2.3040104293224886,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,SD of the difference from the box as fitted,,,0.4869048847686226,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,Pearson r with the box as fitted,,0.9995859233417141,,,,,261.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"by batter hand, SD of the difference from the box as fitted, right-handed hitters",,,0.677502101741698,,,,111.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"by batter hand, SD of the difference from the box as fitted, left-handed hitters",,,0.05470127619900054,,,,120.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,2026,"by batter hand, SD of the difference from the box as fitted, switch hitters",,,0.45951752162131276,,,,30.0,,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"repeatability, called minus recorded, the failing side's edges back on the flag",,0.0093424774623033,0.009045450084549312,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"what it adds, called minus recorded, the failing side's edges back on the flag",,-0.002031679363452321,-0.0024674908815060627,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"across definitions, called minus recorded, the failing side's edges back on the flag",,0.0016155540038221394,0.0016155540038221394,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"offense same season, called minus recorded, the failing side's edges back on the flag",,-0.004066909361655657,-0.0037947616295032813,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"offense next season, called minus recorded, the failing side's edges back on the flag",,-0.0009804565181080415,-0.0009804565181080415,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"repeatability, called minus recorded, the whole season on the flag",,0.0093424774623033,0.008247765843677146,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"what it adds, called minus recorded, the whole season on the flag",,-0.002031679363452321,-0.002659112138822639,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"across definitions, called minus recorded, the whole season on the flag",,0.0016155540038221394,0.0016155540038221394,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"offense same season, called minus recorded, the whole season on the flag",,-0.004066909361655657,-0.0025452254350811034,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+point reading of the flipped-take test,all,"offense next season, called minus recorded, the whole season on the flag",,-0.0009804565181080415,-0.0009804565181080415,,,,,called_box is the same difference under the box as fitted; the offense rows keep the plate appearances left out under the box as fitted,a564f9c0abbd0a4c,cdad979c91f53a81
+verdict,all,KEEP BESIDE,,,,,,,,league tables and the per-hitter comparison: no gain shown: repeatability +0.009 (-0.0005 to +0.020); no gain shown: what it adds -0.002 (-0.026 to +0.022); no gain shown: across definitions +0.002 (-0.005 to +0.009); step 20 has not scored the frozen 2026 predictions on 2027,a564f9c0abbd0a4c,cdad979c91f53a81
