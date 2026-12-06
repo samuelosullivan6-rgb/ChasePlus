@@ -2949,7 +2949,7 @@ def write_noted_report():
     by_name = {p["name"]: p for p in players}
     page = f"{card_site.SITE_URL}results/xchase/player_cards/{SEASON}/index.html"
     host = card_site.SITE_URL.removeprefix("https://").rstrip("/")
-    example = ([f"{README_EXAMPLE}'s card is also drawn in his section, as the example."]
+    example = ([f"{README_EXAMPLE}'s card is also drawn in that section, as the example."]
                if any(p["noted"] and p["name"] == README_EXAMPLE for p in players) else [])
     lines = [
         f"# Noted hitters, {SEASON}",
@@ -2962,9 +2962,9 @@ def write_noted_report():
         "Their decision cards are on the interactive page with every other qualified hitter's,",
         f"`results/xchase/player_cards/{SEASON}/index.html` (hosted at",
         f"[{host}]({page}),",
-        "with a switcher to every other season), and each hitter below links to his own",
-        "card there. The leak numbers in his plan are the ones on that card, which lists",
-        "the leaks and draws them on its pictures.",
+        "with a switcher to every other season), and each hitter below links to that",
+        "hitter's own card there. The leak numbers in each plan are the ones on that card,",
+        "which lists the leaks and draws them on its pictures.",
         *example,
         "Each hitter also has a printable",
         "two-page card in `print/`: the plan, the target, the coach's note, the pictures the",
@@ -3064,7 +3064,11 @@ def write_noted_report():
             if check:
                 lines += ["", f"**Count check.** {check}"]
             if p["target_text"]:
-                lines += ["", f"**Target.** {p['target_text']}"]
+                # The card's target says "on the rows above", its leak rows; in
+                # the write-up those rows are on the card the section links to.
+                target = p["target_text"].replace(
+                    " on the rows above;", " on the leak rows of the card linked above;")
+                lines += ["", f"**Target.** {target}"]
             lines += ["", f"**Coach's note, for the staff.** {p['coach_note']}", ""]
     (NOTED_DIR / "README.md").write_text("\n".join(lines))
     print(f"  wrote noted_players/README.md ({sum(1 for p in players if p['noted'])} hitters)")

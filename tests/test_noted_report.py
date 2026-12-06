@@ -1,6 +1,6 @@
 """
 Tests for the noted hitters' write-up step 17 writes
-(results/xchase/noted_players/README.md): each hitter links to his card
+(results/xchase/noted_players/README.md): each hitter links to that hitter's card
 on the season's page, only README_EXAMPLE's card is drawn into it, and
 the pictures it shows are the WebP files.
 
@@ -88,7 +88,7 @@ class TestTheWriteUp(unittest.TestCase):
                     cls.w.write_noted_report()
             return (Path(folder) / "README.md").read_text(encoding="utf-8")
 
-    def test_every_noted_hitter_links_to_his_card(self):
+    def test_every_noted_hitter_links_to_their_card(self):
         self.assertEqual(len(self.noted), 17)
         links = re.findall(r"^\[Card on the site\]\((\S+)\) · \[Printable card, two pages \(PDF\)\]"
                            r"\(print/(\w+)\.pdf\)$", self.text, re.M)
@@ -131,7 +131,15 @@ class TestTheWriteUp(unittest.TestCase):
 
     def test_the_intro_says_where_the_leak_numbers_are(self):
         intro = self.text.split("\n## ", 1)[0]
-        self.assertIn("The leak numbers in his plan are the ones on that card", intro)
+        self.assertIn("The leak numbers in each plan are the ones on that card", intro)
+
+    def test_the_targets_point_at_the_card_not_rows_above(self):
+        # the card's target says "on the rows above"; in the write-up most
+        # sections have no card picture above, so it names the linked card
+        targets = re.findall(r"^\*\*Target\.\*\* .*$", self.text, re.M)
+        self.assertTrue(targets)
+        self.assertFalse([t for t in targets if "on the rows above" in t])
+        self.assertTrue(any("on the leak rows of the card linked above;" in t for t in targets))
 
     def test_the_rest_of_each_section_is_as_committed(self):
         # the numbers, the plan, the count check, the target and the note
@@ -139,7 +147,8 @@ class TestTheWriteUp(unittest.TestCase):
             body = PICTURE.sub("", text.split("\n## ", 1)[1])
             kept = [line for line in body.splitlines()
                     if not line.startswith(("[Printable card", "[Card on the site"))]
-            return re.sub(r"\n{2,}", "\n\n", "\n".join(kept))
+            text = re.sub(r"\n{2,}", "\n\n", "\n".join(kept))
+            return text.replace(" on the leak rows of the card linked above;", " on the rows above;")
 
         self.assertEqual(sections(self.text), sections(self.committed))
 
