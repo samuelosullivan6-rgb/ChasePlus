@@ -1,7 +1,9 @@
 """
-Unit tests for scripts/called_zone.py and for the decision rule in
-scripts/25_compare_zone_definitions.py, on a synthetic season whose
-takes are called against a known box.
+Unit tests for scripts/called_zone.py and for the parts of
+scripts/25_compare_zone_definitions.py that need no data (the decision
+rule, the point reading of the flipped-take test, the rate across the
+flag's edges, the arithmetic of the comparisons and their bootstrap),
+on a synthetic season whose takes are called against a known box.
 
 Run with:  .venv/bin/python -m unittest tests.test_called_zone -v
 (no pytest needed; pytest also finds them. No data/ needed.)
@@ -385,6 +387,71 @@ class TestItsOwnDefinition(unittest.TestCase):
         )
         self.assertEqual(len(flips), int((takes & changed).sum()))
 
+    def test_the_point_reading_lists_every_side_on_the_wrong_side_of_half(self):
+        def side(name, strikes, takes, direction="out to in", season=2030):
+            return pd.DataFrame({
+                "game_year": season, "direction": direction, "side": name,
+                "called_strike": [1] * strikes + [0] * (takes - strikes),
+            })
+
+        flips = pd.concat([
+            side("away", 262, 525),        # 49.9%: within noise, and a point test fails it
+            side("above", 800, 2000),      # 40%: fails either way
+            side("inside", 300, 525),      # passes
+            side("below", 10, 50),         # too few to test
+        ], ignore_index=True)
+        sides = cz.flip_test_rows(flips, "side")
+        wrong = cz.on_the_wrong_side(sides)
+        self.assertEqual(sorted(wrong["side"]), ["above", "away"])
+        self.assertEqual(
+            dict(zip(wrong["side"], wrong["test"])), {"away": "within noise", "above": "fail"}
+        )
+        self.assertEqual(len(cz.on_the_wrong_side(sides[sides["test"] == "pass"])), 0)
+
+    def test_the_edges_of_a_side_go_back_on_the_flag_for_that_season_only(self):
+        box = pd.concat([
+            one_box(top_offset=0.05, top_slope=-0.3, away_edge_R=0.843, away_edge_L=0.86,
+                    inside_edge_R=0.80),
+            one_box(top_offset=0.05, top_slope=-0.3, away_edge_R=0.90).assign(game_year=2031),
+        ], ignore_index=True)
+        sides = pd.DataFrame({"game_year": [2030, 2030], "side": ["away", "corner"]})
+        back = cz.edges_back_on_flag(box, sides).set_index("game_year")
+
+        self.assertEqual(back.loc[2030, "away_edge_R"], cm.HALF_PLATE_PLUS_BALL)
+        self.assertEqual(back.loc[2030, "away_edge_L"], cm.HALF_PLATE_PLUS_BALL)
+        # every other edge of that season, and the whole other season, stay
+        self.assertEqual(back.loc[2030, "inside_edge_R"], 0.80)
+        self.assertEqual(back.loc[2030, "top_offset"], 0.05)
+        self.assertEqual(back.loc[2030, "top_slope"], -0.3)
+        self.assertEqual(back.loc[2031, "away_edge_R"], 0.90)
+        # the box handed in is not changed
+        self.assertEqual(box.loc[0, "away_edge_R"], 0.843)
+
+        top = cz.edges_back_on_flag(box, pd.DataFrame({"game_year": [2031], "side": ["above"]}))
+        top = top.set_index("game_year")
+        self.assertEqual(top.loc[2031, "top_offset"], cm.BALL_RADIUS)
+        self.assertEqual(top.loc[2031, "top_slope"], 0.0)
+        self.assertEqual(top.loc[2030, "top_offset"], 0.05)
+
+        none = cz.edges_back_on_flag(box, sides.iloc[:0])
+        pd.testing.assert_frame_equal(none, box)
+
+    def test_a_side_put_back_on_the_flag_moves_no_take_on_that_side(self):
+        back = {
+            parity: cz.edges_back_on_flag(
+                self.boxes[parity], pd.DataFrame({"game_year": [2030], "side": ["away"]})
+            )
+            for parity in (0, 1)
+        }
+        parity = self.season["game_pk"].to_numpy() % 2
+        labels = pd.concat([
+            cz.apply_called_box(self.season[parity != fitted_on], back[fitted_on])
+            for fitted_on in (0, 1)
+        ]).reindex(self.season.index)
+        _, sides = cz.check_called_box(self.season, labels=labels)
+        self.assertNotIn("away", set(sides["side"]))
+        self.assertIn("away", set(self.sides["side"]))
+
     def test_wilson_interval(self):
         low, high = cz.wilson_interval(50, 100)
         self.assertAlmostEqual(low, 0.404, places=3)
@@ -492,6 +559,168 @@ class TestPricingHook(unittest.TestCase):
         self.assertTrue((merged["distance_outside_zone"] == merged["distance_outside_zone_given"]).all())
         # Every baseline cell still averages out: runs saved sum to zero.
         self.assertAlmostEqual(float(priced["runs_saved"].sum()), 0.0, places=8)
+
+
+class TestStep25Pieces(unittest.TestCase):
+    """The parts of step 25 that need no data/: the readings of the calls
+    added beside the box, and the arithmetic of the comparisons."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.step = load_step_25()
+        cls.season = synthetic_season()
+
+    def test_held_out_from_is_held_out_labels_for_boxes_in_hand(self):
+        labels, boxes = cz.held_out_labels(self.season)
+        pd.testing.assert_frame_equal(self.step.held_out_from(self.season, boxes), labels)
+
+    def test_the_rate_across_an_edge_is_read_either_side_of_the_flag(self):
+        table = self.step.rate_across_flag_edges(self.season)
+        self.assertEqual(list(table["game_year"]), [2030])
+        row = table.iloc[0]
+        for edge in ["top", "bottom", "away", "inside"]:
+            for name in ["just_inside", "just_outside"]:
+                self.assertGreater(row[f"takes_{name}_flag_{edge}"], 0)
+                self.assertTrue(0 <= row[f"called_strike_rate_{name}_flag_{edge}"] <= 100)
+
+        # A hand count for one cell: takes along the middle of the plate
+        # within the strip below the flag's bottom edge.
+        takes = self.season[cz.called_takes(self.season)]
+        past = (takes["sz_bot"] - cm.BALL_RADIUS) - takes["plate_z"]
+        chosen = takes[
+            (takes["plate_x_batter"].abs() < self.step.MIDDLE_BAND_HALF_WIDTH)
+            & (past > 0) & (past <= self.step.EDGE_STRIP_FT)
+        ]
+        self.assertEqual(row["takes_just_outside_flag_bottom"], len(chosen))
+        self.assertAlmostEqual(
+            row["called_strike_rate_just_outside_flag_bottom"],
+            100 * (chosen["description"] == "called_strike").mean(),
+        )
+
+    def test_a_step_at_an_edge_shows_as_a_fall_across_it(self):
+        # The synthetic umpire's bottom is the flag's and its calls fall
+        # smoothly; an umpire who calls the flag's bottom exactly does not.
+        smooth = self.step.rate_across_flag_edges(self.season).iloc[0]
+        stepped = self.season.copy()
+        takes = cz.called_takes(stepped)
+        low = stepped["plate_z"] < stepped["sz_bot"] + 0.5
+        below_flag = stepped["plate_z"] < stepped["sz_bot"] - cm.BALL_RADIUS
+        stepped.loc[takes & low, "description"] = np.where(
+            below_flag[takes & low], "ball", "called_strike"
+        )
+        step = self.step.rate_across_flag_edges(stepped).iloc[0]
+
+        def fall(row):
+            return (row["called_strike_rate_just_inside_flag_bottom"]
+                    - row["called_strike_rate_just_outside_flag_bottom"])
+
+        self.assertEqual(fall(step), 100)
+        self.assertLess(fall(smooth), 40)
+
+    def headline(self):
+        rng = np.random.default_rng(3)
+        rows = []
+        for season in (2030, 2031, 2032):
+            for batter in range(60):
+                skill = (batter - 30) / 10
+                rows.append({
+                    "batter": batter, "game_year": season,
+                    "chase_rate": 28 - 2 * skill + rng.normal(0, 1),
+                    "chase_rate_called_zone": 27 - 2 * skill + rng.normal(0, 1),
+                    "runs_saved_per_600_pa": skill + rng.normal(0, 0.6),
+                    "runs_saved_per_600_pa_called_zone": skill + rng.normal(0, 0.6),
+                    "xchase_plus": 100 + 5 * skill + rng.normal(0, 3),
+                    "xchase_plus_called_zone": 100 + 5 * skill + rng.normal(0, 3),
+                })
+        table = pd.DataFrame(rows)
+        offense = table[["batter", "game_year"]].copy()
+        offense["xwoba_all"] = 0.32 + 0.004 * (table["xchase_plus"] - 100) + rng.normal(0, 0.02, len(table))
+        offense["xwoba_union"] = offense["xwoba_all"] + rng.normal(0, 0.002, len(table))
+        return table, offense
+
+    def test_the_comparisons_are_called_minus_recorded_on_the_same_hitters(self):
+        table, offense = self.headline()
+        blocks, hitters, count = self.step.comparison_blocks(table, offense)
+        self.assertEqual(count, 60)
+        self.assertEqual([label for label, _ in blocks["pairs"]], ["2030-2031", "2031-2032"])
+        self.assertEqual([label for label, _ in blocks["seasons"]], ["2030", "2031", "2032"])
+
+        observed, detail = self.step.the_five_comparisons(blocks, np.ones(count))
+        self.assertEqual(set(observed), set(self.step.COMPARISONS))
+
+        # repeatability by hand: mean over the two pairs of r(called) - r(recorded)
+        wide = table.pivot(index="batter", columns="game_year")
+        by_hand = np.mean([
+            wide["runs_saved_per_600_pa_called_zone"][a].corr(wide["runs_saved_per_600_pa_called_zone"][b])
+            - wide["runs_saved_per_600_pa"][a].corr(wide["runs_saved_per_600_pa"][b])
+            for a, b in [(2030, 2031), (2031, 2032)]
+        ])
+        self.assertAlmostEqual(observed["repeatability"], by_hand, places=12)
+
+        # the same table on both sides shows no difference anywhere
+        same = table.assign(
+            chase_rate_called_zone=table["chase_rate"],
+            runs_saved_per_600_pa_called_zone=table["runs_saved_per_600_pa"],
+            xchase_plus_called_zone=table["xchase_plus"],
+        )
+        same_blocks, _, _ = self.step.comparison_blocks(same, offense)
+        nothing, _ = self.step.the_five_comparisons(same_blocks, np.ones(count))
+        for name in self.step.COMPARISONS:
+            self.assertAlmostEqual(nothing[name], 0.0, places=12)
+
+    def test_the_bootstrap_is_fixed_by_its_seed(self):
+        table, offense = self.headline()
+        blocks, _, count = self.step.comparison_blocks(table, offense)
+        resamples = self.step.BOOTSTRAP_RESAMPLES
+        self.step.BOOTSTRAP_RESAMPLES = 40
+        try:
+            first = self.step.bootstrap_draws(blocks, count, 0)
+            again = self.step.bootstrap_draws(blocks, count, 0)
+            other = self.step.bootstrap_draws(blocks, count, 1)
+        finally:
+            self.step.BOOTSTRAP_RESAMPLES = resamples
+        self.assertEqual(len(first["repeatability"]), 40)
+        self.assertEqual(first, again)
+        self.assertNotEqual(first["repeatability"], other["repeatability"])
+        self.assertNotIn(self.step.BOOTSTRAP_SEED, self.step.BOOTSTRAP_OTHER_SEEDS)
+
+    def test_shrinking_among_the_headline_keeps_only_its_hitters(self):
+        rng = np.random.default_rng(5)
+        everyone = pd.DataFrame({
+            "batter": np.tile(np.arange(40), 2),
+            "game_year": np.repeat([2030, 2031], 40),
+            "runs_saved_per_600_pa": rng.normal(0, 2, 80),
+            "standard_error_per_600_pa": rng.uniform(0.8, 1.6, 80),
+            "league_chase_cost_per_600_pa": np.repeat([-40.0, -44.0], 40),
+        })
+        board = everyone.loc[everyone["batter"] < 25, ["batter", "game_year"]]
+        out = self.step.shrink_among_the_headline(everyone, board)
+        self.assertEqual(len(out), 50)
+        self.assertTrue((out["batter"] < 25).all())
+
+        one = out[out["game_year"] == 2031]
+        tau_squared, mean, _ = cm.estimate_between_hitter_variance(
+            one["runs_saved_per_600_pa"], one["standard_error_per_600_pa"]
+        )
+        shrunk, factor = cm.shrink(
+            one["runs_saved_per_600_pa"], one["standard_error_per_600_pa"], tau_squared, mean
+        )
+        np.testing.assert_allclose(one["xchase_plus_here"], 100 + 100 * shrunk / -44.0)
+        np.testing.assert_allclose(one["shrinkage_factor_here"], factor)
+
+    def test_nothing_is_written_before_the_write_up_is_built(self):
+        # A stopped run must leave the last run's files as they were: the
+        # write-up, whose wording guards can stop the run, is built first.
+        import inspect
+        source = inspect.getsource(self.step.main)
+        built = source.index("build_markdown(")
+        for writes in [".to_csv(", ".write_text(", ".unlink("]:
+            self.assertIn(writes, source)
+            self.assertGreater(source.index(writes), built)
+        for function in [self.step.stage_two, self.step.build_markdown]:
+            body = inspect.getsource(function)
+            self.assertNotIn(".to_csv(", body)
+            self.assertNotIn(".write_text(", body)
 
 
 class TestTheRule(unittest.TestCase):

@@ -31,21 +31,26 @@ THE BOX
   bottom_offset one ball radius (0.121 ft), no slopes and all four side
   edges at 0.83 ft, so that is where every edge starts and what "the
   recorded edge" means below. The flag differs from that rule on about
-  0.1% of pitches, all of them on an edge (Statcast works from
-  coordinates that are not rounded to the hundredth of a foot the files
-  carry). So the called box is Statcast's flag with the pitches between
-  a recorded edge and a called edge switched: a pitch no edge moved
-  across keeps the flag it has, and a box with every edge on the
-  recorded one is the flag exactly.
+  0.13% of pitches, all within 0.04 ft of an edge (why is not known
+  here: plate_x and plate_z are at full precision in the files). So the
+  called box is Statcast's flag with the pitches between a recorded edge
+  and a called edge switched: a pitch no edge moved across keeps the
+  flag it has, and a box with every edge on the recorded one is the flag
+  exactly.
 
 HOW AN EDGE IS PLACED
 
   On every take the edge applies to (for the top and bottom, the takes
   between the two side edges; for a side, the takes between the top and
   bottom), not on a middle band: the edge goes where the most calls agree
-  with it, a called strike inside and a ball outside. That is the place
-  where a take along the edge is a called strike half the time. The edges
-  are placed one at a time, round and round until none moves.
+  with it, a called strike inside and a ball outside. Where the called-
+  strike rate falls smoothly across an edge, that is the place where a
+  take along the edge is a called strike half the time. Where it drops
+  in a step (the recorded bottom before 2026: about 69% of the takes
+  just inside the flag's edge are called strikes and about 22% of those
+  just outside, step 25's table), the edge sits on the step and the rate
+  on it is whatever the step leaves. The edges are placed one at a time,
+  round and round until none moves.
 
   An edge leaves the recorded one only if the calls say so clearly: of
   the takes the move changes, those it gets right must outnumber those it
@@ -72,6 +77,12 @@ WHETHER THE BOX DESCRIBES THE CALLS (check_called_box)
   (under zero calls gained; under or over 50%). On the wrong side with an
   interval that reaches the line is "within noise", reported and not a
   failure.
+
+  That is a softer reading than "at least half" taken as a point test.
+  on_the_wrong_side() lists the sides a point test would fail, and
+  edges_back_on_flag() gives the box that reading asks for: the edges
+  of such a side put back on Statcast's flag for that season.
+  25_compare_zone_definitions.py reports both readings.
 
   fit_called_box raises CalledBoxFailsItsDefinition when a season fails
   (check=True, the default), so nothing can be priced against a box that
@@ -508,8 +519,8 @@ def apply_called_box(pitches, box):
     put it on different sides; every other pitch keeps Statcast's flag.
     A pitch with no location is neither in nor out, as today. An
     out-of-zone pitch at distance 0 is one Statcast flags out while the
-    files' rounded coordinates put it on the edge: "on the edge", priced
-    with the side curve, as chase_model.label_zone_side does. Above and
+    files' coordinates put it on or just inside the edge: "on the edge",
+    priced with the side curve, as chase_model.label_zone_side does. Above and
     below need no ball-radius rule: the called top and bottom are the
     edges the distance is measured from.
     """
@@ -863,6 +874,42 @@ def failures(seasons, sides):
         )
 
     return found
+
+
+def on_the_wrong_side(sides):
+    """
+    The side tests a point reading would fail: enough flipped takes to
+    be tested and a called-strike rate on the wrong side of 50%, whether
+    or not the interval reaches it ("within noise" and "fail").
+    """
+
+    return sides[sides["test"].isin(["within noise", "fail"])]
+
+
+def edges_back_on_flag(box, sides):
+    """
+    The box with the edges of the given sides put back on Statcast's
+    flag, season by season: `sides` has game_year and side (above, below,
+    away, inside), as on_the_wrong_side() returns them. Both batter hands
+    go back for a side edge, the offset and the slope for the top or the
+    bottom. A corner belongs to no single edge and is left alone.
+    """
+
+    back = {
+        "above": {"top_offset": BALL_RADIUS, "top_slope": 0.0},
+        "below": {"bottom_offset": BALL_RADIUS, "bottom_slope": 0.0},
+        "away": {"away_edge_R": HALF_PLATE_PLUS_BALL, "away_edge_L": HALF_PLATE_PLUS_BALL},
+        "inside": {"inside_edge_R": HALF_PLATE_PLUS_BALL, "inside_edge_L": HALF_PLATE_PLUS_BALL},
+    }
+
+    out = box.copy()
+
+    for row in sides.itertuples():
+        season = out["game_year"] == int(row.game_year)
+        for column, value in back.get(row.side, {}).items():
+            out.loc[season, column] = value
+
+    return out
 
 
 def require_passing(seasons, sides):
