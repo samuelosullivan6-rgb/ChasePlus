@@ -194,5 +194,141 @@ class TestShrinkage(unittest.TestCase):
         self.assertTrue(np.allclose(shrunk0, 1.0) and np.allclose(factor0, 1.0))
 
 
+def synthetic_parts(n=3000, seed=0):
+    """
+    Hitters with two parts (choices, contact) drawn from a known prior, each
+    measured with his own 2 x 2 sampling covariance.
+    """
+
+    rng = np.random.default_rng(seed)
+    prior_sd = np.array([8.0, 4.0])
+    correlation = -0.4
+    prior = np.array([
+        [prior_sd[0] ** 2, correlation * prior_sd[0] * prior_sd[1]],
+        [correlation * prior_sd[0] * prior_sd[1], prior_sd[1] ** 2],
+    ])
+    mean = np.array([1.5, -0.5])
+    truth = rng.multivariate_normal(mean, prior, n)
+
+    sd_a = rng.uniform(1.5, 4.0, n)
+    sd_b = rng.uniform(2.0, 5.0, n)
+    noise_correlation = rng.uniform(-0.3, 0.3, n)
+    sampling = np.empty((n, 2, 2))
+    sampling[:, 0, 0] = sd_a ** 2
+    sampling[:, 1, 1] = sd_b ** 2
+    sampling[:, 0, 1] = sampling[:, 1, 0] = noise_correlation * sd_a * sd_b
+
+    noise = np.einsum("nij,nj->ni", np.linalg.cholesky(sampling), rng.standard_normal((n, 2)))
+
+    return truth, truth + noise, sampling, mean, prior
+
+
+class TestTwoPartShrinkage(unittest.TestCase):
+
+    def test_the_headline_method_is_the_total(self):
+        # a record of which shrinkage makes the headline, not a switch
+        self.assertEqual(cm.SHRINKAGE_METHOD, "total")
+        self.assertFalse(hasattr(cm, "SHRINKAGE_PARTS"))
+
+    def test_split_choices_contact_adds_up(self):
+        rng = np.random.default_rng(2)
+        n = 5000
+        rate = rng.uniform(0.05, 0.6, n)
+        league_cost_per_chase = rng.uniform(0.02, 0.4, n)
+        expected = rate * league_cost_per_chase
+        is_chase = (rng.random(n) < rate).astype(int)
+        chase_cost = np.where(is_chase == 1, rng.normal(0.1, 0.2, n), 0.0)   # a take costs 0
+
+        choices, contact = cm.split_choices_contact(expected, is_chase, chase_cost, rate)
+        self.assertTrue(np.allclose(choices + contact, expected - chase_cost, atol=1e-12))
+        # a take earns the cell's expected cost and has no contact part
+        self.assertTrue(np.allclose(choices[is_chase == 0], expected[is_chase == 0]))
+        self.assertTrue(np.all(contact[is_chase == 0] == 0))
+        # a chase gives back the league's average chase; contact is his against it
+        self.assertTrue(np.allclose(
+            contact[is_chase == 1], (league_cost_per_chase - chase_cost)[is_chase == 1]
+        ))
+
+    def test_split_handles_a_cell_nobody_chased_in_and_a_missing_cell(self):
+        expected = np.array([0.0, 0.05, 0.05])
+        rate = np.array([0.0, np.nan, np.nan])
+        is_chase = np.array([0, 1, 0])
+        chase_cost = np.array([0.0, 0.2, 0.0])
+        choices, contact = cm.split_choices_contact(expected, is_chase, chase_cost, rate)
+        self.assertFalse(np.isnan(choices).any() or np.isnan(contact).any())
+        self.assertTrue(np.allclose(choices + contact, expected - chase_cost))
+
+    def test_component_prior_recovers_a_known_prior(self):
+        _, observed, sampling, mean, prior = synthetic_parts()
+        fitted_mean, fitted = cm.fit_component_prior(observed, sampling)
+        self.assertAlmostEqual(np.sqrt(fitted[0, 0]), 8.0, delta=0.4)
+        self.assertAlmostEqual(np.sqrt(fitted[1, 1]), 4.0, delta=0.4)
+        self.assertAlmostEqual(
+            fitted[0, 1] / np.sqrt(fitted[0, 0] * fitted[1, 1]), -0.4, delta=0.06
+        )
+        self.assertTrue(np.all(np.abs(fitted_mean - mean) < 0.3))
+
+    def test_the_fitted_prior_is_a_fixed_point_and_reruns_identically(self):
+        _, observed, sampling, _, _ = synthetic_parts(600, seed=3)
+        mean, prior = cm.fit_component_prior(observed, sampling)
+        again_mean, again = cm.component_prior_step(observed, sampling, prior)
+        self.assertLess(np.abs(again - prior).max(), 1e-9)
+        self.assertLess(np.abs(again_mean - mean).max(), 1e-9)
+        mean2, prior2 = cm.fit_component_prior(observed, sampling)
+        self.assertTrue(np.array_equal(mean, mean2) and np.array_equal(prior, prior2))
+
+    def test_shrinking_together_beats_the_raw_parts_and_the_total(self):
+        truth, observed, sampling, _, _ = synthetic_parts()
+        mean, prior = cm.fit_component_prior(observed, sampling)
+        posterior, _, _ = cm.shrink_components(observed, sampling, mean, prior)
+
+        true_total = truth.sum(axis=1)
+        raw_total = observed.sum(axis=1)
+        total_se = np.sqrt(sampling.sum(axis=(1, 2)))
+        tau_squared, target, _ = cm.estimate_between_hitter_variance(raw_total, total_se)
+        one_factor, _ = cm.shrink(raw_total, total_se, tau_squared, target)
+
+        def error(estimate):
+            return np.mean((estimate - true_total) ** 2)
+
+        self.assertLess(error(posterior.sum(axis=1)), error(one_factor))
+        self.assertLess(error(one_factor), error(raw_total))
+
+    def test_one_part_is_the_scalar_shrink(self):
+        rng = np.random.default_rng(4)
+        effects = rng.normal(2.0, 6.0, 200)
+        se = rng.uniform(1.0, 5.0, 200)
+        tau_squared, toward = 30.0, 1.25
+        scalar, factor = cm.shrink(effects, se, tau_squared, toward)
+        posterior, covariance, weights = cm.shrink_components(
+            effects[:, None], (se ** 2)[:, None, None],
+            np.array([toward]), np.array([[tau_squared]])
+        )
+        self.assertLess(np.abs(posterior[:, 0] - scalar).max(), 1e-12)
+        self.assertLess(np.abs(weights[:, 0, 0] - (1 - factor)).max(), 1e-12)
+        # the scalar posterior variance: SE^2 * (1 - factor)
+        self.assertLess(np.abs(covariance[:, 0, 0] - se ** 2 * (1 - factor)).max(), 1e-10)
+
+    def test_limits(self):
+        _, observed, sampling, mean, prior = synthetic_parts(300, seed=5)
+
+        exact, _, _ = cm.shrink_components(observed, sampling * 1e-12, mean, prior)
+        self.assertLess(np.abs(exact - observed).max(), 1e-6)       # no noise: the raw parts
+
+        blind, _, _ = cm.shrink_components(observed, sampling * 1e12, mean, prior)
+        self.assertLess(np.abs(blind - mean).max(), 1e-6)           # all noise: the prior mean
+
+        _, covariance, weights = cm.shrink_components(observed, sampling, mean, prior)
+        self.assertTrue(np.allclose(covariance, np.transpose(covariance, (0, 2, 1))))
+        self.assertGreater(np.linalg.eigvalsh(covariance).min(), -1e-10)
+        # the shrunk total is never less certain than the raw total
+        self.assertTrue(np.all(covariance.sum(axis=(1, 2)) <= sampling.sum(axis=(1, 2)) + 1e-10))
+        # the weights' eigenvalues lie in [0, 1]: no part is pushed past its raw value
+        # along any direction, even though the total can end further out than raw
+        eigenvalues = np.linalg.eigvals(weights)
+        self.assertLess(np.abs(eigenvalues.imag).max(), 1e-10)
+        self.assertTrue(np.all((eigenvalues.real > -1e-10) & (eigenvalues.real < 1 + 1e-10)))
+
+
 if __name__ == "__main__":
     unittest.main()

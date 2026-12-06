@@ -37,10 +37,18 @@ The unshrunk chase_plus_raw averages exactly 100 over every hitter-season
 weighted by plate appearances. 130 means he saved runs worth 30% of what an
 average hitter lost to chasing that season.
 
-Known limitation: shrinkage pulls everyone toward one season-wide mean,
-and split-half tests show that is too strong at both ends of chase rate
-(about 4 runs per 600 PA each way on half-season samples). Extreme values
-are, if anything, understated.
+Known limitation: one shrinkage factor pulls a hitter's whole total
+toward the season's mean, and it does not know chase rate. Sorted by the
+number itself that is about right (on xChase+ within noise; on Chase+ its
+own bottom 15 come out about 2 runs too low on held-out games). Sorted by
+chase rate it is too strong at both ends, most of all for the heaviest
+chasers, because the swing choices repeat far better than what the swings
+produce and one factor treats them alike. scripts/27_check_shrinkage.py
+measures it on held-out games. A two-part shrinkage (choices and contact
+shrunk together, each with its own spread) is computed beside the
+headline as chase_plus_two_part, with shrinkage_comparison.csv; it never
+replaces the headline here, and its own level sits a little low (see the
+block that computes it).
 
 DESIGN CHOICES
   - Every season stands on its own: the called-strike model, league
@@ -74,6 +82,8 @@ Outputs: results/chase/chase_cost_leaderboard_<season>.csv (one per season)
          results/chase/chase_cost_leaderboard.csv (career)
          results/chase/chase_plus_league_scale.csv
          results/chase/called_strike_model_check.csv
+         results/chase/pitch_group_baseline_comparison.csv
+         results/chase/shrinkage_comparison.csv
          data/cleaned/chase_costs_by_pitch.parquet
 
 Console output (presentation only; calculations, checks and saved files
@@ -120,17 +130,31 @@ from chase_model import (  # noqa: E402
     COUNTS_IN_ORDER,
     HALF_PLATE_PLUS_BALL,
     PITCH_GROUPS,
+    SHRINKAGE_METHOD,
     ZONE_SIDES,
     MonotoneCalledStrikeModel,
     called_strike_features,
     distance_only_features,
     estimate_between_hitter_variance,
+    fit_component_prior,
     label_zone_side,
     new_called_strike_model,
     new_no_side_model,
     no_side_features,
     pitch_group,
+    shrink_components,
+    split_choices_contact,
 )
+
+# chase_model.SHRINKAGE_METHOD records which shrinkage makes the headline.
+# It is not a switch: this script only knows the one below (DerSimonian-
+# Laird on the season total) and computes the two-part number beside it.
+if SHRINKAGE_METHOD != "total":
+    raise SystemExit(
+        f'chase_model.SHRINKAGE_METHOD is "{SHRINKAGE_METHOD}", but this '
+        'script builds the headline with "total" only. The two-part number '
+        "is always written beside it as chase_plus_two_part."
+    )
 
 
 # --------------------------------------------------
@@ -1819,7 +1843,8 @@ opportunities = opportunities.merge(
             "balls",
             "strikes",
             "distance_bucket",
-            "expected_cost_per_pitch"
+            "expected_cost_per_pitch",
+            "league_chase_rate"
         ]
     ],
     on=["game_year", "balls", "strikes", "distance_bucket"],
@@ -1902,6 +1927,29 @@ opportunities["runs_saved"] = (
     opportunities["expected_cost_per_pitch"]
     - opportunities["chase_cost"]
 )
+
+# The same runs saved split in two (chase_model.split_choices_contact):
+# choices is what the swing decision cost against the league in the cell,
+# contact what the swing produced against the league's average chase
+# there. They feed the two-part shrinkage that is carried beside the
+# headline; runs_saved itself is not rebuilt from them. They are not
+# saved in the pitch file: leak_rules.add_choices_contact rebuilds the
+# same two numbers wherever a later step needs them.
+opportunities["choices"], opportunities["contact"] = split_choices_contact(
+    opportunities["expected_cost_per_pitch"].to_numpy(),
+    opportunities["is_chase"].to_numpy(),
+    opportunities["chase_cost"].to_numpy(),
+    opportunities["league_chase_rate"].to_numpy(),
+)
+
+if not np.allclose(
+    opportunities["choices"] + opportunities["contact"],
+    opportunities["runs_saved"]
+):
+    raise RuntimeError(
+        "choices + contact does not reproduce runs_saved. The split has "
+        "to use the same cell as the baseline."
+    )
 
 
 # --------------------------------------------------
@@ -2260,13 +2308,103 @@ hitter_seasons["runs_saved_pitch_group_per_600_pa"] = (
 )
 
 # Standard error of the hitter's mean, on the same scale. It treats
-# pitches as independent; pitches within a plate appearance are weakly
-# correlated, so this is slightly optimistic but does not change the
-# ranking.
+# pitches as independent; pitches within a game are weakly correlated, so
+# this is slightly optimistic but does not change the ranking.
+# 27_check_shrinkage.py measures by how much: clustering by game raises
+# the median hitter's standard error by about 1% (0.8-1.4% a season on
+# xChase+, 0.1-1.2% on Chase+), clustering by plate appearance by 0.4%
+# or less.
 hitter_seasons["standard_error_per_600_pa"] = (
     hitter_seasons["standard_deviation"]
     / np.sqrt(hitter_seasons["opportunities"])
     * hitter_seasons["scale_to_600_pa"]
+)
+
+# The two parts of runs saved per hitter-season, on the same scale, with
+# their sampling variances and covariance (pitches independent, as above).
+# The two parts add up to runs_saved_per_600_pa, and variance + variance
+# + 2 x covariance is standard_error_per_600_pa squared; both are checked
+# on the qualified rows below. A separate pass over the pitches, so the
+# table above is built exactly as it was.
+opportunities["choices_squared"] = opportunities["choices"] ** 2
+opportunities["contact_squared"] = opportunities["contact"] ** 2
+opportunities["choices_x_contact"] = (
+    opportunities["choices"] * opportunities["contact"]
+)
+
+part_sums = (
+    opportunities
+    .groupby(["batter", "game_year"])
+    .agg(
+        mean_choices=("choices", "mean"),
+        mean_contact=("contact", "mean"),
+        choices_squared=("choices_squared", "sum"),
+        contact_squared=("contact_squared", "sum"),
+        choices_x_contact=("choices_x_contact", "sum"),
+    )
+    .reset_index()
+)
+
+opportunities = opportunities.drop(
+    columns=["choices_squared", "contact_squared", "choices_x_contact"]
+)
+
+hitter_seasons = hitter_seasons.merge(
+    part_sums,
+    on=["batter", "game_year"],
+    how="left",
+    validate="one_to_one"
+)
+
+
+def sampling_covariance_of_means(sum_of_products, mean_a, mean_b, table):
+    """
+    Sampling covariance of two per-pitch means, per 600 PA, from the
+    running sums (sample covariance with n - 1, over n pitches). Blank for
+    a hitter-season with one opportunity, like standard_deviation.
+    """
+
+    pitches_seen = table["opportunities"].astype(float)
+
+    covariance = (
+        (sum_of_products - pitches_seen * mean_a * mean_b)
+        / (pitches_seen - 1).where(pitches_seen > 1)
+    )
+
+    return covariance / pitches_seen * table["scale_to_600_pa"] ** 2
+
+
+hitter_seasons["choices_per_600_pa"] = (
+    hitter_seasons["mean_choices"]
+    * hitter_seasons["scale_to_600_pa"]
+)
+
+hitter_seasons["contact_per_600_pa"] = (
+    hitter_seasons["mean_contact"]
+    * hitter_seasons["scale_to_600_pa"]
+)
+
+hitter_seasons["choices_sampling_variance"] = sampling_covariance_of_means(
+    hitter_seasons["choices_squared"],
+    hitter_seasons["mean_choices"],
+    hitter_seasons["mean_choices"],
+    hitter_seasons
+)
+
+hitter_seasons["contact_sampling_variance"] = sampling_covariance_of_means(
+    hitter_seasons["contact_squared"],
+    hitter_seasons["mean_contact"],
+    hitter_seasons["mean_contact"],
+    hitter_seasons
+)
+
+hitter_seasons["choices_contact_sampling_covariance"] = (
+    sampling_covariance_of_means(
+        hitter_seasons["choices_x_contact"],
+        hitter_seasons["mean_choices"],
+        hitter_seasons["mean_contact"],
+        hitter_seasons
+    )
 )
 
 
@@ -2367,6 +2505,33 @@ meets_the_floors = (
 )
 
 qualified = hitter_seasons[meets_the_floors].copy()
+
+# The two parts have to be the same runs saved and the same standard
+# error, split. Checked on the qualified rows only: a hitter-season with
+# one opportunity has no standard deviation at all.
+if not np.allclose(
+    qualified["choices_per_600_pa"] + qualified["contact_per_600_pa"],
+    qualified["runs_saved_per_600_pa"],
+    rtol=0,
+    atol=1e-9
+):
+    raise RuntimeError(
+        "choices_per_600_pa + contact_per_600_pa is not "
+        "runs_saved_per_600_pa for some qualified hitter-season."
+    )
+
+if not np.allclose(
+    qualified["choices_sampling_variance"]
+    + qualified["contact_sampling_variance"]
+    + 2 * qualified["choices_contact_sampling_covariance"],
+    qualified["standard_error_per_600_pa"] ** 2,
+    rtol=0,
+    atol=1e-9
+):
+    raise RuntimeError(
+        "The sampling variances of choices and contact do not add up to "
+        "standard_error_per_600_pa squared for some qualified hitter-season."
+    )
 
 show_diagnostic()
 show_diagnostic("Hitter-seasons in the data, and how many cleared the floors:")
@@ -2554,6 +2719,147 @@ qualified["pitch_group_shift"] = (
 qualified["chase_plus_posterior_sd"] = (
     qualified["chase_plus_se"]
     * np.sqrt(1 - qualified["shrinkage_factor"])
+)
+
+
+# --------------------------------------------------
+# THE TWO-PART SHRINKAGE (BESIDE THE HEADLINE, NEVER INSTEAD OF IT)
+#
+# The headline pulls a hitter's whole total toward the mean by one factor.
+# But the total is two things with very different reliability: the swing
+# choices (about 0.93 in a full season) and what the swings produced
+# (about 0.67). Here the two are shrunk together, one season at a time
+# over the same qualified hitters: a prior mean and a 2 x 2 covariance
+# (each part's own spread and their correlation, which is negative:
+# hitters who swing at more of it get more out of the swings) fit by EM,
+# then each hitter's posterior given his own 2 x 2 sampling covariance.
+# The shrunk total is the sum of the two posterior parts.
+#
+# Two things differ from the headline by construction.
+#
+# The level. The target is the prior mean the EM fits: hitters weighted
+# by (prior + sampling)^-1, not by 1 / sampling as the headline's target
+# is, and not equally either. The two-part number sits about a point
+# below the headline on average on xChase+ and about two on Chase+
+# (shift_mean in shrinkage_comparison.csv), and neither number sits at
+# the plain mean of the same hitters. The headline's weights favour
+# light chasers, who have smaller standard errors, so its target and its
+# mean sit above the plain mean. The two-part number sits below it,
+# because a hitter's contact part is noisier the better it is (one long
+# hit on a chase raises his mean and his variance together), so the
+# fitted mean of contact is pulled under the plain mean of contact:
+# prior_mean_contact against plain_mean_contact in
+# shrinkage_comparison.csv. On held-out games the
+# headline comes out about 0.4 runs per 600 PA too high on xChase+ (not
+# detectably on Chase+) and the two-part number too low, by about 0.3
+# runs on xChase+ and 1.0 on Chase+ (27_check_shrinkage.py, "The shrink
+# target and the level").
+#
+# The direction. A hitter can end further from the target than his raw
+# number (a strong choices part with the contact part discounted, or the
+# reverse), which the headline never does.
+#
+# Nothing above this block reads anything below it.
+# --------------------------------------------------
+
+two_part_seasons = []
+
+two_part_prior_rows = []
+
+for season in seasons:
+
+    one_season = qualified[qualified["game_year"] == season]
+
+    parts = one_season[
+        ["choices_per_600_pa", "contact_per_600_pa"]
+    ].to_numpy()
+
+    sampling_covariances = np.empty((len(one_season), 2, 2))
+    sampling_covariances[:, 0, 0] = one_season["choices_sampling_variance"]
+    sampling_covariances[:, 1, 1] = one_season["contact_sampling_variance"]
+    sampling_covariances[:, 0, 1] = (
+        one_season["choices_contact_sampling_covariance"]
+    )
+    sampling_covariances[:, 1, 0] = sampling_covariances[:, 0, 1]
+
+    prior_mean, prior_covariance = fit_component_prior(
+        parts, sampling_covariances
+    )
+
+    posterior, posterior_covariance, part_weights = shrink_components(
+        parts, sampling_covariances, prior_mean, prior_covariance
+    )
+
+    two_part_seasons.append(
+        pd.DataFrame(
+            {
+                "choices_shrunk": posterior[:, 0],
+                "contact_shrunk": posterior[:, 1],
+                "runs_saved_shrunk_two_part": posterior.sum(axis=1),
+                "two_part_posterior_sd_runs": np.sqrt(
+                    posterior_covariance.sum(axis=(1, 2))
+                ),
+                # what one more raw run of choices (of contact) adds to
+                # the shrunk total
+                "choices_weight_kept": part_weights[:, :, 0].sum(axis=1),
+                "contact_weight_kept": part_weights[:, :, 1].sum(axis=1),
+            },
+            index=one_season.index
+        )
+    )
+
+    # The headline's tau with the random-effects weights, for the target
+    # comparison only: what the headline's target would be if hitters
+    # were weighted by 1 / (SE^2 + tau^2) instead of 1 / SE^2.
+    headline_spread = shrinkage_summary.loc[
+        shrinkage_summary["game_year"] == season, "true_spread"
+    ].iloc[0]
+
+    random_effects_weights = 1.0 / (
+        one_season["standard_error_per_600_pa"] ** 2 + headline_spread ** 2
+    )
+
+    two_part_prior_rows.append({
+        "game_year": int(season),
+        "prior_mean_choices": prior_mean[0],
+        "prior_mean_contact": prior_mean[1],
+        "prior_sd_choices": np.sqrt(prior_covariance[0, 0]),
+        "prior_sd_contact": np.sqrt(prior_covariance[1, 1]),
+        "prior_correlation": (
+            prior_covariance[0, 1]
+            / np.sqrt(prior_covariance[0, 0] * prior_covariance[1, 1])
+        ),
+        "median_sampling_sd_choices": np.sqrt(
+            one_season["choices_sampling_variance"].median()
+        ),
+        "median_sampling_sd_contact": np.sqrt(
+            one_season["contact_sampling_variance"].median()
+        ),
+        "random_effects_mean_runs": (
+            np.sum(random_effects_weights * one_season["runs_saved_per_600_pa"])
+            / np.sum(random_effects_weights)
+        ),
+    })
+
+qualified = qualified.join(pd.concat(two_part_seasons))
+
+two_part_priors = pd.DataFrame(two_part_prior_rows)
+
+qualified["chase_plus_two_part"] = (
+    100
+    + 100
+    * qualified["runs_saved_shrunk_two_part"]
+    / qualified["league_chase_cost_per_600_pa"]
+)
+
+qualified["chase_plus_two_part_posterior_sd"] = (
+    100
+    * qualified["two_part_posterior_sd_runs"]
+    / qualified["league_chase_cost_per_600_pa"]
+)
+
+qualified["two_part_shift"] = (
+    qualified["chase_plus_two_part"] - qualified["chase_plus"]
 )
 
 show_diagnostic_header("HOW MUCH DO HITTERS REALLY DIFFER, SEASON BY SEASON")
@@ -3217,11 +3523,15 @@ show_detail(
     "two typical hitters and about 40 is two."
 )
 show_detail(
-    "  Shrinkage pulls everyone toward one season-wide mean, and "
-    "split-half tests show that is too strong at both ends of chase "
-    "rate: the most disciplined hitters come out a few runs too low "
-    "and the heaviest chasers a few runs too high. Extreme values of "
-    "runs_saved_shrunk and chase_plus are, if anything, understated."
+    "  Shrinkage pulls a hitter's whole total toward one season-wide "
+    "mean by one factor. Sorted by the number itself that is about "
+    "right. Sorted by chase rate it is too strong at both ends: on "
+    "held-out games the heaviest chasers come out a few runs too high "
+    "and the most selective a run or two too low "
+    "(27_check_shrinkage.py). chase_plus_two_part shrinks the swing "
+    "choices and the contact together, each with its own spread, and "
+    "is saved beside the headline with shrinkage_comparison.csv; it is "
+    "a comparison, not the headline."
 )
 show_detail(
     f"  Across seasons: use chase_plus to compare how dominant "
@@ -3354,6 +3664,135 @@ show_diagnostic(
     .drop(columns=["biggest_mover"])
     .round(3)
     .to_string(index=False)
+)
+
+# What the two-part shrinkage would move. One row per season, saved for
+# the README's limitation on the shrinkage and read back by step 07 (the
+# prior columns are the fitted prior, in runs per 600 PA).
+shrinkage_comparison_rows = []
+
+for season in seasons:
+
+    one_season = qualified[qualified["game_year"] == season]
+    prior_row = two_part_priors[two_part_priors["game_year"] == season].iloc[0]
+    scale = one_season["league_chase_cost_per_600_pa"].iloc[0]
+    shift = one_season["two_part_shift"]
+    biggest = one_season.loc[shift.abs().idxmax()]
+
+    headline_target = one_season["season_pooled_mean"].iloc[0]
+    two_part_target = (
+        prior_row["prior_mean_choices"] + prior_row["prior_mean_contact"]
+    )
+
+    shrinkage_comparison_rows.append({
+        "game_year": int(season),
+        "hitters": len(one_season),
+        "prior_mean_choices": prior_row["prior_mean_choices"],
+        "prior_mean_contact": prior_row["prior_mean_contact"],
+        # the plain means of the same hitters' raw parts, beside the
+        # fitted ones: the fitted mean of contact is the lower
+        "plain_mean_choices": one_season["choices_per_600_pa"].mean(),
+        "plain_mean_contact": one_season["contact_per_600_pa"].mean(),
+        "prior_sd_choices": prior_row["prior_sd_choices"],
+        "prior_sd_contact": prior_row["prior_sd_contact"],
+        "prior_correlation": prior_row["prior_correlation"],
+        "median_sampling_sd_choices": prior_row["median_sampling_sd_choices"],
+        "median_sampling_sd_contact": prior_row["median_sampling_sd_contact"],
+        # The levels, in Chase+ points: the plain mean of the qualified
+        # hitters before shrinking, of the headline and of the two-part
+        # number, then the targets. The headline's target is the
+        # 1 / SE^2-weighted mean and sits above the plain mean; the
+        # two-part number's is the sum of its fitted prior means and sits
+        # below it. The headline's own tau with random-effects weights
+        # lands between the two targets: the weighting is part of the
+        # gap between them, the fitted mean of contact the rest.
+        "qualified_mean_chase_plus_raw": one_season["chase_plus_raw"].mean(),
+        "qualified_mean_chase_plus": one_season["chase_plus"].mean(),
+        "qualified_mean_chase_plus_two_part": (
+            one_season["chase_plus_two_part"].mean()
+        ),
+        "shrink_target_chase_plus": 100 + 100 * headline_target / scale,
+        "random_effects_target_chase_plus": (
+            100 + 100 * prior_row["random_effects_mean_runs"] / scale
+        ),
+        "shrink_target_chase_plus_two_part": (
+            100 + 100 * two_part_target / scale
+        ),
+        "r_with_main": one_season["chase_plus"].corr(
+            one_season["chase_plus_two_part"]
+        ),
+        "spearman_with_main": one_season["chase_plus"].corr(
+            one_season["chase_plus_two_part"], method="spearman"
+        ),
+        "shift_mean": shift.mean(),
+        "shift_sd": shift.std(),
+        "shift_p10": shift.quantile(0.10),
+        "shift_p90": shift.quantile(0.90),
+        "shift_max_abs": shift.abs().max(),
+        "biggest_mover": biggest["batter"],
+        "biggest_mover_shift": biggest["two_part_shift"],
+        "moved_5_points_or_more": int(shift.abs().ge(5).sum()),
+        # the same count with the level difference between the two
+        # targets (shift_mean) taken out first
+        "moved_5_points_or_more_beyond_shift_mean": int(
+            (shift - shift.mean()).abs().ge(5).sum()
+        ),
+        "rank_moves_10_or_more": int(
+            (
+                one_season["chase_plus_two_part"].rank(ascending=False)
+                - one_season["value_rank"]
+            ).abs().ge(10).sum()
+        ),
+        # Hitters whose two-part number is further from the target than
+        # their raw number (the headline never is): against the two-part
+        # number's own target, and against the headline's.
+        "further_from_own_target_than_raw": int(
+            (
+                (one_season["runs_saved_shrunk_two_part"] - two_part_target).abs()
+                > (one_season["runs_saved_per_600_pa"] - two_part_target).abs()
+                + 1e-9
+            ).sum()
+        ),
+        "further_from_main_target_than_raw": int(
+            (
+                (one_season["runs_saved_shrunk_two_part"] - headline_target).abs()
+                > (one_season["runs_saved_per_600_pa"] - headline_target).abs()
+                + 1e-9
+            ).sum()
+        ),
+        "median_chase_plus_posterior_sd": (
+            one_season["chase_plus_posterior_sd"].median()
+        ),
+        "median_chase_plus_two_part_posterior_sd": (
+            one_season["chase_plus_two_part_posterior_sd"].median()
+        ),
+        "median_choices_weight_kept": (
+            one_season["choices_weight_kept"].median()
+        ),
+        "median_contact_weight_kept": (
+            one_season["contact_weight_kept"].median()
+        ),
+        "median_weight_kept_main": (
+            (1 - one_season["shrinkage_factor"]).median()
+        ),
+    })
+
+shrinkage_comparison = pd.DataFrame(shrinkage_comparison_rows)
+
+show_diagnostic()
+show_diagnostic(
+    "The two-part shrinkage against the headline (chase_plus_two_part "
+    "minus chase_plus, Chase+ points, qualified hitters; priors in runs "
+    "per 600 PA):"
+)
+show_diagnostic()
+show_diagnostic(
+    shrinkage_comparison
+    .drop(columns=["biggest_mover"])
+    .set_index("game_year")
+    .T
+    .round(3)
+    .to_string()
 )
 
 show_diagnostic()
@@ -3671,6 +4110,20 @@ output_columns = [
         "mean_runs_saved",
         "standard_deviation",
         "scale_to_600_pa",
+        # The two-part shrinkage, appended so every column before these
+        # stays where it was. choices_per_600_pa and contact_per_600_pa
+        # are the numbers step 13 saves as decision_per_600 and
+        # execution_per_600 and the cards print as Choices and Contact.
+        "choices_per_600_pa",
+        "contact_per_600_pa",
+        "choices_shrunk",
+        "contact_shrunk",
+        "runs_saved_shrunk_two_part",
+        "chase_plus_two_part",
+        "chase_plus_two_part_posterior_sd",
+        "two_part_shift",
+        "choices_weight_kept",
+        "contact_weight_kept",
     ]
     if column in qualified.columns
 ]
@@ -3800,6 +4253,17 @@ columns_for_saving(
 )
 
 written_files.append(OUTPUT_PITCH_GROUP_COMPARISON)
+
+OUTPUT_SHRINKAGE_COMPARISON = OUTPUT_DIR / "shrinkage_comparison.csv"
+
+columns_for_saving(
+    attach_names(shrinkage_comparison.rename(columns={"biggest_mover": "batter"}))
+    .rename(columns={"batter": "biggest_mover", "player": "biggest_mover_name"})
+).assign(run_fingerprint=RUN_FINGERPRINT).to_csv(
+    OUTPUT_SHRINKAGE_COMPARISON, index=False, encoding="utf-8"
+)
+
+written_files.append(OUTPUT_SHRINKAGE_COMPARISON)
 
 # These two are written last and carry the run fingerprint, so a results
 # folder can be checked against the current script and data

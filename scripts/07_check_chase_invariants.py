@@ -64,6 +64,7 @@ BY_SEASON = OUTPUT_DIR / "chase_cost_leaderboard_by_season.csv"
 CAREER = OUTPUT_DIR / "chase_cost_leaderboard.csv"
 SCALE = OUTPUT_DIR / "chase_plus_league_scale.csv"
 CALLED_STRIKE_CHECK = OUTPUT_DIR / "called_strike_model_check.csv"
+SHRINKAGE_COMPARISON = OUTPUT_DIR / "shrinkage_comparison.csv"
 COUNT_VALUES = RESULTS_DIR / "run_values" / "run_value_by_count.csv"
 EVENT_VALUES = RESULTS_DIR / "run_values" / "run_value_by_event.csv"
 
@@ -103,7 +104,7 @@ def read_settings(names):
 
     for script in (LEADERBOARD_SCRIPT, SHARED_MODEL_SCRIPT):
 
-        tree = ast.parse(script.read_text())
+        tree = ast.parse(script.read_text(encoding="utf-8"))
 
         for node in tree.body:
             if isinstance(node, ast.Assign) and len(node.targets) == 1:
@@ -135,6 +136,7 @@ SETTINGS = read_settings([
     "OUT_OF_FOLD_SPLITS",
     "OUT_OF_FOLD_SEED",
     "OUT_OF_FOLD_GAP_SHARE_OF_OPTIMISM",
+    "SHRINKAGE_METHOD",
 ])
 
 PER_PA = SETTINGS["PLATE_APPEARANCES_PER_SEASON"]
@@ -501,6 +503,14 @@ def shrinkage_matches_dersimonian_laird(table, label):
 def test_shrinkage_behaves():
     board = by_season()
 
+    # chase_model.SHRINKAGE_METHOD is the record of which shrinkage makes
+    # the headline. Everything below describes "total" (DerSimonian-Laird
+    # on the season total); the two-part number is only carried beside it.
+    assert SETTINGS["SHRINKAGE_METHOD"] == "total", (
+        f'chase_model.SHRINKAGE_METHOD is "{SETTINGS["SHRINKAGE_METHOD"]}", '
+        'but the headline columns are checked as "total"'
+    )
+
     assert board["shrinkage_factor"].between(0, 1).all(), "shrinkage factor outside 0-1"
 
     for year, season in board.groupby("game_year"):
@@ -528,6 +538,231 @@ def test_shrinkage_behaves():
         )
 
     shrinkage_matches_dersimonian_laird(career(), "career")
+
+
+def rebuilt_choices_and_contact():
+    """
+    Every hitter-season's two parts of runs saved, per 600 PA, with their
+    sampling covariance, rebuilt from the pitch table. The league cost per
+    chase is the mean cost of the chases in the season x count x distance
+    cell (not the expected cost over the chase rate, which is how step 04
+    gets the same number), and the covariances come from pandas, not from
+    step 04's running sums.
+    """
+
+    if "parts" in _cache:
+        return _cache["parts"]
+
+    table = pitches()[
+        ["batter", "game_year", "balls", "strikes", "distance_bucket", "is_chase",
+         "chase_cost", "expected_cost_per_pitch"]
+    ]
+
+    cell = ["game_year", "balls", "strikes", "distance_bucket"]
+    league_cost_per_chase = (
+        table[table["is_chase"] == 1]
+        .groupby(cell, observed=True)["chase_cost"]
+        .mean()
+        .rename("league_cost_per_chase")
+    )
+    table = table.join(league_cost_per_chase, on=cell)
+    cost_of_a_chase = table["league_cost_per_chase"].fillna(0.0)
+
+    table = table.assign(
+        choices=table["expected_cost_per_pitch"] - table["is_chase"] * cost_of_a_chase,
+        contact=table["is_chase"] * (cost_of_a_chase - table["chase_cost"]),
+    )
+
+    grouped = table.groupby(["batter", "game_year"])
+    parts = grouped[["choices", "contact"]].mean()
+    parts["opportunities"] = grouped.size()
+
+    covariance = grouped[["choices", "contact"]].cov().unstack()
+    parts["choices_variance"] = covariance[("choices", "choices")]
+    parts["contact_variance"] = covariance[("contact", "contact")]
+    parts["covariance"] = covariance[("choices", "contact")]
+
+    parts = parts.reset_index().merge(plate_appearances(), on=["batter", "game_year"], how="left")
+
+    scale = parts["opportunities"] / parts["plate_appearances"] * PER_PA
+    of_the_mean = scale ** 2 / parts["opportunities"]
+
+    parts["choices_per_600_pa"] = parts["choices"] * scale
+    parts["contact_per_600_pa"] = parts["contact"] * scale
+    parts["choices_sampling_variance"] = parts["choices_variance"] * of_the_mean
+    parts["contact_sampling_variance"] = parts["contact_variance"] * of_the_mean
+    parts["sampling_covariance"] = parts["covariance"] * of_the_mean
+
+    _cache["parts"] = parts[
+        ["batter", "game_year", "choices_per_600_pa", "contact_per_600_pa",
+         "choices_sampling_variance", "contact_sampling_variance", "sampling_covariance"]
+    ]
+    return _cache["parts"]
+
+
+def test_two_part_shrinkage_matches_its_prior():
+    """
+    The two-part columns carried beside the headline: the parts are the
+    runs saved split in two, the saved prior reproduces every shrunk part
+    in closed form and is the fitted prior (one more EM step leaves it
+    where it is), and the Chase+ columns follow from the shrunk parts.
+    """
+
+    board = by_season().merge(
+        rebuilt_choices_and_contact(),
+        on=["batter", "game_year"],
+        how="left",
+        suffixes=("", "_rebuilt"),
+        validate="one_to_one"
+    )
+
+    assert SHRINKAGE_COMPARISON.exists(), (
+        "shrinkage_comparison.csv is missing -- rerun 04_build_chase_leaderboard.py"
+    )
+    priors = read_results(SHRINKAGE_COMPARISON).set_index("game_year")
+
+    current = fingerprint_of([
+        LEADERBOARD_SCRIPT, SHARED_MODEL_SCRIPT, PITCH_FILE, PA_VALUE_FILE, COUNT_VALUES,
+        EVENT_VALUES,
+    ])
+    assert set(priors["run_fingerprint"]) == {current}, (
+        "shrinkage_comparison.csv is from a different run"
+    )
+    assert set(priors.index) == set(board["game_year"]), (
+        "shrinkage_comparison.csv does not have one row per season"
+    )
+
+    # 1. the parts are runs saved, split
+    assert close(board["choices_per_600_pa"], board["choices_per_600_pa_rebuilt"], 1e-7), (
+        "choices_per_600_pa does not match the pitch table"
+    )
+    assert close(board["contact_per_600_pa"], board["contact_per_600_pa_rebuilt"], 1e-7), (
+        "contact_per_600_pa does not match the pitch table"
+    )
+    assert close(
+        board["choices_per_600_pa"] + board["contact_per_600_pa"],
+        board["runs_saved_per_600_pa"],
+        1e-7
+    ), "choices + contact is not runs_saved_per_600_pa"
+    assert close(
+        board["choices_sampling_variance"] + board["contact_sampling_variance"]
+        + 2 * board["sampling_covariance"],
+        board["standard_error_per_600_pa"] ** 2,
+        1e-7
+    ), "the parts' sampling variances do not add up to the standard error squared"
+
+    scale = board["league_chase_cost_per_600_pa"]
+
+    for year, season in board.groupby("game_year"):
+        row = priors.loc[year]
+
+        assert int(row["hitters"]) == len(season), f"{year}: shrinkage_comparison.csv hitter count"
+
+        mean = np.array([row["prior_mean_choices"], row["prior_mean_contact"]])
+        off_diagonal = row["prior_correlation"] * row["prior_sd_choices"] * row["prior_sd_contact"]
+        prior = np.array([
+            [row["prior_sd_choices"] ** 2, off_diagonal],
+            [off_diagonal, row["prior_sd_contact"] ** 2],
+        ])
+        assert np.linalg.eigvalsh(prior).min() > 0, f"{year}: the saved prior is not a covariance"
+
+        raw = season[["choices_per_600_pa_rebuilt", "contact_per_600_pa_rebuilt"]].to_numpy()
+        sampling = np.empty((len(season), 2, 2))
+        sampling[:, 0, 0] = season["choices_sampling_variance"]
+        sampling[:, 1, 1] = season["contact_sampling_variance"]
+        sampling[:, 0, 1] = sampling[:, 1, 0] = season["sampling_covariance"]
+
+        # 2. posterior = prior mean + T (T + S_i)^-1 (raw_i - prior mean)
+        precision = np.linalg.inv(prior[None] + sampling)
+        weights = np.einsum("ij,njk->nik", prior, precision)
+        posterior = mean + np.einsum("nij,nj->ni", weights, raw - mean)
+        posterior_covariance = prior[None] - np.einsum("nij,jk->nik", weights, prior)
+
+        assert close(season["choices_shrunk"], posterior[:, 0], 1e-7), (
+            f"{year}: choices_shrunk is not the posterior under the saved prior"
+        )
+        assert close(season["contact_shrunk"], posterior[:, 1], 1e-7), (
+            f"{year}: contact_shrunk is not the posterior under the saved prior"
+        )
+
+        # 3. the saved prior is the fitted one: the likelihood's mean for
+        #    this covariance is the saved mean, and one more EM step
+        #    returns the same covariance
+        best_mean = np.linalg.solve(precision.sum(axis=0), np.einsum("nij,nj->i", precision, raw))
+        away = posterior - mean
+        next_prior = (posterior_covariance + np.einsum("ni,nj->nij", away, away)).mean(axis=0)
+        assert np.abs(best_mean - mean).max() < 1e-6, f"{year}: the saved prior mean is not the fitted mean"
+        assert np.abs(next_prior - prior).max() < 1e-6, (
+            f"{year}: one more EM step moves the saved prior, so it had not converged"
+        )
+
+        # 4. the shrunk total and what follows from it
+        total = posterior.sum(axis=1)
+        points = 100 / season["league_chase_cost_per_600_pa"].to_numpy()
+
+        assert close(season["runs_saved_shrunk_two_part"], total, 1e-7), (
+            f"{year}: runs_saved_shrunk_two_part is not choices_shrunk + contact_shrunk"
+        )
+        assert close(
+            season["runs_saved_shrunk_two_part"],
+            season["choices_shrunk"] + season["contact_shrunk"]
+        ), f"{year}: the two shrunk parts do not add to the two-part total"
+        assert close(season["chase_plus_two_part"], 100 + total * points, 1e-7), (
+            f"{year}: chase_plus_two_part is not the two-part total on the league scale"
+        )
+        assert close(
+            season["two_part_shift"], season["chase_plus_two_part"] - season["chase_plus"]
+        ), f"{year}: two_part_shift is not chase_plus_two_part - chase_plus"
+        assert close(
+            season["chase_plus_two_part_posterior_sd"],
+            np.sqrt(posterior_covariance.sum(axis=(1, 2))) * points,
+            1e-7
+        ), f"{year}: chase_plus_two_part_posterior_sd is not the posterior SD of the total"
+        assert close(season["choices_weight_kept"], weights[:, :, 0].sum(axis=1), 1e-7), (
+            f"{year}: choices_weight_kept"
+        )
+        assert close(season["contact_weight_kept"], weights[:, :, 1].sum(axis=1), 1e-7), (
+            f"{year}: contact_weight_kept"
+        )
+
+        # 5. shrinking never adds uncertainty, and no direction is pushed
+        #    past its raw value (the total can be: see further_from_..._than_raw)
+        eigenvalues = np.linalg.eigvals(weights)
+        assert np.abs(eigenvalues.imag).max() < 1e-9, f"{year}: complex shrinkage weights"
+        assert (eigenvalues.real > -1e-9).all() and (eigenvalues.real < 1 + 1e-9).all(), (
+            f"{year}: a two-part shrinkage weight has an eigenvalue outside 0-1"
+        )
+        assert (
+            season["chase_plus_two_part_posterior_sd"] <= season["chase_plus_se"] + 1e-9
+        ).all(), f"{year}: the two-part posterior SD is larger than the standard error"
+
+        # 6. the comparison row describes these columns
+        shift = season["two_part_shift"]
+        assert abs(row["shift_mean"] - shift.mean()) < 1e-8, f"{year}: shift_mean"
+        assert abs(row["shift_sd"] - shift.std()) < 1e-8, f"{year}: shift_sd"
+        assert abs(row["shift_max_abs"] - shift.abs().max()) < 1e-8, f"{year}: shift_max_abs"
+        assert int(row["moved_5_points_or_more"]) == int(shift.abs().ge(5).sum()), (
+            f"{year}: moved_5_points_or_more"
+        )
+        assert abs(
+            row["shrink_target_chase_plus_two_part"] - (100 + mean.sum() * points[0])
+        ) < 1e-8, f"{year}: the two-part target is not the sum of the prior means"
+
+        # the headline's target, rebuilt, and the same tau with
+        # random-effects weights
+        tau_squared, target = dersimonian_laird(
+            season["runs_saved_per_600_pa"], season["standard_error_per_600_pa"]
+        )
+        assert abs(row["shrink_target_chase_plus"] - (100 + target * points[0])) < 1e-8, (
+            f"{year}: shrink_target_chase_plus is not the headline's target"
+        )
+        random_effects = 1 / (season["standard_error_per_600_pa"] ** 2 + tau_squared)
+        random_effects_mean = (
+            np.sum(random_effects * season["runs_saved_per_600_pa"]) / np.sum(random_effects)
+        )
+        assert abs(
+            row["random_effects_target_chase_plus"] - (100 + random_effects_mean * points[0])
+        ) < 1e-8, f"{year}: random_effects_target_chase_plus"
 
 
 def test_chase_plus_is_runs_saved_on_the_league_scale():
@@ -906,6 +1141,7 @@ OUTPUTS_TO_HASH = [
     CAREER,
     SCALE,
     CALLED_STRIKE_CHECK,
+    SHRINKAGE_COMPARISON,
     PITCH_COSTS,
 ] + sorted(OUTPUT_DIR.glob("chase_cost_leaderboard_20*.csv"))
 
