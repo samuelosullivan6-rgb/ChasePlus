@@ -321,7 +321,7 @@ class TestRun(unittest.TestCase):
             cls.pitches[before].reset_index(drop=True),
             cls.appearances[cls.appearances["game_year"] < 2027].reset_index(drop=True),
             cls.board[cls.board["game_year"] < 2027].reset_index(drop=True),
-            None, seasons=[2025, 2026],
+            None, seasons=[2025, 2026], level_resamples=40,
         )
 
     def test_split_halves_score_the_other_half(self):
@@ -473,39 +473,112 @@ class TestRun(unittest.TestCase):
         self.assertAlmostEqual(level.loc["two_part", "raw_minus_number"], 0.25)
         self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_points"], 0.75)
         self.assertEqual(level.loc["two_part", "seasons_with_number_below_raw"], 2)
+        self.assertEqual(level.loc["two_part", "seasons_same_sign"], 2)
         self.assertEqual(level.loc["two_part", "hitters"], 2)
+        # with no refit given, the SE holds the fits fixed and says so
+        self.assertTrue((level["se_basis"] == check.SE_FITS_FIXED).all())
+        self.assertTrue(np.isnan(check.level_errors(level.loc["two_part"])))
         # two hitters drawn whole: the mean is 0, 0.25 or 0.5, so the SE is near 0.25 / sqrt(2)
         self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_se"], 0.25 / np.sqrt(2), delta=0.01)
+        self.assertEqual(level.loc["two_part", "raw_minus_number_se"],
+                         level.loc["two_part", "raw_minus_number_se_fits_fixed"])
+        # both seasons sit at 0.25: no season-to-season spread
+        self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_season_se"], 0.0)
         # a number that is off by the same amount for everyone has no resampling error
         self.assertAlmostEqual(level.loc["total", "raw_minus_number"], -0.25)
         self.assertAlmostEqual(level.loc["total", "raw_minus_number_se"], 0.0)
         self.assertEqual(level.loc["total", "seasons_with_number_below_raw"], 0)
+        self.assertEqual(level.loc["total", "seasons_same_sign"], 2)
         self.assertEqual(level.loc["raw", "raw_minus_number"], 0.0)
+        # a refit frame replaces the SE for the methods it carries, and only those
+        refit = pd.DataFrame({
+            "se": [0.01], "points_se": [0.03], "ci_low": [0.23], "ci_high": [0.27],
+            "resamples_same_sign": [1.0], "resamples": [300], "em_iterations": [150], "em_check": [0.0],
+        }, index=["two_part"])
+        level = check.level_against_raw(rows, "full_season", refit=refit).set_index("method")
+        self.assertEqual(level.loc["two_part", "se_basis"], check.SE_REFIT)
+        self.assertEqual(level.loc["two_part", "raw_minus_number_se"], 0.01)
+        self.assertAlmostEqual(level.loc["two_part", "raw_minus_number_se_fits_fixed"],
+                               0.25 / np.sqrt(2), delta=0.01)
+        self.assertAlmostEqual(check.level_errors(level.loc["two_part"]), 25.0)
+        self.assertEqual(level.loc["total", "se_basis"], check.SE_FITS_FIXED)
+
+    def test_the_refit_se_moves_the_fit_with_the_hitters(self):
+        data = self.waiting["data"]
+        fits, full = check.full_season_fits(data, [2025, 2026])
+        inputs = check.season_inputs(data, full, [2025, 2026])
+        # on every hitter once, the refit reproduces the fits the level is read on
+        once = check.refit_levels(inputs, np.arange(len(inputs["season"])), cm.SHRINKAGE_EM_ITERATIONS)
+        fixed = check.level_against_raw(check.full_season_rows(fits), "full_season").set_index("method")
+        for method in ("total", "two_part", "two_part_plain_mean", "independent_parts"):
+            self.assertAlmostEqual(once[method][0], fixed.loc[method, "raw_minus_number"], places=9)
+        self.assertNotIn("joint_count", once)
+        refit = check.level_refit(inputs, resamples=60)
+        # the same seed gives the same figures
+        again = check.level_refit(inputs, resamples=60)
+        self.assertTrue(np.allclose(refit["se"].astype(float), again["se"].astype(float)))
+        self.assertLess(refit.loc["two_part", "em_check"], check.LEVEL_REFIT_EM_TOLERANCE)
+        # the unshrunk number is raw itself: no level and no error
+        self.assertEqual(refit.loc["raw", "se"], 0.0)
+        for method in (check.TODAY, "two_part"):
+            se = refit.loc[method, "se"]
+            # a finite, nonzero error, smaller than the fits-held-fixed one: the
+            # pull differs between hitters far more than the fitted level moves
+            self.assertGreater(se, 0.0)
+            self.assertLess(se, fixed.loc[method, "raw_minus_number_se_fits_fixed"])
+            self.assertLessEqual(refit.loc[method, "ci_low"], fixed.loc[method, "raw_minus_number"])
+            self.assertGreaterEqual(refit.loc[method, "ci_high"], fixed.loc[method, "raw_minus_number"])
+        # in the run, the full seasons carry the refit SE and the part-season designs do not
+        level = self.waiting["level"].set_index(["test", "method"])
+        self.assertEqual(level.loc[("level_full_season", "two_part"), "se_basis"], check.SE_REFIT)
+        self.assertEqual(level.loc[("level_full_season", check.TODAY), "se_basis"], check.SE_REFIT)
+        self.assertEqual(level.loc[("level_full_season", "joint_count"), "se_basis"], check.SE_FITS_FIXED)
+        for design in ("split_half", "two_thirds", "three_quarters", "halves_by_date"):
+            self.assertEqual(level.loc[(f"level_{design}", "two_part"), "se_basis"], check.SE_FITS_FIXED)
 
     def test_what_is_said_of_the_saved_column_comes_from_full_seasons(self):
-        def level(full_today, full_two, half_two):
+        def level(full_today, full_two, half_two, full_error=0.02, basis=check.SE_REFIT):
             rows = []
-            for test, method, value, error in (
-                ("level_full_season", "total", full_today, 0.07),
-                ("level_full_season", "two_part", full_two, 0.08),
-                ("level_split_half", "total", -0.4, 0.12),
-                ("level_split_half", "two_part", half_two, 0.12),
+            for test, method, value, error, kind in (
+                ("level_full_season", "total", full_today, 0.03, basis),
+                ("level_full_season", "two_part", full_two, full_error, basis),
+                ("level_split_half", "total", -0.4, 0.12, check.SE_FITS_FIXED),
+                ("level_split_half", "two_part", half_two, 0.12, check.SE_FITS_FIXED),
             ):
                 rows.append({"test": test, "method": method, "raw_minus_number": value,
                              "raw_minus_number_se": error, "raw_minus_number_points": 2.7 * value,
-                             "raw_minus_number_points_se": 2.7 * error})
+                             "raw_minus_number_points_se": 2.7 * error, "se_basis": kind,
+                             "raw_minus_number_ci_low": value - 2 * error,
+                             "raw_minus_number_ci_high": value + 2 * error,
+                             "seasons": 6, "seasons_same_sign": 6})
             return pd.DataFrame(rows)
 
-        # far off on half a season and within 2 SE on the full one: not called a bias
+        # far off on half a season, 0.12 on the full one with a refit SE of 0.02: a small
+        # bias, detected, and the size quoted is the full-season one
         sentence = check.saved_column_sentence(level(-0.30, 0.12, 0.34), "xchase_plus_two_part")
-        self.assertIn("not a detectable bias", sentence)
-        self.assertIn("today's number is off by 2.5 times as much, the other way", sentence)
+        self.assertIn("is biased low by about 0.12 runs (0.3 points), small but detectable", sentence)
+        self.assertIn("refit on each hitter resample", sentence)
+        self.assertIn("low in 6 of 6 seasons", sentence)
+        self.assertIn("today's number is off by about 2.5 times as much, the other way", sentence)
         self.assertIn("the half-season figure is not the level of the saved column", sentence)
+        self.assertNotIn("not a detectable bias", sentence)
         self.assertNotIn("about as far off", sentence)
-        # more than 2 SE off on the full season: a bias, and its size is the full-season one
-        sentence = check.saved_column_sentence(level(-0.30, 0.48, 1.02), "chase_plus_two_part")
-        self.assertIn("is biased low, by 0.48 runs (1.3 points)", sentence)
-        self.assertIn("1.6 times as far off as today's number is the other way", sentence)
+        # the same level with a refit SE of 0.08: within 2 SE, not called a bias
+        sentence = check.saved_column_sentence(level(-0.30, 0.12, 0.34, full_error=0.08),
+                                               "xchase_plus_two_part")
+        self.assertIn("within 2 standard errors of zero", sentence)
+        self.assertIn("so not a detectable bias", sentence)
+        # an SE that holds the fits fixed draws no conclusion either way
+        sentence = check.saved_column_sentence(level(-0.30, 0.12, 0.34, basis=check.SE_FITS_FIXED),
+                                               "xchase_plus_two_part")
+        self.assertIn("nothing is said here on whether that is a detectable bias", sentence)
+        self.assertNotIn("biased low by", sentence)
+        # further off than today's: a detectable bias, not a small one
+        sentence = check.saved_column_sentence(level(-0.30, 0.48, 1.02, full_error=0.03),
+                                               "chase_plus_two_part")
+        self.assertIn("is biased low by about 0.48 runs (1.3 points), a detectable bias", sentence)
+        self.assertIn("about 1.6 times as far off as today's number is the other way", sentence)
+        self.assertNotIn("small but", sentence)
         self.assertNotIn("1.02 runs", sentence.split("Fit on less")[0])
 
     def test_the_full_season_reading_takes_out_only_the_two_part_numbers_own_level(self):
@@ -601,6 +674,10 @@ class TestRun(unittest.TestCase):
                 self.assertIn("Full season (as saved)", text)
                 self.assertIn("not an out-of-sample test of the level", text)
                 self.assertNotIn("biased the other way", text)
+                self.assertIn("fits held fixed", text)
+                self.assertIn("every number refit on each hitter resample", text)
+                self.assertNotIn("within 2 standard errors of zero and not a detectable bias", text)
+
                 self.assertNotIn("beyond the level", text)
                 self.assertIn("## The shrink target and the level", text)
                 self.assertIn("Halves by date", text)

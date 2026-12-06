@@ -125,6 +125,23 @@ level by that much. It needs no held-out games.
                       the same on those fits, to show how the level
                       moves with the size of the sample
 
+The level is a function of the fit: the two-part number's is exactly
+the plain mean minus its fitted prior mean, and today's moves with its
+target and tau. So its standard error on full seasons resamples whole
+hitters (all their seasons) and refits every number on each resample
+(LEVEL_REFIT_RESAMPLES, level_refit below). The two-part prior's EM runs
+fewer steps on a resample, checked against the full count on the real
+sample every run. The designs fit on part of a season, and the two joint
+models other than the two-part one, keep a hitter-resampled SE with the
+fits held fixed, labelled "fits held fixed (overstates the level's
+uncertainty)" in the CSV and the report: it measures how much the pull
+differs between hitters, runs several times the refit figure on full
+seasons (the report prints the ratio), and no significance is read
+from it. Every level row also
+carries the season-to-season SE (SD of the season means / sqrt of the
+seasons) and the seasons with the level's sign.
+
+
 Today's number sits above the plain mean of raw, because its target
 weights hitters by 1 / SE^2 and light chasers have the smaller standard
 errors. The two-part number sits below it, because its prior mean of
@@ -243,6 +260,25 @@ SECOND_SEASON_MINIMUM_OPPORTUNITIES = 200
 
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 20261205
+
+# THE LEVEL'S STANDARD ERROR on full seasons (level_refit below). The
+# level of a shrunk number is a function of its fit (for the two-part
+# number it is exactly the plain mean minus the fitted prior mean), so
+# whole hitters are resampled and every number is refit on each resample.
+# The EM of the two-part prior runs LEVEL_REFIT_EM_ITERATIONS steps on a
+# resample instead of chase_model's 400: on the real sample the level at
+# that count is checked against the full count every run, and the run
+# stops if they differ by more than LEVEL_REFIT_EM_TOLERANCE runs per 600
+# PA. The other two joint models (count groups together, count x
+# mechanism) are not refit, to keep the step to a few minutes; their SE,
+# and the SE of every design fit on part of a season, holds the fits
+# fixed, is labelled so, and no significance is read from it.
+LEVEL_REFIT_RESAMPLES = 300
+LEVEL_REFIT_EM_ITERATIONS = 150
+LEVEL_REFIT_EM_TOLERANCE = 1e-4
+LEVEL_REFIT_JOINT = ("two_part",)
+SE_REFIT = "every number refit on each hitter resample"
+SE_FITS_FIXED = "fits held fixed (overstates the level's uncertainty)"
 
 PLATE_APPEARANCES_PER_SEASON = 600
 
@@ -576,7 +612,8 @@ def shrink_one_part(values, variances):
     return cm.shrink(values, errors, tau_squared, target)[0]
 
 
-def shrink_every_way(parts, covariance):
+def shrink_every_way(parts, covariance, iterations=cm.SHRINKAGE_EM_ITERATIONS,
+                     joint=("joint_count", "two_part", "count_x_mechanism")):
     """
     Every method's estimate of the total for one set of hitters (one
     season's qualified hitters, over whatever games were fit on).
@@ -585,6 +622,10 @@ def shrink_every_way(parts, covariance):
     and a dict of what the tables need beside it: the targets, tau, the
     fitted two-part prior, the posterior parts, and each model's own
     posterior variance of the total.
+
+    iterations and joint are for the level's resamples only (level_refit):
+    fewer EM steps, and only the joint models named (the columns of the
+    others are left out). Everything else uses the defaults.
     """
 
     total = parts.sum(axis=1)
@@ -635,7 +676,10 @@ def shrink_every_way(parts, covariance):
         "count_x_mechanism": (parts, covariance),
     }.items():
 
-        prior_mean, prior = cm.fit_component_prior(values, sampling)
+        if name not in joint:
+            continue
+
+        prior_mean, prior = cm.fit_component_prior(values, sampling, iterations=iterations)
         posterior, posterior_covariance, _ = cm.shrink_components(
             values, sampling, prior_mean, prior
         )
@@ -660,7 +704,7 @@ def shrink_every_way(parts, covariance):
             details["posterior_variance"]["two_part_plain_mean"] = plain_covariance.sum(axis=(1, 2))
             details["plain_means"] = plain_means
 
-    return pd.DataFrame(estimates)[list(METHODS)], details
+    return pd.DataFrame(estimates)[[method for method in METHODS if method in estimates]], details
 
 
 # --------------------------------------------------
@@ -1143,19 +1187,129 @@ def full_season_rows(fits):
     return pd.concat(out, ignore_index=True)
 
 
-def level_against_raw(rows, design, seed=BOOTSTRAP_SEED):
+def season_inputs(data, full, seasons):
+    """The full-season parts of every qualified hitter-season, stacked
+    over seasons, for level_refit."""
+
+    keep = np.isin(data.season, seasons) & data.qualified
+    return {
+        "parts": full["parts"][keep],
+        "covariance": full["covariance"][keep],
+        "season": data.season[keep],
+        "batter": np.asarray(data.batter[keep]),
+        "points_per_run": data.points_per_run[keep],
+    }
+
+
+def refit_levels(inputs, rows, iterations):
+    """The level of every refit method on the hitter-season rows given
+    (indices into inputs, repeats allowed): each season refit on its own
+    rows, the gaps pooled over every row as level_against_raw pools them.
+    Returns {method: (runs, points)}."""
+
+    gap_sum, points_sum = {}, {}
+    count = 0
+
+    for season in np.unique(inputs["season"][rows]):
+
+        mine = rows[inputs["season"][rows] == season]
+        estimates, _ = shrink_every_way(
+            inputs["parts"][mine], inputs["covariance"][mine],
+            iterations=iterations, joint=LEVEL_REFIT_JOINT,
+        )
+        raw = estimates["raw"].to_numpy()
+        points = inputs["points_per_run"][mine]
+
+        for method in estimates.columns:
+            gap = raw - estimates[method].to_numpy()
+            gap_sum[method] = gap_sum.get(method, 0.0) + gap.sum()
+            points_sum[method] = points_sum.get(method, 0.0) + (gap * points).sum()
+
+        count += len(mine)
+
+    return {method: (gap_sum[method] / count, points_sum[method] / count) for method in gap_sum}
+
+
+def level_refit(inputs, resamples=LEVEL_REFIT_RESAMPLES, iterations=LEVEL_REFIT_EM_ITERATIONS,
+                seed=BOOTSTRAP_SEED):
+    """
+    The full-season level's sampling error with the fit inside it. Whole
+    hitters are resampled (every season of a drawn hitter comes along, as
+    often as he is drawn) and every number in LEVEL_REFIT_JOINT and every
+    one-factor number is refit, season by season, on each resample: the
+    target, tau and the two-part prior move with the hitters drawn, as
+    they would with another set of hitters.
+
+    Returns a DataFrame indexed by method: the SE in runs and in points,
+    the 95% percentile interval, the share of resamples whose level has
+    the sign of the real sample's, and the check of the reduced EM count
+    against the full one on the real sample (largest absolute difference
+    of a level, runs per 600 PA).
+    """
+
+    every_row = np.arange(len(inputs["season"]))
+    full_count = refit_levels(inputs, every_row, cm.SHRINKAGE_EM_ITERATIONS)
+    reduced = refit_levels(inputs, every_row, iterations)
+    em_check = max(abs(full_count[method][0] - reduced[method][0]) for method in full_count)
+
+    if em_check > LEVEL_REFIT_EM_TOLERANCE:
+        raise SystemExit(
+            f"The level at {iterations} EM steps differs from {cm.SHRINKAGE_EM_ITERATIONS} by "
+            f"{em_check:.2g} runs on the real sample; raise LEVEL_REFIT_EM_ITERATIONS."
+        )
+
+    code, hitters = pd.factorize(inputs["batter"])
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(hitters), size=(resamples, len(hitters)))
+    levels = {method: [] for method in full_count}
+
+    for draw in draws:
+        times_drawn = np.bincount(draw, minlength=len(hitters))
+        rows = np.repeat(every_row, times_drawn[code])
+        for method, value in refit_levels(inputs, rows, iterations).items():
+            levels[method].append(value)
+
+    out = {}
+
+    for method, values in levels.items():
+        values = np.asarray(values)
+        sign = np.sign(full_count[method][0])
+        out[method] = {
+            "se": float(values[:, 0].std()),
+            "points_se": float(values[:, 1].std()),
+            "ci_low": float(np.percentile(values[:, 0], 2.5)),
+            "ci_high": float(np.percentile(values[:, 0], 97.5)),
+            "resamples_same_sign": float(np.mean(np.sign(values[:, 0]) == sign)) if sign else np.nan,
+            "resamples": int(resamples),
+            "em_iterations": int(iterations),
+            "em_check": float(em_check),
+        }
+
+    return pd.DataFrame(out).T
+
+
+def level_against_raw(rows, design, seed=BOOTSTRAP_SEED, refit=None):
     """
     Where each number's mean sits against the plain mean of the same
     hitters' raw numbers: the mean of (raw minus the number) over the
-    rows, in runs per 600 PA and in points, with a standard error that
-    resamples whole hitters. Positive means the number sits below raw
-    (too low), negative above it (too high).
+    rows, in runs per 600 PA and in points. Positive means the number
+    sits below raw (too low), negative above it (too high).
 
     Every prediction_<method> column in rows is fit on the same sample
     as prediction_raw, and raw is unbiased for a hitter whatever the
     sample, so this is the level error of a number fit on that much of a
     season. It uses no held-out games. On a design that scores both
     directions of a season it equals that design's mean miss exactly.
+
+    Its standard error: for a method in refit (level_refit's frame, the
+    full seasons), whole hitters resampled with every number refit
+    (se_basis SE_REFIT). Otherwise whole hitters resampled with the fits
+    held fixed (SE_FITS_FIXED): that measures how much the pull differs
+    between hitters, not how uncertain the level is, and runs several
+    times the refit figure on full seasons, so no significance is read
+    from it. Either way the fits-held-fixed figure is kept in its own
+    column, and beside it the season-to-season SE (SD of the season
+    means / sqrt of the seasons) and the seasons with the level's sign.
     """
 
     bootstrap = HitterBootstrap(rows["batter"], seed)
@@ -1169,6 +1323,14 @@ def level_against_raw(rows, design, seed=BOOTSTRAP_SEED):
 
         gap = raw - rows[f"prediction_{method}"].to_numpy()
         by_season = pd.Series(gap).groupby(season).mean()
+        by_season_points = pd.Series(gap * points).groupby(season).mean()
+        level = float(gap.mean())
+        fixed_se = float(bootstrap.ratio(gap, ones).std())
+        fixed_points_se = float(bootstrap.ratio(gap * points, ones).std())
+        refit_row = refit.loc[method] if refit is not None and method in refit.index else None
+        # an exact zero that floating point left at -1e-17 has no sign
+        sign = 0.0 if abs(level) < 1e-12 else np.sign(level)
+        season_sign = np.where(by_season.abs() < 1e-12, 0.0, np.sign(by_season))
 
         out.append({
             "test": f"level_{design}",
@@ -1178,11 +1340,32 @@ def level_against_raw(rows, design, seed=BOOTSTRAP_SEED):
             "hitters": bootstrap.hitters,
             "seasons": int(len(by_season)),
             "fit_share": LEVEL_FIT_SHARE.get(design, np.nan),
-            "raw_minus_number": float(gap.mean()),
-            "raw_minus_number_se": float(bootstrap.ratio(gap, ones).std()),
+            "raw_minus_number": level,
+            "raw_minus_number_se": fixed_se if refit_row is None else float(refit_row["se"]),
             "raw_minus_number_points": float((gap * points).mean()),
-            "raw_minus_number_points_se": float(bootstrap.ratio(gap * points, ones).std()),
+            "raw_minus_number_points_se": (
+                fixed_points_se if refit_row is None else float(refit_row["points_se"])
+            ),
+            "se_basis": SE_FITS_FIXED if refit_row is None else SE_REFIT,
+            "raw_minus_number_ci_low": np.nan if refit_row is None else float(refit_row["ci_low"]),
+            "raw_minus_number_ci_high": np.nan if refit_row is None else float(refit_row["ci_high"]),
+            "resamples_same_sign": (
+                np.nan if refit_row is None else float(refit_row["resamples_same_sign"])
+            ),
+            "refit_resamples": np.nan if refit_row is None else int(refit_row["resamples"]),
+            "refit_em_iterations": np.nan if refit_row is None else int(refit_row["em_iterations"]),
+            "refit_em_check_runs": np.nan if refit_row is None else float(refit_row["em_check"]),
+            "raw_minus_number_se_fits_fixed": fixed_se,
+            "raw_minus_number_points_se_fits_fixed": fixed_points_se,
+            "raw_minus_number_season_se": (
+                float(by_season.std(ddof=1) / np.sqrt(len(by_season))) if len(by_season) > 1 else np.nan
+            ),
+            "raw_minus_number_points_season_se": (
+                float(by_season_points.std(ddof=1) / np.sqrt(len(by_season)))
+                if len(by_season) > 1 else np.nan
+            ),
             "seasons_with_number_below_raw": int((by_season > 0).sum()),
+            "seasons_same_sign": int((season_sign == sign).sum()),
         })
 
     return pd.DataFrame(out)
@@ -1796,8 +1979,19 @@ def level_words(row):
     return f"{abs(row['mean_miss']):.2f} runs {'below' if row['mean_miss'] > 0 else 'above'}"
 
 
+def is_refit(row):
+    """Whether a level row's SE refits the numbers on each resample."""
+
+    return row.get("se_basis", SE_FITS_FIXED) == SE_REFIT
+
+
 def level_errors(row):
-    """How many standard errors a level row (level_against_raw) is from zero."""
+    """How many standard errors a level row (level_against_raw) is from
+    zero, on the refit SE. NaN for a row whose SE holds the fits fixed:
+    no significance is read from that one."""
+
+    if not is_refit(row):
+        return np.nan
 
     if not row["raw_minus_number_se"] > 0:
         return np.inf if row["raw_minus_number"] != 0 else 0.0
@@ -1805,10 +1999,35 @@ def level_errors(row):
     return abs(row["raw_minus_number"]) / row["raw_minus_number_se"]
 
 
+def same_sign_words(row):
+    """"the same sign in 6 of 6 seasons" for a level row."""
+
+    return f"the same sign in {int(row['seasons_same_sign'])} of {int(row['seasons'])} seasons"
+
+
+def level_error_words(row):
+    """The SE of a level row in words: "SE 0.03 with every number refit
+    on each hitter resample, 10.4 standard errors from zero" for a refit
+    row, "SE 0.12 with the fits held fixed, which overstates ..." (and no
+    count of standard errors) for the others."""
+
+    if is_refit(row):
+        return (
+            f"SE {row['raw_minus_number_se']:.2f} with every number refit on each hitter resample, "
+            f"{level_errors(row):.1f} standard errors from zero"
+        )
+
+    return (
+        f"SE {row['raw_minus_number_se']:.2f} with the fits held fixed, which overstates the "
+        "level's uncertainty"
+    )
+
+
 def level_cell(row, points=False, than="it"):
-    """A level row as "0.30 runs (0.8 points) above it (SE 0.07, 4.3
-    standard errors from zero)": above for a number that sits over the
-    plain mean of raw, which is what `than` names."""
+    """A level row as "0.30 runs (0.8 points) above it (SE 0.03 with every
+    number refit on each hitter resample, 10.4 standard errors from zero;
+    the same sign in 6 of 6 seasons)": above for a number that sits over
+    the plain mean of raw, which is what `than` names."""
 
     where = "below" if row["raw_minus_number"] > 0 else "above"
     size = f"{abs(row['raw_minus_number']):.2f} runs"
@@ -1816,10 +2035,7 @@ def level_cell(row, points=False, than="it"):
     if points:
         size += f" ({abs(row['raw_minus_number_points']):.1f} points)"
 
-    return (
-        f"{size} {where} {than} (SE {row['raw_minus_number_se']:.2f}, {level_errors(row):.1f} "
-        "standard errors from zero)"
-    )
+    return f"{size} {where} {than} ({level_error_words(row)}; {same_sign_words(row)})"
 
 
 def level_sentence(level):
@@ -1842,7 +2058,8 @@ def level_sentence(level):
         sentence += (
             " Fit on half a season (the mean miss on split halves, which is the same statistic) "
             f"today's sits {level_cell(by.loc[('level_split_half', TODAY)])} and the two-part "
-            f"number {level_cell(by.loc[('level_split_half', 'two_part')])}."
+            f"number {level_cell(by.loc[('level_split_half', 'two_part')])}, and no significance "
+            "is read from those SEs."
         )
 
     return sentence
@@ -1861,13 +2078,28 @@ def saved_column_sentence(level, column):
         f"{abs(two_part['raw_minus_number']):.2f} runs "
         f"({abs(two_part['raw_minus_number_points']):.1f} points)"
     )
+    seasons = f"{low} in {int(two_part['seasons_same_sign'])} of {int(two_part['seasons'])} seasons"
+    error = (
+        f"SE {two_part['raw_minus_number_se']:.2f} with every number refit on each hitter resample"
+    )
 
-    if level_errors(two_part) > 2:
-        sentence = f"So `{column}` as step 04 saves it is biased {low}, by {size}"
+    if not is_refit(two_part):
+        sentence = (
+            f"So `{column}` as step 04 saves it sits {size} {low}; its SE holds the fits fixed, so "
+            "nothing is said here on whether that is a detectable bias"
+        )
+    elif level_errors(two_part) > 2:
+        closer = abs(two_part["raw_minus_number"]) < abs(today["raw_minus_number"])
+        sentence = (
+            f"So `{column}` as step 04 saves it is biased {low} by about {size}, "
+            + ("small but detectable" if closer else "a detectable bias")
+            + f" ({error}, 95% interval {two_part['raw_minus_number_ci_low']:+.2f} to "
+            f"{two_part['raw_minus_number_ci_high']:+.2f} runs; {seasons})"
+        )
     else:
         sentence = (
-            f"So `{column}` as step 04 saves it sits {size} {low}, which is within 2 standard "
-            "errors of zero and not a detectable bias"
+            f"So `{column}` as step 04 saves it sits {size} {low}, within 2 standard errors of "
+            f"zero ({error}; {seasons}), so not a detectable bias"
         )
 
     other_way = np.sign(today["raw_minus_number"]) != np.sign(two_part["raw_minus_number"])
@@ -1878,14 +2110,15 @@ def saved_column_sentence(level, column):
 
     if ratio >= 1.5:
         sentence += (
-            f"; today's number is off by {ratio:.1f} times as much"
+            f"; today's number is off by about {ratio:.1f} times as much"
             + (", the other way." if other_way else ".")
         )
     elif ratio <= 1 / 1.5:
         sentence += (
-            f", {1 / ratio:.1f} times as far off as today's number"
+            f", about {1 / ratio:.1f} times as far off as today's number"
             + (" is the other way." if other_way else ".")
         )
+
     else:
         sentence += (
             ", about as far off as today's number" + (" is the other way." if other_way else ".")
@@ -1933,8 +2166,18 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
     ends_by = ends.set_index(["test", "end"])
     half_plain = by.loc[("split_half", "two_part_plain_mean")]
 
-    def standard_errors_from_zero(row):
-        return abs(row["mean_miss"]) / row["mean_miss_se"] if row["mean_miss_se"] > 0 else np.inf
+    # How much larger the fits-held-fixed SE of the full-season level is
+    # than the refit one, for today's number and the two-part number.
+    fixed_over_refit = [
+        level_by.loc[("level_full_season", method), "raw_minus_number_se_fits_fixed"]
+        / level_by.loc[("level_full_season", method), "raw_minus_number_se"]
+        for method in (TODAY, "two_part")
+        if level_by.loc[("level_full_season", method), "raw_minus_number_se"] > 0
+    ]
+    fixed_over_refit_words = (
+        f"{min(fixed_over_refit):.1f} to {max(fixed_over_refit):.1f} times" if fixed_over_refit
+        else "more than"
+    )
 
     # The level, beside the verdict. None of the gates looks at it. What is
     # said about the saved column comes from the full-season fits; the
@@ -1944,11 +2187,11 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         saved_column_sentence(level, column_name),
         "The cause is the two-part prior's fitted mean of contact (see The shrink target and the "
         "level). With the prior means set to the plain means, the same shrinkage sits "
-        f"{full_level_plain['raw_minus_number']:+.2f} (SE "
-        f"{full_level_plain['raw_minus_number_se']:.2f}) on full seasons and "
-        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) on half a season, "
-        f"with a squared error {half_plain['difference_pct']:+.1f}% against today's on split "
-        f"halves, against {half_two['difference_pct']:+.1f}% as saved.",
+        f"{full_level_plain['raw_minus_number']:+.2f} ({level_error_words(full_level_plain)}) on "
+        f"full seasons and {half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}, "
+        f"fits held fixed) on half a season, with a squared error "
+        f"{half_plain['difference_pct']:+.1f}% against today's on split halves, against "
+        f"{half_two['difference_pct']:+.1f}% as saved.",
     ]
 
     if two["verdict"] == "ADOPT" and level_errors(full_level_two) > 2:
@@ -1964,7 +2207,10 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         f"Step 04 pulls a hitter's whole {stat} toward the season mean by one factor. This rebuilds "
         f"that number and {len(METHODS) - 1} other estimators from the priced pitch file and scores each on games "
         "it was not fit on. Errors are in runs per 600 PA; standard errors and intervals resample "
-        "whole hitters.",
+        "whole hitters. The level's standard error on full seasons refits every number on each "
+        f"resample ({LEVEL_REFIT_RESAMPLES} resamples; the count groups shrunk together and the "
+        "four-part model are not refit); every other level standard error holds the fits fixed, "
+        "which overstates the level's uncertainty, and is labelled so.",
         "",
         f"This script's rebuild of step 04's headline differs from the saved column by at most "
         f"{reproduction['chase_plus']:.1g} points"
@@ -1993,8 +2239,9 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
 
     lines += table(
         ["Method", "A1 split halves", "A2 next season (qualified both / 100 PA)", "A3 calibration vs today's",
-         "Verdict", "Decided by", "Level fit on half a season: mean miss on split halves (SE), not a gate",
-         "Level of the full-season number: raw minus the number (SE), not a gate"],
+         "Verdict", "Decided by",
+         "Level fit on half a season: mean miss on split halves (SE, fits held fixed), not a gate",
+         "Level of the full-season number: raw minus the number (SE, every number refit), not a gate"],
         [
             [
                 METHODS[method],
@@ -2007,7 +2254,9 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
                 row["decided_by"],
                 with_error(row["mean_miss"], row["mean_miss_se"]),
                 with_error(level_by.loc[("level_full_season", method), "raw_minus_number"],
-                           level_by.loc[("level_full_season", method), "raw_minus_number_se"]),
+                           level_by.loc[("level_full_season", method), "raw_minus_number_se"])
+                + ("" if is_refit(level_by.loc[("level_full_season", method)]) else
+                   ", fits held fixed"),
             ]
             for method, row in verdicts.iterrows()
         ]
@@ -2028,7 +2277,13 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "scored it is identically the mean of (raw minus the number) on the fit halves, which is "
         "why the unshrunk row reads +0.00 (0.00). So it is the level of a number fit on half a "
         "season, and the last column is the same statistic on full seasons, the columns step 04 "
-        "saves. The two rows that only move today's target, and the two-part row with plain means, "
+        "saves. The level is a function of the fit (the two-part number's is exactly the plain "
+        "mean minus its fitted prior mean), so only the last column's SE, which refits every "
+        "number on each hitter resample, measures how uncertain the level is; the half-season SE "
+        "holds the fits fixed and measures how much the pull differs between hitters (on full "
+        f"seasons that figure is {fixed_over_refit_words} the refit one for today's number and "
+        "the two-part number). The two rows that only move today's target, and the two-part row "
+        "with plain means, "
         "were added to describe the level; the last of them after the two-part number's level miss "
         "was seen.",
         "",
@@ -2452,11 +2707,26 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         ) if (f"level_{design}", TODAY) in level_by.index
     ]
 
-    def level_table_cell(design, method, points=False):
+    def level_table_cell(design, method, points=False, digits=1):
         row = level_by.loc[(f"level_{design}", method)]
         if points:
-            return with_error(row["raw_minus_number_points"], row["raw_minus_number_points_se"], 1)
+            return with_error(row["raw_minus_number_points"], row["raw_minus_number_points_se"], digits)
         return with_error(row["raw_minus_number"], row["raw_minus_number_se"])
+
+    def season_cell(design, method):
+        row = level_by.loc[(f"level_{design}", method)]
+        return (
+            f"{plain(row['raw_minus_number_season_se'])}; {int(row['seasons_same_sign'])} of "
+            f"{int(row['seasons'])}"
+        )
+
+    def interval_cell(method):
+        row = level_by.loc[("level_full_season", method)]
+        if not is_refit(row):
+            return ""
+        return f"{row['raw_minus_number_ci_low']:+.2f} to {row['raw_minus_number_ci_high']:+.2f}"
+
+    em_check = level_by.loc[("level_full_season", "two_part"), "refit_em_check_runs"]
 
     lines += [
         "",
@@ -2467,25 +2737,49 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "hitter whatever the sample, so this needs no held-out games. The full-season columns are "
         "the level of the numbers step 04 saves.",
         "",
+        "The level is a function of the fit, so its standard error has to move the fit with the "
+        "hitters drawn. On full seasons it does: whole hitters (all their seasons) are resampled "
+        f"{LEVEL_REFIT_RESAMPLES} times and every number is refit, season by season, on each "
+        "resample (the target and tau of the one-factor numbers by DerSimonian-Laird, the two-part "
+        f"prior by its EM at {LEVEL_REFIT_EM_ITERATIONS} steps instead of "
+        f"{cm.SHRINKAGE_EM_ITERATIONS}, which on the real sample moves no level by more than "
+        f"{em_check:.0e} runs). On half a season, two thirds and three quarters the fits are held "
+        "fixed: that SE measures how much the pull differs between hitters, overstates the level's "
+        f"uncertainty (on full seasons it runs {fixed_over_refit_words} the refit figure for "
+        "today's number and the two-part number), and no significance is read from it.",
+
+        "",
     ]
     lines += table(
-        ["Method", *[words for _, words in level_designs], "Full season, points",
-         "Full seasons with the number below raw"],
+        ["Method", *[words for _, words in level_designs], "Full season, 95% interval (refit)",
+         "Full season, points"],
         [
             [METHODS[method]]
             + [level_table_cell(design, method) for design, _ in level_designs]
-            + [
-                level_table_cell("full_season", method, points=True),
-                f"{int(level_by.loc[('level_full_season', method), 'seasons_with_number_below_raw'])} "
-                f"of {int(level_by.loc[('level_full_season', method), 'seasons'])}",
-            ]
+            + [interval_cell(method), level_table_cell("full_season", method, points=True, digits=2)]
+            for method in level_methods
+        ]
+    )
+    lines += [
+        "",
+        f"Season to season: the SD of the {len(seasons)} season means over the square root of "
+        f"{len(seasons)}, and the seasons whose mean has the sign of the pooled level. Seasons "
+        "share a method and a "
+        "league, so this is a check on the resampled SE, not a replacement for it.",
+        "",
+    ]
+    lines += table(
+        ["Method", *[f"{words}: season SE; seasons with the same sign" for _, words in level_designs]],
+        [
+            [METHODS[method]] + [season_cell(design, method) for design, _ in level_designs]
             for method in level_methods
         ]
     )
     lines += [
         "",
         "The same on games the fit did not see. Mean miss is the average of (held-out raw value "
-        "minus the number), runs per 600 PA, standard error in brackets: negative means the number "
+        "minus the number), runs per 600 PA, standard error in brackets with the fits held fixed: "
+        "negative means the number "
         "sits too high, positive too low. On split halves this is the half-season column above "
         "and not a second test: with both directions of a season scored, the mean miss is "
         "identically the mean of (raw minus the number) on the fit halves (the unshrunk number's "
@@ -2516,7 +2810,6 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
 
     re_half = by.loc[("split_half", "total_re_target")]
     plain_target_half = by.loc[("split_half", "total_plain_target")]
-    seasons_below = int((two_part_seasons["mean_minus_raw_mean_points"] < 0).sum())
     contact_r = two_part_seasons["r_sampling_variance_with_value_contact"]
 
     if half_plain["mse"] <= half_two["mse"]:
@@ -2545,7 +2838,8 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "On full seasons today's number sits "
         + level_cell(full_level_today, points=True, than="the plain mean of raw")
         + f"; fit on half a season, {level_words(half_today)} it (SE "
-        f"{half_today['mean_miss_se']:.2f}). Moving only its target to the random-effects mean "
+        f"{half_today['mean_miss_se']:.2f}, fits held fixed). Moving only its target to the "
+        "random-effects mean "
         f"brings the full-season level to {full_level_re['raw_minus_number']:+.2f} and the "
         f"half-season one to {re_half['mean_miss']:+.2f}; moving it to the plain mean, to "
         f"{full_level_plain_target['raw_minus_number']:+.2f} and "
@@ -2556,9 +2850,9 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "",
         "The two-part number as step 04 saves it sits "
         + level_cell(full_level_two, points=True, than="the plain mean of raw")
-        + f", below it in {seasons_below} of {len(seasons)} full seasons. Fit "
-        f"on half a season it sits {level_words(half_two)} it (SE {half_two['mean_miss_se']:.2f}, "
-        f"{standard_errors_from_zero(half_two):.1f} standard errors from zero; too low in "
+        + ". Fit "
+        f"on half a season it sits {level_words(half_two)} it (SE {half_two['mean_miss_se']:.2f} "
+        "with the fits held fixed, so no significance is read from it; too low in "
         f"{int(half_two['folds_with_positive_mean_miss'])} of {int(half_two['folds'])} folds)"
         + (", " + " and ".join(between) if between else "")
         + ". It is further off on fewer games because the cause is sampling noise: the "
@@ -2567,8 +2861,9 @@ def write_report(path, stat, summary, rule, ends, described, level, reproduction
         "the fewer games the fit sees. So the half-season figure overstates how far the saved "
         "column is off. With the prior means set to the plain means and the fitted spread kept, "
         f"the level is {full_level_plain['raw_minus_number']:+.2f} (SE "
-        f"{full_level_plain['raw_minus_number_se']:.2f}) on full seasons and "
-        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}) on half a season, "
+        f"{full_level_plain['raw_minus_number_se']:.2f}, every number refit) on full seasons and "
+        f"{half_plain['mean_miss']:+.2f} (SE {half_plain['mean_miss_se']:.2f}, fits held fixed) on "
+        "half a season, "
         f"the mean squared error on split halves {half_plain['difference_pct']:+.1f}% against "
         f"today's ({half_two['difference_pct']:+.1f}% "
         f"as saved) and the four squared calibration misses add up to "
@@ -2916,9 +3211,10 @@ def full_season_ends(described, ends):
 # RUN
 # --------------------------------------------------
 
-def run(pitches, appearances, board, offense, seasons=None):
+def run(pitches, appearances, board, offense, seasons=None, level_resamples=LEVEL_REFIT_RESAMPLES):
     """Everything, from the loaded tables. Returns the frames the files
-    are written from."""
+    are written from. level_resamples: the refit resamples of the
+    full-season level (fewer only in the unit tests)."""
 
     data = PricedPitches(pitches, appearances, board)
     seasons = [season for season in (seasons or RULE_SEASONS)]
@@ -2975,7 +3271,11 @@ def run(pitches, appearances, board, offense, seasons=None):
     level = pd.concat(
         [level_against_raw(tests[design], design) for design in LEVEL_FIT_SHARE
          if design in tests and not tests[design].empty]
-        + [level_against_raw(full_season_rows(fits), "full_season")],
+        + [level_against_raw(
+            full_season_rows(fits), "full_season",
+            refit=level_refit(season_inputs(data, full, seasons), resamples=level_resamples),
+        )],
+
         ignore_index=True
     )
 
@@ -3067,17 +3367,20 @@ def main():
     print(
         out["rule"].assign(
             level=lambda frame: frame["mean_miss"].map("{:+.2f}".format) + " ("
-            + frame["mean_miss_se"].map("{:.2f}".format) + ")",
+            + frame["mean_miss_se"].map("{:.2f}".format) + ", fixed)",
             full=lambda frame: frame["method"].map(
-                lambda method: "{:+.2f} ({:.2f})".format(
+                lambda method: "{:+.2f} ({:.2f}{})".format(
                     full_level.loc[method, "raw_minus_number"],
                     full_level.loc[method, "raw_minus_number_se"],
+                    "" if is_refit(full_level.loc[method]) else ", fixed",
                 )
             ),
         )[["method", "gate_a1", "gate_a2", "gate_a3", "verdict", "decided_by", "level", "full"]]
         .rename(columns={
-            "level": "level on half a season (SE)", "full": "level on full seasons (SE), neither a gate",
+            "level": "level on half a season (SE, fits held fixed)",
+            "full": "level on full seasons (SE, refit), neither a gate",
         })
+
         .to_string(index=False)
     )
     print()
