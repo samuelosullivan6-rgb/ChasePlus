@@ -98,6 +98,17 @@ OUTPUTS
       hitter kept; teams.html, the roster's old page, into the roster view
       with its ?team= kept), and the list of seasons with a page
       (card_site.py)
+  results/xchase/player_cards/build.js
+      the build stamp, one entry per season's page: the day it was built
+      (UTC), the commit the build started from, whether the source it ran
+      was that commit's, a fingerprint of that source (this step, the
+      modules in scripts/ it imports and the two templates), step 04's
+      run fingerprint, and the ids of the page and its pitches. The
+      page's footer shows it and scripts/check_live.py checks it. It is a
+      file of its own so that a rebuild which changes nothing leaves the
+      page (about 2.5 MB) as it was, and an entry is rewritten only when
+      one of those ids changes, so such a rebuild leaves this file as it
+      was too (card_site.py)
   results/xchase/noted_players/
       README.md, a card and a short write-up for the 17 hitters named in
       the step 12 and 13 reports, and cards/*.png (light and dark); for
@@ -2678,6 +2689,17 @@ def to_json_safe(o):
     return o
 
 
+def model_run():
+    """Step 04's run fingerprint, from the league scale file the cards'
+    numbers come from; None when the file carries none (a college build)."""
+    try:
+        prints = set(pd.read_csv(XCHASE / "chase_plus_league_scale.csv",
+                                 usecols=["run_fingerprint"])["run_fingerprint"].astype(str))
+    except (OSError, ValueError):
+        return None
+    return prints.pop() if len(prints) == 1 else None
+
+
 def build_page():
     order = [p["id"] for p in players]
     qualified = df[df["batter"].isin(order)].copy()
@@ -3018,6 +3040,9 @@ print(f"  saved card_pitches_{SEASON}.parquet and card_players_{SEASON}.json for
 if not args.data_only:
     qualified_pitches = build_page()
     check_javascript(qualified_pitches)
+    # the stamp, once the page and its pitches are on disk and checked: it carries their ids
+    stamp = card_site.write_build_js(SEASON, model_run=model_run())
+    print(f"  stamp: {card_site.describe_build(stamp)} in player_cards/{card_site.BUILD_JS}")
 
 summary_rows = []
 for p in players:
