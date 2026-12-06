@@ -90,7 +90,9 @@ OUTPUTS
       hosted site or a local web server (python -m http.server from the
       project folder).
   results/xchase/player_cards/<season>/reference/*.png
-      the average right- and left-handed hitter, for comparison
+      the average right- and left-handed hitter, for comparison. Only
+      the pair the READMEs embed (2026, right-handed) is committed; the
+      page draws its own from the data (.gitignore)
   index.html (the project root), results/xchase/player_cards/index.html,
   teams.html and seasons.js, results/xchase/player_cards/<season>/teams.html
       the site's front door and the old addresses, sent on to the page
@@ -183,6 +185,7 @@ from coach_notes import NOTED  # noqa: E402
 import coach_notes  # noqa: E402
 import plan_checks  # noqa: E402
 import card_site  # noqa: E402
+from stable_png import font_missing, no_font_line, png_tally, save_png  # noqa: E402
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 RAW = PROJECT_DIR / "data" / "raw"
@@ -204,6 +207,9 @@ parser.add_argument("--print", nargs="*", default=[], dest="print_names",
                     help="also write printable two-page PDFs for these hitters (by name)")
 parser.add_argument("--skip-png", action="store_true",
                     help="build the data and the HTML page only")
+parser.add_argument("--any-font", action="store_true",
+                    help="draw the PNG and PDF cards even when the card font is not installed "
+                         "(they will not match the committed ones)")
 parser.add_argument("--data-only", action="store_true",
                     help="write card_players_<season>.json and the CSV only: no page, no PNGs, "
                          "no noted report (for freezing an earlier season retrospectively)")
@@ -1747,8 +1753,8 @@ class Card:
         a.set_aspect("equal")
 
     def save(self, path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.fig.savefig(path, dpi=DPI, facecolor=self.t["surface"])
+        # written only when the pixels changed (stable_png.py)
+        save_png(self.fig, path, dpi=DPI, facecolor=self.t["surface"])
         plt.close(self.fig)
 
     def save_page(self, pdf):
@@ -2423,7 +2429,10 @@ def print_pages(summary, out_pdf, theme_name="light"):
             raise SystemExit(f"printable card for {summary['name']}: page {page} runs to "
                              f"y={y:.0f}, past {PRINT_END}")
 
-    with PdfPages(out_pdf) as pdf:
+    # no creation date and no matplotlib version: the same card is the
+    # same file on every run
+    with PdfPages(out_pdf, metadata={"CreationDate": None, "Creator": None,
+                                     "Producer": None}) as pdf:
         # ---- page 1: the plan, the pictures it points at, the leaks
         card = Card(theme_name, PRINT_W, PRINT_H)
         t = header(card, 1)
@@ -3088,6 +3097,11 @@ print(f"  wrote player_cards/player_cards_{SEASON}.csv and team_view_{SEASON}.cs
 
 if args.data_only:
     print("  --data-only: no page, PNGs or noted report")
+elif not args.skip_png and not args.any_font and font_missing(FONT[0]):
+    # like --skip-png: another font would wrap the text differently and
+    # rewrite every committed PNG and PDF card with a different look
+    print("  " + no_font_line(FONT[0], "no PNG or PDF cards and no noted report, "
+                              "--static, --static-all and --print included"))
 elif not args.skip_png:
     by_name = {p["name"]: p for p in players}
     for stand, word in (("R", "rhb"), ("L", "lhb")):
@@ -3097,7 +3111,8 @@ elif not args.skip_png:
     for p in noted:
         for theme in THEMES:
             player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.png")
-    print(f"  drew {len(noted)} noted cards and 2 reference cards, light and dark")
+    print(f"  drew {len(noted)} noted cards and 2 reference cards, light and dark "
+          f"({png_tally()})")
     for p in noted:
         print_pages(p, NOTED_DIR / "print" / f"{slug(p['name'])}.pdf")
     print(f"  wrote {len(noted)} printable cards into noted_players/print/")
@@ -3114,7 +3129,8 @@ elif not args.skip_png:
         for theme in THEMES:
             player_card(p, theme, SEASON_DIR / "static" / f"{slug(p['name'])}_{theme}.png")
     if extra:
-        print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/")
+        print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/ "
+          f"({png_tally()})")
     if NOTES:
         write_leak_pitches()
         write_noted_report()

@@ -476,8 +476,15 @@ print(f"\nWrote leak_backtest_pairs.csv and leak_backtest_summary.csv to "
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from stable_png import font_missing, no_font_line, png_tally, save_png  # noqa: E402
 
 FIG_DIR = XCHASE / "figures"
+FIG_FONT = ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"]
+# Without the figure's font (it ships with macOS) the CSVs above are
+# written and the figure is left as committed, unless --any-font is given.
+SKIP_FIGURE = font_missing(FIG_FONT[0]) and "--any-font" not in sys.argv[1:]
+if SKIP_FIGURE:
+    print(no_font_line(FIG_FONT[0], "leak_fix_direction.png not drawn (the CSVs are written)"))
 FIG_THEMES = {
     "light": {"surface": "#fcfcfb", "ink": "#0b0b0b", "ink2": "#52514e", "muted": "#898781",
               "grid": "#e1e0d9", "axis": "#c3c2b7", "dots": "#c3c2b7",
@@ -490,9 +497,9 @@ GROUP_STYLE = [("cut more than expected", "blue", "Cut more\nthan predicted"),
                ("as expected", "muted", "As predicted"),
                ("chased more than expected", "red", "Chased more\nthan predicted")]
 
-for mode, th in FIG_THEMES.items():
+for mode, th in ([] if SKIP_FIGURE else FIG_THEMES.items()):
     plt.rcParams.update({"font.family": "sans-serif",
-                         "font.sans-serif": ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"],
+                         "font.sans-serif": FIG_FONT,
                          "figure.facecolor": th["surface"], "axes.facecolor": th["surface"],
                          "savefig.facecolor": th["surface"], "text.color": th["ink"],
                          "axes.labelcolor": th["ink2"], "xtick.color": th["ink2"],
@@ -542,6 +549,8 @@ for mode, th in FIG_THEMES.items():
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     out = FIG_DIR / ("leak_fix_direction.png" if mode == "light" else "leak_fix_direction_dark.png")
-    fig.savefig(out, dpi=200)
+    save_png(fig, out, dpi=200)
     plt.close(fig)
-print(f"Wrote leak_fix_direction.png and leak_fix_direction_dark.png to {FIG_DIR.relative_to(PROJECT_DIR)}/")
+if not SKIP_FIGURE:
+    print(f"Drew leak_fix_direction.png and leak_fix_direction_dark.png in "
+          f"{FIG_DIR.relative_to(PROJECT_DIR)}/ ({png_tally()})")
