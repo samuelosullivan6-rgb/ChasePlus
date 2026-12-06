@@ -1,0 +1,42 @@
+# Is the hosted site serving the pages on main? After every push to main
+# this waits for GitHub Pages to publish and compares the live pages with
+# the commit; once a day it compares them again, so a Pages setting that
+# stops publishing is noticed without a push.
+#
+# GitHub runs this from .github/workflows/live.yml. It is kept at
+# ci/live.yml and pasted there in the browser (ci/README.md). Edit the ci/
+# copy. This file holds only the name, the triggers, the permissions, the
+# concurrency group, the timeout and the checkout; the steps are in
+# ci/live/action.yml, which is pushed like any other file. What "the same"
+# means is in scripts/check_live.py.
+
+name: live site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 11 * * *"        # every day at 11:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the wait for an older one: the site will never
+# serve the older commit.
+concurrency:
+  group: live-site
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: the hosted pages are the ones on main
+    runs-on: ubuntu-latest
+    # The step waits up to 15 minutes (ci/live/action.yml says why 15).
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./ci/live
