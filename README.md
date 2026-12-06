@@ -355,8 +355,12 @@ The 17 noted hitters' cards and printable versions are in
    offspeed) is carried beside it as `xchase_plus_pitch_group`, for
    comparison; see Limitations.
 3. **Shrink small samples** toward the qualified hitters' weighted mean
-   (DerSimonian-Laird; the target sits at 103-105, a little above the
-   league's 100, because part-timers who don't qualify chase worse).
+   (DerSimonian-Laird). The target sits at 103-105. Qualified hitters
+   average 101-103 before shrinking, because part-timers who don't
+   qualify chase worse. The other 1.7 to 3.3 points are the weights: heavy
+   chasers have larger standard errors, so they count for less. A second
+   number, `xchase_plus_two_part`, shrinks choices and contact as two
+   parts and is carried beside the headline; see Limitations.
 4. **Put it on a 100 scale:**
    `xchase_plus = 100 + 100 * runs_saved_shrunk / league_chase_cost_per_600_pa`
 
@@ -368,6 +372,13 @@ Challenge System.
 `runs_saved_shrunk` ranks within a season (runs per 600 PA), `xchase_plus`
 compares across seasons, `runs_saved_vs_anchor_shrunk` prices every
 season against 2024; ± is `xchase_plus_posterior_sd` (7-10 points).
+`xchase_plus_two_part` is the same stat with choices and contact shrunk
+as two parts (± `xchase_plus_two_part_posterior_sd`), and
+`two_part_shift` is how far it sits from `xchase_plus`.
+`choices_per_600_pa` and `contact_per_600_pa` are the two parts before
+shrinking. They add up to `runs_saved_per_600_pa`, and they are step
+13's `decision_per_600` and `execution_per_600`, the cards' Choices and
+Contact. Rankings, cards and every later step still use `xchase_plus`.
 `results/xchase/` holds everything for xChase+, including `matchups/`,
 `coaching/`, `player_cards/<season>/` and `noted_players/`;
 `results/chase/` has the same leaderboard, reliability and chart files
@@ -382,7 +393,35 @@ out-of-zone pitches and 300 PA, prorated in-season.
 - **The xwOBA line is fit on chases only** (implied wOBA scale 1.15-1.21,
   at or a little below the usual 1.2-1.25).
 - **Chase+ treats every out the same.**
-- **Shrinkage is a little strong at the extremes** (7-8 points).
+- **One shrink factor doesn't know chase rate.** Sorted by xChase+
+  itself the shrinkage is about right. Sorted by chase rate it is too
+  strong at both ends: fit on three quarters of a season and scored on
+  the rest, the heaviest-chasing tenth did 2.6 runs (7 points) worse
+  than its number and the most selective tenth 1.3 runs (3.6 points)
+  better. For a full season three indirect readings put it at 5.5 to 6.2
+  points at the heavy end and 1.4 to 2.8 at the selective end.
+  `xchase_plus_two_part` shrinks choices and contact as two parts. It
+  removes 70-90% of that miss at the heavy end and about 40% at the
+  selective end, and its error variance is about a fifth lower (an
+  eighth when one half of the calendar predicts the other). It is not
+  the headline. It is no better at next season (0.9% lower squared
+  error, interval through zero; next season sides with 0.56 of the move
+  and break-even is 0.5). It overstates how bad its own bottom 15 are
+  by 1.7 runs against 0.9. It follows chase rate more closely (72-85%
+  of its variance against 57-71%). And it sits about 0.12 runs (0.3
+  points) below the plain mean of the same hitters' raw numbers (0.3
+  runs when fit on half a season), because its fitted mean of contact
+  is pulled low: small, but detectable, and low in all six seasons. On
+  Chase+ the same rule prints adopt, for a number that sits about half
+  a run (1.3 points) low, a full run when fit on half a season; the
+  headline is unchanged there too. The rule was set on these six
+  seasons. The one test it could not shape, on 2027, is written into
+  `scripts/27_check_shrinkage.py` and prints "waiting for 2027" until
+  that season is finished. The tables are in `shrinkage_check.md`.
+- **The shrink target sits above the plain mean** (103-105 against
+  101-103), so the headline sits 0.3 runs (0.8 points) above the plain
+  mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
+  carries both each season.
 - **The called-strike model knows the side of the zone but not the
   pitch**: no pitch type, catcher, umpire or challenge.
   `results/xchase/called_strike_variants.md` measures what the pitch
@@ -517,7 +556,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 5 | `scripts/05_build_hitter_value_leaderboard.py` | Compares chase value with total offense |
 | 6 | `scripts/06_build_chase_reliability.py` | Tests year-to-year repeatability |
 | 7 | `scripts/07_check_chase_invariants.py` | Runs the consistency checks (below) |
-| | `scripts/chase_model.py` | Shared by steps 02, 04, 12, 13 and the college path: zone geometry, pitch groups, the called-strike model, DerSimonian-Laird. Tested by `tests/test_chase_model.py` |
+| | `scripts/chase_model.py` | Shared by steps 02, 04, 12, 13, 27 and the college path: zone geometry, pitch groups, the called-strike model, DerSimonian-Laird, the two-part shrinkage. Tested by `tests/test_chase_model.py` |
 | | `scripts/ci_checks.py` | The checks that need no `data/`, run by hand and, once the workflows in `ci/` are pasted, by GitHub Actions on every push: the plans on every committed page, the pages' scripts, page against template, pitch files, tracked files, the frozen 2026 predictions and step 20's pre-registered criterion (see Checks). Tested by `tests/test_ci_checks.py` |
 | 8 | `scripts/08_make_figures.py` | Draws the charts and prints the README tables |
 | 9 | `scripts/09_build_xchase_comparison.py` | Lines up Chase+ and xChase+, tests both against wOBA / xwOBA (needs step 4 both ways) |
@@ -541,6 +580,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | | `scripts/called_zone.py` | The called box for step 25: the fit, the labels and the two held-out tests it has to pass. Tested by `tests/test_called_zone.py` |
 | 26 | `scripts/26_check_called_strike_variants.py` | A check beside the pipeline that nothing downstream reads: what would the called-strike model gain from knowing the pitch, and how far off is it on takes that look like the pitches hitters chase? Writes `results/xchase/called_strike_variants.md` and `.csv` with a verdict for each variant. `--pitch-file` and `--label` run it on another pitch table (needs step 9, and `data/raw/` for the version that knows movement; 10 to 20 minutes) |
 | | `scripts/called_strike_variants.py` | The variant models, their solver and the rule step 26 judges them by. Tested by `tests/test_called_strike_variants.py` |
+| 27 | `scripts/27_check_shrinkage.py` | Scores the headline shrinkage and ten other estimators on games they were not fit on (random splits of a season's games, halves by date, next season), by chase rate, at each number's own extremes and for its level, and prints a verdict for `xchase_plus_two_part`; writes `shrinkage_check.md` and two CSVs (needs steps 4 and 5; `--expected-contact` for xChase+). Tested by `tests/test_check_shrinkage.py` |
 | | `scripts/check_live.py` | Says whether the hosted site is serving the commit `main`: fetches the site's pages, redirects and pitch files and compares each with the same file in the commit. `--local` checks the build stamp (`player_cards/build.js`, written by step 17) against the commit with no network. Not a pipeline step. Tested by `tests/test_build_stamp.py` |
 
 </details>
@@ -555,12 +595,14 @@ python scripts/05_build_hitter_value_leaderboard.py
 python scripts/06_build_chase_reliability.py
 python scripts/07_check_chase_invariants.py
 python scripts/08_make_figures.py
+python scripts/27_check_shrinkage.py
 
 python scripts/04_build_chase_leaderboard.py --expected-contact
 python scripts/05_build_hitter_value_leaderboard.py --expected-contact
 python scripts/06_build_chase_reliability.py --expected-contact
 python scripts/07_check_chase_invariants.py --expected-contact
 python scripts/08_make_figures.py --expected-contact
+python scripts/27_check_shrinkage.py --expected-contact
 
 python scripts/09_build_xchase_comparison.py
 python scripts/10_make_xchase_figures.py
@@ -585,7 +627,7 @@ build started from; step 17 writes that into
 `python scripts/check_live.py --wait 900` says whether the hosted site is
 serving the commit.
 
-Steps 23, 24 and 25 are diagnostics: nothing downstream reads their
+Steps 23, 24, 25 and 27 are diagnostics: nothing downstream reads their
 files, so the rest of the run is the same without them.
 
 Step 26 is a check beside the pipeline. Nothing reads its files:
@@ -616,12 +658,14 @@ drawings of the cards; `git clone --depth 1` is about 55 MB.
 ## Checks
 
 `07_check_chase_invariants.py` rebuilds the key numbers from the pitch
-level and runs 22 checks: league Chase+ is exactly 100, shrinkage never
-overshoots, the called-strike rate never rises with distance, the
+level and runs 23 checks: league Chase+ is exactly 100, shrinkage never
+overshoots, the two-part number is the posterior of its saved prior, the
+called-strike rate never rises with distance, the
 out-of-fold check doesn't leak, and the results on disk match the current
 script and data. The pieces of the method that more than one script
-needs (the zone geometry, the pitch groups, the called-strike model and
-the DerSimonian-Laird estimator) live in `scripts/chase_model.py`, which
+needs (the zone geometry, the pitch groups, the called-strike model, the
+DerSimonian-Laird estimator and the two-part shrinkage) live in
+`scripts/chase_model.py`, which
 step 04 and the college path both import, and
 `tests/test_chase_model.py` exercises them on a synthetic season.
 `tests/test_survivorship.py` does the same for the pieces of the
@@ -631,11 +675,13 @@ a rerun of step 9, 14 or 16 without step 24 is noticed, and every
 recorded verdict of step 24's rule to the rule as written.
 `tests/test_called_strike_variants.py` does the same for step 26: the
 variant models and their solver, the pricing through `college_method`,
-the chase-weighted residual and the rule. `tests/test_called_zone.py`
-tests step 25's called box:
+the chase-weighted residual and the rule.
+`tests/test_check_shrinkage.py` tests step 27 on synthetic seasons: the
+estimators, the scoring on held-out games, the decision rule and the
+2027 fold. `tests/test_called_zone.py` tests step 25's called box:
 
 ```
-python -m unittest tests.test_chase_model tests.test_called_zone tests.test_survivorship tests.test_called_strike_variants -v
+python -m unittest tests.test_chase_model tests.test_called_zone tests.test_survivorship tests.test_called_strike_variants tests.test_check_shrinkage -v
 ```
 
 `tests/test_script_numbers.py` checks that no two scripts share a step
