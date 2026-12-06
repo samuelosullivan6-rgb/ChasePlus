@@ -1,0 +1,39 @@
+# The unit tests and the checks that need no data/, on every push and pull
+# request.
+#
+# GitHub runs this from .github/workflows/tests.yml. It is kept at
+# ci/tests.yml and pasted there in the browser (ci/README.md says why and
+# how). Edit the ci/ copy: scripts/ci_checks.py fails the run when the two
+# differ. This file holds only what GitHub reads from a workflow: the name,
+# the triggers, the permissions, when the job runs, its timeout and the
+# checkout. The steps are in ci/tests/action.yml, which is pushed like any
+# other file, so a new Python or Node version, an action tag or the install
+# line needs no paste.
+
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: unit tests and committed-page checks
+    # A push already runs this for a branch of this repository. The
+    # pull_request run is for pull requests from forks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    # The unit tests take a few minutes (two to four on a busy Mac). 20 is
+    # room for a slow runner and for more tests: raising it later costs a
+    # paste and a red run.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./ci/tests
