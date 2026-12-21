@@ -8,7 +8,7 @@ The frozen form is "Empirical Bayes". Predicting each season from earlier ones, 
 
 The gain is not steady. In the newest pair, 2025 to 2026, it is -0.3 [-7.7, +8.2], the smallest of the 4 and not clear of zero. 2026 is also the season Statcast's zone became the shorter ABS box, and one pair can't tell the box from an ordinary off year.
 
-The candidates and the rule for picking one were settled before the five were first scored and written up after; an earlier look at the same pairs had already pointed at both ingredients. The form was chosen on 2021 to 2026, and the intervals don't count that choice. The season that can test it is 2027.
+The candidates and the rule for picking one were settled before the five were first scored but written up after, so no dated record shows that order; an earlier look at the same pairs had already pointed at both ingredients. The form was chosen on 2021 to 2026, and the intervals don't count that choice. The season that can test it is 2027.
 
 ## The five forms
 
@@ -67,7 +67,7 @@ These are the two splits that suggested the extra terms, so a smaller miss here 
 
 ## The four earlier frozen files
 
-Step 19's retrospective files hold the card leaks a hitter was shown, not step 16's. The form is refit on pairs that end by the frozen season and scored on step 20's actual excess with the 2027 rule. The hitters and seasons overlap the pairs above, so this checks the card leaks, not new data. The rule was written before this table was made and was not changed after it.
+Step 19's retrospective files hold the card leaks a hitter was shown, not step 16's. The form is refit on pairs that end by the frozen season and scored on step 20's actual excess with the 2027 rule. The hitters and seasons overlap the pairs above, so this checks the card leaks, not new data. The rule was written before this table was made; its two conditions were not changed after it.
 
 | Frozen | Scored on | Hitters | Difference, weighted (80%) | Difference, unweighted | The rule says | 80% interval covers |
 |---|---|---:|---:|---:|---|---:|
@@ -77,6 +77,8 @@ Step 19's retrospective files hold the card leaks a hitter was shown, not step 1
 | 2025 | 2026 | 160 | -0.4 [-5.1, +4.4] | -3.3 | drop | 79% |
 
 The rule would have passed in 1 of 4.
+
+Only hitters who qualified again and saw 10 or more pitches in the same cells can be scored: 159 to 161 from each earlier file, against 229 frozen here. The pairs above are cut the same way, so none of this speaks for hitters who dropped out.
 
 ## The 80% interval
 
@@ -93,6 +95,6 @@ The line on the same hitters: +5.1 points on average; this: +5.3. They differ by
 
 ## How 2027 decides
 
-Written before any 2027 pitch, after seeing 2021 to 2026. On the hitters step 20 scores, with step 20's actual excess, the challenger takes over the cards' targets from 2028 only if its squared error weighted by 2027 pitches is below the line's with the 80% interval of the difference wholly below zero, and its unweighted error is below the line's too. Otherwise it is dropped. Step 20's pass criterion for the line is separate and unchanged. `python scripts/29_freeze_leak_challenger.py --score` applies it.
+Written before any 2027 pitch, after seeing 2021 to 2026, and applied once, when the 2027 regular season is complete: a run on part of it decides nothing. On the hitters step 20 scores, with step 20's actual excess, the challenger takes over the cards' targets from 2028 only if its squared error weighted by 2027 pitches is below the line's with the 80% interval of the difference wholly below zero, and its unweighted error is below the line's too. Otherwise it is dropped. Step 20's pass criterion for the line is separate and unchanged. `python scripts/29_freeze_leak_challenger.py --score` applies it.
 
 On made-up seasons of 160 hitters drawn from the four earlier files, the rule passes 44% of the time if 2027 is like the four together, 19% if it is like 2026, and 11% if the form is truly no better. So a real gain of the average size can still be missed in one season, and a drop would not prove the line is better.

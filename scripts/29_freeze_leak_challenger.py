@@ -32,7 +32,7 @@ THE CANDIDATES
 
   with w = n / (n + k). k is the number of leak pitches at which half of
   the excess is believed, fit on a grid (K_GRID) with the rest. The last
-  one is the empirical Bayes form: a hitter's own number and what his
+  one is the empirical Bayes form: a hitter's own number and what their
   overall chasing implies, weighted by how many pitches stand behind the
   first; a then takes out what every leak loses for having been picked as
   a worst spot. All are fit by plain least squares, the way step 16 fits
@@ -40,10 +40,11 @@ THE CANDIDATES
 
   These five are the whole list. They and the rule below were settled
   before the five were first scored, in a scratch run, and written up
-  here after it. They were not blind either: an earlier look at the same
-  pairs had shown that a sample-size term and the far-off rate each
-  helped. So the form, like the line itself, was chosen on 2021 to 2026,
-  and the intervals below do not count that choice.
+  here after it, so no dated record shows that order. They were not
+  blind either: an earlier look at the same pairs had shown that a
+  sample-size term and the far-off rate each helped. So the form, like
+  the line itself, was chosen on 2021 to 2026, and the intervals below do
+  not count that choice.
 
 HOW ONE IS CHOSEN
   forward     each season's pairs predicted from earlier pairs only
@@ -70,9 +71,11 @@ THE 80% INTERVAL
   earlier frozen files.
 
 THE 2027 RULE (written 2026-12-21, before any 2027 pitch)
-  Scored on exactly the hitters step 20 scores (qualified in 2027, 10 or
-  more pitches in the frozen cells), on step 20's own actual excess. The
-  challenger replaces the line for the cards' targets from 2028 on only if
+  Applied once, when the 2027 regular season is complete; a run on part
+  of the season decides nothing. Scored on exactly the hitters step 20
+  scores (qualified in 2027, 10 or more pitches in the frozen cells), on
+  step 20's own actual excess. The challenger replaces the line for the
+  cards' targets from 2028 on only if
     1. its squared error, weighted by 2027 pitches in the cells, is below
        the line's, and the 80% interval of the difference (RULE_INTERVAL;
        hitters resampled RULE_DRAWS times) is wholly below zero; and
@@ -85,8 +88,10 @@ THE 2027 RULE (written 2026-12-21, before any 2027 pitch)
   The rule was written before 2027 but after seeing 2021 to 2026, and its
   80% was set with those seasons in view: one season is about 160
   hitters, too few to ask for 95%. It was written before it was tried on
-  the earlier files and was not changed after. The report gives what it
-  would have said in each earlier season and how often it would pass.
+  the earlier files, and its two conditions were not changed after; the
+  sentence that it is applied once was added the same day. The report
+  gives what it would have said in each earlier season and how often it
+  would pass.
 
 MODES
   (default)          the comparison, the four retrospective scores, and
@@ -303,7 +308,7 @@ def error(actual, predicted, weights):
 
 def coin_flip_floor(rate, pitches, weights):
     """The squared error (points) left if every hitter's true rate were
-    known: the binomial variance of the chase rate over his pitches."""
+    known: the binomial variance of the chase rate over their pitches."""
 
     rate, n = np.asarray(rate, float), np.asarray(pitches, float)
     return float(np.average(rate * (1 - rate) / n, weights=weights) * 1e4)
@@ -688,8 +693,8 @@ def report(c, extra, retro, frozen, model, refit):
           + f" {SEASON} is also the season Statcast's zone became the shorter ABS box"
           + (", and one pair can't tell the box from an ordinary off year." if fades else
              ", so that pair is the only one that crosses the change."), "",
-          "The candidates and the rule for picking one were settled before the five were first scored and written "
-          "up after; an earlier look at the same pairs had already pointed at both ingredients. The form was "
+          "The candidates and the rule for picking one were settled before the five were first scored but written "
+          "up after, so no dated record shows that order; an earlier look at the same pairs had already pointed at both ingredients. The form was "
           "chosen on 2021 to 2026, "
           "and the intervals don't count that choice. The season that can test it is 2027.", "",
           "## The five forms", "",
@@ -761,7 +766,7 @@ def report(c, extra, retro, frozen, model, refit):
           "Step 19's retrospective files hold the card leaks a hitter was shown, not step 16's. The form is refit "
           "on pairs that end by the frozen season and scored on step 20's actual excess with the 2027 rule. The "
           "hitters and seasons overlap the pairs above, so this checks the card leaks, not new data. The rule was "
-          "written before this table was made and was not changed after it.", "",
+          "written before this table was made; its two conditions were not changed after it.", "",
           "| Frozen | Scored on | Hitters | Difference, weighted (80%) | Difference, unweighted | The rule says | "
           "80% interval covers |", "|---|---|---:|---:|---:|---|---:|"]
     for s, (rows, v) in retro.items():
@@ -769,7 +774,11 @@ def report(c, extra, retro, frozen, model, refit):
                  f"{v['unweighted_gain']:+.1f} | {'replace' if v['replace'] else 'drop'} | "
                  f"{pct(coverage(rows['actual'], rows['challenger'], rows['half']))} |")
     wins = sum(v["replace"] for _, v in retro.values())
+    kept = [len(rows) for rows, _ in retro.values()]
     L += ["", f"The rule would have passed in {wins} of {len(retro)}.", "",
+          f"Only hitters who qualified again and saw 10 or more pitches in the same cells can be scored: "
+          f"{min(kept)} to {max(kept)} from each earlier file, against {len(frozen)} frozen here. The pairs above "
+          "are cut the same way, so none of this speaks for hitters who dropped out.", "",
           "## The 80% interval", "",
           f"Prediction ± {Z80} x sqrt({model['v0']} + {model['v1']} / n), from the misses of the fitted pairs. "
           f"Forward, it covered {pct(extra['coverage'])} of {c['sizes'][fw]} pairs ("
@@ -795,7 +804,8 @@ def report(c, extra, retro, frozen, model, refit):
               f"k {refit['k']:.0f}: the pairs have been repriced since the freeze. The frozen numbers stand.", ""]
     p = extra["pass_rates"]
     L += ["## How 2027 decides", "",
-          "Written before any 2027 pitch, after seeing 2021 to 2026. On the hitters step 20 scores, with step "
+          "Written before any 2027 pitch, after seeing 2021 to 2026, and applied once, when the 2027 regular "
+          "season is complete: a run on part of it decides nothing. On the hitters step 20 scores, with step "
           "20's actual excess, the challenger takes over the cards' targets from 2028 only if its squared error "
           f"weighted by 2027 pitches is below the line's with the {RULE_INTERVAL:.0%} interval of the difference "
           "wholly below zero, and its unweighted error is below the line's too. Otherwise it is dropped. Step "
@@ -840,6 +850,7 @@ def score(season):
     rows = score_rows(s, frozen)
     v = verdict(rows["actual"], rows["challenger"], rows["line"], rows["pitches_next"], rows["batter"])
     print_verdict(SEASON, rows, v)
+    print(f"  (the rule counts once, on the complete {SEASON + 1} regular season)")
     out = rows[["batter", "player", "pitches_next", "line", "challenger", "half", "actual"]].assign(
         **{f"rule_{k}": value for k, value in v.items()})
     path = OUT / f"leak_challenger_score_{SEASON + 1}.csv"

@@ -84,7 +84,7 @@ CRITERION_RECORDS = 4                                  # record("pre-registered:
 # covers them. This is separate from the criterion above and can't change it.
 CHALLENGER_SHA256 = "9aa41101de1345412b912287522add66d753f5bfb8e1ff45dd337c64a55f20c5"
 CHALLENGER_CONSTANTS = {"RULE_INTERVAL": 0.80, "RULE_DRAWS": 10000, "RULE_SEED": 2027}
-CHALLENGER_DOC_SHA256 = "ad8240cc0caf44d40eed3dc511dd5b6e2868a0161d5a63a9e20f675a9c870a45"
+CHALLENGER_DOC_SHA256 = "79a641af3d735c0a5408a63b55695418b2704b2a37f80c87f0d87f6ae3c8f28b"
 CHALLENGER_CODE_SHA256 = "abbda6a84130abf3ffefb71008bf5ccf48d0626bf7e9443dc860426a9cef319c"
 
 NODE_PARSE = "new (require('vm').Script)(require('fs').readFileSync(0, 'utf8'))"   # step 17's
