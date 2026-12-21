@@ -1,0 +1,224 @@
+"""
+Tests for step 32, the findings page.
+
+The committed page must be what a rebuild from the committed results
+gives, so a rerun of a step that changes a number, without a rerun of
+step 32, fails here. The template must hold no figure of its own, so
+every number a reader sees came from a file. And the step must stop, not
+write, when a file is missing or from another run, or when a sentence
+says in words what the numbers no longer do. Those cases run on a copy
+of the committed results with one thing changed.
+
+No data/ needed.
+
+Run with:  .venv/bin/python -m unittest tests.test_findings_page -v
+"""
+
+import html
+import importlib.util
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_DIR / "scripts"))
+
+spec = importlib.util.spec_from_file_location("step_32", PROJECT_DIR / "scripts" / "32_build_findings_page.py")
+step = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(step)
+
+INPUTS = [
+    "xchase/chase_cost_by_count.csv", "xchase/chase_plus_league_scale.csv",
+    "xchase/chase_cost_leaderboard_by_season.csv", "xchase/xchase_reliability.csv",
+    "xchase/chase_value_reliability.csv", "xchase/survivorship.csv", "xchase/offense_next_season.csv",
+    "xchase/coaching/leak_backtest_summary.csv", "xchase/coaching/leak_backtest_pairs.csv",
+]
+REBUILD = "run scripts/32_build_findings_page.py and commit results/xchase/findings/index.html"
+
+
+def visible(page):
+    """What a reader sees or hears: the text, the described charts, the
+    title and the description. Not the style sheet, the script or an
+    address."""
+
+    page = re.sub(r"<(style|script)>.*?</\1>", " ", page, flags=re.S)
+    spoken = re.findall(r'(?:aria-label|data-name|content)="([^"]*)"', re.sub(r'<meta name="(viewport|color-scheme)"[^>]*>', "", page))
+    return html.unescape(re.sub(r"<[^>]+>", " ", page) + " " + " ".join(spoken))
+
+
+class TestTheCommittedPage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = step.OUTPUT_FILE.read_text(encoding="utf-8")
+        cls.template = step.TEMPLATE_FILE.read_text(encoding="utf-8")
+
+    def test_the_page_is_what_a_rebuild_gives(self):
+        self.assertTrue(self.page == step.build(), "the findings page is stale: " + REBUILD)
+
+    def test_the_template_holds_no_number(self):
+        words = visible(step.SLOT.sub(" ", self.template))
+        self.assertEqual(re.findall(r"\S*\d\S*", words), [], "a number typed into the template cannot follow the results")
+
+    def test_two_names_a_side_as_the_caption_says(self):
+        self.assertIn("the two farthest above it and the two farthest below", re.sub(r"\s+", " ", self.template))
+        self.assertEqual(step.NAMED, 2)
+
+    def test_the_page_asks_for_nothing_but_itself(self):
+        self.assertEqual(re.findall(r"<(?:link|img|iframe|source|object|embed)\b|<script [^>]*src|@import|url\(|fetch\(", self.page), [])
+        for address in re.findall(r'https?://[^"\s<)]+', self.page):
+            self.assertRegex(address, r"^https://(github\.com/samuelosullivan6-rgb/ChasePlus|www\.linkedin\.com/in/SamuelOttoSullivan)")
+
+    def test_every_chart_has_both_drawings_a_description_and_a_table(self):
+        plots = re.findall(r'<div class="plot" data-name="[^"]+">(.*?)</div>\s*<details>(.*?)</details>', self.page, re.S)
+        self.assertEqual(len(plots), 4)
+        for drawings, rows in plots:
+            self.assertEqual(re.findall(r'<svg class="(\w+)"[^>]* role="img" aria-label="[^"]{40,}"', drawings), ["wide", "narrow"])
+            self.assertIn('<th scope="row">', rows)
+
+    def test_the_wording_rules(self):
+        words = visible(self.page)
+        self.assertNotIn("—", words)
+        self.assertEqual(re.findall(r"\b(?:he|him|his|she|her|hers)\b", words, re.I), [])
+
+
+class TestOnACopy(unittest.TestCase):
+    """The committed inputs, copied, with one thing changed."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.results, self.scripts = Path(folder.name) / "results", Path(folder.name) / "scripts"
+        self.scripts.mkdir()
+        real = step.RESULTS_DIR
+        files = [real / name for name in INPUTS]
+        files += [p for kind in ("predictions", "scores") for p in (real / "xchase" / "coaching").glob(f"leak_{kind}_[0-9]*.csv")]
+        for path in files:
+            target = self.results / path.relative_to(real)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(path, target)
+        self.newest = step.newest_card_season(real)
+        self.card_page(self.newest)
+
+    def card_page(self, season):
+        page = self.results / "xchase" / "player_cards" / str(season) / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text("a page", encoding="utf-8")
+
+    def change(self, name, edit):
+        """edit(table) returns the table to write back."""
+        path = self.results / name
+        edit(pd.read_csv(path)).to_csv(path, index=False)
+
+    def set_summary(self, value, **where):
+        def edit(data):
+            rows = pd.Series(True, index=data.index)
+            for key, wanted in where.items():
+                rows &= data[key] == wanted
+            self.assertEqual(rows.sum(), 1)
+            data.loc[rows, "value"] = value
+            return data
+        self.change("xchase/coaching/leak_backtest_summary.csv", edit)
+
+    def stops(self, *said):
+        with self.assertRaises(SystemExit) as caught:
+            step.values(self.results, self.scripts)
+        for words in said:
+            self.assertIn(words, str(caught.exception))
+
+    def test_the_copy_gives_the_same_numbers(self):
+        self.assertEqual(step.values(self.results, step.SCRIPTS_DIR), step.values())
+
+    def test_a_changed_result_changes_the_page(self):
+        before = step.values(self.results, self.scripts)
+        self.assertNotEqual(before["season_payoff"], step.big((2.6, 0.47)))
+        self.set_summary(2.6, pair_kind="season", measure="offense_runs", test="per 10-pt cut beyond expected")
+        after = step.values(self.results, self.scripts)
+        self.assertTrue(after["season_payoff"].startswith("+2.6"))
+        self.assertEqual({k for k in after if after[k] != before[k]}, {"season_payoff", "table_payoff"})
+
+    def test_a_missing_file_stops(self):
+        (self.results / "xchase" / "offense_next_season.csv").unlink()
+        self.stops("offense_next_season.csv is missing")
+
+    def test_costs_from_another_run_stop(self):
+        self.change("xchase/chase_plus_league_scale.csv",
+                    lambda d: d.assign(league_cost_per_chase=d["league_cost_per_chase"] * 1.001))
+        self.stops("chase_cost_by_count.csv is from another run")
+
+    def test_a_blank_payoff_stops(self):
+        self.set_summary(float("nan"), pair_kind="half", measure="offense_runs", test="per 10-pt cut beyond expected")
+        self.stops("expected one row with a value")
+
+    def test_reliability_files_that_disagree_stop(self):
+        self.change("xchase/xchase_reliability.csv", lambda d: d.assign(xchase_plus_r=d["xchase_plus_r"] + 0.01))
+        self.stops("disagree on xChase+")
+
+    def test_a_card_page_newer_than_the_results_stops(self):
+        self.card_page(self.newest + 1)
+        self.stops(f"the newest card page is {self.newest + 1}")
+
+    def test_words_that_outlive_their_numbers_stop(self):
+        payoff = {"pair_kind": "season", "measure": "offense_runs"}
+        cases = [
+            ("most of the effect is hitters who chased more", -0.4, {**payoff, "test": "group vs as expected: chased more than expected"}),
+            ("finished about even with them", 1.45, {**payoff, "test": "group vs as expected: cut more than expected"}),
+            ("goes with slightly better offense", 0.6, {**payoff, "test": "per 10-pt cut beyond expected"}),
+            ("Leaks about halve", 0.12, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"}),
+        ]
+        path = self.results / "xchase" / "coaching" / "leak_backtest_summary.csv"
+        kept = path.read_bytes()
+        for sentence, value, where in cases:
+            with self.subTest(sentence):
+                self.set_summary(value, **where)
+                self.stops(sentence, "Rewrite that sentence")
+                path.write_bytes(kept)
+
+    def test_luck_that_repeats_stops(self):
+        self.change("xchase/xchase_reliability.csv", lambda d: d.assign(luck_r=0.4))
+        self.stops("Luck does not")
+
+    def test_scored_targets_stop(self):
+        scores = self.results / "xchase" / "coaching"
+        shutil.copy(scores / f"leak_scores_{self.newest}.csv", scores / f"leak_scores_{self.newest + 1}.csv")
+        self.stops("Its targets have not been tested on a new season yet")
+
+    def test_strikes_taken_points_to_step_28_only_when_it_is_there(self):
+        self.assertEqual(step.values(self.results, self.scripts)["strikes_taken"], "")
+        (self.scripts / "28_price_strikes_taken.py").write_text("", encoding="utf-8")
+        self.assertIn("scripts/28_price_strikes_taken.py", step.values(self.results, self.scripts)["strikes_taken"])
+
+
+class TestThePieces(unittest.TestCase):
+    def test_numbers_as_text(self):
+        self.assertEqual([step.signed(v) for v in (1.44, -3.01, 0.04, -0.04)], ["+1.4", "−3.0", "0.0", "0.0"])
+        self.assertEqual([step.minus(v) for v in (0.494, -0.07, -0.001)], ["0.49", "−0.07", "0.00"])
+        self.assertEqual([step.n(v) for v in (10, 10.04, -0.04, 0.26)], ["10", "10", "0", "0.3"])
+        self.assertEqual(step.long_date("2026-10-04"), "October 4, 2026")
+
+    def test_a_slot_without_a_value_or_a_value_without_a_slot_stops(self):
+        self.assertEqual(step.fill("<p>{{a}} runs</p>", {"a": 3}), "<p>3 runs</p>")
+        for values in ({}, {"a": 3, "b": 4}, {"a": float("nan")}):
+            with self.assertRaises(SystemExit):
+                step.fill("<p>{{a}} runs</p>", values)
+
+    def test_labels_keep_off_each_other_and_inside_the_plot(self):
+        wanted = [(50, 50, "First Hitter"), (58, 50, "Second Hitter"), (390, 90, "Third Hitter")]
+        placed = step.place_labels(wanted, [(x, y) for x, y, _ in wanted], 400, 200, 13)
+        boxes = [p[-1] for p in placed]
+        for i, a in enumerate(boxes):
+            self.assertTrue(0 <= a[0] and a[2] <= 400 and 0 <= a[1] and a[3] <= 200, a)
+            for b in boxes[i + 1:]:
+                self.assertFalse(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3], (a, b))
+
+    def test_names_are_escaped(self):
+        self.assertIn("O&#x27;Neill", step.hitter_link("Tyler O'Neill", 2026))
+        self.assertIn("#salvador_perez", step.hitter_link("Salvador Pérez", 2026))
+
+
+if __name__ == "__main__":
+    unittest.main()

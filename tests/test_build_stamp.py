@@ -432,6 +432,15 @@ class TestLiveComparison(Project):
         self.assertIn("results/xchase/player_cards/2026/pitches.bin", files)
         self.assertNotIn("scripts/17_build_player_cards.py", files)
 
+    def test_the_findings_page_is_a_site_file(self):
+        page = "results/xchase/findings/index.html"
+        self.put(page, "<html>findings</html>\n")
+        self.put("results/xchase/findings.csv", "not served as a page\n")
+        commit = self.commit_all()
+        self.assertEqual(set(check_live.site_files(commit)) - set(check_live.site_files(self.new)), {page})
+        differences, _, _ = check_live.compare(self.site_serving(self.new), check_live.site_files(commit), full=False)
+        self.assertEqual([path for path, _ in differences], [page])
+
     def test_a_site_serving_the_commit_matches(self):
         differences, live, (by_content, by_size) = check_live.compare(
             self.site_serving(self.new), check_live.site_files(self.new), full=False)
