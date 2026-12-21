@@ -25,6 +25,7 @@ WHERE THE NUMBERS COME FROM
   xchase/coaching/leak_backtest_pairs.csv         step 16  the groups' cutoff
   xchase/offense_next_season.csv                  step 09  next season's offense
   xchase/coaching/leak_predictions_<season>.csv   step 19  the frozen targets
+  xchase/coaching/leak_scores_summary_<season>.csv  step 20  the same rule on earlier seasons
 
   The newest season is the newest one with a card page
   (player_cards/<season>/index.html), and the page must have that
@@ -184,7 +185,7 @@ def read_costs(results, seasons):
     three = pooled.loc[pooled["balls"] == 3, "cost_per_chase"].min()
     fewer = pooled.loc[pooled["balls"] < 3, "cost_per_chase"].max()
     claim(dear["balls"] == 3 and cheap["balls"] == 0 and three > fewer,
-          "Off the plate with three balls, a take is usually a walk. Early in the count it is only a ball.",
+          "Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.",
           f"dearest {dear['count_state']}, cheapest {cheap['count_state']}")
     claim(ratios.min() > 2, "The gap holds in every season", f"smallest ratio {ratios.min():.2f}")
     return {"pooled": pooled, "dear": dear, "cheap": cheap, "ratios": ratios}
@@ -248,7 +249,7 @@ def read_repeats(results, seasons):
     claim(means["Chase rate"] > 0.5 and means["xChase+"] > 0.5 and abs(means["Luck"]) < 0.15,
           "Chase rate and xChase+ repeat from year to year. Luck does not", means)
     claim(means["What pricing adds"] > 0.3 and both["xchase_plus_beyond_chase_rate_r"].min() > 0.2,
-          "some of what pricing adds is a lasting trait", means)
+          "some of what pricing adds is more than one season's noise", means)
 
     leaving = table(results, "xchase/survivorship.csv", ["section", "measure", "sample", "statistic", "value", "first_season"])
     leaving = leaving[(leaving["section"] == "B attrition") & (leaving["sample"] == "all")
@@ -279,6 +280,8 @@ def read_payoff(results):
             "woba": (get("woba_runs", slope), get("woba_runs", slope, "se")),
             "cut": (get("offense_runs", cut), get("offense_runs", cut, "se"), int(get("offense_runs", cut, "n_pairs"))),
             "more": (get("offense_runs", more), get("offense_runs", more, "se"), int(get("offense_runs", more, "n_pairs"))),
+            "cut_woba": (get("woba_runs", cut), get("woba_runs", cut, "se")),
+            "more_woba": (get("woba_runs", more), get("woba_runs", more, "se")),
             "leak": (get("leak_excess", "first period mean"), get("leak_excess", "second period mean")),
         }
         value, se = found[kind]["payoff"]
@@ -311,7 +314,7 @@ def read_limits(results, scripts):
     ahead = table(results, name, ["seasons", "stat", "r_squared_without", "r_squared_with", "t_value"])
     without, with_it, t = (float(one(ahead, c, name, seasons="all pairs", stat="xChase+"))
                            for c in ("r_squared_without", "r_squared_with", "t_value"))
-    claim(abs(t) < 2 and with_it - without < 0.01, "It does not predict next season's offense", f"t = {t:.2f}")
+    claim(abs(t) < 2 and with_it - without < 0.01, "It does not improve a forecast of next season's offense", f"t = {t:.2f}")
 
     coaching = results / "xchase" / "coaching"
     seasons = sorted(int(p.stem[-4:]) for p in coaching.glob("leak_predictions_[0-9][0-9][0-9][0-9].csv"))
@@ -322,11 +325,22 @@ def read_limits(results, scripts):
     frozen = table(results, frozen_name, ["row", "batter", "freeze_date"])
     if frozen["freeze_date"].nunique() != 1:
         stop(f"{frozen_name} carries more than one freeze date")
-    hitters = frozen.loc[frozen["row"] == "hitter", "batter"].nunique()
+    # A hitter without a leak has a row in the file and no prediction.
+    hitters = frozen.loc[frozen["row"].str.startswith("leak"), "batter"].nunique()
+
+    # Step 20's verdict on the seasons that were frozen after the fact.
+    verdicts = []
+    for path in sorted(coaching.glob("leak_scores_summary_[0-9][0-9][0-9][0-9].csv")):
+        scored_name = f"xchase/coaching/{path.name}"
+        scores = table(results, scored_name, ["out_of_sample", "test", "value"])
+        verdicts.append(float(one(scores, "value", scored_name, out_of_sample="no", test="pre-registered: verdict")))
+    if len(verdicts) != len(seasons) - 1:
+        stop(f"{len(seasons) - 1} earlier seasons have a frozen file and {len(verdicts)} have a verdict: rerun step 20")
 
     # Step 28 measures strikes taken. The page points to it once it is there.
     steps = sorted(scripts.glob("28_*.py"))
     return {"without": without, "with": with_it, "season": waiting[0], "hitters": hitters,
+            "retro": (len(verdicts), int(sum(verdicts))),
             "date": str(frozen["freeze_date"].iloc[0]), "file": f"results/{frozen_name}",
             "strikes": steps[0].name if steps else None}
 
@@ -581,7 +595,8 @@ def draw_payoff(found):
         rows.append([f"{title}: each {PER_POINTS}-point cut", plus_minus(found[kind]["payoff"]),
                      plus_minus(found[kind]["woba"]), f"{found[kind]['pairs']:,}"])
         for group, name, _ in GROUPS:
-            rows.append([f"{title}: {name.lower()} than predicted", plus_minus(found[kind][group]), "",
+            rows.append([f"{title}: {name.lower()} than predicted", plus_minus(found[kind][group]),
+                         plus_minus(found[kind][f"{group}_woba"]),
                          f"{found[kind][group][2]:,}"])
     return both_sizes("Offense by group", label, draw), data_table(
         "The numbers in a table", ["Change", "Runs (xwOBA)", "Runs (wOBA)", "Pairs"], rows)
@@ -675,6 +690,7 @@ def values(results=RESULTS_DIR, scripts=SCRIPTS_DIR):
         "strikes_taken": strikes,
         "next_without": percent(limits["without"], 1), "next_with": percent(limits["with"], 1),
         "frozen_season": limits["season"], "scored_season": limits["season"] + 1, "frozen_hitters": limits["hitters"],
+        "retro_seasons": limits["retro"][0], "retro_passed": limits["retro"][1],
         "frozen_date": long_date(limits["date"]), "frozen_href": f"{REPO}/blob/main/{limits['file']}",
     }
 

@@ -125,7 +125,7 @@ tbody th { color: var(--ink); font-weight: 600; }
   <p class="eyebrow">Chase Value · Statcast 2021 to 2026</p>
   <h1>What a chase costs, in runs</h1>
   <p class="lede">Chase rate counts swings at pitches outside the zone and treats every one as the same mistake.
-    xChase+ prices each one in runs against what the league does in the same count at the same distance off the plate.
+    xChase+ prices each one in runs against what the league does in the same count at the same distance outside the zone.
     100 is league average and higher is better.</p>
   <nav class="links" aria-label="The rest of the project">
     <a href="../player_cards/2026/index.html">Every hitter's card, 2026</a>
@@ -139,10 +139,10 @@ tbody th { color: var(--ink); font-weight: 600; }
   <div class="say">
     <h2 id="h-cost">A chase on 3-2 costs 5.6 times one on 0-1</h2>
     <p>The average chase on 3-2 gives away 0.338 runs. On 0-1 it gives away 0.061.
-      Off the plate with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
+      Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
     <p>The gap holds in every season since 2021, from 5.1 to 6.1 times.</p>
     <p class="caveat"><strong>Limit.</strong> These are averages over the pitches hitters actually chased in each count.
-      They say what the count is worth, and nothing about any one hitter.</p>
+      They say what a chase costs in that count, and nothing about any one hitter.</p>
   </div>
   <figure>
     <figcaption><strong>Runs lost per chase, by count.</strong> All hitters, 2021 to 2026,
@@ -179,7 +179,8 @@ tbody th { color: var(--ink); font-weight: 600; }
     <p>Most hitters sit much closer to the line. Chase rate alone explains 57% to 71% of the
       differences in xChase+ within a season (61% in 2026). Pricing adds the smaller part.</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
-      so part of their distance is luck. Each score is known to about ± 8 points.</p>
+      so part of their distance is luck. Each score is known to about ± 8 points
+      (one standard deviation).</p>
   </div>
   <figure>
     <figcaption><strong>xChase+ against chase rate, 2026.</strong> 261 qualified hitters. The dashed
@@ -205,7 +206,8 @@ tbody th { color: var(--ink); font-weight: 600; }
   <div class="say">
     <h2 id="h-repeats">Chase rate and xChase+ repeat from year to year. Luck does not</h2>
     <p>Chase rate correlates 0.85 with itself a season later and xChase+ 0.73. The part of xChase+
-      that chase rate does not explain repeats at 0.49, so some of what pricing adds is a lasting trait.</p>
+      that chase rate does not explain repeats at 0.49, so some of what pricing adds
+      is more than one season's noise.</p>
     <p>Chase+ prices a ball in play by its result, where xChase+ uses how it was hit. It repeats at 0.65.
       The gap between the two scores, which we call luck, repeats at 0.03.</p>
     <p class="caveat"><strong>Limit.</strong> These hitters qualified in both seasons. 29% of a season's
@@ -261,11 +263,11 @@ tbody th { color: var(--ink); font-weight: 600; }
 <thead><tr><th scope="col">Change</th><th scope="col">Runs (xwOBA)</th><th scope="col">Runs (wOBA)</th><th scope="col">Pairs</th></tr></thead>
 <tbody>
 <tr><th scope="row">One season to the next: each 10-point cut</th><td>+1.4 ± 0.5</td><td>+0.9 ± 0.6</td><td>756</td></tr>
-<tr><th scope="row">One season to the next: cut more than predicted</th><td>+0.2 ± 1.2</td><td></td><td>135</td></tr>
-<tr><th scope="row">One season to the next: chased more than predicted</th><td>−3.0 ± 1.1</td><td></td><td>130</td></tr>
+<tr><th scope="row">One season to the next: cut more than predicted</th><td>+0.2 ± 1.2</td><td>+0.5 ± 1.5</td><td>135</td></tr>
+<tr><th scope="row">One season to the next: chased more than predicted</th><td>−3.0 ± 1.1</td><td>−1.6 ± 1.3</td><td>130</td></tr>
 <tr><th scope="row">First half to second half: each 10-point cut</th><td>+2.1 ± 0.4</td><td>+1.3 ± 0.5</td><td>1,194</td></tr>
-<tr><th scope="row">First half to second half: cut more than predicted</th><td>+3.4 ± 1.2</td><td></td><td>263</td></tr>
-<tr><th scope="row">First half to second half: chased more than predicted</th><td>−3.0 ± 1.1</td><td></td><td>291</td></tr>
+<tr><th scope="row">First half to second half: cut more than predicted</th><td>+3.4 ± 1.2</td><td>+1.2 ± 1.5</td><td>263</td></tr>
+<tr><th scope="row">First half to second half: chased more than predicted</th><td>−3.0 ± 1.1</td><td>−2.6 ± 1.3</td><td>291</td></tr>
 </tbody></table></div></details>
   </figure>
   </div>
@@ -278,11 +280,12 @@ tbody th { color: var(--ink); font-weight: 600; }
       that only wants to know who chases can use chase rate.</li>
     <li><strong>It does not price strikes taken.</strong> A hitter who lets good pitches go by is not marked down for
       it here.</li>
-    <li><strong>It does not predict next season's offense.</strong> Once this season's xwOBA and chase rate are known,
+    <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
       adding xChase+ moves the share of next season's xwOBA explained from 44.3% to 44.4%.</li>
     <li><strong>Its targets have not been tested on a new season yet.</strong> The 2026 predictions for
-      261 hitters were <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/coaching/leak_predictions_2026.csv">frozen on October 14, 2026</a> and will be scored after
-      2027, by a rule written before that season began.</li>
+      the 229 hitters with a leak were <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/coaching/leak_predictions_2026.csv">frozen on October 14, 2026</a> and will be scored after
+      2027, by a rule written before that season began. Tried on
+      4 earlier seasons after the fact, the predictions met that rule in 1.</li>
   </ul>
 </section>
 </main>

@@ -125,7 +125,7 @@ tbody th { color: var(--ink); font-weight: 600; }
   <p class="eyebrow">Chase Value · Statcast {{first_season}} to {{newest_season}}</p>
   <h1>What a chase costs, in runs</h1>
   <p class="lede">Chase rate counts swings at pitches outside the zone and treats every one as the same mistake.
-    xChase+ prices each one in runs against what the league does in the same count at the same distance off the plate.
+    xChase+ prices each one in runs against what the league does in the same count at the same distance outside the zone.
     {{average}} is league average and higher is better.</p>
   <nav class="links" aria-label="The rest of the project">
     <a href="{{roster_href}}">Every hitter's card, {{newest_season}}</a>
@@ -139,10 +139,10 @@ tbody th { color: var(--ink); font-weight: 600; }
   <div class="say">
     <h2 id="h-cost">A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}</h2>
     <p>The average chase on {{dear_count}} gives away {{dear_cost}} runs. On {{cheap_count}} it gives away {{cheap_cost}}.
-      Off the plate with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
+      Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
     <p>The gap holds in every season since {{first_season}}, from {{ratio_low}} to {{ratio_high}} times.</p>
     <p class="caveat"><strong>Limit.</strong> These are averages over the pitches hitters actually chased in each count.
-      They say what the count is worth, and nothing about any one hitter.</p>
+      They say what a chase costs in that count, and nothing about any one hitter.</p>
   </div>
   <figure>
     <figcaption><strong>Runs lost per chase, by count.</strong> All hitters, {{first_season}} to {{newest_season}},
@@ -161,7 +161,8 @@ tbody th { color: var(--ink); font-weight: 600; }
     <p>Most hitters sit much closer to the line. Chase rate alone explains {{share_low}} to {{share_high}} of the
       differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the smaller part.</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
-      so part of their distance is luck. Each score is known to about ± {{typical_sd}} points.</p>
+      so part of their distance is luck. Each score is known to about ± {{typical_sd}} points
+      (one standard deviation).</p>
   </div>
   <figure>
     <figcaption><strong>xChase+ against chase rate, {{newest_season}}.</strong> {{qualified}} qualified hitters. The dashed
@@ -175,7 +176,8 @@ tbody th { color: var(--ink); font-weight: 600; }
   <div class="say">
     <h2 id="h-repeats">Chase rate and xChase+ repeat from year to year. Luck does not</h2>
     <p>Chase rate correlates {{r_chase_rate}} with itself a season later and xChase+ {{r_xchase}}. The part of xChase+
-      that chase rate does not explain repeats at {{r_beyond}}, so some of what pricing adds is a lasting trait.</p>
+      that chase rate does not explain repeats at {{r_beyond}}, so some of what pricing adds
+      is more than one season's noise.</p>
     <p>Chase+ prices a ball in play by its result, where xChase+ uses how it was hit. It repeats at {{r_chase_plus}}.
       The gap between the two scores, which we call luck, repeats at {{r_luck}}.</p>
     <p class="caveat"><strong>Limit.</strong> These hitters qualified in both seasons. {{drop_share}} of a season's
@@ -225,11 +227,12 @@ tbody th { color: var(--ink); font-weight: 600; }
       that only wants to know who chases can use chase rate.</li>
     <li><strong>It does not price strikes taken.</strong> A hitter who lets good pitches go by is not marked down for
       it here.{{strikes_taken}}</li>
-    <li><strong>It does not predict next season's offense.</strong> Once this season's xwOBA and chase rate are known,
+    <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
       adding xChase+ moves the share of next season's xwOBA explained from {{next_without}} to {{next_with}}.</li>
     <li><strong>Its targets have not been tested on a new season yet.</strong> The {{frozen_season}} predictions for
-      {{frozen_hitters}} hitters were <a href="{{frozen_href}}">frozen on {{frozen_date}}</a> and will be scored after
-      {{scored_season}}, by a rule written before that season began.</li>
+      the {{frozen_hitters}} hitters with a leak were <a href="{{frozen_href}}">frozen on {{frozen_date}}</a> and will be scored after
+      {{scored_season}}, by a rule written before that season began. Tried on
+      {{retro_seasons}} earlier seasons after the fact, the predictions met that rule in {{retro_passed}}.</li>
   </ul>
 </section>
 </main>

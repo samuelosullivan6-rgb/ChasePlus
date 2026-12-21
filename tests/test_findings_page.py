@@ -96,7 +96,7 @@ class TestOnACopy(unittest.TestCase):
         self.scripts.mkdir()
         real = step.RESULTS_DIR
         files = [real / name for name in INPUTS]
-        files += [p for kind in ("predictions", "scores") for p in (real / "xchase" / "coaching").glob(f"leak_{kind}_[0-9]*.csv")]
+        files += [p for kind in ("predictions", "scores", "scores_summary") for p in (real / "xchase" / "coaching").glob(f"leak_{kind}_[0-9]*.csv")]
         for path in files:
             target = self.results / path.relative_to(real)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -186,6 +186,27 @@ class TestOnACopy(unittest.TestCase):
         scores = self.results / "xchase" / "coaching"
         shutil.copy(scores / f"leak_scores_{self.newest}.csv", scores / f"leak_scores_{self.newest + 1}.csv")
         self.stops("Its targets have not been tested on a new season yet")
+
+    def test_the_frozen_count_is_the_hitters_with_a_prediction(self):
+        name = f"xchase/coaching/leak_predictions_{self.newest}.csv"
+        frozen = pd.read_csv(self.results / name)
+        column = f"predicted_excess_{self.newest + 1}"
+        self.assertEqual(step.values(self.results, self.scripts)["frozen_hitters"],
+                         frozen.loc[frozen[column].notna(), "batter"].nunique())
+
+    def test_the_earlier_seasons_verdicts_are_counted(self):
+        name = f"xchase/coaching/leak_scores_summary_{self.newest}.csv"
+        before = step.values(self.results, self.scripts)
+        def flip(data):
+            rows = data["test"] == "pre-registered: verdict"
+            data.loc[rows, "value"] = 1 - data.loc[rows, "value"]
+            return data
+        self.change(name, flip)
+        after = step.values(self.results, self.scripts)
+        self.assertEqual(after["retro_seasons"], before["retro_seasons"])
+        self.assertEqual(abs(after["retro_passed"] - before["retro_passed"]), 1)
+        (self.results / name).unlink()
+        self.stops("have a verdict", "rerun step 20")
 
     def test_strikes_taken_points_to_step_28_only_when_it_is_there(self):
         self.assertEqual(step.values(self.results, self.scripts)["strikes_taken"], "")
