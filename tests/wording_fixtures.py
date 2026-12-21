@@ -351,13 +351,14 @@ def strikes(runs=0.5, rate=68.0, league=67.0, too_many=False):
 
 def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, whiff=0.40,
          whiff_league=0.38, contact_led=False, fastball_choices=0.0, note_start=None, goal=None,
-         hand_leaks=None, order=None, chase=None, chase_league=0.30, split=None, strike=None):
+         hand_leaks=None, order=None, chase=None, chase_league=0.30, split=None, strike=None, split_by=None):
     """A card as the page stores it, its wording written by step 17's
     functions. order: the plan's leak numbers, to put pitch lines in an
     order step 17 would not choose (each line still written by step 17).
     chase: the header's rate, on the side of the league's that the choices
     are on unless given. split: the choices' price part (the rest is the
-    rate part). strike: step 28's row (strikes()), or none."""
+    rate part), and split_by which of the count and the distance it is put
+    down to (both, half each, unless given). strike: step 28's row (strikes()), or none."""
 
     w = step17()
     total = {r["group"]: r for r in rows}["total"]
@@ -366,7 +367,7 @@ def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, wh
          "contact_led": contact_led, "fastball_choices": fastball_choices,
          "note_start": note_start, "coach_note": None,
          "leaks": {"all": leaks_all, "R": (hand_leaks or {}).get("R", []), "L": (hand_leaks or {}).get("L", [])},
-         "tables": {"all": rows}}
+         "tables": {"all": rows}, "strikes": dict(strike, line=w.strike_line(strike)) if strike else None}
     cells = [w.leak_cell(lk) for lk in leaks_all]
     for h, view in p["leaks"].items():
         for lk in view:
@@ -399,8 +400,8 @@ def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, wh
     p["chase_league"] = chase_league
     price = split if split is not None else 0.0
     p["choices_split"] = {"rate": total["choices"] - price, "price": price}
+    p["choices_split"].update(split_by or {"count": price / 2, "distance": price / 2})
     p["chase_note"] = w.chase_note(p)
-    p["strikes"] = dict(strike, line=w.strike_line(strike)) if strike else None
     p["strike_caution"] = w.strike_caution(p)
     return p
 
@@ -538,14 +539,16 @@ def hand_tabs():
                                 "L": [leak("even", "fastball", "up", 20, 10, 0.3, -1.0, 0.0, share_rhp=0.0)]})
 
 
-def rates_against_runs(lost=True, price=True):
+def rates_against_runs(lost=True, price=True, split_by=None):
     """Oneil Cruz's shape in 2026: chases less than the league at the same
     spots (30% against 32%) and the choices cost runs. lost=False: the
     other way round. price: which part of the choices is the larger."""
 
     if lost:
-        return one_take(chase=0.30, chase_league=0.32, split=-3.0 if price else -1.0)      # choices -4.5
+        return one_take(chase=0.30, chase_league=0.32, split=-3.0 if price else -1.0,
+                        split_by=split_by)      # choices -4.5
     return one_take(leak(choices=-1.5, contact=-0.2), chase=0.32, chase_league=0.30, split=2.0 if price else 0.5,
+                    split_by=split_by,
                     rows=table(first=(1.0, 0.0), ahead=(0.8, 0.0), even=(0.4, 0.0), two=(0.5, 0.1)))
 
 

@@ -129,7 +129,7 @@ tbody th { color: var(--ink); font-weight: 600; }
     100 is league average and higher is better.</p>
   <nav class="links" aria-label="The rest of the project">
     <a href="../player_cards/2026/index.html">Every hitter's card, 2026</a>
-    <a href="https://github.com/samuelosullivan6-rgb/ChasePlus#readme">The full method</a>
+    <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/METHODS.md">The full method</a>
     <span>By Samuel Sullivan (<a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a>)</span>
   </nav>
 </header>
@@ -177,7 +177,8 @@ tbody th { color: var(--ink); font-weight: 600; }
       Their xChase+ is 130 and 68. Nearly all of that gap is what came of the swings, not
       which pitches they chased.</p>
     <p>Most hitters sit much closer to the line. Chase rate alone explains 57% to 71% of the
-      differences in xChase+ within a season (61% in 2026). Pricing adds the smaller part.</p>
+      differences in xChase+ within a season (61% in 2026). Pricing adds the
+      smaller part, and most of that part is what came of the chases: the misses and the contact.</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
       so part of their distance is luck. Each score is known to about ± 8 points
       (one standard deviation).</p>
@@ -235,7 +236,7 @@ tbody th { color: var(--ink); font-weight: 600; }
 <section class="finding" aria-labelledby="h-payoff">
   <div class="say">
     <h2 id="h-payoff">Less chasing in a leak goes with slightly better offense</h2>
-    <p>A leak is a count, pitch type and side of the zone where a hitter chases far more than the league. Leaks about
+    <p>A leak is one of the spots (a count, a pitch type and a side of the zone) where a hitter's chases cost the most runs. Leaks about
       halve on their own, from 15 points over the league to 7 the next season, so a cut only
       counts beyond that.</p>
     <p>Season to season, most of the effect is hitters who chased more than predicted and hit worse than those who
@@ -279,7 +280,7 @@ tbody th { color: var(--ink); font-weight: 600; }
     <li><strong>It is mostly chase rate.</strong> Chase rate explains 57% to 71% of xChase+. A staff
       that only wants to know who chases can use chase rate.</li>
     <li><strong>It does not price strikes taken.</strong> A hitter who lets good pitches go by is not marked down for
-      it here. <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/scripts/28_build_strike_decisions.py">Step 28</a> measures that separately.</li>
+      it here. <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/strike_decisions/strike_decisions.md">A separate report</a> prices those.</li>
     <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
       adding xChase+ moves the share of next season's xwOBA explained from 44.3% to 44.4%.</li>
     <li><strong>Its targets have not been tested on a new season yet.</strong> The 2026 predictions for
@@ -291,7 +292,7 @@ tbody th { color: var(--ink); font-weight: 600; }
 </main>
 
 <footer class="foot">
-  <p><a href="../player_cards/2026/index.html">Open the roster and the decision cards</a> · <a href="https://github.com/samuelosullivan6-rgb/ChasePlus#readme">Method, tests and limitations on GitHub</a></p>
+  <p><a href="../player_cards/2026/index.html">Open the roster and the decision cards</a> · <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/METHODS.md">Method, tests and limitations on GitHub</a></p>
   <p>By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a> · Every number on this page
     is read from the project's committed results when the page is built.</p>
 </footer>

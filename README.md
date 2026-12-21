@@ -13,9 +13,12 @@ tests whether any of it holds up.
 
 **The short version.** xChase+ is mostly chase rate: within a season,
 chase rate explains 57-71% of it. The part that pricing adds is smaller,
-but it is real and it repeats from year to year (r = 0.49). xChase+ goes
-with offense in the same season (r = 0.30 to 0.34 with xwOBA, against
-0.23 to 0.30 for chase rate). It does not improve a forecast of next
+but it is real and it repeats from year to year (r = 0.49). Most of that
+part is what came of the chases, the misses and the contact, and not
+which pitches were chased. xChase+ goes with offense in the same season a
+little better than chase rate does (r = 0.30 to 0.34 with xwOBA, against
+-0.23 to -0.30), though a good part of any such link is the same plate
+appearances counted on both sides. It does not improve a forecast of next
 season's offense once this season's xwOBA and chase rate are known. Use
 it to see where a hitter's chases cost runs, not to project a hitter.
 
@@ -70,6 +73,9 @@ and the top and bottom five of each are in
 
 Some hitters chase often but cheaply; some rarely chase but pay when they
 do. The highlighted hitters are where the two rankings disagree most.
+Each card splits the difference in two: **Choices**, what chasing those
+pitches instead of taking them was worth, and **Contact**, what the
+chases produced.
 
 ### What repeats
 
@@ -79,16 +85,18 @@ do. The highlighted hitters are where the two rankings disagree most.
 </picture>
 
 Luck does not repeat, which is why xChase+ is the main number and not
-Chase+. These are hitters who qualified in both seasons; putting back the
-ones who lost playing time moves the figures by at most 0.014
+Chase+. These are hitters who qualified in both seasons; putting back
+those who still batted 100 times the next year moves the figures by at
+most 0.014
 ([details](METHODS.md#does-it-repeat)).
 
 ### Does chasing less pay?
 
-Hitters who cut their far-off chase rate by 10 points from one season to
-the next gained about .021 of xwOBA (standard error .003) and gave back
-2.7 points of swings at strikes. Card leaks are a harder test, because
-about half of a leak goes away on its own. Measured against that, each 10
+Hitters who cut their far-off chase rate (pitches 4 or more inches off
+the zone) by 10 points from one season to the next gained about .021 of xwOBA (standard error .003) and gave back
+2.7 points of swings at strikes. A card's leaks, the spots where a
+hitter's chases cost the most, are a harder test, because about half of a
+leak goes away on its own. Measured against that, each 10
 points cut beyond the prediction came with +1.4 ± 0.5 runs per 600 PA
 from season to season. Most of that is hitters who chased *more* than
 predicted losing offense; those who cut more about broke even. This is
@@ -108,8 +116,8 @@ Pérez, 255th of 261 in 2026:
 </picture>
 
 The **leaks** are the spots that cost the most runs, the **plan** turns
-them into one line per pitch, and the **target** is the chase rate to get
-under next season. Three rules for using one:
+them into one line per pitch, and the **target** is how far above the
+league's chase rate on those leaks to get under next season. Three rules for using one:
 
 - Promise fewer wasted counts, not a better slash line.
 - Measure against the target, not this season's rate. A leak at 15 points
@@ -120,7 +128,8 @@ under next season. Three rules for using one:
 [How to read every part of a card](METHODS.md#the-decision-cards) ·
 [the 17 noted hitters' plans and printable cards](results/xchase/noted_players/README.md)
 
-**The test that is still to come.** Every 2026 card's target is
+**The test that is still to come.** The targets of the 229 hitters with a
+leak in 2026 are
 [frozen](results/xchase/coaching/leak_predictions_2026.csv) and will be
 scored on 2027 by a rule written before any 2027 pitch. Tried after the
 fact on four earlier seasons, the same rule was met in one. A
@@ -135,8 +144,8 @@ question the headline leaves open.
 
 | Question | Answer | Where |
 |---|---|---|
-| What about strikes? | xChase+ does not see them. Choices on strikes are a separate habit (it repeats at r = 0.75) that runs against xChase+ (r = -0.40): hitters who leave balls alone also let strikes go. A card warns when a hitter already takes too many. The cost of a taken strike is probably overstated, and plain zone swing rate says as much about offense. | [Step 28](results/xchase/strike_decisions/strike_decisions.md) |
-| What is a hitter's level, over several seasons? | A multi-season estimate predicts the next season about 9% better than one season does (squared error 31.0 against 34.1). Simple 5/4/3 weights on three seasons do about as well: the gain is from using the earlier seasons. | [Step 30](results/xchase/multiseason/multiseason_estimate.md) |
+| What about strikes? | xChase+ does not see them. Choices on strikes are a separate habit (it repeats at r = 0.75) that runs against xChase+ (r = -0.40): hitters who leave balls alone also tend to let strikes go. When a plan tells a hitter to take a pitch and that hitter already takes too many strikes, the card says so. It is a caution and not a grade: on its own the number does not go with offense, in 2026 adding it to xChase+ lowered the fit, and the cost of a taken strike is probably overstated. | [Step 28](results/xchase/strike_decisions/strike_decisions.md) |
+| What is a hitter's level, over several seasons? | A multi-season estimate predicts next season's chase runs (not offense) with about 9% less squared error than one season does (31.0 against 34.1). Simple 5/4/3 weights on three seasons do about as well: the gain is from using the earlier seasons. | [Step 30](results/xchase/multiseason/multiseason_estimate.md) |
 | Does it matter where the pitch missed? | Somewhat. A baseline that knows the side of the zone moves hitters by 2 points as a rule and 8 at most. It sits closer to xwOBA, but the part beyond chase rate repeats less, so it stays beside the headline. | [Step 31](results/xchase/location_baseline/location_baseline.md) |
 
 ## Limitations
@@ -149,15 +158,17 @@ The full list, with the numbers behind each, is in
   at anything looks good on it.
 - **Every year-to-year test is on survivors**, hitters who kept enough
   playing time to be measured twice.
-- **It runs a little kind to the heaviest chasers** and a little harsh on
-  the most selective hitters, because one shrink factor covers both.
+- **It is too kind to the heaviest chasers**, by about 6 points for the
+  heaviest-chasing tenth, and 1 to 3 points too harsh on the most
+  selective tenth, because one shrink factor covers both.
 - **The league baseline knows the count and the distance**, not the pitch
   type or the side of the zone. Hitters shown more breaking balls score
   lower, and part of that is the pitches they were shown.
 - **2026 is measured on a shorter zone.** Rankings within 2026 are
   unaffected, but a 2026 point on a trend sits on a different box.
-- **Most choices were made with 2021-2026 in view.** The frozen 2027
-  tests are the first ones that were not.
+- **Most choices were made with 2021-2026 in view**, the rules for the
+  2027 tests included. 2027 is the first season they will be scored on
+  that nobody had seen.
 
 ## Running it
 

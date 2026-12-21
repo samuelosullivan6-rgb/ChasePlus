@@ -79,8 +79,8 @@ worth a verdict.
 The ceiling column is an upper bound, not a forecast. It assumes the
 hitter takes far-off pitches at exactly the league rate with no cost
 anywhere else; the backtest's measured payoff is 4 to 5 xChase+ points
-per 10-point cut beyond what regression already gives back (see the main
-README). The decision/execution split uses league-average chase outcomes
+per 10-point cut beyond what regression already gives back (see
+METHODS.md). The decision/execution split uses league-average chase outcomes
 per cell, so a hitter who chases pitches he can handle will look slightly
 better on execution than he is.
 

@@ -1318,7 +1318,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     let groups = [["easiest", "Easiest to fix"], ["biggest", "Biggest losses"]]
       .map(([k, label]) => [label, D.players.filter((p) => p.noted === k).sort(byStake)]).filter(([, g]) => g.length);
     const n = groups.reduce((s, [, g]) => s + g.length, 0);
-    let why = `The ${n} hitters the ${D.season} coaching reports name: the chase losses that look easiest to fix, and the bottom 10 by xChase+. Each card carries a coach's note. Or pick a team, search a name, or sort the roster below.`;
+    let why = `The ${n} hitters the ${D.season} coaching reports name: the chase losses that look easiest to fix, and the bottom 10 by xChase+. Each of those ${n} cards carries a coach's note. Or pick a team, search a name, or sort the roster below.`;
     if (!n) {
       groups = [["Most at stake", D.players.slice().sort(byStake).slice(0, 8)]];
       why = `No coaching report for ${D.season}: the eight hitters whose far-off chases cost the most. Or pick a team, search a name, or sort the roster below.`;
@@ -1327,8 +1327,8 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     // (hitters above the league's 100 only: a college roster can have fewer than eight)
     const best = D.players.filter((p) => Math.round(p.xchase_plus) > 100).sort((a, b) => a.rank - b.rank).slice(0, 8);
     if (best.length) {
-      groups.unshift(["Best decisions", best]);
-      why = `Best decisions: the top ${best.length > 1 ? best.length + " " : ""}by xChase+ in ${D.season}, which prices pitches outside the zone only. ` + why;
+      groups.unshift(["Top xChase+", best]);
+      why = `Top xChase+: the best ${best.length > 1 ? best.length + " " : ""}in ${D.season} on a number that prices pitches outside the zone only. ` + why;
     }
     document.getElementById("start").hidden = false;
     document.getElementById("start-why").textContent = why;

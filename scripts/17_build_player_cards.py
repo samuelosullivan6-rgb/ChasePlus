@@ -147,15 +147,18 @@ they keep the wording they were fitted with)
     out, in a tile of its own beside the chase numbers. It is step 28's
     shrunk number, the one its caution rule reads. When that rule marks the
     hitter (takes_too_many_strikes) and the plan has a take line, one
-    caution line under the plan says the plan is about those pitches only
-    (strike_caution). The caution is not a grade: the rule's thresholds
-    were picked on 2021-2026 and the cost is probably overstated (step 28).
+    caution line under the plan says the plan is no reason to take more
+    strikes (strike_caution), and the plan's closing line drops its "Keep
+    swinging at strikes". The caution is not a grade and gives no runs: the
+    rule's thresholds were picked on 2021-2026 and the cost is probably
+    overstated (step 28).
   - when the two chase rates in the header and the choices beside them
     point opposite ways, a line saying why (chase_note). The rates compare
     a hitter with others at the same spot, count and matchup and count
     every chase the same; the choices compare by exact count and distance
     off the zone and price each chase. The line names the larger of the two
-    reasons on that card, from the card's own pitches. It is written when
+    reasons on that card, from the card's own pitches, and for the price it
+    names the counts, the distances or both, whichever point that way. It is written when
     the printed rates are 1 point or more apart and the printed choices 1
     run or more the other way, limits picked after looking at the 2021-2026
     cards: 57 of 1,594, 8 to 12 a season.
@@ -230,7 +233,7 @@ XCHASE = PROJECT_DIR / "results" / "xchase"
 CARDS_DIR = XCHASE / "player_cards"
 NOTED_DIR = XCHASE / "noted_players"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-HOME_README = "https://github.com/samuelosullivan6-rgb/ChasePlus#readme"
+HOME_METHODS = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/METHODS.md"
 HOME_NOTED = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md"
 HOME_FINDINGS = "../../findings/index.html"   # from a season's page; the college copy sets its own
 
@@ -1180,13 +1183,24 @@ def next_line(leak_list, chosen, rows, costly, start=None):
     return " ".join(parts) or None
 
 
+def strikes_caution_due(summary, videos):
+    """Whether the strikes caution goes under the plan: step 28 marks the
+    hitter as taking too many strikes and the plan has a take on it.
+    videos: for each pitch line, whether it is a video item."""
+
+    strikes = summary.get("strikes")
+    return bool(strikes and strikes["too_many"] and not all(videos))
+
+
 def keep_line(summary, chosen, left_out=False):
     """Every other line is a take; this one says what to keep doing. The
     fastball clause is left out when any leak on the card is a fastball,
     on the plan or not and on any pitcher-hand tab's list, and a plan of
     video items only says the staff takes it from here. A plan that leaves
     a leak on the list or a costly count for later says its pitches are the
-    changes to start with, never the only ones."""
+    changes to start with, never the only ones. A hitter who gets step 28's
+    caution under the plan (strikes_caution_due) is not told to "keep"
+    swinging at strikes, since the caution says the hitter lets too many go."""
 
     one = len(chosen) == 1
     videos = [is_video(lk) for _, lk in chosen]
@@ -1205,6 +1219,8 @@ def keep_line(summary, chosen, left_out=False):
     else:
         only = ("The only change on this card is the pitch above." if one
                 else "The only changes on this card are the pitches above.")
+    if strikes_caution_due(summary, videos):
+        return only
     fastball_leak = any(lk["pitch_group"] == "fastball" for view in summary["leaks"].values() for lk in view)
     if summary["fastball_choices"] >= 1 and not fastball_leak:
         return f"Keep swinging at strikes; your fastball decisions are a strength. {only}"
@@ -1344,15 +1360,15 @@ EVIDENCE_QUESTION = "Does fixing a leak pay?"
 # EVIDENCE_DETAIL (the noted report) and the README, and the sentence is
 # checked here against the backtest so it cannot drift from them.
 _per10 = backtest[backtest["test"] == "per 10-pt cut beyond expected"].set_index(["pair_kind", "measure"])["value"]
-if not ((_per10[("season", "bb_rate")] > 0 and _per10[("half", "bb_rate")] > 0)
-        and (_per10[("season", "k_rate")] <= 0.001 and _per10[("half", "k_rate")] <= 0.001)
-        and (_per10[("season", "zone_swing_rate")] > -0.01 and _per10[("half", "zone_swing_rate")] > -0.01)
-        and lost > gained):
+_group_se = {g: group_se[("season", "offense_runs", f"group vs as expected: {g} than expected")]
+             for g in ("cut more", "chased more")}
+if not (_per10[("season", "offense_runs")] > 0 and _per10[("half", "offense_runs")] > 0
+        and lost > 2 * _group_se["chased more"] and abs(gained) < _group_se["cut more"]):
     raise SystemExit("The backtest no longer says what the card's footer says; rewrite EVIDENCE_LINE.")
 EVIDENCE_LINE = (
-    f"{EVIDENCE_QUESTION} Hitters who cut their leak chasing more than expected stopped giving "
-    "counts away: more walks, no more strikeouts, still swinging at strikes. The gain was mostly "
-    "runs not lost; hits come later, if they come.")
+    f"{EVIDENCE_QUESTION} From one season to the next, hitters who chased more in their leaks than "
+    "expected lost offense, and those who cut more about broke even. So it is mostly runs not lost. "
+    "It is a pattern, not proof.")
 EVIDENCE_DETAIL = (
     f"Hitters who cut their leak chasing 10 points more than their numbers predicted gained "
     f"{span('offense_runs')} runs per 600 PA (xwOBA) and {span('xchase_plus')} xChase+ points, "
@@ -1548,6 +1564,13 @@ def target_beat(summary):
     return f"under {round(t['predicted'] * 100)} (was {round(t['excess'] * 100)})"
 
 
+def leak_numbers(numbers):
+    """"Leak 2 is", "Leaks 1 and 3 are"."""
+
+    return (f"Leak {numbers[0]} is" if len(numbers) == 1
+            else f"Leaks {join_words([str(i) for i in numbers])} are")
+
+
 def target_parts(summary):
     """The target for the web card, in parts: a headline (one short line),
     plain (one sentence saying what the number means) and notes (how it is
@@ -1616,6 +1639,12 @@ def target_parts(summary):
             plain = now + f"with no change you'd be at about {pred} in {nxt}."
             notes.append(f"Chasing in a hitter's leaks comes down on its own the next season, so reaching {pred} is "
                          "not a fix. Under it is.")
+            video = [] if spots else [i for i, lk in enumerate(leaks_all, start=1) if is_video(lk)]
+            if video:
+                notes.append(f"{leak_numbers(video)} for video before it is a take, and its chases still count "
+                             "in this number." if len(video) == 1 else
+                             f"{leak_numbers(video)} for video before they are takes, and their chases still "
+                             "count in this number.")
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
             notes.append(f"The leak list above adds up to {rows_x} points, not {x}. The target uses a simpler "
                          "league rate, the one it is scored on.")
@@ -1630,6 +1659,7 @@ def target_parts(summary):
 
 DISAGREE_MIN_PTS = 1            # a hitter's rate this far from the league's, as both print...
 DISAGREE_MIN_RUNS = 1.0         # ...and runs this far the other way get a line saying why
+PRICE_REASON_SHARE = 0.25       # the count, or the distance, is named as a reason from this share of the price part
 
 
 def disagree(gap, runs, more_is):
@@ -1652,7 +1682,25 @@ def choices_split(p, scale):
     expected = p["league_cell_chase"]
     price = (expected * p["league_cost_per_chase"]).sum() / expected.sum()
     rate = float((expected - p["is_chase"]).sum() * price * scale)
-    return {"rate": rate, "price": float(p["choices"].sum() * scale) - rate}
+    out = {"rate": rate, "price": float(p["choices"].sum() * scale) - rate}
+    # The price part read by the count alone and by the distance alone: each
+    # chase at the average price of its count (or of its distance). The two
+    # need not add up to the price part; they say which one points its way.
+    fewer = expected - p["is_chase"]
+    for name, keys in (("count", ["balls", "strikes"]), ("distance", ["distance_bucket"])):
+        by = [p[k] for k in keys]
+        group_price = ((expected * p["league_cost_per_chase"]).groupby(by).transform("sum")
+                       / expected.groupby(by).transform("sum"))
+        out[name] = float((fewer * (group_price - price)).sum() * scale)
+    return out
+
+
+def price_reasons(split):
+    """Which of the count and the distance the price part can be put down
+    to: those that point its way with at least a quarter of its size."""
+
+    return [k for k in ("count", "distance")
+            if split[k] * split["price"] > 0 and abs(split[k]) >= PRICE_REASON_SHARE * abs(split["price"])]
 
 
 def chase_note(summary):
@@ -1666,8 +1714,10 @@ def chase_note(summary):
     opener = ("Fewer chases than average at the same spots, yet the choices cost runs: " if lost else
               "More chases than average at the same spots, yet the choices gained runs: ")
     if abs(split["price"]) >= abs(split["rate"]):
-        return opener + ("they came more often in the counts and at the distances off the zone where a chase "
-                         f"costs {'more' if lost else 'less'}.")
+        where = {("count", "distance"): "in the counts and at the distances off the zone",
+                 ("count",): "in the counts", ("distance",): "at the distances off the zone",
+                 (): "at the pairings of count and distance"}[tuple(price_reasons(split))]
+        return opener + f"they came more often {where} where a chase costs {'more' if lost else 'less'}."
     return opener + ("the runs compare only by count and distance off the zone, and on those alone the chases "
                      f"were {'more' if lost else 'fewer'} than average.")
 
@@ -1689,20 +1739,18 @@ def strike_line(strikes):
 
 def strike_caution(summary):
     """One line under a plan with a take on it, for a hitter step 28 marks
-    as taking too many strikes: the plan is about its own pitches, and says
-    nothing for more takes. The runs are called a high estimate because
-    step 28's report says the cost of a taken strike probably is one.
-    None otherwise."""
+    as taking too many strikes: the plan is no reason to take more of them.
+    It gives the two swing rates and no runs, because step 28's report says
+    the cost of a taken strike is probably overstated and that the plain
+    rate carries the link with offense. None otherwise."""
 
     strikes = summary["strikes"]
-    pitches = [it for it in summary["plan_items"] if it["kind"] == "pitch"]
-    if not strikes or not strikes["too_many"] or all(it["video"] for it in pitches):
+    if not strikes_caution_due(summary, [it["video"] for it in summary["plan_items"] if it["kind"] == "pitch"]):
         return None
     mine, league = page_whole(strikes["rate"]), page_whole(strikes["league"])
-    rates = f" ({mine}% swung at, against {league}% on the same pitches)" if mine < league else ""
-    return (f"This plan is about the {'pitch' if len(pitches) == 1 else 'pitches'} above only. You already let "
-            f"more strikes go by than other hitters do{rates}, which gives up an estimated "
-            f"{whole_runs(strikes['runs'])} runs a season (probably a high estimate). Be ready to swing at strikes.")
+    rates = f": you swing at {mine}% of them, and other hitters swing at {league}% of the same pitches" \
+        if mine < league else " than other hitters do on the same pitches"
+    return f"The plan is no reason to take more strikes. You already let more go by{rates}."
 
 
 # the league's chase rate at each exact count and distance, the comparison the choices use
@@ -1745,6 +1793,7 @@ for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
             # against that hand only
             if h != "all":
                 lk["all_n"] = all_cells.index(leak_cell(lk)) + 1 if leak_cell(lk) in all_cells else None
+    summary["strikes"] = dict(STRIKES[bid], line=strike_line(STRIKES[bid])) if STRIKE_NUMBERS else None
     summary["plan_items"] = plan_items(summary["leaks"]["all"], summary, summary["tables"]["all"],
                                        start=summary["note_start"])
     # The hand tabs show this plan, with each pitch line's pitches from that
@@ -1769,7 +1818,6 @@ for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
     summary["target_parts"] = target_parts(summary)
     summary["choices_split"] = choices_split(p, scale)
     summary["chase_note"] = chase_note(summary)
-    summary["strikes"] = dict(STRIKES[bid], line=strike_line(STRIKES[bid])) if STRIKE_NUMBERS else None
     summary["strike_caution"] = strike_caution(summary)
     t = trend[trend["batter"] == bid]
     summary["trend"] = [[int(y), float(r)] for y, r in zip(t["game_year"], t["far_off_chase_rate"])]
@@ -3016,12 +3064,13 @@ def build_page():
             "eyebrow": f"Chase Value · Statcast {min(seasons)} to {max(seasons)}",
             "title": "xChase+ and the decision cards",
             "lede": ("Chase rate counts how often a hitter swings at pitches outside the zone and treats "
-                     "every one as the same mistake. xChase+ prices every chase in runs, ranks every "
-                     "qualified hitter, and turns the number into a one-pitch plan a coach can hand to a "
-                     "player. Every name on this page opens his card: the pictures, the leaks, the plan "
-                     "and the target."),
+                     "every one as the same mistake. xChase+ prices every chase in runs (100 is the league, "
+                     "higher is better), and each card turns that into a short plan a coach can hand to a "
+                     "player. The number is mostly chase rate, does not see strikes and does not improve a "
+                     "forecast of next season's offense: use it to find where the chases cost runs. Every "
+                     "name on this page opens that hitter's card."),
             "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
-            "links": [{"text": "The method and the evidence", "href": HOME_README},
+            "links": [{"text": "The method and the evidence", "href": HOME_METHODS},
                       {"text": "Findings", "href": HOME_FINDINGS},
                       {"text": "Printable cards and the coach's notes", "href": HOME_NOTED}],
         },
@@ -3227,7 +3276,7 @@ def write_noted_report():
                 "The average right-handed hitter's chase rate by location and count, with a guide to reading the cards"),
         "",
         f"**{EVIDENCE_QUESTION}** " + EVIDENCE_DETAIL,
-        "(Step 16; see the main README for the method.)",
+        "(Step 16; the method is in [METHODS.md](../../../METHODS.md#checking-the-advice).)",
         "",
         "**The target.** Under each plan, how far above the league's chase rate, in points,",
         f"the hitter chased in all of his card's leaks together in {SEASON} (on the backtest's",

@@ -70,7 +70,7 @@ TEMPLATE_FILE = SCRIPTS_DIR / "templates" / "findings.html"
 OUTPUT_FILE = RESULTS_DIR / "xchase" / "findings" / "index.html"
 
 REPO = card_site.REPO_URL
-README_HREF = f"{REPO}#readme"
+README_HREF = f"{REPO}/blob/main/METHODS.md"
 SLOT = re.compile(r"\{\{(\w+)\}\}")
 
 PER_PA = 600            # the unit of every run value here
@@ -220,6 +220,14 @@ def read_misses(results, seasons):
     choices = high["choices_per_600_pa"] - low["choices_per_600_pa"]
     claim(contact / (contact + choices) >= 0.9, "Nearly all of that gap is what came of the swings",
           f"contact {contact:.1f} runs, choices {choices:.1f}")
+    # Of what is left of xChase+ once chase rate is out, the share that goes
+    # with the contact part (step 04's own split), in every season.
+    from_contact = {}
+    for season, group in board.groupby("game_year"):
+        a, b = np.polyfit(group["chase_rate"], group["xchase_plus"], 1)
+        left = group["xchase_plus"] - b - a * group["chase_rate"]
+        from_contact[int(season)] = float(np.corrcoef(left, group["contact_per_600_pa"])[0, 1] ** 2)
+    claim(min(from_contact.values()) > 0.6, "Most of that part is what came of the chases", from_contact)
     named = set(above["batter"]) | set(below["batter"])
     claim({high["batter"], low["batter"]} <= named, "In color: the two farthest above it and the two farthest below "
           "(the headline's pair among them)", f"the pair is {high['label']} and {low['label']}")
@@ -307,7 +315,7 @@ def read_payoff(results):
     return found
 
 
-def read_limits(results, scripts):
+def read_limits(results):
     """Next season's offense, the targets waiting to be scored, and the check on strikes taken."""
 
     name = "xchase/offense_next_season.csv"
@@ -319,8 +327,11 @@ def read_limits(results, scripts):
     coaching = results / "xchase" / "coaching"
     seasons = sorted(int(p.stem[-4:]) for p in coaching.glob("leak_predictions_[0-9][0-9][0-9][0-9].csv"))
     waiting = [s for s in seasons if not (coaching / f"leak_scores_{s + 1}.csv").exists()]
-    claim(len(waiting) == 1 and waiting[0] == seasons[-1], "Its targets have not been tested on a new season yet",
-          f"frozen seasons not scored: {waiting}")
+    tested = [p.name for p in sorted(coaching.glob("leak_scores_summary_[0-9][0-9][0-9][0-9].csv"))
+              if (pd.read_csv(p)["out_of_sample"] == "yes").any()]
+    claim(len(waiting) == 1 and waiting[0] == seasons[-1] and not tested,
+          "Its targets have not been tested on a new season yet",
+          f"frozen seasons not scored: {waiting}; scored out of sample: {tested}")
     frozen_name = f"xchase/coaching/leak_predictions_{waiting[0]}.csv"
     frozen = table(results, frozen_name, ["row", "batter", "freeze_date"])
     if frozen["freeze_date"].nunique() != 1:
@@ -338,11 +349,11 @@ def read_limits(results, scripts):
         stop(f"{len(seasons) - 1} earlier seasons have a frozen file and {len(verdicts)} have a verdict: rerun step 20")
 
     # Step 28 measures strikes taken. The page points to it once it is there.
-    steps = sorted(scripts.glob("28_*.py"))
+    report = "xchase/strike_decisions/strike_decisions.md"
     return {"without": without, "with": with_it, "season": waiting[0], "hitters": hitters,
             "retro": (len(verdicts), int(sum(verdicts))),
             "date": str(frozen["freeze_date"].iloc[0]), "file": f"results/{frozen_name}",
-            "strikes": steps[0].name if steps else None}
+            "strikes": report if (results / report).exists() else None}
 
 
 # --------------------------------------------------
@@ -629,7 +640,7 @@ def newest_card_season(results):
     return seasons[-1]
 
 
-def values(results=RESULTS_DIR, scripts=SCRIPTS_DIR):
+def values(results=RESULTS_DIR):
     """{slot: what goes in it}."""
 
     scale = table(results, "xchase/chase_plus_league_scale.csv", ["game_year", "league_average_xchase_plus"])
@@ -642,7 +653,7 @@ def values(results=RESULTS_DIR, scripts=SCRIPTS_DIR):
         stop(f"the newest card page is {newest} and the newest leaderboard is {seasons[-1]}: run step 22")
 
     costs, misses = read_costs(results, seasons), read_misses(results, seasons)
-    repeats, payoff, limits = read_repeats(results, seasons), read_payoff(results), read_limits(results, scripts)
+    repeats, payoff, limits = read_repeats(results, seasons), read_payoff(results), read_limits(results)
     chart_cost, table_cost = draw_costs(costs)
     chart_misses, table_misses = draw_misses(misses, newest, round(average))
     chart_repeats, table_repeats = draw_repeats(repeats)
@@ -653,8 +664,8 @@ def values(results=RESULTS_DIR, scripts=SCRIPTS_DIR):
     year, half = payoff["season"], payoff["half"]
     strikes = ""
     if limits["strikes"]:
-        strikes = (f' <a href="{REPO}/blob/main/scripts/{limits["strikes"]}">Step {limits["strikes"][:2]}</a> '
-                   "measures that separately.")
+        strikes = (f' <a href="{REPO}/blob/main/results/{limits["strikes"]}">A separate report</a> '
+                   "prices those.")
     return {
         "first_season": seasons[0], "newest_season": newest, "average": round(average),
         "roster_href": f"../player_cards/{newest}/index.html", "readme_href": README_HREF,
@@ -699,8 +710,8 @@ def big(pair):
     return f"{signed(pair[0])} <small>\u00b1 {pair[1]:.1f}</small>"
 
 
-def build(results=RESULTS_DIR, scripts=SCRIPTS_DIR, template=TEMPLATE_FILE):
-    return fill(template.read_text(encoding="utf-8"), values(results, scripts))
+def build(results=RESULTS_DIR, template=TEMPLATE_FILE):
+    return fill(template.read_text(encoding="utf-8"), values(results))
 
 
 def main(argv=None):

@@ -248,12 +248,14 @@ and a folded list of what each one means. Each web card shows what the
 hitter's choices on strikes were worth (step 28) in a tile set apart
 from xChase+, which prices pitches outside the zone only. When step 28
 marks a hitter as taking too many strikes and the plan tells them to let
-a pitch go, a caution sits under the plan and calls its runs a high
-estimate; that is 119 of 1,594 cards, 18 of them in 2026. On 57 of 1,594
+a pitch go, a caution
+sits under the plan with the two swing rates, and the plan drops its
+"Keep swinging at strikes"; that is 119 of 1,594 cards, 18 of them in 2026. On 57 of 1,594
 cards the hitter chases less than average at the same spots but the
-choices cost runs, or the reverse, and the card says which of two
-reasons is larger: where the chases came, or that runs are compared by
-count and distance only. The cutoffs for that line (1 point and 1.0 run)
+choices cost runs, or the reverse, and the card
+says which of two reasons is larger: where the chases came (naming the
+counts, the distances or both, whichever hold), or that runs are compared
+by count and distance only. The cutoffs for that line (1 point and 1.0 run)
 were picked after looking at 2021-2026 and only decide when the sentence
 appears. The cost of taking strikes is probably overstated, because the
 league's swing values come from strikes hitters chose to swing at.
@@ -534,7 +536,16 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   `results/xchase/called_strike_variants.md`.
 - **xChase+ is mostly chase rate.** Within a season chase rate explains
   57-71% of its variance (r = -0.76 to -0.84). The part pricing adds is
-  real and repeats (0.49), but it is the smaller part.
+  real and repeats (0.49), but it is the smaller part, and most of it is
+  what came of the chases: with chase rate taken out, xChase+ goes with
+  the contact part at r = 0.83 to 0.85 a season (step 32 checks this),
+  and only weakly with which counts and distances the chases came at.
+- **The same-season link with offense counts some plate appearances
+  twice.** xChase+ goes with xwOBA at r = 0.30 to 0.34 in a season, and
+  chase rate at -0.23 to -0.30. In half a season xChase+ goes with xwOBA
+  in the same games at 0.37 and in the other games at 0.20 (step 31), so
+  a good part of any same-season figure is shared plate appearances, or a
+  hitter's form in those weeks.
 - **It does not see strikes.** Step 28 prices them beside it; see
   [Numbers beside the headline](#numbers-beside-the-headline).
 - **Every year-to-year and next-season test is on survivors**: hitters
@@ -666,7 +677,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 20 | `scripts/20_score_leak_predictions.py` | Scores a frozen file on the season that followed: is the actual leak chasing centered on the prediction, and did the frozen payoffs hold on the frozen cells? Run after the next season is in (needs step 19). `--period h1` scores the first half only, for a midseason check |
 | 22 | `scripts/22_build_season_pages.py` | The card site for every season: runs step 17 per season, freezing an earlier season's targets first (step 19 `--retrospective`) when its frozen file is missing, so every page carries the same wording and the same season switcher (needs the inputs of step 17 for each season) |
 | 23 | `scripts/23_check_pitch_mix_confound.py` | A diagnostic that nothing downstream reads: how much of xChase+ follows the kind of off-zone pitches a hitter was shown, across hitters and within each hitter (odd against even games), into `results/xchase/pitch_mix_confound.md` and its two CSVs (needs step 4 with `--expected-contact`) |
-| 24 | `scripts/24_check_survivorship.py` | Survivorship check: who stops qualifying between seasons, how they differed, and every year-to-year test (steps 9, 14 and 16, and the frozen files step 20 scores) rerun with the second season open to hitters who did not qualify. A diagnostic beside the survivor numbers, which it reproduces first; nothing reads its outputs (needs steps 4 in both modes, 6, 9, 14 and 16, and step 20's score files). `--label <name>` puts a variant definition through the same tables |
+| 24 | `scripts/24_check_survivorship.py` | Survivorship check: who stops qualifying between seasons, how they differed, and every year-to-year test (steps 9, 14 and 16, and the frozen files step 20 scores) rerun with the second season open to hitters who did not qualify. A diagnostic beside the survivor numbers, which it reproduces first; only the findings page (step 32) reads its outputs (needs steps 4 in both modes, 6, 9, 14 and 16, and step 20's score files). `--label <name>` puts a variant definition through the same tables |
 | | `scripts/survivorship.py` | Used by step 24: every hitter-season rebuilt from the priced pitches, the second-season floors, the noise-corrected correlation, the hitter bootstrap, trimming bounds, and the rule for which number is quoted. Tested by `tests/test_survivorship.py` |
 | 25 | `scripts/25_compare_zone_definitions.py` | A diagnostic beside the pipeline, read by nothing: fits a box to each season's called takes, tests it on games it was not fitted on, puts the league's chase rate on the recorded zone, the called box and each hitter's 2025 box, takes the 2026 rise apart, and prices every hitter under the called box against the headline, into `results/xchase/zone_definition/` (needs steps 2 and 3, step 4 with `--expected-contact` and step 9; about 12 minutes) |
 | | `scripts/called_zone.py` | The called box for step 25: the fit, the labels and the two held-out tests it has to pass. Tested by `tests/test_called_zone.py` |
@@ -739,6 +750,11 @@ without them. The findings page (step 32) reads step 24. Step 17 reads
 step 28, so a rerun of step 04 needs step 28 before step 22. A rerun of
 any step the findings page reads needs step 32 again;
 `tests/test_findings_page.py` fails until it is.
+
+Two write-ups hold sentences about 2026 by design. When 2027 is added,
+steps 28 and 32 stop, name the sentences that no longer hold and wait for
+them to be reworded. Step 28 has written its CSVs by then, so the cards
+can still be built.
 
 Step 26 is a check beside the pipeline. Nothing reads its files:
 
@@ -848,7 +864,8 @@ imports and the two page templates, 11 files today, found from the
 imports and not listed by hand. An edit to any of them fails `--local`
 until step 22 is rerun, even an edit to `card_style.py`, which only draws
 the card images and PDF cards, or a comment in `chase_model.py`. The stamp does not cover
-the result files step 17 reads (steps 13, 15, 16, 19 and 20 write them):
+the result files step 17 reads (steps 13, 15, 16, 19, 20 and 28 write
+them):
 a rerun of one of those needs step 22 too, and `--local` cannot say so.
 A rebuild from the same source and the same step 04 run that changes no
 page changes no file, the stamp included.

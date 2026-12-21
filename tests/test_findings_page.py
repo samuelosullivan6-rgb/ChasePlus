@@ -92,8 +92,7 @@ class TestOnACopy(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.results, self.scripts = Path(folder.name) / "results", Path(folder.name) / "scripts"
-        self.scripts.mkdir()
+        self.results = Path(folder.name) / "results"
         real = step.RESULTS_DIR
         files = [real / name for name in INPUTS]
         files += [p for kind in ("predictions", "scores", "scores_summary") for p in (real / "xchase" / "coaching").glob(f"leak_{kind}_[0-9]*.csv")]
@@ -102,6 +101,9 @@ class TestOnACopy(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(path, target)
         self.newest = step.newest_card_season(real)
+        # the season whose targets wait to be scored: the newest card page's until a
+        # season is under way, whose page exists months before its own frozen file
+        self.waiting = max(int(p.stem[-4:]) for p in (real / "xchase" / "coaching").glob("leak_predictions_[0-9]*.csv"))
         self.card_page(self.newest)
 
     def card_page(self, season):
@@ -126,18 +128,20 @@ class TestOnACopy(unittest.TestCase):
 
     def stops(self, *said):
         with self.assertRaises(SystemExit) as caught:
-            step.values(self.results, self.scripts)
+            step.values(self.results)
         for words in said:
             self.assertIn(words, str(caught.exception))
 
     def test_the_copy_gives_the_same_numbers(self):
-        self.assertEqual(step.values(self.results, step.SCRIPTS_DIR), step.values())
+        copied, real = step.values(self.results), step.values()
+        self.assertEqual((copied.pop("strikes_taken"), bool(real.pop("strikes_taken"))), ("", True))   # not copied
+        self.assertEqual(copied, real)
 
     def test_a_changed_result_changes_the_page(self):
-        before = step.values(self.results, self.scripts)
+        before = step.values(self.results)
         self.assertNotEqual(before["season_payoff"], step.big((2.6, 0.47)))
         self.set_summary(2.6, pair_kind="season", measure="offense_runs", test="per 10-pt cut beyond expected")
-        after = step.values(self.results, self.scripts)
+        after = step.values(self.results)
         self.assertTrue(after["season_payoff"].startswith("+2.6"))
         self.assertEqual({k for k in after if after[k] != before[k]}, {"season_payoff", "table_payoff"})
 
@@ -184,34 +188,46 @@ class TestOnACopy(unittest.TestCase):
 
     def test_scored_targets_stop(self):
         scores = self.results / "xchase" / "coaching"
-        shutil.copy(scores / f"leak_scores_{self.newest}.csv", scores / f"leak_scores_{self.newest + 1}.csv")
+        shutil.copy(scores / f"leak_scores_{self.waiting}.csv", scores / f"leak_scores_{self.waiting + 1}.csv")
         self.stops("Its targets have not been tested on a new season yet")
 
     def test_the_frozen_count_is_the_hitters_with_a_prediction(self):
-        name = f"xchase/coaching/leak_predictions_{self.newest}.csv"
+        name = f"xchase/coaching/leak_predictions_{self.waiting}.csv"
         frozen = pd.read_csv(self.results / name)
-        column = f"predicted_excess_{self.newest + 1}"
-        self.assertEqual(step.values(self.results, self.scripts)["frozen_hitters"],
+        column = f"predicted_excess_{self.waiting + 1}"
+        self.assertEqual(step.values(self.results)["frozen_hitters"],
                          frozen.loc[frozen[column].notna(), "batter"].nunique())
 
     def test_the_earlier_seasons_verdicts_are_counted(self):
-        name = f"xchase/coaching/leak_scores_summary_{self.newest}.csv"
-        before = step.values(self.results, self.scripts)
+        name = f"xchase/coaching/leak_scores_summary_{self.waiting}.csv"
+        before = step.values(self.results)
         def flip(data):
             rows = data["test"] == "pre-registered: verdict"
             data.loc[rows, "value"] = 1 - data.loc[rows, "value"]
             return data
         self.change(name, flip)
-        after = step.values(self.results, self.scripts)
+        after = step.values(self.results)
         self.assertEqual(after["retro_seasons"], before["retro_seasons"])
         self.assertEqual(abs(after["retro_passed"] - before["retro_passed"]), 1)
         (self.results / name).unlink()
         self.stops("have a verdict", "rerun step 20")
 
     def test_strikes_taken_points_to_step_28_only_when_it_is_there(self):
-        self.assertEqual(step.values(self.results, self.scripts)["strikes_taken"], "")
-        (self.scripts / "28_price_strikes_taken.py").write_text("", encoding="utf-8")
-        self.assertIn("scripts/28_price_strikes_taken.py", step.values(self.results, self.scripts)["strikes_taken"])
+        self.assertEqual(step.values(self.results)["strikes_taken"], "")
+        report = self.results / "xchase" / "strike_decisions" / "strike_decisions.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("a report", encoding="utf-8")
+        self.assertIn("results/xchase/strike_decisions/strike_decisions.md", step.values(self.results)["strikes_taken"])
+
+    def test_a_season_scored_out_of_sample_stops(self):
+        path = self.results / "xchase" / "coaching" / f"leak_scores_summary_{self.waiting}.csv"
+        pd.read_csv(path).assign(out_of_sample="yes").to_csv(path, index=False)
+        self.stops("Its targets have not been tested on a new season yet")
+
+    def test_what_pricing_adds_coming_from_elsewhere_stops(self):
+        self.change("xchase/chase_cost_leaderboard_by_season.csv",
+                    lambda d: d.assign(contact_per_600_pa=d["contact_per_600_pa"].sample(frac=1, random_state=1).to_numpy()))
+        self.stops("no longer")
 
 
 class TestThePieces(unittest.TestCase):

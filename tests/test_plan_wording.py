@@ -978,6 +978,15 @@ class TestRatesAndStrikes(unittest.TestCase):
                                      (False, False, more + rate.format("fewer"))):
             self.assertEqual(wf.rates_against_runs(lost, by_price)["chase_note"], said)
 
+    def test_the_price_reason_names_only_what_points_its_way(self):
+        # the price part is -3.0 runs, so a reason needs 0.75 of a run or more
+        for count, distance, where in ((-0.75, -0.75, "in the counts and at the distances off the zone where"),
+                                       (0.1, -0.75, "more often at the distances off the zone where"),
+                                       (-0.75, -0.74, "more often in the counts where"),
+                                       (-0.74, 0.5, "at the pairings of count and distance where")):
+            note = wf.rates_against_runs(split_by={"count": count, "distance": distance})["chase_note"]
+            self.assertIn(where + " a chase costs more.", note)
+
     def test_the_thresholds(self):
         self.assertIsNotNone(wf.fewer_chases(1)["chase_note"])
         self.assertIsNone(wf.fewer_chases(0)["chase_note"])
@@ -988,6 +997,8 @@ class TestRatesAndStrikes(unittest.TestCase):
     def test_choices_split_adds_up_and_separates_rate_from_price(self):
         def pitches(*rows):
             f = pd.DataFrame(rows, columns=["is_chase", "league_cell_chase", "league_cost_per_chase"])
+            f["balls"], f["strikes"] = (f["league_cost_per_chase"] > 0.1) * 3, 0      # the dear pitches are at 3-0
+            f["distance_bucket"] = "far"                                              # and all at one distance
             f["choices"] = (f["league_cell_chase"] - f["is_chase"]) * f["league_cost_per_chase"]
             return f
         cheap, dear = (0.25, 0.05), (0.25, 0.20)
@@ -1000,6 +1011,8 @@ class TestRatesAndStrikes(unittest.TestCase):
         got = w.choices_split(p, 2.0)
         self.assertAlmostEqual(got["rate"], 0)
         self.assertAlmostEqual(got["price"], -0.3)
+        self.assertAlmostEqual(got["count"], -0.3)
+        self.assertAlmostEqual(got["distance"], 0)
         self.assertAlmostEqual(got["rate"] + got["price"], p["choices"].sum() * 2.0)
         # one chase too many at the league's mix of prices: rate only
         p = pitches(*[(1, 0.25, 0.1)] * 2, *[(0, 0.25, 0.1)] * 2)
@@ -1020,10 +1033,13 @@ class TestRatesAndStrikes(unittest.TestCase):
 
     def test_strike_caution(self):
         self.assertEqual(wf.takes_strikes()["strike_caution"],
-                         "This plan is about the pitches above only. You already let more strikes go by than other "
-                         "hitters do (57% swung at, against 67% on the same pitches), which gives up an estimated 8 "
-                         "runs a season (probably a high estimate). Be ready to swing at strikes.")
-        self.assertIn("about the pitch above only", wf.takes_strikes_one_pitch()["strike_caution"])
+                         "The plan is no reason to take more strikes. You already let more go by: you swing at 57% of "
+                         "them, and other hitters swing at 67% of the same pitches.")
+        self.assertIsNotNone(wf.takes_strikes_one_pitch()["strike_caution"])
+        # the closing line drops its "keep" only where the caution is written
+        self.assertEqual(item(wf.takes_strikes(), "keep")["text"], "The only changes on this card are the pitches above.")
+        self.assertEqual(item(wf.takes_strikes_video_only(), "keep")["text"][:24], "Keep swinging at strikes")
+        self.assertEqual(item(wf.takes_strikes(too_many=False), "keep")["text"][:24], "Keep swinging at strikes")
         self.assertIsNone(wf.takes_strikes_video_only()["strike_caution"])
         self.assertIsNone(wf.takes_strikes(too_many=False)["strike_caution"])
         self.assertIsNone(wf.two_takes()["strike_caution"])             # a page with no strikes

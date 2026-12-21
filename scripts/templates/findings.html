@@ -159,7 +159,8 @@ tbody th { color: var(--ink); font-weight: 600; }
       Their xChase+ is {{pair_high_x}} and {{pair_low_x}}. Nearly all of that gap is what came of the swings, not
       which pitches they chased.</p>
     <p>Most hitters sit much closer to the line. Chase rate alone explains {{share_low}} to {{share_high}} of the
-      differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the smaller part.</p>
+      differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the
+      smaller part, and most of that part is what came of the chases: the misses and the contact.</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
       so part of their distance is luck. Each score is known to about ± {{typical_sd}} points
       (one standard deviation).</p>
@@ -194,7 +195,7 @@ tbody th { color: var(--ink); font-weight: 600; }
 <section class="finding" aria-labelledby="h-payoff">
   <div class="say">
     <h2 id="h-payoff">Less chasing in a leak goes with slightly better offense</h2>
-    <p>A leak is a count, pitch type and side of the zone where a hitter chases far more than the league. Leaks about
+    <p>A leak is one of the spots (a count, a pitch type and a side of the zone) where a hitter's chases cost the most runs. Leaks about
       halve on their own, from {{leak_first}} points over the league to {{leak_second}} the next season, so a cut only
       counts beyond that.</p>
     <p>Season to season, most of the effect is hitters who chased more than predicted and hit worse than those who

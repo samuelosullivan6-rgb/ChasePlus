@@ -777,8 +777,9 @@ add(says(((tested["strike_choices_shrunk"] <= sd.TOO_MANY_TAKES_RUNS)
 if flagged_with_leaks is not None:
     add(f"In {latest} it marks {len(flagged_latest)} of {int(per_season.loc[latest, 'hitters'])} "
         f"hitters. {len(flagged_with_leaks)} of them have at least one leak on their card (of "
-        f"{len(with_leaks)} hitters who do), so {len(flagged_with_leaks)} cards tell a "
-        "hitter to take more pitches who already takes too many strikes.")
+        f"{len(with_leaks)} hitters who do), so a card can tell a "
+        "hitter to take more pitches who already takes too many strikes. Step 17 puts a caution under "
+        "the plan when it does.")
 add(f"The flag depends on the league's swing values being right: with every swing worth "
     f"{SWING_VALUE_CUT:.2f} runs less it marks {cut['flags']} (see Known bias).")
 add("")

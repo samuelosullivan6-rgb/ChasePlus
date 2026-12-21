@@ -46,7 +46,7 @@ the cards even where the card font is not installed; without it step
 17 builds the pages there and skips the card images and PDF cards).
 
 Needs the inputs of step 17 for each season: steps 04
-(--expected-contact), 13, 15 and 16, and the raw Statcast files (step 01)
+(--expected-contact), 13, 15, 16 and 28, and the raw Statcast files (step 01)
 for the teams.
 """
 

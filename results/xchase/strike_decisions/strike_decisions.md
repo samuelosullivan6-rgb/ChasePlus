@@ -67,7 +67,7 @@ These are associations. Swinging at strikes and hitting the ball hard can both c
 
 `takes_too_many_strikes` is true when the shrunk number is -3 runs or worse, at least 1.5 posterior SDs below zero, and the hitter swung at fewer strikes than the league did at the same pitches. The thresholds were picked on 2021-2026, so those seasons describe the rule and do not test it. It marks 181 of 1,594 hitter-seasons (11%).
 The posterior SD condition decided nothing in these seasons: every hitter at -3 or lower clears it. It is there for smaller samples, such as an unfinished season.
-In 2026 it marks 28 of 261 hitters. 20 of them have at least one leak on their card (of 229 hitters who do), so 20 cards tell a hitter to take more pitches who already takes too many strikes.
+In 2026 it marks 28 of 261 hitters. 20 of them have at least one leak on their card (of 229 hitters who do), so a card can tell a hitter to take more pitches who already takes too many strikes. Step 17 puts a caution under the plan when it does.
 The flag depends on the league's swing values being right: with every swing worth 0.02 runs less it marks 52 (see Known bias).
 
 The flagged hitters are mostly good on xChase+: +15.1 (+11.7 to +18.5) points against the rest of their season.

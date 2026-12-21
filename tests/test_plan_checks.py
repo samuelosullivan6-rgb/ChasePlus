@@ -643,7 +643,8 @@ class TestLabelsAndHands(Fires):
 class TestWebCardLines(Fires):
     """The target in parts, the header's rates against its runs, and the strikes."""
 
-    KINDS = ("target parts off the target", "rates against runs", "strikes line misquoted", "strike caution")
+    KINDS = ("target parts off the target", "rates against runs", "strikes line misquoted", "strike caution", "keep swinging over a strikes caution",
+             "keep line missing")
 
     def test_each_part_of_the_target_is_held_to_it(self):
         kind = "target parts off the target"
@@ -715,16 +716,33 @@ class TestWebCardLines(Fires):
     def test_caution_missing_misplaced_or_misquoted(self):
         p = wf.takes_strikes()
         p["strike_caution"] = None
-        self.assertFires(p, "strike caution")
+        self.assertFires(p, "strike caution", ("keep line missing",))
         caution = wf.takes_strikes()["strike_caution"]
-        for build in (wf.two_takes, wf.takes_strikes_video_only, wf.swings_where_it_pays, wf.takes_strikes_one_pitch):
+        clash = "keep swinging over a strikes caution"
+        for build, also in ((wf.two_takes, ()), (wf.takes_strikes_video_only, (clash,)),
+                            (wf.swings_where_it_pays, (clash,))):
             p = build()
             p["strike_caution"] = caution
-            self.assertFires(p, "strike caution")
-        for old, new in (("8 runs", "6 runs"), ("57%", "67%"), (" (probably a high estimate)", "")):
+            self.assertFires(p, "strike caution", also)
+        for old, new in (("57%", "67%"), ("67%", "57%"), ("no reason to take more strikes", "about the pitches above")):
             p = wf.takes_strikes()
             p["strike_caution"] = caution.replace(old, new)
             self.assertFires(p, "strike caution")
+
+    def test_keep_swinging_over_the_caution_and_no_keep_line_without_one(self):
+        p = wf.takes_strikes()
+        item(p, "keep")["text"] = "Keep swinging at strikes. " + item(p, "keep")["text"]
+        self.assertFires(p, "keep swinging over a strikes caution")
+        p = wf.two_takes()
+        item(p, "keep")["text"] = item(p, "keep")["text"].replace("Keep swinging at strikes. ", "")
+        self.assertFires(p, "keep line missing")
+
+    def test_a_reason_the_count_or_the_distance_does_not_bear_out(self):
+        for lost in (True, False):
+            sign = -1 if lost else 1
+            p = wf.rates_against_runs(lost, split_by={"count": sign * 2.0, "distance": sign * 2.0})
+            p["choices_split"]["count"] = -sign * 0.1       # the counts point the other way: naming them is false
+            self.assertFires(p, "rates against runs")
 
 
 class TestReporting(unittest.TestCase):

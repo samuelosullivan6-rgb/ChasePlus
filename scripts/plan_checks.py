@@ -92,6 +92,7 @@ RULES = {
     "CONTACT_LED_RUNS": 3.0,        # contact is the card's subject from this loss up
     "WHIFF_GAP_MIN_PTS": 5,         # the miss rates print this far apart to be "more" or "less"
     "TARGET_SCALE_NOTE_PTS": 3,     # a number to beat this far from the rows' gap says so
+    "PRICE_REASON_SHARE": 0.25,     # the count or the distance is named as a reason from this share of the price part
     "DISAGREE_MIN_PTS": 1,          # two rates this far apart as printed...
     "DISAGREE_MIN_RUNS": 1.0,       # ...and runs this far the other way get a line saying why
     "ABS_FIRST_SEASON": 2026,       # a target from here on says it is measured against the ABS box
@@ -124,6 +125,9 @@ KINDS = {
     "plus count misquoted": "a plus-count sentence's runs are not the count table's, it calls a count "
                             "under a run 'a plus overall' (or one over it 'about even'), or it is said "
                             "of a count whose choices print as a loss",
+    "keep swinging over a strikes caution": "the plan says to keep swinging at strikes and the caution under it "
+                                            "says too many go by",
+    "keep line missing": "a plan with pitch lines does not close on swinging at strikes, and no caution takes its place",
     "keep line miscounts": "the closing line's 'pitch above' / 'pitches above' is not the plan's",
     # The target can be read and tracked (evaluation item 4)
     "target without unit or leaks": "the target sentence does not say it is points above the league's "
@@ -744,7 +748,13 @@ def rates_problems(player):
           and ("cost runs" in note) == (c < 0) and abs(larger) >= abs(smaller) - 1e-3 and (larger < 0) == (c < 0)
           and abs(split["price"] + split["rate"] - c) < 1e-3
           and (("costs more" in note) == (c < 0) if price else ("were more than average" in note) == (c < 0)))
-    return [] if ok else [("rates against runs", f"{detail}: {note[:70]}")]
+    if ok and price:
+        # the count and the distance are named only where each points the price part's way
+        named = {"count": "in the counts" in note, "distance": "at the distances" in note}
+        true = {k: split[k] * split["price"] > 0 and abs(split[k]) >= RULES["PRICE_REASON_SHARE"] * abs(split["price"])
+                for k in named}
+        ok = named == true
+    return [] if ok else [("rates against runs", f"{detail}: {note[:120]}")]
 
 
 def strike_problems(player):
@@ -753,9 +763,16 @@ def strike_problems(player):
     build) has neither."""
 
     s, caution = player.get("strikes"), player.get("strike_caution")
-    if not s:
-        return [("strike caution", "a caution with no strikes")] if caution else []
+    pitches = [it for it in player["plan_items"] if it["kind"] == "pitch"]
     out = []
+    # the plan can't say "keep" over a caution that says too many strikes go by
+    keeps = any("Keep swinging at strikes" in it["text"] for it in player["plan_items"])
+    if pitches and not caution and not keeps:
+        out.append(("keep line missing", "no caution, and the plan does not say to keep swinging at strikes"))
+    if not s:
+        return out + ([("strike caution", "a caution with no strikes")] if caution else [])
+    if caution and keeps:
+        out.append(("keep swinging over a strikes caution", caution[:60]))
     mine, league = page_whole(s["rate"]), page_whole(s["league"])
     m = re.match(r"Swings at (\d+)% of strikes; hitters on average swing at (\d+)% of the same pitches", s["line"])
     against = opposite(mine - league, s["runs"], 1)
@@ -763,16 +780,13 @@ def strike_problems(player):
     if (not m or (int(m.group(1)), int(m.group(2))) != (mine, league) or against != ("came more" in s["line"])
             or (against and why not in s["line"])):
         out.append(("strikes line misquoted", f"{mine}% against {league}%, {fmt_runs(s['runs'])}: {s['line']}"))
-    pitches = [it for it in player["plan_items"] if it["kind"] == "pitch"]
     due = s["too_many"] and any(not is_video(it) for it in pitches)
     if due != bool(caution):
         out.append(("strike caution", "none" if due else f"where none is due: {caution[:60]}"))
     elif caution:
-        rates = re.search(r"\((\d+)% swung at, against (\d+)% on the same pitches\)", caution)
-        n = re.search(r"an estimated (\d+) runs a season \(probably a high estimate\)", caution)
-        if (not n or int(n.group(1)) != whole_runs(s["runs"]) or shown(s["runs"]) >= 0
-                or (rates and ((int(rates.group(1)), int(rates.group(2))) != (mine, league) or mine >= league))
-                or ("the pitch above" in caution) != (len(pitches) == 1)):
+        rates = re.search(r"you swing at (\d+)% of them, and other hitters swing at (\d+)% of the same pitches", caution)
+        if (shown(s["runs"]) >= 0 or "no reason to take more strikes" not in caution or bool(rates) != (mine < league)
+                or (rates and (int(rates.group(1)), int(rates.group(2))) != (mine, league))):
             out.append(("strike caution", caution[:90]))
     return out
 
