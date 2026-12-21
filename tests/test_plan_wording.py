@@ -910,6 +910,11 @@ class TestTargetParts(unittest.TestCase):
                                    "the 2026 number is 12 points above the league, not 19 points above.")
         _, _, notes = self.parts(wf.no_target(excess=-0.01))
         self.assertIn("the 2026 number is at or under the league, not 19 points above.", notes[0])
+        # rows at the league's rate: "about at", so there are no points above for the note to deny
+        p = wf.one_take(wf.leak(pitches=100, chases=40), goal=target(-0.04, -0.05))
+        _, plain, notes = self.parts(p)
+        self.assertIn("Leak 1 was about at the league's chase rate", plain)
+        self.assertTrue(notes[0].endswith("On that one the 2026 number is at or under the league."), notes[0])
 
     def test_no_target_for_a_contact_hitter(self):
         head, _, _ = self.parts(wf.contact_card(goal=target(0.20, 0.01)))
@@ -1017,7 +1022,7 @@ class TestRatesAndStrikes(unittest.TestCase):
         self.assertEqual(wf.takes_strikes()["strike_caution"],
                          "This plan is about the pitches above only. You already let more strikes go by than other "
                          "hitters do (57% swung at, against 67% on the same pitches), which gives up an estimated 8 "
-                         "runs a season. Be ready to swing at strikes.")
+                         "runs a season (probably a high estimate). Be ready to swing at strikes.")
         self.assertIn("about the pitch above only", wf.takes_strikes_one_pitch()["strike_caution"])
         self.assertIsNone(wf.takes_strikes_video_only()["strike_caution"])
         self.assertIsNone(wf.takes_strikes(too_many=False)["strike_caution"])

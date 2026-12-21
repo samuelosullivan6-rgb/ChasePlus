@@ -721,7 +721,7 @@ class TestWebCardLines(Fires):
             p = build()
             p["strike_caution"] = caution
             self.assertFires(p, "strike caution")
-        for old, new in (("8 runs", "6 runs"), ("57%", "67%")):
+        for old, new in (("8 runs", "6 runs"), ("57%", "67%"), (" (probably a high estimate)", "")):
             p = wf.takes_strikes()
             p["strike_caution"] = caution.replace(old, new)
             self.assertFires(p, "strike caution")

@@ -1595,8 +1595,8 @@ def target_parts(summary):
             plain += f"with no change should be {at} it in {nxt}."
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
             notes.append(f"The forecast starts from a simpler league rate than the leak list's. On that one the "
-                         f"{season} number is {points(x) + ' above' if x > 0 else 'at or under'} the league, "
-                         f"not {points(rows_x)} above.")
+                         f"{season} number is {points(x) + ' above' if x > 0 else 'at or under'} the league"
+                         + (f", not {points(rows_x)} above." if rows_x > 0 else "."))
     else:
         now = f"That is points above the league's chase rate on {which}: you were at {x} in {season}, and "
         if retro:
@@ -1690,7 +1690,9 @@ def strike_line(strikes):
 def strike_caution(summary):
     """One line under a plan with a take on it, for a hitter step 28 marks
     as taking too many strikes: the plan is about its own pitches, and says
-    nothing for more takes. None otherwise."""
+    nothing for more takes. The runs are called a high estimate because
+    step 28's report says the cost of a taken strike probably is one.
+    None otherwise."""
 
     strikes = summary["strikes"]
     pitches = [it for it in summary["plan_items"] if it["kind"] == "pitch"]
@@ -1700,7 +1702,7 @@ def strike_caution(summary):
     rates = f" ({mine}% swung at, against {league}% on the same pitches)" if mine < league else ""
     return (f"This plan is about the {'pitch' if len(pitches) == 1 else 'pitches'} above only. You already let "
             f"more strikes go by than other hitters do{rates}, which gives up an estimated "
-            f"{whole_runs(strikes['runs'])} runs a season. Be ready to swing at strikes.")
+            f"{whole_runs(strikes['runs'])} runs a season (probably a high estimate). Be ready to swing at strikes.")
 
 
 # the league's chase rate at each exact count and distance, the comparison the choices use

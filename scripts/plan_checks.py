@@ -769,7 +769,7 @@ def strike_problems(player):
         out.append(("strike caution", "none" if due else f"where none is due: {caution[:60]}"))
     elif caution:
         rates = re.search(r"\((\d+)% swung at, against (\d+)% on the same pitches\)", caution)
-        n = re.search(r"an estimated (\d+) runs a season", caution)
+        n = re.search(r"an estimated (\d+) runs a season \(probably a high estimate\)", caution)
         if (not n or int(n.group(1)) != whole_runs(s["runs"]) or shown(s["runs"]) >= 0
                 or (rates and ((int(rates.group(1)), int(rates.group(2))) != (mine, league) or mine >= league))
                 or ("the pitch above" in caution) != (len(pitches) == 1)):
