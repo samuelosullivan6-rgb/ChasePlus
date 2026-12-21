@@ -306,6 +306,16 @@ class TestHitters(unittest.TestCase):
         self.assertAlmostEqual(sd.correlation(x, 3 - 2 * x), -1)
         self.assertEqual(sd.interval(np.arange(0, 1001)), (25.0, 975.0))
 
+    def test_a_season_picked_for_being_odd_is_judged_against_the_oddest_of_all(self):
+        noise = np.random.default_rng(3).normal(size=(4000, 6))
+        # 2.5 SEs below the rest: 1% two-sided for one season named in
+        # advance, about six times that when any of the six could be picked
+        point = np.array([0, 0, 0, 0, 0, -2.5 * np.sqrt(1.2)])
+        share = sd.share_as_far_out(point, point + noise, 5)
+        self.assertGreater(share, 0.04)
+        self.assertLess(share, 0.10)
+        self.assertEqual(sd.share_as_far_out(10 * point, 10 * point + noise, 5), 0)
+
 
 class TestCommittedFiles(unittest.TestCase):
 
@@ -313,7 +323,9 @@ class TestCommittedFiles(unittest.TestCase):
     def setUpClass(cls):
         folder = PROJECT_DIR / "results" / "xchase"
         cls.table = pd.read_csv(folder / "strike_decisions" / "strike_decisions_by_season.csv")
-        cls.summary = pd.read_csv(folder / "strike_decisions" / "strike_decisions_summary.csv")
+        cls.summary = pd.read_csv(folder / "strike_decisions" / "strike_decisions_summary.csv",
+                                  dtype={"run_fingerprint": str})
+        cls.report = (folder / "strike_decisions" / "strike_decisions.md").read_text(encoding="utf-8")
         cls.board = pd.read_csv(folder / "chase_cost_leaderboard_by_season.csv")
         cls.scale = pd.read_csv(folder / "chase_plus_league_scale.csv", dtype=str)
 
@@ -328,8 +340,10 @@ class TestCommittedFiles(unittest.TestCase):
                                    atol=1e-6)
 
     def test_it_was_built_on_the_committed_step_04_run(self):
-        self.assertEqual(set(self.summary["run_fingerprint"].astype(str)),
-                         set(self.scale["run_fingerprint"]))
+        prints = set(self.scale["run_fingerprint"])
+        self.assertEqual(set(self.summary["run_fingerprint"]), prints)
+        # step 28 leaves an old report in place when a sentence goes stale
+        self.assertIn(f"`{'+'.join(sorted(prints))}`", self.report)
 
     def test_the_two_choices_add_up(self):
         np.testing.assert_allclose(

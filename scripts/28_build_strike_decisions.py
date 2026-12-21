@@ -105,6 +105,9 @@ OTHER_CELL_SIZES = (25, 100, 200)
 # league's average says, in runs.
 SWING_VALUE_CUT = 0.02
 
+# The first season on MLB's ABS box.
+ABS_SEASON = 2026
+
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 CLEAN_DIR = PROJECT_DIR / "data" / "cleaned"
 RUN_VALUES = PROJECT_DIR / "results" / "run_values"
@@ -314,8 +317,8 @@ sensitivity.append(compare("hitter left out of the league", build(
     sd.league_cells(in_zone, leave_hitter_out=True))[0]))
 sensitivity.append(compare("cells where taking is worth more count zero", build(
     cells, np.where(taking_worth_more, 0.0, choices))[0]))
-sensitivity.append(compare(f"every swing worth {SWING_VALUE_CUT:.2f} runs less", build(
-    cells.assign(league_swing_cost=cells["league_swing_cost"] + SWING_VALUE_CUT))[0]))
+cut_table, _ = build(cells.assign(league_swing_cost=cells["league_swing_cost"] + SWING_VALUE_CUT))
+sensitivity.append(compare(f"every swing worth {SWING_VALUE_CUT:.2f} runs less", cut_table))
 by_name = {row["measure"]: row for row in sensitivity}
 
 # --------------------------------------------------
@@ -350,6 +353,9 @@ for season, one in tested.groupby("game_year"):
 
 tested["strike"] = tested["strike_choices_shrunk"]
 tested["both"] = tested["runs_saved_shrunk"] + tested["strike"]
+tested["both_cut"] = tested["runs_saved_shrunk"] + tested[HITTER].merge(
+    cut_table[HITTER + ["strike_choices_shrunk"]], on=HITTER, how="left",
+    validate="one_to_one")["strike_choices_shrunk"].to_numpy()
 
 next_season = tested[HITTER + ["xwoba", "strike_choices_per_600_pa", "zone_swing_rate",
                                "runs_saved_per_600_pa", "takes_too_many_strikes"]].copy()
@@ -391,8 +397,17 @@ SAME = {
         d["xwoba"], d["strike"], [d["runs_saved_shrunk"]]),
     "xwOBA same season, every PA: gain from adding": lambda d: (
         sd.correlation(d["both"], d["xwoba"]) - sd.correlation(d["xchase_plus"], d["xwoba"])),
+    f"xwOBA same season: gain from adding, every swing worth {SWING_VALUE_CUT:.2f} less": lambda d: (
+        sd.correlation(d["both_cut"], d["xwoba_same"])
+        - sd.correlation(d["xchase_plus"], d["xwoba_same"])),
     "xwOBA same season: r of zone swing rate": lambda d: sd.correlation(
         d["zone_swing_rate"], d["xwoba_same"]),
+    "xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD":
+        lambda d: standardized(d["xwoba_same"], d["strike"],
+                               [d["xchase_plus"], d["zone_swing_rate"]]),
+    "xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD":
+        lambda d: standardized(d["xwoba_same"], d["zone_swing_rate"],
+                               [d["xchase_plus"], d["strike"]]),
 }
 NEXT = {
     "repeats: strike choices": lambda d: sd.correlation(
@@ -413,7 +428,7 @@ NEXT = {
          d["runs_saved_per_600_pa_next"], d["xwoba"]]),
 }
 columns = sorted(set(HITTER) | {
-    "strike", "both", "zone_swing_rate", "chase_rate", "xchase_plus", "xwoba", "xwoba_same",
+    "strike", "both", "both_cut", "zone_swing_rate", "chase_rate", "xchase_plus", "xwoba", "xwoba_same",
     "strike_choices_per_600_pa", "runs_saved_shrunk", "runs_saved_per_600_pa"})
 next_columns = columns + ["strike_choices_per_600_pa_next", "zone_swing_rate_next", "xwoba_next",
                           "runs_saved_per_600_pa_next"]
@@ -459,6 +474,11 @@ latest_minus_rest = draws[:, gain_row, -1] - draws[:, gain_row, :-1].mean(axis=1
 latest_gap = (point[gain_row, -1] - point[gain_row, :-1].mean(), *sd.interval(latest_minus_rest))
 record("tests", "xwOBA same season: gain from adding, latest season minus the mean of the others",
        latest, *latest_gap)
+# The latest season was looked at because it was the odd one out, so the
+# interval above flatters it. This asks how odd some season would be.
+as_odd = sd.share_as_far_out(point[gain_row], draws[:, gain_row], len(seasons) - 1)
+record("tests", "xwOBA same season: gain from adding, share of resamples with some season as far "
+       "from the others if all seasons were alike", latest, as_odd)
 
 # --------------------------------------------------
 # THE FLAG
@@ -577,6 +597,8 @@ gain_next = "xwOBA next season: gain from adding"
 alone = "xwOBA same season: r of strike choices"
 holding = "xwOBA same season: strike choices holding xChase+, SD per SD"
 beyond = "xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD"
+priced_beyond = "xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD"
+rate_beyond = "xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD"
 payback = "payback across hitters: xwOBA points per run, holding xChase+"
 change = "payback of a change: next-season xwOBA points per run changed"
 others = [s for s in seasons if s != latest]
@@ -675,18 +697,23 @@ add("Pairs are hitters qualified in both seasons, so these are survivors like ev
 add("")
 add(f"### The {latest} reversal")
 add("")
-add(says(test(gain, latest)[1] < 0 < test(gain, latest)[2] and latest_gap[2] < 0,
-         f"The {latest} loss on its own is within noise ({ci(test(gain, latest), 3)}), but it is "
-         f"below the other seasons' mean by {ci(latest_gap, 3)}, further than resampling hitters "
-         "explains."))
+add(says(test(gain, latest)[1] < 0 < test(gain, latest)[2] and latest_gap[2] < 0
+         and 0.03 < as_odd < 0.25,
+         f"The {latest} loss on its own is within noise ({ci(test(gain, latest), 3)}). Set against "
+         f"the other seasons' mean it is {ci(latest_gap, 3)}, but {latest} was singled out for being "
+         f"the lowest of {len(seasons)} seasons, which that interval does not allow for. If the true "
+         f"gain were the same every season, some season would still land as far from the others in "
+         f"{as_odd:.0%} of resamples. So this is a warning sign, not proof that {latest} is "
+         "different."))
 add(says(test(alone, latest)[2] < 0 and all(test(alone, s)[0] > 0 for s in others)
          and test(holding, latest)[1] < 0 < test(holding, latest)[2],
          f"Strike choices alone went against xwOBA that season, at {ci(test(alone, latest))}, the "
          "only season below zero; with xChase+ held fixed they went with nothing "
          f"({ci(test(holding, latest))} SD per SD)."))
-add(f"{latest} is also the first season on the ABS box, which is shorter, so which pitches count as "
-    "strikes changed too. One season cannot say whether that is the reason, and the comparison was "
-    "made after seeing the drop. The next season is the test.")
+add(says(latest == ABS_SEASON,
+         f"{latest} is also the first season on the ABS box, which is shorter, so which pitches "
+         "count as strikes changed too. One season cannot say whether that is the reason, and the "
+         "comparison was made after seeing the drop. The next season is the test."))
 add("")
 add("## What it goes with")
 add("")
@@ -695,6 +722,13 @@ add(f"- Zone swing rate: r = {ci(test('r with zone swing rate'))}. "
            "Most of the number is how often a hitter swings at strikes; the pricing adds which ones."))
 add(f"- Zone swing rate alone goes with same-season xwOBA at "
     f"{ci(test('xwOBA same season: r of zone swing rate'))}, strike choices at {ci(test(alone))}.")
+add("- " + says(
+    test(priced_beyond)[1] < 0 < test(priced_beyond)[2] and test(rate_beyond)[1] > 0,
+    "The pricing is not what ties the number to offense. With xChase+ and zone swing rate both held "
+    f"fixed, one SD of strike choices goes with {ci(test(priced_beyond))} SD of same-season xwOBA; "
+    f"with xChase+ and strike choices held fixed, zone swing rate goes with {ci(test(rate_beyond))}. "
+    "What the pricing gives is runs that add to xChase+'s, not a better link with xwOBA than the "
+    "plain rate."))
 add(f"- Chase rate: r = {ci(test('r with chase rate'))}. Free swingers swing at strikes too.")
 add(f"- Holding xChase+ fixed, one SD of strike choices goes with {ci(test(holding))} SD of "
     "same-season xwOBA.")
@@ -734,6 +768,12 @@ add(f"`takes_too_many_strikes` is true when the shrunk number is {sd.TOO_MANY_TA
     "swung at fewer strikes than the league did at the same pitches. The thresholds were picked on "
     f"{seasons[0]}-{latest}, so those seasons describe the rule and do not test it. It marks "
     f"{all_flags} of {len(tested):,} hitter-seasons ({all_flags / len(tested):.0%}).")
+add(says(((tested["strike_choices_shrunk"] <= sd.TOO_MANY_TAKES_RUNS)
+          & (tested["strike_choices_shrunk"] > -sd.TOO_MANY_TAKES_POSTERIOR_SDS
+             * tested["strike_choices_posterior_sd"])).sum() == 0,
+         "The posterior SD condition decided nothing in these seasons: every hitter at "
+         f"{sd.TOO_MANY_TAKES_RUNS:.0f} or lower clears it. It is there for smaller samples, such as "
+         "an unfinished season."))
 if flagged_with_leaks is not None:
     add(f"In {latest} it marks {len(flagged_latest)} of {int(per_season.loc[latest, 'hitters'])} "
         f"hitters. {len(flagged_with_leaks)} of them have at least one leak on their card (of "
@@ -792,6 +832,11 @@ add(says(cut["flags"] < all_flags and cut["r"] > 0.95,
          f"would mostly hold (r = {cut['r']:.3f}, largest move {cut['largest_move']:.1f} runs) but the flags would fall from {all_flags} to "
          f"{cut['flags']}, and from {len(flagged_latest)} to {cut['flags_latest']} in {latest}. The "
          "size of the number leans on the swing values more than the order does."))
+gain_cut = test(f"xwOBA same season: gain from adding, every swing worth {SWING_VALUE_CUT:.2f} less")
+add(says(gain_cut[0] < test(gain)[0] and gain_cut[1] < 0 < gain_cut[2],
+         f"The gain on offense leans on them too. With the same {SWING_VALUE_CUT:.2f} off every "
+         f"swing, adding strike choices to xChase+'s runs changes the same-season correlation by "
+         f"{ci(gain_cut, 3)} instead of {test(gain)[0]:+.3f}, which could be nothing."))
 add("")
 add("## How much the choices in the method matter")
 add("")

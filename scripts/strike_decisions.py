@@ -596,3 +596,24 @@ def interval(draws):
     """The middle 95% of the draws."""
 
     return tuple(float(v) for v in np.percentile(np.asarray(draws, float), [2.5, 97.5]))
+
+
+def share_as_far_out(point, draws, column):
+    """
+    For a season singled out after seeing the results. Each season's
+    distance from the mean of the others is put in its own bootstrap SEs;
+    this is the share of draws, centred so that all seasons are alike, in
+    which SOME season is at least as far out as `column` really is.
+
+    point is one number per season, draws is (draws, seasons).
+    """
+
+    def from_the_rest(values):
+        others = (values.sum(axis=-1, keepdims=True) - values) / (values.shape[-1] - 1)
+        return values - others
+
+    point = from_the_rest(np.asarray(point, float))
+    noise = from_the_rest(np.asarray(draws, float)) - point
+    error = noise.std(axis=0)
+
+    return float((np.abs(noise / error).max(axis=1) >= abs(point[column] / error[column])).mean())

@@ -41,7 +41,7 @@ Pairs are hitters qualified in both seasons, so these are survivors like every y
 
 ### The 2026 reversal
 
-The 2026 loss on its own is within noise (-0.020 (-0.069 to +0.030)), but it is below the other seasons' mean by -0.068 (-0.121 to -0.014), further than resampling hitters explains.
+The 2026 loss on its own is within noise (-0.020 (-0.069 to +0.030)). Set against the other seasons' mean it is -0.068 (-0.121 to -0.014), but 2026 was singled out for being the lowest of 6 seasons, which that interval does not allow for. If the true gain were the same every season, some season would still land as far from the others in 7% of resamples. So this is a warning sign, not proof that 2026 is different.
 Strike choices alone went against xwOBA that season, at -0.14 (-0.26 to -0.02), the only season below zero; with xChase+ held fixed they went with nothing (+0.02 (-0.12 to +0.16) SD per SD).
 2026 is also the first season on the ABS box, which is shorter, so which pitches count as strikes changed too. One season cannot say whether that is the reason, and the comparison was made after seeing the drop. The next season is the test.
 
@@ -49,6 +49,7 @@ Strike choices alone went against xwOBA that season, at -0.14 (-0.26 to -0.02), 
 
 - Zone swing rate: r = +0.83 (+0.80 to +0.85). Most of the number is how often a hitter swings at strikes; the pricing adds which ones.
 - Zone swing rate alone goes with same-season xwOBA at +0.00 (-0.08 to +0.09), strike choices at +0.02 (-0.06 to +0.09).
+- The pricing is not what ties the number to offense. With xChase+ and zone swing rate both held fixed, one SD of strike choices goes with +0.01 (-0.09 to +0.12) SD of same-season xwOBA; with xChase+ and strike choices held fixed, zone swing rate goes with +0.21 (+0.09 to +0.33). What the pricing gives is runs that add to xChase+'s, not a better link with xwOBA than the plain rate.
 - Chase rate: r = +0.54 (+0.48 to +0.59). Free swingers swing at strikes too.
 - Holding xChase+ fixed, one SD of strike choices goes with +0.17 (+0.10 to +0.25) SD of same-season xwOBA.
 - Holding xChase+ and this season's xwOBA fixed, it goes with -0.01 (-0.07 to +0.06) SD of next season's xwOBA. Once a hitter's current offense is known it adds nothing that can be told from zero, which is also what step 09 finds for xChase+.
@@ -65,6 +66,7 @@ These are associations. Swinging at strikes and hitting the ball hard can both c
 ## Hitters who take too many strikes
 
 `takes_too_many_strikes` is true when the shrunk number is -3 runs or worse, at least 1.5 posterior SDs below zero, and the hitter swung at fewer strikes than the league did at the same pitches. The thresholds were picked on 2021-2026, so those seasons describe the rule and do not test it. It marks 181 of 1,594 hitter-seasons (11%).
+The posterior SD condition decided nothing in these seasons: every hitter at -3 or lower clears it. It is there for smaller samples, such as an unfinished season.
 In 2026 it marks 28 of 261 hitters. 20 of them have at least one leak on their card (of 229 hitters who do), so 20 cards tell a hitter to take more pitches who already takes too many strikes.
 The flag depends on the league's swing values being right: with every swing worth 0.02 runs less it marks 52 (see Known bias).
 
@@ -128,6 +130,7 @@ Cells where taking is worth more keep their sign: a take there earns runs and a 
 
 The league's swing values come from strikes hitters chose to swing at. The ones they let go were probably worse to hit, so a swing at them would probably have been worth less than the average says. That overstates what taking strikes costs, by an amount this data cannot give, because nobody swung at those pitches.
 As a gauge, if every swing at a strike were worth 0.02 runs less than the league average says (the average gap is 0.076), the order of the hitters would mostly hold (r = 0.955, largest move 5.9 runs) but the flags would fall from 181 to 52, and from 28 to 8 in 2026. The size of the number leans on the swing values more than the order does.
+The gain on offense leans on them too. With the same 0.02 off every swing, adding strike choices to xChase+'s runs changes the same-season correlation by +0.015 (-0.002 to +0.034) instead of +0.037, which could be nothing.
 
 ## How much the choices in the method matter
 
