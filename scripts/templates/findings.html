@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Chase Value: the findings</title>
+<meta name="description" content="A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}. What pricing chases in runs shows, what repeats, and what it does not do.">
+<style>
+/* The findings page: four findings, one card each, the text beside its chart.
+   Colors and type are the card page's tokens (templates/player_cards.html); the
+   web font is left out so the page asks for nothing but itself. --link is a
+   darker blue than the marks, for text. */
+:root {
+  --surface: #fcfcfb; --plane: #f4f3ef; --ink: #0b0b0b; --ink2: #52514e; --muted: #6f6d67;
+  --hair: #e1e0d9; --axis: #c3c2b7; --dot: #969489; --pale: .28; --blue: #2a78d6; --red: #e34948;
+  --focus: #2a78d6; --link: #1c5cab;
+  --font: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #1a1a19; --plane: #121211; --ink: #ffffff; --ink2: #c3c2b7; --muted: #a09e94;
+    --hair: #2c2c2a; --axis: #4a4a46; --dot: #6b6962; --pale: .5; --blue: #3987e5; --red: #e66767;
+    --focus: #6da7ec; --link: #6da7ec;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--plane); color: var(--ink); font-family: var(--font); font-size: 16px;
+       line-height: 1.5; padding: 32px 16px 48px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+h1, h2, p, figure { margin: 0; }
+h1, h2 { text-wrap: balance; }
+a { color: var(--link); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+
+.top { display: grid; gap: 10px; padding-bottom: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.lede { color: var(--ink2); font-size: 17px; max-width: 72ch; }
+.links { font-size: 14px; color: var(--ink2); display: flex; flex-wrap: wrap; gap: 4px 0; }
+.links > * + *::before { content: "·"; color: var(--muted); margin: 0 10px; display: inline-block; }
+
+.finding { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 28px;
+           display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 40px; align-items: start; }
+.say { display: grid; gap: 14px; }
+.say h2, .limits h2 { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.005em; }
+.caveat { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--hair); padding-top: 12px; }
+.caveat strong { color: var(--ink); }
+
+figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+figcaption { font-size: 14px; color: var(--ink2); }
+figcaption strong { color: var(--ink); }
+.figures { display: grid; gap: 24px; min-width: 0; }
+.plot { position: relative; border-radius: 4px; }
+.plot svg { display: block; width: 100%; height: auto; font-family: var(--font); }
+.plot svg.narrow { display: none; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 36px; }
+.stats .big { font-size: 32px; font-weight: 800; line-height: 1.1; }
+.stats .big small { font-size: 17px; font-weight: 600; color: var(--ink2); }
+.stats .what { font-size: 13px; color: var(--ink2); }
+
+svg text { fill: var(--ink2); font-size: 13px; }
+svg .strong { fill: var(--ink); font-weight: 700; }
+svg .small { font-size: 12px; fill: var(--muted); }
+svg .num { font-variant-numeric: tabular-nums; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+svg .grid { stroke: var(--hair); stroke-width: 1; }
+svg .base { stroke: var(--axis); stroke-width: 1; }
+svg .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+svg .pair { stroke: var(--ink); stroke-width: 1.5; }
+svg .plain { fill: var(--dot); }
+svg .blue { fill: var(--blue); } svg .red { fill: var(--red); }
+svg .stem { stroke: var(--blue); stroke-width: 2; }
+svg .band { opacity: var(--pale); }
+svg .ring { stroke: var(--surface); stroke-width: 2; }
+svg .on { stroke: var(--ink); stroke-width: 2; }
+
+.tip { position: absolute; z-index: 2; pointer-events: none; max-width: 230px; background: var(--ink); color: var(--surface);
+       border-radius: 6px; padding: 6px 10px; font-size: 13px; line-height: 1.35; }
+.tip strong { display: block; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+details { font-size: 14px; color: var(--ink2); }
+summary { cursor: pointer; width: fit-content; color: var(--link); padding: 4px 0; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; margin-top: 6px; }
+td { white-space: nowrap; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--hair); }
+th { color: var(--muted); font-weight: 700; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tbody th { color: var(--ink); font-weight: 600; }
+
+.limits { display: grid; gap: 14px; padding: 12px 28px 0; }
+.limits ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; }
+.limits li { color: var(--ink2); font-size: 15px; }
+.limits li strong { display: block; color: var(--ink); }
+.foot { padding: 12px 28px 0; color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+
+@media (max-width: 960px) {
+  .finding { grid-template-columns: minmax(0, 1fr); }
+  .plot, figcaption, .say { max-width: 680px; }
+}
+@media (max-width: 640px) {
+  body { padding: 20px 12px 40px; }
+  .lede { font-size: 16px; }
+  .links { display: grid; }
+  .links > * + *::before { content: none; }
+  .finding { padding: 20px 16px; }
+  .say h2, .limits h2 { font-size: 21px; }
+  .plot svg.wide { display: none; }
+  .plot svg.narrow { display: block; max-width: 460px; }
+  .limits { padding: 12px 4px 0; }
+  .limits ul { grid-template-columns: minmax(0, 1fr); }
+  .foot { padding: 12px 4px 0; }
+}
+@media print {
+  body { background: none; padding: 0; }
+  .finding { break-inside: avoid; }
+}
+</style>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Chase Value · Statcast {{first_season}} to {{newest_season}}</p>
+  <h1>What a chase costs, in runs</h1>
+  <p class="lede">Chase rate counts swings at pitches outside the zone and treats every one as the same mistake.
+    xChase+ prices each one in runs against what the league does in the same count at the same distance outside the zone.
+    {{average}} is league average and higher is better.</p>
+  <nav class="links" aria-label="The rest of the project">
+    <a href="{{roster_href}}">Every hitter's card, {{newest_season}}</a>
+    <a href="{{readme_href}}">The full method</a>
+    <span>By Samuel Sullivan (<a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a>)</span>
+  </nav>
+</header>
+<main class="wrap">
+
+<section class="finding" aria-labelledby="h-cost">
+  <div class="say">
+    <h2 id="h-cost">A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}</h2>
+    <p>The average chase on {{dear_count}} gives away {{dear_cost}} runs. On {{cheap_count}} it gives away {{cheap_cost}}.
+      Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
+    <p>The gap holds in every season since {{first_season}}, from {{ratio_low}} to {{ratio_high}} times.</p>
+    <p class="caveat"><strong>Limit.</strong> These are averages over the pitches hitters actually chased in each count.
+      They say what a chase costs in that count, and nothing about any one hitter.</p>
+  </div>
+  <figure>
+    <figcaption><strong>Runs lost per chase, by count.</strong> All hitters, {{first_season}} to {{newest_season}},
+      {{all_chases}} chases.</figcaption>
+    {{chart_cost}}
+    {{table_cost}}
+  </figure>
+</section>
+
+<section class="finding" aria-labelledby="h-misses">
+  <div class="say">
+    <h2 id="h-misses">Two hitters with nearly the same chase rate finished {{pair_gap}} points apart</h2>
+    <p>{{pair_high}} chased {{pair_high_rate}} of the time in {{newest_season}} and {{pair_low}} {{pair_low_rate}}.
+      Their xChase+ is {{pair_high_x}} and {{pair_low_x}}. Nearly all of that gap is what came of the swings, not
+      which pitches they chased.</p>
+    <p>Most hitters sit much closer to the line. Chase rate alone explains {{share_low}} to {{share_high}} of the
+      differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the smaller part.</p>
+    <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
+      so part of their distance is luck. Each score is known to about ± {{typical_sd}} points
+      (one standard deviation).</p>
+  </div>
+  <figure>
+    <figcaption><strong>xChase+ against chase rate, {{newest_season}}.</strong> {{qualified}} qualified hitters. The dashed
+      line is what chase rate alone would predict. In color: the two farthest above it and the two farthest below.</figcaption>
+    {{chart_misses}}
+    {{table_misses}}
+  </figure>
+</section>
+
+<section class="finding" aria-labelledby="h-repeats">
+  <div class="say">
+    <h2 id="h-repeats">Chase rate and xChase+ repeat from year to year. Luck does not</h2>
+    <p>Chase rate correlates {{r_chase_rate}} with itself a season later and xChase+ {{r_xchase}}. The part of xChase+
+      that chase rate does not explain repeats at {{r_beyond}}, so some of what pricing adds
+      is more than one season's noise.</p>
+    <p>Chase+ prices a ball in play by its result, where xChase+ uses how it was hit. It repeats at {{r_chase_plus}}.
+      The gap between the two scores, which we call luck, repeats at {{r_luck}}.</p>
+    <p class="caveat"><strong>Limit.</strong> These hitters qualified in both seasons. {{drop_share}} of a season's
+      qualifiers do not qualify the next year, and they are not in these figures.</p>
+  </div>
+  <figure>
+    <figcaption><strong>Correlation between one season and the next.</strong> Large dot: the mean of {{pair_count}} pairs of
+      seasons, {{pair_hitters_low}} to {{pair_hitters_high}} hitters each. Small dots: each pair.</figcaption>
+    {{chart_repeats}}
+    {{table_repeats}}
+  </figure>
+</section>
+
+<section class="finding" aria-labelledby="h-payoff">
+  <div class="say">
+    <h2 id="h-payoff">Less chasing in a leak goes with slightly better offense</h2>
+    <p>A leak is a count, pitch type and side of the zone where a hitter chases far more than the league. Leaks about
+      halve on their own, from {{leak_first}} points over the league to {{leak_second}} the next season, so a cut only
+      counts beyond that.</p>
+    <p>Season to season, most of the effect is hitters who chased more than predicted and hit worse than those who
+      chased as predicted ({{season_more}} runs). Those who cut more finished about even with them ({{season_cut}}).</p>
+    <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which leaves
+      out luck on balls in play. By actual results (wOBA) the season figure is {{season_woba}} runs.</p>
+  </div>
+  <div class="figures">
+  <figure>
+    <figcaption><strong>Runs of offense per {{per_pa}} plate appearances for each {{per_points}}-point cut in leak chasing
+      beyond the prediction.</strong> ± is one standard error, here and below.</figcaption>
+    <div class="stats">
+      <div><p class="big">{{season_payoff}}</p><p class="what">one season to the next</p></div>
+      <div><p class="big">{{half_payoff}}</p><p class="what">first half to second half</p></div>
+    </div>
+  </figure>
+  <figure>
+    <figcaption><strong>Offense against hitters who chased as predicted.</strong> The two groups were {{cutoff}} or more
+      points off the prediction.</figcaption>
+    {{chart_payoff}}
+    {{table_payoff}}
+  </figure>
+  </div>
+</section>
+
+<section class="limits" aria-labelledby="h-limits">
+  <h2 id="h-limits">What it does not do</h2>
+  <ul>
+    <li><strong>It is mostly chase rate.</strong> Chase rate explains {{share_low}} to {{share_high}} of xChase+. A staff
+      that only wants to know who chases can use chase rate.</li>
+    <li><strong>It does not price strikes taken.</strong> A hitter who lets good pitches go by is not marked down for
+      it here.{{strikes_taken}}</li>
+    <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
+      adding xChase+ moves the share of next season's xwOBA explained from {{next_without}} to {{next_with}}.</li>
+    <li><strong>Its targets have not been tested on a new season yet.</strong> The {{frozen_season}} predictions for
+      the {{frozen_hitters}} hitters with a leak were <a href="{{frozen_href}}">frozen on {{frozen_date}}</a> and will be scored after
+      {{scored_season}}, by a rule written before that season began. Tried on
+      {{retro_seasons}} earlier seasons after the fact, the predictions met that rule in {{retro_passed}}.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot">
+  <p><a href="{{roster_href}}">Open the roster and the decision cards</a> · <a href="{{readme_href}}">Method, tests and limitations on GitHub</a></p>
+  <p>By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a> · Every number on this page
+    is read from the project's committed results when the page is built.</p>
+</footer>
+</div>
+<script>
+// Hover, touch and arrow keys show a mark's values. Everything they show is also
+// on the page: as a label, in the table under the chart, or on the roster.
+(function () {
+  "use strict";
+  document.querySelectorAll(".plot").forEach(function (plot) {
+    var tip = document.createElement("div"), said = document.createElement("div"), on = null, at = -1;
+    tip.className = "tip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true");
+    said.className = "said"; said.setAttribute("aria-live", "polite");
+    plot.append(tip, said);
+    plot.tabIndex = 0;
+    plot.setAttribute("role", "group");
+    plot.setAttribute("aria-label", plot.dataset.name + ". Left and right arrow keys step through the values.");
+
+    function marks() {
+      var svg = Array.prototype.find.call(plot.querySelectorAll("svg"), function (s) { return s.getBoundingClientRect().width > 0; });
+      return svg ? Array.prototype.slice.call(svg.querySelectorAll("[data-tip]")) : [];
+    }
+    function hide() {
+      if (on) on.classList.remove("on");
+      on = null; tip.hidden = true;
+    }
+    function show(mark, speak) {
+      if (mark !== on) {
+        hide();
+        on = mark; on.classList.add("on");
+        var lines = mark.dataset.tip.split("|"), head = document.createElement("strong");
+        head.textContent = lines[0];
+        tip.replaceChildren(head);
+        lines.slice(1).forEach(function (line) {
+          var row = document.createElement("div"); row.textContent = line; tip.append(row);
+        });
+        tip.hidden = false;
+      }
+      if (speak) said.textContent = mark.dataset.tip.split("|").join(", ");
+      var box = plot.getBoundingClientRect(), m = mark.getBoundingClientRect();
+      var x = m.left - box.left + Math.min(m.width, box.width) / 2 - tip.offsetWidth / 2;
+      var y = m.top - box.top - tip.offsetHeight - 8;
+      if (y < -8) y = m.bottom - box.top + 8;
+      tip.style.left = Math.max(0, Math.min(x, box.width - tip.offsetWidth)) + "px";
+      tip.style.top = y + "px";
+    }
+    function nearest(event) {
+      var best = null, least = 24;
+      marks().forEach(function (mark) {
+        var m = mark.getBoundingClientRect();
+        var dx = Math.max(m.left - event.clientX, 0, event.clientX - m.right);
+        var dy = Math.max(m.top - event.clientY, 0, event.clientY - m.bottom);
+        var away = Math.hypot(dx, dy);
+        if (away < least) { least = away; best = mark; }
+      });
+      return best;
+    }
+    function point(event) { var mark = nearest(event); if (mark) show(mark, false); else hide(); }
+    plot.addEventListener("pointermove", point);
+    plot.addEventListener("pointerdown", point);
+    plot.addEventListener("pointerleave", function (event) { if (event.pointerType !== "touch") hide(); });
+    plot.addEventListener("blur", hide);
+    plot.addEventListener("keydown", function (event) {
+      var all = marks(), step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (event.key === "Escape") { hide(); return; }
+      if (!step || !all.length) return;
+      event.preventDefault();
+      at = on ? all.indexOf(on) + step : (at < 0 ? 0 : at);
+      at = (at + all.length) % all.length;
+      show(all[at], true);
+    });
+  });
+})();
+</script>
+</html>

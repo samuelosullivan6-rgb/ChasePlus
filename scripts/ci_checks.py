@@ -11,11 +11,12 @@ template with its data filled in, pitches.bin has the pitches the page
 indexes, seasons.js and the redirects name the seasons that have a page,
 everything the site fetches and every README link is a file git tracks
 (and every README link to a card on the site names a hitter on a
-tracked season page),
-the page's JavaScript smoother matches the Python one, and the frozen
-2026 prediction file and step 20's pre-registered criterion are what
-they were on the day they were written, and so are the challenger frozen
-beside them (step 29) and the rule 2027 will judge it by.
+tracked season page), the findings page loads nothing from elsewhere
+and links to the newest season's cards, the page's JavaScript smoother
+matches the Python one, and the frozen 2026 prediction file and step
+20's pre-registered criterion are what they were on the day they were
+written, and so are the challenger frozen beside them (step 29) and the
+rule 2027 will judge it by.
 
 What it cannot tell: whether the committed leaderboards were written by
 the committed step 04. Step 07's fingerprint answers that, and it hashes
@@ -101,7 +102,7 @@ def use(project_dir):
     always the ones beside this file."""
 
     global PROJECT_DIR, SCRIPT_DIR, TEMPLATE_DIR, XCHASE, CARDS_DIR, STEP_17, STEP_20, STEP_29, FROZEN_FILE, \
-        CHALLENGER_FILE
+        CHALLENGER_FILE, FINDINGS, STEP_32
     PROJECT_DIR = Path(project_dir).resolve()
     SCRIPT_DIR = PROJECT_DIR / "scripts"
     TEMPLATE_DIR = SCRIPT_DIR / "templates"
@@ -112,6 +113,8 @@ def use(project_dir):
     STEP_29 = SCRIPT_DIR / "29_freeze_leak_challenger.py"
     FROZEN_FILE = XCHASE / "coaching" / "leak_predictions_2026.csv"
     CHALLENGER_FILE = XCHASE / "coaching" / "leak_challenger_2026.csv"
+    FINDINGS = XCHASE / "findings" / "index.html"
+    STEP_32 = SCRIPT_DIR / "32_build_findings_page.py"
     _payloads.clear()
     _tracked.clear()
 
@@ -156,6 +159,13 @@ def season_pages():
     """{season: its index.html}, for every season folder with a page."""
 
     return {int(p.parent.name): p for p in sorted(CARDS_DIR.glob("[0-9][0-9][0-9][0-9]/index.html"))}
+
+
+def has_findings():
+    """Whether the project has a findings page to check: the page, or the
+    step that writes it (then a missing page is a failure)."""
+
+    return FINDINGS.exists() or STEP_32.exists()
 
 
 def payload(season):
@@ -353,6 +363,7 @@ def check_javascript():
     node = node_bin()
     pages = list(season_pages().values()) + [PROJECT_DIR / "index.html"]
     pages += sorted(CARDS_DIR.glob("*.html")) + sorted(CARDS_DIR.glob("[0-9][0-9][0-9][0-9]/teams.html"))
+    pages += [FINDINGS] if has_findings() else []
     blocks = 0
     for path in pages:
         need(path.exists(), f"{rel(path)} is missing")
@@ -423,10 +434,30 @@ def check_pitch_files():
     return f"{total:,} pitches in {len(season_pages())} files, each the size its page indexes"
 
 
+def check_findings(page, newest):
+    """What the findings page promises: it asks for nothing but itself,
+    every card it links to is the newest season's, and each hitter it
+    links to is on that season's page. tests/test_findings_page.py holds
+    its numbers to the committed results."""
+
+    outside = re.findall(r"""<(?:link|script|img|iframe|source)\b[^>]*\b(?:src|srcset|href)\s*=|@import|url\(""", page)
+    need(not outside, f"the findings page loads a file ({outside[0]}...); it should be self-contained"
+         if outside else "")
+    linked = re.findall(r'href="\.\./player_cards/(\d{4})/index\.html(?:#([^"]*))?"', page)
+    need(linked, "the findings page does not link to the roster")
+    old = sorted({season for season, _ in linked if int(season) != newest})
+    need(not old, f"the findings page links to the cards of {', '.join(old)}; the newest are {newest}. "
+         "Run scripts/32_build_findings_page.py")
+    slugs = {slug_key(p["slug"]) for p in payload(newest)["players"]}
+    lost = sorted({hitter for _, hitter in linked if hitter and slug_key(hitter) not in slugs})
+    need(not lost, f"the findings page links to hitters with no {newest} card: {', '.join(lost)}")
+
+
 def check_site():
     """seasons.js, the newest page's own list and the redirects name the
     seasons that have a page; every file the site fetches is there, is
-    tracked by git and is not a Git LFS pointer; Jekyll is off."""
+    tracked by git and is not a Git LFS pointer; the findings page loads
+    nothing from elsewhere and links to the newest season; Jekyll is off."""
 
     seasons = sorted(season_pages())
     need(seasons, "no season page")
@@ -466,6 +497,12 @@ def check_site():
         needs(page, "redirect page")
         for target in local_links(read(page)):
             needs(page.parent / target, f"linked from {rel(page)}")
+    if has_findings():
+        needs(FINDINGS, "the findings page, written by step 32")
+        if FINDINGS.exists():
+            check_findings(read(FINDINGS), seasons[-1])
+            for target in local_links(read(FINDINGS), static_only=True):
+                needs(FINDINGS.parent / target, "linked from the findings page")
     problems = [p for p in (unpublished(path, why) for path, why in needed.items()) if p]
     need(not problems, "files the site needs that GitHub would not serve: " + "; ".join(problems))
     attributes = PROJECT_DIR / ".gitattributes"

@@ -24,6 +24,10 @@ Inputs:  results/chase/chase_cost_leaderboard_by_season.csv
          data/cleaned/chase_costs_by_pitch.parquet (count chart only; that
          chart is skipped if the file is missing)
 Outputs: results/chase/figures/*.png
+         results/chase/chase_cost_by_count.csv, the numbers in the count
+         chart, for all seasons together and for each one (written with or
+         without the chart font; step 32's findings page reads the xChase+
+         one)
 
 With --expected-contact it draws the same charts and tables for xChase+:
 inputs come from results/xchase/ and xchase_costs_by_pitch.parquet, the
@@ -318,7 +322,7 @@ if PITCH_COST_FILE.exists():
 
     pitch_costs = pd.read_parquet(
         PITCH_COST_FILE,
-        columns=["balls", "strikes", "is_chase", "chase_cost"]
+        columns=["game_year", "batter", "balls", "strikes", "is_chase", "chase_cost"]
     )
 
     chases = pitch_costs[pitch_costs["is_chase"] == 1]
@@ -333,6 +337,37 @@ if PITCH_COST_FILE.exists():
     cost_by_count["standard_error"] = (
         cost_by_count["std"] / np.sqrt(cost_by_count["size"])
     )
+
+    # The same averages as a file, all seasons together and each season on
+    # its own. standard_error treats every chase as independent (the ± in
+    # the chart); standard_error_by_hitter lets one hitter's chases go
+    # together. Weighted by chases, a season's twelve rows average to
+    # league_cost_per_chase in step 04's chase_plus_league_scale.csv, which
+    # is how step 32 knows the two files come from the same run.
+    tables = []
+
+    for label, group in [("all", chases)] + list(chases.groupby("game_year")):
+        by_count = group.groupby(["balls", "strikes"])["chase_cost"]
+        table = by_count.agg(["size", "mean", "std"])
+        off_mean = group["chase_cost"] - by_count.transform("mean")
+        by_hitter = off_mean.groupby([group["balls"], group["strikes"], group["batter"]]).sum()
+        table["hitters"] = by_hitter.groupby(level=[0, 1]).size()
+        table["standard_error"] = table["std"] / np.sqrt(table["size"])
+        table["standard_error_by_hitter"] = (
+            np.sqrt((by_hitter ** 2).groupby(level=[0, 1]).sum()) / table["size"]
+        )
+        table = table.reset_index()
+        table.insert(0, "season", label)
+        tables.append(table)
+
+    cost_file = RESULTS_DIR / "chase_cost_by_count.csv"
+    cost_table = pd.concat(tables, ignore_index=True)
+    cost_table.insert(1, "count_state", cost_table["balls"].astype(int).astype(str)
+                      + "-" + cost_table["strikes"].astype(int).astype(str))
+    cost_table = cost_table.rename(columns={"size": "chases", "mean": "cost_per_chase"})
+    cost_table[["season", "count_state", "balls", "strikes", "chases", "hitters", "cost_per_chase",
+                "standard_error", "standard_error_by_hitter"]].to_csv(cost_file, index=False)
+    print(f"Cost by count written to {cost_file.relative_to(PROJECT_DIR)}")
 
     cheapest = cost_by_count.loc[cost_by_count["mean"].idxmin()]
     dearest = cost_by_count.loc[cost_by_count["mean"].idxmax()]

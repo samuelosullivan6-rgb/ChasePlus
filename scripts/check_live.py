@@ -12,7 +12,8 @@ GitHub Pages serves the main branch as it is, so every file the site
 serves is a file in a commit, and git already knows each one's id (the
 SHA-1 of its bytes). This script lists the site's files in the commit
 (the root index.html, .nojekyll, and every .html, .js and .bin under
-results/xchase/player_cards/), fetches them from the live site and
+results/xchase/player_cards/ and results/xchase/findings/, the findings
+page step 32 writes), fetches them from the live site and
 compares: the small ones by content, the season pages and pitch files by
 size (by content with --full). It compares the COMMIT main, not the
 working folder, so uncommitted files are named but not compared.
@@ -94,7 +95,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import card_site  # noqa: E402
 
-SITE_PATHS = ("index.html", ".nojekyll", "results/xchase/player_cards")
+SITE_PATHS = ("index.html", ".nojekyll", "results/xchase/player_cards", "results/xchase/findings")
 WEB_SUFFIXES = (".html", ".js", ".bin")
 CARDS_PATH = "results/xchase/player_cards"
 STAMP_PATH = f"{CARDS_PATH}/{card_site.BUILD_JS}"

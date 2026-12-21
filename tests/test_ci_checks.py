@@ -267,6 +267,51 @@ class TestSite(MadeUpProject):
         self.assertIn("files the site fetches are tracked", ci.check_site())
 
 
+class TestFindingsPage(MadeUpProject):
+    PAGE = ('<!doctype html>\n<a href="../player_cards/2026/index.html">the roster</a>\n'
+            '<a href="../player_cards/2026/index.html#first_hitter">First Hitter</a>\n'
+            '<script>\nconst a = 1;\n</script>\n')
+
+    def setUp(self):
+        super().setUp()
+        self.page = self.root / "results" / "xchase" / "findings" / "index.html"
+        write(self.page, self.PAGE)
+
+    def test_a_good_page_passes_and_is_counted(self):
+        with_it = ci.check_site()
+        self.page.unlink()
+        self.assertNotEqual(with_it, ci.check_site())
+
+    def test_a_missing_page_fails_once_the_step_is_there(self):
+        self.page.unlink()
+        ci.check_site()
+        write(self.root / "scripts" / "32_build_findings_page.py", "")
+        self.fails(ci.check_site, "results/xchase/findings/index.html", "not there")
+
+    def test_a_page_that_links_to_an_older_season_fails(self):
+        edit(self.page, "../player_cards/2026/index.html", "../player_cards/2025/index.html")
+        self.fails(ci.check_site, "links to the cards of 2025", "32_build_findings_page.py")
+
+    def test_a_page_that_links_to_no_card_or_a_hitter_without_one_fails(self):
+        edit(self.page, "#first_hitter", "#third_hitter")
+        self.fails(ci.check_site, "no 2026 card: third_hitter")
+        write(self.page, "<p>No links.</p>\n<script></script>\n")
+        self.fails(ci.check_site, "does not link to the roster")
+
+    def test_a_page_that_loads_a_file_fails(self):
+        for load in ('<link rel="stylesheet" href="https://fonts.example/css">', '<script src="x.js"></script>',
+                     '<img alt="" src="chart.png">', "<style>@import 'x.css';</style>"):
+            with self.subTest(load):
+                write(self.page, self.PAGE + load)
+                self.fails(ci.check_site, "should be self-contained")
+
+    @unittest.skipUnless(NODE, "node not found")
+    def test_its_script_is_parsed(self):
+        ci.check_javascript()
+        edit(self.page, "const a = 1;", "const a = (1;")
+        self.fails(ci.check_javascript, "results/xchase/findings/index.html do not parse")
+
+
 class TestReadmeLinks(MadeUpProject):
     def test_a_link_to_a_file_that_is_not_there_fails(self):
         edit(self.root / "README.md", "results/figure.png", "results/figures.png")
