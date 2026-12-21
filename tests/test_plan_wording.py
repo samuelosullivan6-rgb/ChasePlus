@@ -61,10 +61,15 @@ MINUS = "−"
 
 def words(p):
     """Everything on a card that step 17 writes as words: the plan, the
-    target sentence, the Beat column, the start line and the leak names."""
+    target sentence and its parts, the Beat column, the start line, the
+    leak names, and the web card's lines on the chase rates and the
+    strikes."""
 
+    parts, strikes = p.get("target_parts") or {}, p.get("strikes") or {}
     return ([it["text"] for it in p["plan_items"]] + [p["target_text"], p["target_beat"], p["start_with"]]
-            + [lk["phrase"] for view in p["leaks"].values() for lk in view])
+            + [lk["phrase"] for view in p["leaks"].values() for lk in view]
+            + [p.get("chase_note"), strikes.get("line"), p.get("strike_caution"),
+               parts.get("headline"), parts.get("plain")] + parts.get("notes", []))
 
 
 def reads_differently(cards):
@@ -865,6 +870,165 @@ class TestTarget(unittest.TestCase):
         p = wf.two_takes(goal=None)
         self.assertIsNone(p["target_text"])
         self.assertEqual(p["target_beat"], "")
+
+
+class TestTargetParts(unittest.TestCase):
+    """The web card's target: one bold line, one sentence, and notes folded under them."""
+
+    ABS = "These rates are measured against the ABS box set from your height, not the zone of the seasons before."
+    OWN = "Chasing in a hitter's leaks comes down on its own the next season, so reaching 9 is not a fix. Under it is."
+
+    def parts(self, p):
+        self.assertEqual(wf.plan_checks.problems(p), [])
+        t = p["target_parts"]
+        return t["headline"], t["plain"], t["notes"]
+
+    def test_a_forecast(self):
+        self.assertEqual(self.parts(wf.two_takes()), (
+            "Get under 9.",
+            "That is points above the league's chase rate on leaks 1 and 2 together: you were at 19 in 2026, and "
+            "with no change you'd be at about 9 in 2027.", [self.OWN, self.ABS]))
+
+    def test_one_leak(self):
+        head, plain, _ = self.parts(wf.one_take())
+        self.assertEqual(head, "Get under 10.")
+        self.assertIn("chase rate on leak 1: you were at 20 in 2026", plain)
+
+    def test_the_other_scale_is_a_note(self):
+        _, plain, notes = self.parts(wf.two_takes(goal=target(0.12, 0.06)))
+        self.assertIn("you were at 12 in 2026", plain)
+        self.assertIn("The leak list above adds up to 19 points, not 12. The target uses a simpler league rate, the "
+                      "one it is scored on.", notes)
+
+    def test_no_target(self):
+        self.assertEqual(self.parts(wf.no_target()), (
+            "No target for 2027.",
+            "Leaks 1 and 2 together were 19 points above the league's chase rate in 2026, and with no change should "
+            "be about at it in 2027.", [self.ABS]))
+        _, _, notes = self.parts(wf.no_target(excess=0.12))
+        self.assertEqual(notes[0], "The forecast starts from a simpler league rate than the leak list's. On that one "
+                                   "the 2026 number is 12 points above the league, not 19 points above.")
+        _, _, notes = self.parts(wf.no_target(excess=-0.01))
+        self.assertIn("the 2026 number is at or under the league, not 19 points above.", notes[0])
+        # rows at the league's rate: "about at", so there are no points above for the note to deny
+        p = wf.one_take(wf.leak(pitches=100, chases=40), goal=target(-0.04, -0.05))
+        _, plain, notes = self.parts(p)
+        self.assertIn("Leak 1 was about at the league's chase rate", plain)
+        self.assertTrue(notes[0].endswith("On that one the 2026 number is at or under the league."), notes[0])
+
+    def test_no_target_for_a_contact_hitter(self):
+        head, _, _ = self.parts(wf.contact_card(goal=target(0.20, 0.01)))
+        self.assertEqual(head, "No chase target for 2027: the number to move is contact.")
+
+    def test_video_only(self):
+        self.assertEqual(self.parts(wf.video_only()), (
+            "No number to beat.",
+            "The one leak on this card was typically under 4 inches off the zone: one for video, not a take rule.",
+            []))
+
+    def test_set_afterward_with_its_outcome(self):
+        head, plain, notes = self.parts(wf.retrospective())
+        self.assertEqual(head, "The number to beat in 2025 was 9. You were at 5: a fix.")
+        self.assertEqual(plain, "That is points above the league's chase rate on leaks 1 and 2 together: you were at "
+                                "19 in 2024, and a line fit afterward on seasons through 2024 put 2025 at about 9 "
+                                "with no change.")
+        self.assertEqual(notes, [])
+        for actual, said in ((0.13, "was 9. You were at 13: not a fix."), (0.088, "was 9.0. You were at 8.8: a fix."),
+                             (0.09, "was 9.0. You were at 9.0: not a fix."), (-0.002, "was 9. You were at 0: a fix."),
+                             (-0.02, f"was 9. You were at {MINUS}2: a fix."), (None, "was 9. Not scored.")):
+            head, _, notes = self.parts(wf.retrospective(actual=actual))
+            self.assertEqual(head, "The number to beat in 2025 " + said)
+            self.assertEqual(len(notes), actual is None)
+
+    def test_no_target_set_afterward(self):
+        for actual, said in ((0.08, "; you came out 8 points above it."), (-0.01, "; you came out 1 point below it."),
+                             (0.0, "; you came out right at it."), (None, ".")):
+            p = wf.two_takes(goal=target(0.19, 0.01, season=2024, out_of_sample="no", actual=actual))
+            _, plain, _ = self.parts(p)
+            self.assertTrue(plain.endswith("a line fit afterward on seasons through 2024 put 2025 about at the "
+                                           "league's rate" + said), plain)
+
+    def test_frozen_spots_are_named_in_the_notes(self):
+        _, plain, notes = self.parts(wf.frozen_spots())
+        self.assertIn("on the spots this target was frozen on: you were at 19", plain)
+        self.assertTrue(notes[0].startswith("Frozen on 2026-10-23 for two strikes, breaking balls below the zone; "
+                                            "0-1 or 1-1, fastballs above the zone. The leaks above were re-ranked"))
+        p = wf.card([], table(), goal=target(0.02, -0.03, frozen_cells=[["two", "breaking", "down"]]))
+        _, plain, notes = self.parts(p)
+        self.assertTrue(plain.startswith("The spot this target was frozen on was 2 points above"), plain)
+        self.assertIn("this card lists none", notes[0])
+        p = wf.card([], table(), goal=target(-0.01, -0.03, frozen_cells=[["two", "breaking", "down"]]))
+        self.assertIn("frozen on was about at the league's chase rate in 2026", self.parts(p)[1])
+
+    def test_none_without_a_target(self):
+        self.assertIsNone(wf.two_takes(goal=None)["target_parts"])
+
+
+class TestRatesAndStrikes(unittest.TestCase):
+    """The web card's lines on the header's numbers and on step 28's strikes."""
+
+    def test_rates_against_runs_names_the_larger_part(self):
+        less, more = "Fewer chases than average at the same spots, yet the choices cost runs: ", \
+            "More chases than average at the same spots, yet the choices gained runs: "
+        price = "they came more often in the counts and at the distances off the zone where a chase costs "
+        rate = ("the runs compare only by count and distance off the zone, and on those alone the chases were "
+                "{} than average.")
+        for lost, by_price, said in ((True, True, less + price + "more."), (True, False, less + rate.format("more")),
+                                     (False, True, more + price + "less."),
+                                     (False, False, more + rate.format("fewer"))):
+            self.assertEqual(wf.rates_against_runs(lost, by_price)["chase_note"], said)
+
+    def test_the_thresholds(self):
+        self.assertIsNotNone(wf.fewer_chases(1)["chase_note"])
+        self.assertIsNone(wf.fewer_chases(0)["chase_note"])
+        self.assertIsNotNone(wf.chases_less_and_loses(-1.0)["chase_note"])
+        self.assertIsNone(wf.chases_less_and_loses(-0.9)["chase_note"])
+        self.assertIsNone(wf.two_takes()["chase_note"])                 # chases more and loses runs
+
+    def test_choices_split_adds_up_and_separates_rate_from_price(self):
+        def pitches(*rows):
+            f = pd.DataFrame(rows, columns=["is_chase", "league_cell_chase", "league_cost_per_chase"])
+            f["choices"] = (f["league_cell_chase"] - f["is_chase"]) * f["league_cost_per_chase"]
+            return f
+        cheap, dear = (0.25, 0.05), (0.25, 0.20)
+        # one chase in four at both prices, as the league: nothing in either part
+        even = w.choices_split(pitches((1, *cheap), *[(0, *cheap)] * 3, (1, *dear), *[(0, *dear)] * 3), 1.0)
+        self.assertAlmostEqual(even["rate"], 0)
+        self.assertAlmostEqual(even["price"], 0)
+        # the league's rate overall, both chases on the dear pitches: price only
+        p = pitches(*[(0, *cheap)] * 4, *[(1, *dear)] * 2, *[(0, *dear)] * 2)
+        got = w.choices_split(p, 2.0)
+        self.assertAlmostEqual(got["rate"], 0)
+        self.assertAlmostEqual(got["price"], -0.3)
+        self.assertAlmostEqual(got["rate"] + got["price"], p["choices"].sum() * 2.0)
+        # one chase too many at the league's mix of prices: rate only
+        p = pitches(*[(1, 0.25, 0.1)] * 2, *[(0, 0.25, 0.1)] * 2)
+        got = w.choices_split(p, 1.0)
+        self.assertAlmostEqual(got["rate"], -0.1)
+        self.assertAlmostEqual(got["price"], 0)
+
+    def test_strike_line(self):
+        line = lambda **kw: w.strike_line(wf.strikes(**kw))  # noqa: E731
+        self.assertEqual(line(runs=-8.2, rate=57.3, league=67.4),
+                         "Swings at 57% of strikes; hitters on average swing at 67% of the same pitches.")
+        self.assertTrue(line(runs=1.0, rate=66, league=67).endswith(
+            "of the same pitches, but the swings came more where a swing is worth more."))
+        self.assertTrue(line(runs=-1.0, rate=68, league=67).endswith(
+            "of the same pitches, but the takes came more where a take costs more."))
+        self.assertTrue(line(runs=0.9, rate=66, league=67).endswith("of the same pitches."))
+        self.assertTrue(line(runs=2.0, rate=66.6, league=67.4).endswith("of the same pitches."))   # 67% and 67%
+
+    def test_strike_caution(self):
+        self.assertEqual(wf.takes_strikes()["strike_caution"],
+                         "This plan is about the pitches above only. You already let more strikes go by than other "
+                         "hitters do (57% swung at, against 67% on the same pitches), which gives up an estimated 8 "
+                         "runs a season (probably a high estimate). Be ready to swing at strikes.")
+        self.assertIn("about the pitch above only", wf.takes_strikes_one_pitch()["strike_caution"])
+        self.assertIsNone(wf.takes_strikes_video_only()["strike_caution"])
+        self.assertIsNone(wf.takes_strikes(too_many=False)["strike_caution"])
+        self.assertIsNone(wf.two_takes()["strike_caution"])             # a page with no strikes
+        self.assertIsNone(wf.card([], table(), strike=wf.strikes(**wf.TOO_MANY))["strike_caution"])   # no plan line
+        self.assertNotIn("%", wf.takes_strikes(rate=67.0, league=67.3)["strike_caution"])   # both print 67%
 
 
 class TestPageReading(unittest.TestCase):

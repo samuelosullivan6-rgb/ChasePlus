@@ -57,6 +57,15 @@ only the lower-case contact line, so the sentence folded into a take
 line, which opens with a capital, went unread on 267 cards. None was
 wrong.
 
+The web card's own lines have kinds too (2026-12-21): the target in parts
+(a bold number, one sentence, folded notes) must carry the same numbers
+as the target it splits; the header's chase rates and the choices beside
+them can point opposite ways (Oneil Cruz 2026: 30% against 32% beside
+−1.8 runs, one of 57 cards over six seasons), and then a line has to say
+why, with the reason that holds on that card; and a hitter step 28 marks
+as taking too many strikes gets a caution under a plan with a take on
+it, never without one.
+
 Run on a built page it counts each kind without stopping, which is how
 the before and after counts were taken:
 
@@ -83,6 +92,9 @@ RULES = {
     "CONTACT_LED_RUNS": 3.0,        # contact is the card's subject from this loss up
     "WHIFF_GAP_MIN_PTS": 5,         # the miss rates print this far apart to be "more" or "less"
     "TARGET_SCALE_NOTE_PTS": 3,     # a number to beat this far from the rows' gap says so
+    "DISAGREE_MIN_PTS": 1,          # two rates this far apart as printed...
+    "DISAGREE_MIN_RUNS": 1.0,       # ...and runs this far the other way get a line saying why
+    "ABS_FIRST_SEASON": 2026,       # a target from here on says it is measured against the ABS box
 }
 
 KINDS = {
@@ -170,6 +182,15 @@ KINDS = {
                            "contact covers them, does not say so with the table's runs and what the pitch "
                            "gets back of its own, or a line says it of a count that does not pay",
     "take on a pitch that pays": "a pitch line's own chases produce at least what its choices cost",
+    # The web card's own lines (2026-12-21)
+    "target parts off the target": "the web card's target (its bold line, its sentence or its notes) does not "
+                                   "carry the target's own numbers, or is missing beside a target",
+    "rates against runs": "the header's chase rates and the choices point opposite ways and no line says why, or "
+                          "a line says so where they do not, or gives the reason that does not hold",
+    "strikes line misquoted": "the strikes tile's sentence is not the hitter's two rates, or does not say why the "
+                              "runs point the other way when they do",
+    "strike caution": "a hitter who takes too many strikes gets a plan with a take on it and no caution, or a "
+                      "caution stands where it does not belong or misquotes the strikes",
 }
 
 
@@ -356,7 +377,9 @@ def sentence_problems(items, rows, player):
         m = re.search(r"about average overall \(([^ ]+) runs", text)
         if m and shown(rows["total"]["choices"]) <= -RULES["COSTLY_COUNT_RUNS"]:
             out.append(("loss called average", m.group(0)))
-    for text in [it["text"] for it in items] + [player.get("target_text") or "", player.get("coach_note") or ""]:
+    parts = player.get("target_parts") or {"headline": "", "plain": "", "notes": []}
+    for text in ([it["text"] for it in items] + [player.get("target_text") or "", player.get("coach_note") or "",
+                                                 parts["headline"], parts["plain"], *parts["notes"]]):
         if re.search(r"[(\s]-\d", text):
             out.append(("ascii minus", re.search(r"[(\s]-\d[^ ]*", text).group(0)))
     return out
@@ -624,6 +647,136 @@ def target_problems(player):
     return out
 
 
+def parts_problems(player):
+    """The web card's target against the target it is written from. Read
+    from the words: which case it is, every number in the bold line and the
+    sentence, and the notes a reader needs (the spots a target was frozen
+    on, the other scale, the ABS box)."""
+
+    t, parts = player.get("target"), player.get("target_parts")
+    if not t or not parts:
+        return [("target parts off the target", "no parts beside a target")] if t or parts else []
+    head, plain, notes = parts["headline"], parts["plain"], " ".join(parts["notes"])
+    leaks, spots = player["leaks"]["all"], t.get("frozen_cells")
+    bad = lambda why: [("target parts off the target", f"{why}: {head} {plain}"[:150])]  # noqa: E731
+    if not spots and all_video(player):
+        ok = head == "No number to beat." and f"under {CLEARLY_OFF_IN} inches" in plain and not notes
+        return [] if ok else bad("video items only")
+    season, nxt = t["season"], t["next_season"]
+    x, pred, actual = round(t["excess"] * 100), round(t["predicted"] * 100), t.get("actual")
+    retro = t.get("out_of_sample") == "no"
+    rows_x = {x} if spots else card_gap(leaks)
+    named = "this target was frozen on" if spots else leaks_named(len(leaks))
+    if named not in plain.lower():
+        return bad("which leaks")
+    if (retro != ("a line fit afterward" in plain)) or (retro == ("with no change should be" in plain
+                                                                  or "you'd be at" in plain)):
+        return bad("a target set afterward, or a forecast, worded as the other")
+    if pred <= RULES["TARGET_MIN_PTS"]:
+        wants_contact = bool(player.get("contact_led"))
+        if not head.startswith(("No target for", "No chase target for")) or str(nxt) not in head:
+            return bad("no target")
+        if wants_contact != ("contact" in head):
+            return bad("contact")
+        low = pred < -RULES["TARGET_MIN_PTS"]
+        if low != (" at or under " in plain):
+            return bad("the forecast's side")
+        says = re.search(r"(?:were|was) (\d+) points? above the league's chase rate", plain)
+        quoted = int(says.group(1)) if says else 0 if "about at the league's chase rate" in plain else None
+        if quoted not in {max(r, 0) for r in rows_x}:       # at or under the league prints as about at it
+            return bad(f"the rows add up to {sorted(rows_x)}")
+        m = re.search(r"you came out (?:(\d+) points? (above|below) it|right at it)", plain)
+        off = None if not m else 0 if not m.group(1) else int(m.group(1)) * (1 if m.group(2) == "above" else -1)
+        if off != (round(actual * 100) if retro and actual is not None else None):
+            return bad("the next season")
+    else:
+        if f"you were at {x} in {season}" not in plain or not re.search(rf"\babout {pred}\b", plain) \
+                or str(nxt) not in plain:
+            return bad(f"{x} and {pred}")
+        if not retro:
+            if head != f"Get under {pred}.":
+                return bad(f"{pred}")
+        else:
+            m = re.fullmatch(r"The number to beat in (\d+) was ([\d.]+)\. (?:You were at (−?[\d.]+): (a fix|not a fix)"
+                             r"|Not scored)\.", head)
+            if not m or int(m.group(1)) != nxt or abs(float(m.group(2)) - t["predicted"] * 100) > 0.5001:
+                return bad(f"{pred}")
+            if (actual is None) != (m.group(3) is None):
+                return bad("scored or not")
+            if actual is not None:
+                got = float(m.group(3).replace("−", "-"))
+                if abs(got - actual * 100) > 0.5001 or (m.group(4) == "a fix") != (actual < t["predicted"]):
+                    return bad("the next season")
+    if spots and not (all(spot_name(c) in notes for c in spots) and str(t.get("freeze_date")) in notes):
+        return bad("the frozen spots")
+    far = min(abs(r - x) for r in rows_x) >= RULES["TARGET_SCALE_NOTE_PTS"]
+    if far != ("simpler league rate" in notes):
+        return bad("the other scale")
+    if (season >= RULES["ABS_FIRST_SEASON"]) != ("ABS box" in notes):
+        return bad("the ABS box")
+    return []
+
+
+def opposite(gap, runs, more_is):
+    """Printed rates and printed runs that point opposite ways."""
+
+    v = shown(runs)
+    return (abs(gap) >= RULES["DISAGREE_MIN_PTS"] and abs(v) >= RULES["DISAGREE_MIN_RUNS"]
+            and (gap > 0) != (v * more_is > 0))
+
+
+def rates_problems(player):
+    """The line under the header's chase rates: there when they and the
+    choices point opposite ways, and only then, with the larger of the two
+    parts the choices split into, which has to have the choices' sign."""
+
+    note = player.get("chase_note")
+    c = player["choices"]
+    gap = page_whole(player["chase"], 100) - page_whole(player["chase_league"], 100)
+    against = opposite(gap, c, -1)
+    detail = f"{gap:+d} points, choices {fmt_runs(c)}"
+    if not note:
+        return [("rates against runs", detail + ", nothing said")] if against else []
+    split = player["choices_split"]
+    price = "a chase costs" in note
+    larger, smaller = (split["price"], split["rate"]) if price else (split["rate"], split["price"])
+    ok = (against and note.startswith("Fewer chases" if gap < 0 else "More chases")
+          and ("cost runs" in note) == (c < 0) and abs(larger) >= abs(smaller) - 1e-3 and (larger < 0) == (c < 0)
+          and abs(split["price"] + split["rate"] - c) < 1e-3
+          and (("costs more" in note) == (c < 0) if price else ("were more than average" in note) == (c < 0)))
+    return [] if ok else [("rates against runs", f"{detail}: {note[:70]}")]
+
+
+def strike_problems(player):
+    """Step 28's strikes on the card: the tile's two rates and its reason,
+    and the caution under the plan. A page with no strikes (a college
+    build) has neither."""
+
+    s, caution = player.get("strikes"), player.get("strike_caution")
+    if not s:
+        return [("strike caution", "a caution with no strikes")] if caution else []
+    out = []
+    mine, league = page_whole(s["rate"]), page_whole(s["league"])
+    m = re.match(r"Swings at (\d+)% of strikes; hitters on average swing at (\d+)% of the same pitches", s["line"])
+    against = opposite(mine - league, s["runs"], 1)
+    why = "the swings came more" if s["runs"] > 0 else "the takes came more"
+    if (not m or (int(m.group(1)), int(m.group(2))) != (mine, league) or against != ("came more" in s["line"])
+            or (against and why not in s["line"])):
+        out.append(("strikes line misquoted", f"{mine}% against {league}%, {fmt_runs(s['runs'])}: {s['line']}"))
+    pitches = [it for it in player["plan_items"] if it["kind"] == "pitch"]
+    due = s["too_many"] and any(not is_video(it) for it in pitches)
+    if due != bool(caution):
+        out.append(("strike caution", "none" if due else f"where none is due: {caution[:60]}"))
+    elif caution:
+        rates = re.search(r"\((\d+)% swung at, against (\d+)% on the same pitches\)", caution)
+        n = re.search(r"an estimated (\d+) runs a season \(probably a high estimate\)", caution)
+        if (not n or int(n.group(1)) != whole_runs(s["runs"]) or shown(s["runs"]) >= 0
+                or (rates and ((int(rates.group(1)), int(rates.group(2))) != (mine, league) or mine >= league))
+                or ("the pitch above" in caution) != (len(pitches) == 1)):
+            out.append(("strike caution", caution[:90]))
+    return out
+
+
 def label_problems(player):
     """The roster's start line and the hand in the leak names."""
 
@@ -683,6 +836,7 @@ def problems(player):
     out += sentence_problems(player["plan_items"], rows, player)
     out += paying_problems(player["plan_items"], player["leaks"]["all"], rows)
     out += target_problems(player) + label_problems(player) + hand_problems(player)
+    out += parts_problems(player) + rates_problems(player) + strike_problems(player)
     if player.get("plan_items_by_hand"):
         out.append(("two plans", "plan_items_by_hand"))
     return out

@@ -125,6 +125,13 @@ button, input, select { font: inherit; color: inherit; }
 .bars .val { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 .bars .lab { color: var(--ink2); }
 
+/* step 28's strikes, in a tile set off by a rule: they are not part of the numbers beside them */
+.tile.strikes { border-left: 1px solid var(--hair); padding-left: 28px; }
+.tile.strikes .mid { font-size: 13px; color: var(--ink2); line-height: 1.1; margin-top: 8px; }
+.tile.strikes .mid strong { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 5px; }
+.tile.strikes .note { margin-top: 2px; }
+.head .why { color: var(--muted); font-size: 13px; max-width: 68ch; margin-top: 4px; }
+
 /* two columns, then a band: the pictures on the left and the plan and leaks on the right, then the
    count table and the trend side by side under both, with the 3D view, the zone numbers and the
    notes folded under them. On one column the plan and leaks come first, then the pictures, then the band. */
@@ -156,8 +163,13 @@ aside, .col-rest { display: grid; gap: 22px; align-content: start; min-width: 0;
 .band:empty { display: none; }
 @media (max-width: 900px) { .band { grid-template-columns: minmax(0, 1fr); } }   /* the table over the trend; it scrolls in its .tablewrap */
 /* 2. the target under the trend, with its own eyebrow as on the PNG card */
-.targetbox { display: grid; gap: 2px; }
+.targetbox { display: grid; gap: 4px; }
 .targetbox p { margin: 0; }
+.targetbox .goal { font-size: 20px; font-weight: 800; line-height: 1.25; }
+.targetbox .plainly { font-size: 15px; color: var(--ink2); max-width: 62ch; }
+.targetbox details { border: 0; padding: 0; }
+.targetbox summary { font-size: 13px; font-weight: 600; color: var(--muted); width: max-content; max-width: 100%; }
+.targetbox details p { margin-top: 6px; }
 /* the picture switches, above the pictures they change; on a phone they fold behind one button */
 .ztools { gap: 10px 20px; padding-bottom: 4px; }
 .ztools .seg label { padding: 5px 10px; font-size: 13px; }
@@ -179,6 +191,7 @@ aside h2, .col-rest h2 { font-size: 20px; font-weight: 800; }
 .zgrid .whiffrule { grid-column: 1 / -1; border-top: 1px solid var(--axis); height: 0; }
 .coach { border-left: 3px solid var(--axis); padding-left: 12px; color: var(--ink2); font-size: 14px; max-width: 72ch; }
 .coach .eyebrow { display: block; margin-bottom: 2px; }
+.coach.caution { border-left-color: var(--ink); color: var(--ink); }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 /* pills: buttons, or radio inputs with their labels (the pitcher-hand switch on the leaks heading) */
 .tabs input { position: absolute; opacity: 0; pointer-events: none; }
@@ -213,7 +226,6 @@ td .few { color: var(--muted); font-size: 12px; }
 tr.total td { font-weight: 800; border-top: 1px solid var(--hair); }
 .trend svg { width: 100%; height: auto; max-width: 520px; display: block; }
 .evidence { color: var(--muted); font-size: 13px; max-width: 80ch; }
-.evidence.target { color: var(--ink2, var(--muted)); }
 details { border-top: 1px solid var(--hair); padding-top: 12px; }
 /* the notes behind "What the numbers mean": each under the heading of the section it explains */
 .notes { display: grid; gap: 12px; padding-top: 10px; }
@@ -249,7 +261,7 @@ summary { cursor: pointer; font-weight: 700; }
    Its height is the window less about the controls above it and the glossary below it, so the whole box
    fits on screen and the heads stay in view at either end of the page. */
 .roster .scroll { overflow: auto; max-height: max(420px, calc(100vh - 340px)); }
-.roster table { border-collapse: collapse; width: 100%; min-width: 1560px; color: var(--ink); font-size: 14px; }
+.roster table { border-collapse: collapse; width: 100%; color: var(--ink); font-size: 14px; }
 .roster th, .roster td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--hair); vertical-align: top; white-space: nowrap; }
 .roster th:first-child, .roster td:first-child { padding-left: 24px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .roster th:first-child { z-index: 2; }
@@ -259,26 +271,45 @@ summary { cursor: pointer; font-weight: 700; }
 .roster th.sorted { color: var(--ink); }
 .roster th .dir { font-size: 10px; margin-left: 3px; }
 .roster th.right, .roster td.right { text-align: right; font-variant-numeric: tabular-nums; }
-.roster td.plan { white-space: normal; min-width: 30ch; max-width: 40ch; color: var(--ink2); font-size: 13px; }
+/* a real cell: the card's .plan list rule would make it a grid, which leaves a gap in the row */
+.roster td.plan { display: table-cell; white-space: normal; min-width: 26ch; max-width: none; width: 40%; color: var(--ink2); font-size: 13px; }
 .roster td.leak { white-space: normal; min-width: 22ch; max-width: 28ch; }
 .roster td.neg { color: var(--red); }
 .roster td.pos { color: var(--blue); }
 .roster a { color: var(--blue); text-decoration: none; }
 .roster a:hover { text-decoration: underline; }
 .roster .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--plane); color: var(--ink2); }
-.roster .glossary { margin: 0; padding: 0 24px 22px; color: var(--muted); font-size: 13px; max-width: 110ch; }
+.roster .rbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; }
+.roster .colbtn { border: 1px solid var(--axis); background: transparent; color: var(--ink2); border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.roster .colbtn:hover { border-color: var(--ink); color: var(--ink); }
+/* above a phone the table opens on the columns that fit a 1440 px window; "More columns" shows the rest */
+@media (min-width: 721px) {
+  .roster:not(.wide) .extra { display: none; }
+  .roster.wide table { min-width: 1640px; }
+  .roster.wide td.plan { width: auto; min-width: 34ch; }
+}
+.roster .foot { padding: 0 24px 22px; display: grid; gap: 10px; }
+.roster .foot p { margin: 0; color: var(--ink2); font-size: 13px; max-width: 100ch; }
+.roster .foot details { border: 0; padding: 0; }
+.roster .foot summary { font-size: 14px; width: max-content; }
+.roster .glossary { margin: 10px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; font-size: 13px; max-width: 110ch; }
+.roster .glossary dt { font-weight: 700; }
+.roster .glossary dd { margin: 0; color: var(--ink2); }
 .roster .none { padding: 0 24px 22px; color: var(--ink2); }
+@media (max-width: 1300px) { .roster th, .roster td { padding-inline: 8px; } }
 /* phones: each hitter as a short card (team, name, runs, top leak, start with) that opens on a tap */
 @media (max-width: 720px) {
   .roster .scroll { max-height: none; }   /* no heads to keep: the page scrolls */
-  .roster table { min-width: 0; }
+  .roster .colbtn { display: none; }      /* a tap on a hitter opens every column */
+  .roster .glossary { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .roster .glossary dd { margin-bottom: 8px; }
   .roster thead { display: none; }
   .roster tbody tr { display: block; padding: 10px 16px; border-bottom: 1px solid var(--hair); cursor: pointer; }
   .roster tbody td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; white-space: normal; text-align: left; }
   .roster tbody td:first-child { padding-left: 0; font-weight: 700; position: static; }
   .roster tbody td::before { content: attr(data-label); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; flex: 0 0 auto; padding-top: 3px; }
   .roster tbody td.right { text-align: right; }
-  .roster tbody td.plan { display: block; min-width: 0; max-width: none; padding-top: 6px; }
+  .roster tbody td.plan { display: block; min-width: 0; width: auto; padding-top: 6px; }
   .roster tbody td.plan::before { display: block; margin-bottom: 2px; }
   .roster tbody td.leak { min-width: 0; max-width: none; }
   .roster tbody td.more { display: none; }
@@ -311,6 +342,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   .head > :first-child { order: 0; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
   aside { order: 1; grid-area: auto; }
   .tiles { order: 2; }
+  .tile.strikes { border-left: 0; padding-left: 0; }
   .zones { order: 3; grid-area: auto; }
   .col-rest { order: 4; grid-area: auto; }
 }
@@ -387,6 +419,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         <h1 id="name"></h1>
         <div class="sub" id="line1"></div>
         <div class="sub" id="line2"></div>
+        <div class="why" id="line3" hidden></div>
       </div>
       <div class="tiles" id="tiles"></div>
     </div>
@@ -456,13 +489,19 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   </div>
 
   <section class="roster" id="roster-view" aria-label="The roster" hidden>
-    <div class="rhead">
-      <h2 id="roster-title"></h2>
-      <p class="lede" id="roster-lede"></p>
+    <div class="rhead rbar">
+      <div>
+        <h2 id="roster-title"></h2>
+        <p class="lede" id="roster-lede"></p>
+      </div>
+      <button type="button" class="colbtn" id="colbtn" aria-controls="roster-table" aria-expanded="false">More columns</button>
     </div>
     <div class="scroll"><table id="roster-table"><thead><tr></tr></thead><tbody></tbody></table></div>
     <p class="none" id="roster-none" hidden>No hitter matches. Clear the search, the team or the problem filter.</p>
-    <p class="glossary" id="roster-glossary"></p>
+    <div class="foot">
+      <p id="roster-foot"></p>
+      <details><summary>What the columns mean</summary><dl class="glossary" id="roster-glossary"></dl></details>
+    </div>
   </section>
   <p class="footer" id="footer"></p>
   <p class="footer">By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a><span id="build"></span></p>
@@ -768,7 +807,10 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
 
   function header(p) {
     document.getElementById("name").textContent = p.name;
-    const tiles = document.getElementById("tiles");
+    const tiles = document.getElementById("tiles"), why = document.getElementById("line3");
+    // the rates and the choices point opposite ways on a few cards: step 17 says why (chase_note)
+    why.textContent = p.chase_note || "";
+    why.hidden = !p.chase_note;
     if (p.reference) {
       document.getElementById("line1").textContent = `Every ${p.word}-handed hitter in ${D.season} · ${p.pitches.toLocaleString()} pitches outside the zone`;
       document.getElementById("line2").textContent = `Swings at ${pct(p.chase)} of pitches outside the zone. This is the baseline every player card is compared against.`;
@@ -795,6 +837,8 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     }
     const where = el("div", { class: "tile" }, el("div", { class: "eyebrow", text: "Where the runs go · all chases, per 600 PA" }), bars);
     tiles.replaceChildren(stake, where);
+    if (p.strikes) tiles.append(el("div", { class: "tile strikes" }, el("div", { class: "eyebrow", text: "Strikes · not part of xChase+" }),
+      el("div", { class: "mid" }, el("strong", { text: runs(p.strikes.runs) }), "runs per 600 PA"), el("div", { class: "note", text: p.strikes.line })));
   }
 
   // [label, sublabel, batting side, pitcher hand, metric]. Pictures are never
@@ -1118,6 +1162,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     });
     const sec = el("section", {}, el("h2", { text: "What to work on" }), plan);
     if (hand !== "all") sec.append(el("p", { class: "evidence", text: `The plan is the same on every tab. Under each line: those pitches from ${handWords} only. The leaks and the table below are against ${handWords} only.` + ((p.target_beat || "").startsWith("under") ? " The target is on the All pitchers view." : "") }));
+    if (p.strike_caution) sec.append(el("div", { class: "coach caution" }, el("span", { class: "eyebrow", text: "Caution: strikes" }), p.strike_caution));
     if (p.coach_note) sec.append(el("div", { class: "coach" }, el("span", { class: "eyebrow", text: "Coach's note, for the staff" }), p.coach_note));
     a.append(sec);
 
@@ -1143,7 +1188,12 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     const seasons = p.trend.length && p.trend.length < 3 ? ` (${p.trend.length} season${p.trend.length > 1 ? "s" : ""})` : "";
     const trendSec = el("section", { class: "trend" }, el("h2", { text: "Far-off chase rate by season" + seasons }), trendSvg(p.trend, `${p.name} far-off chase rate by season against the league`));
     if (D.trendNote) trendSec.append(el("p", { class: "evidence", text: D.trendNote }));   // the 2026 point is on the ABS box
-    if (p.target_text && hand === "all") trendSec.append(el("div", { class: "targetbox" }, el("span", { class: "eyebrow", text: "Target" }), el("p", { class: "evidence target", text: p.target_text })));
+    const goal = hand === "all" ? p.target_parts : null;
+    if (goal) {
+      const box = el("div", { class: "targetbox" }, el("span", { class: "eyebrow", text: "Target" }), el("p", { class: "goal", text: goal.headline }), el("p", { class: "plainly", text: goal.plain }));
+      if (goal.notes.length) box.append(el("details", {}, el("summary", { text: "How this is measured" }), ...goal.notes.map((t) => el("p", { class: "evidence", text: t }))));
+      trendSec.append(box);
+    }
     more.append(trendSec);
     const note = (title, text) => el("div", {}, title ? el("span", { class: "eyebrow", text: title }) : null, el("p", { class: "evidence", text }));
     if (leaks.length) notes.append(note(leakTitle, hand === "all"
@@ -1151,6 +1201,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         + ". A picture counts every pitch type, so pick a leak's own under Pitches to see it alone; numbers show with Chase choices. Ranked by what the choices cost, per 600 PA; the plan takes up to two, in the order to work on them, so it can leave a bigger one out."
       : `Ranked by what the choices cost against ${handWords}, per 600 PA. A number is the leak's number on the pictures and in the plan; a dash is a leak that shows up against ${handWords} only, so it is not on the pictures or in the plan.`));
     notes.append(note(countTitle, D.countNote));
+    if (p.strikes && D.strikeNote) notes.append(note("Strikes", D.strikeNote));
     notes.append(note(null, D.evidence));
   }
 
@@ -1210,6 +1261,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   // Step 19 freezes the targets; a page whose hitters have none (2021, with no
   // earlier line, or a college page) has no Beat column and no word of one.
   const HAS_TARGET = D.players.some((p) => p.target_text);
+  const HAS_STRIKES = D.players.some((p) => p.strikes);   // step 28's; a college page has none
   const ROSTER = D.players.map((p) => {
     const top = (p.leaks.all || [])[0] || null, t = p.target;
     const beat = p.target_beat !== undefined ? p.target_beat
@@ -1221,6 +1273,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     return { slug: p.slug, player: p.name, key: fold(p.name), team: p.team, teams: p.teams, bats: p.bats,
              xchase: Math.round(p.xchase_plus), rank: p.rank, rank_txt: ordinal(p.rank), pa: p.pa,
              stake: r1(p.runs_at_stake), choices: r1(p.choices), contact: r1(p.contact),
+             strikes: p.strikes ? r1(p.strikes.runs) : null,
              kind: ARCHETYPE_WORDS[p.archetype] || p.archetype, noted: !!p.noted,
              leak: top ? top.phrase + (lines.some((it) => it.n === 1) ? "" : " (not in the plan yet)") : "",
              leak_runs: top ? r1(top.choices) : null,
@@ -1232,17 +1285,20 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   const COLS = [
     ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+ · rank", true],
     ["plan", "Start with", false], ["target", "Beat", true],
-    ["stake", "Far-off cost", true], ["choices", "Choices", true], ["contact", "Contact", true],
+    ["stake", "Far-off cost", true], ["choices", "Choices", true], ["contact", "Contact", true], ["strikes", "Strikes", true],
     ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak runs", true],
     ["depth", "Inches off", true], ["check", "Count check", false],
     ["pa", "PA", true], ["bats", "Bats", false],
-  ].filter(([k]) => HAS_TARGET || k !== "target");
+  ].filter(([k]) => (HAS_TARGET || k !== "target") && (HAS_STRIKES || k !== "strikes"));
+  // the columns a 1440 px window holds with no sideways scrolling; the rest wait behind "More columns"
+  const FIRST = new Set(["player", "team", "xchase", "plan", "target", "stake", "choices", "contact", "strikes"]);
   const PHONE = new Set(["team", "player", "stake", "leak", "plan"]);   // the rest opens on a tap
   let rosterRows = [];                     // the rows as last shown, in order
   let rosterView = null, rosterScroll = [0, 0];   // the order and filters last shown, and where the reader was
+  const SIGNED = new Set(["choices", "contact", "strikes", "leak_runs"]);   // runs with a sign, colored
   const fmtCell = (k, v) => {
     if (v === null || v === undefined || v === "") return "";
-    if (k === "choices" || k === "contact" || k === "leak_runs") return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+    if (SIGNED.has(k)) return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
     if (k === "stake") return v.toFixed(1);
     if (k === "depth") return v < 4 ? "under 4" : String(Math.round(v));   // under 4 inches is a video item
     return String(v);
@@ -1257,7 +1313,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     const links = document.getElementById("home-links");
     links.append(el("span", {}, `By ${H.by.name} (`, el("a", { href: H.by.href, text: "LinkedIn" }), ")"));
     for (const l of H.links) links.append(el("a", { href: l.href, text: l.text }));
-    // the noted hitters, easiest to fix then biggest losses; a season with no coaching report shows the costliest leaks
+    // under the best: the noted hitters, easiest to fix then biggest losses; a season with no coaching report shows the costliest leaks
     const byStake = (a, b) => b.runs_at_stake - a.runs_at_stake;
     let groups = [["easiest", "Easiest to fix"], ["biggest", "Biggest losses"]]
       .map(([k, label]) => [label, D.players.filter((p) => p.noted === k).sort(byStake)]).filter(([, g]) => g.length);
@@ -1266,6 +1322,13 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     if (!n) {
       groups = [["Most at stake", D.players.slice().sort(byStake).slice(0, 8)]];
       why = `No coaching report for ${D.season}: the eight hitters whose far-off chases cost the most. Or pick a team, search a name, or sort the roster below.`;
+    }
+    // the page does not open on problems only: the season's top hitters by xChase+ come first
+    // (hitters above the league's 100 only: a college roster can have fewer than eight)
+    const best = D.players.filter((p) => Math.round(p.xchase_plus) > 100).sort((a, b) => a.rank - b.rank).slice(0, 8);
+    if (best.length) {
+      groups.unshift(["Best decisions", best]);
+      why = `Best decisions: the top ${best.length > 1 ? best.length + " " : ""}by xChase+ in ${D.season}, which prices pitches outside the zone only. ` + why;
     }
     document.getElementById("start").hidden = false;
     document.getElementById("start-why").textContent = why;
@@ -1279,12 +1342,38 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   }
   document.getElementById("roster-title").textContent = `Every qualified hitter, ${D.season}`;
   document.getElementById("roster-lede").textContent = `Sorted by the runs his swing choices on far-off pitches cost per 600 plate appearances. Tap a name for his decision card.${HAS_TARGET ? ` Beat is the number to get under in ${D.season + 1}: what the frozen line expects with no change at all, with this season's number beside it.` : ""} On a phone, tap a hitter for the rest of his row.`;
-  document.getElementById("roster-glossary").textContent = "Runs are per 600 plate appearances. xChase+: what a hitter's chase decisions saved or cost, counting what his chases produced; 100 is league average, higher is better. Far-off cost: runs his choices on pitches 4+ inches off the plate lost (0.0: no net loss). Choices is what the swing decisions cost, with each chase priced at what an average chase costs in the same count and at the same distance off the zone; contact is what his chases produced against that price; on both, negative is runs lost. Problem: step 13's split of a net loss between choices and contact (mixed when neither leads; none when his chases saved runs against the league, so there is no loss to split). noted: the card has a coach's note. Top leak: the costliest count, pitch group and side of the zone, with the pitcher hand when that hand threw most of its pitches and carries most of its extra chases and their cost (“mostly vs RHP”), and how far off the zone the chased pitches were (median inches). Count check: how he hits once the count reaches the leak's counts, shrunk for noise, against the league in the same counts." + (HAS_TARGET ? " Beat: how far above the league's chase rate, in points, the frozen line expects the hitter to chase in all of the card's leaks next season with no change, with this season's number beside it (step 19); a fix is anything under it. \u201cno target\u201d: the forecast is already within 2 points of the league; \u201cnone: video only\u201d: every leak is a video item; blank: no leaks." : "") + " Start with: the plan's first pitch line, with the two rates when they print 5 or more points apart (otherwise what the swings cost) and the inches off; it names its leak when that is not leak 1, Top leak says when the plan leaves leak 1 for later, and the rest of the plan is on the card. Inches off: under 4 is a video item, not a take rule. A traded hitter lists every team, most plate appearances first, and is on each team's roster.";
+  document.getElementById("roster-foot").textContent = "Runs are per 600 plate appearances. Choices" + (HAS_STRIKES ? ", Contact and Strikes" : " and Contact") + " are against the league: plus is runs gained, minus is runs lost.";
+  // one term a line, in the table's order
+  const MEANS = {
+    player: "Opens the hitter's card. “noted”: the card has a coach's note.",
+    team: "Every team of the season, most plate appearances first. A traded hitter is on each team's roster.",
+    xchase: "What the hitter's chase decisions saved or cost, counting what the chases produced, then the rank. 100 is league average, higher is better.",
+    plan: "The plan's first pitch line, with the hitter's chase rate against the league's when they are 5 or more points apart (otherwise what the swings cost) and how many inches off the zone. It names its leak when that is not leak 1. The rest of the plan is on the card.",
+    target: `The number to get under in ${D.season + 1}, with this season's beside it: points above the league's chase rate in all of the card's leaks. It is what the frozen line expects with no change at all (step 19), so only under it is a fix. “no target”: the forecast is already within 2 points of the league, or under it. “none: video only”: every leak is a video item. Blank: no leaks.`,
+    stake: "Runs lost to choices on pitches 4 or more inches off the plate. 0.0 is no net loss.",
+    choices: "What the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
+    contact: "What the chases produced against that price.",
+    strikes: "What swinging at some strikes and taking others was worth (step 28), pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
+    kind: "Whether a net loss comes from choices or contact (step 13). Mixed: neither leads. None: the chases saved runs, so there is no loss to split.",
+    leak: "The costliest count, pitch group and side of the zone. “mostly vs RHP” or “LHP”: that hand threw most of these pitches and carries most of the extra chases and their cost. It says when the plan leaves this leak for later.",
+    leak_runs: "What the choices in the top leak cost.",
+    depth: "How far off the zone the chased pitches in the top leak were (median). Under 4 is a video item, not a take rule.",
+    check: "How the hitter does once the count reaches the top leak's counts, against the league in the same counts, pulled toward average for noise.",
+    pa: "Plate appearances.",
+    bats: "S is a switch hitter.",
+  };
+  for (const [k, label] of COLS) document.getElementById("roster-glossary").append(el("dt", { text: label }), el("dd", { text: MEANS[k] }));
+  const colbtn = document.getElementById("colbtn");
+  colbtn.addEventListener("click", () => {
+    const wide = document.getElementById("roster-view").classList.toggle("wide");
+    colbtn.setAttribute("aria-expanded", String(wide)); colbtn.textContent = wide ? "Fewer columns" : "More columns";
+    if (!wide) document.querySelector("#roster-view .scroll").scrollLeft = 0;
+  });
 
   function renderRoster() {
     const head = document.querySelector("#roster-table thead tr"); head.replaceChildren();
     for (const [k, label, num] of COLS) {
-      const th = el("th", { class: (num ? "right " : "") + (state.sort === k ? "sorted" : ""), text: label, tabindex: "0",
+      const th = el("th", { class: (num ? "right " : "") + (FIRST.has(k) ? "" : "extra ") + (state.sort === k ? "sorted" : ""), text: label, tabindex: "0",
                             "aria-sort": state.sort === k ? (state.dir < 0 ? "descending" : "ascending") : "none" });
       if (state.sort === k) th.append(el("span", { class: "dir", text: state.dir < 0 ? "▼" : "▲" }));
       const sortBy = () => { if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = num ? -1 : 1; } renderRoster(); };
@@ -1310,7 +1399,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       const tr = el("tr");
       tr.addEventListener("click", (e) => { if (!e.target.closest("a")) tr.classList.toggle("open"); });
       for (const [k, label, num] of COLS) {
-        const td = el("td", { class: [num ? "right" : "", k === "plan" ? "plan" : "", k === "leak" ? "leak" : "", PHONE.has(k) ? "" : "more"].filter(Boolean).join(" "), "data-label": label });
+        const td = el("td", { class: [num ? "right" : "", k === "plan" ? "plan" : "", k === "leak" ? "leak" : "", PHONE.has(k) ? "" : "more", FIRST.has(k) ? "" : "extra"].filter(Boolean).join(" "), "data-label": label });
         if (k === "player") {
           const a = el("a", { href: "#" + r.slug, text: r.player });
           a.addEventListener("click", () => { rosterScroll = [box.scrollTop, window.scrollY]; });
@@ -1318,7 +1407,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         }
         else if (k === "team") td.textContent = r.teams.join(", ");
         else if (k === "xchase") td.textContent = `${r.xchase} · ${r.rank_txt}`;
-        else if (k === "choices" || k === "contact" || k === "leak_runs") { td.textContent = fmtCell(k, r[k]); if (r[k] < -0.05) td.classList.add("neg"); else if (r[k] > 0.05) td.classList.add("pos"); }
+        else if (SIGNED.has(k)) { td.textContent = fmtCell(k, r[k]); if (r[k] < -0.05) td.classList.add("neg"); else if (r[k] > 0.05) td.classList.add("pos"); }
         else td.textContent = fmtCell(k, r[k]);
         tr.append(td);
       }

@@ -83,7 +83,7 @@ class TestCleanCards(unittest.TestCase):
     def test_every_kind_has_a_test_here(self):
         """A kind added to KINDS needs a card that breaks it."""
         covered = {kind for case in (TestFirstLine, TestCardAgreesWithPlan, TestQuotedNumbers, TestOrder,
-                                     TestPayingCount, TestTarget, TestLabelsAndHands)
+                                     TestPayingCount, TestTarget, TestLabelsAndHands, TestWebCardLines)
                    for kind in case.KINDS}
         self.assertEqual(covered, set(pc.KINDS))
 
@@ -491,6 +491,12 @@ class TestTarget(Fires):
              "no target off the card's rows", "no target 'about at' a forecast below",
              "target scale or unit unsaid")
 
+    def assertFires(self, player, kind, also=()):
+        """These cards break the paragraph (target_text) by changing it or the target under it; the web
+        card's parts are written again from that target, so only the paragraph is off."""
+        player["target_parts"] = wf.step17().target_parts(player)
+        super().assertFires(player, kind, also)
+
     def test_no_target_says_already(self):
         p = wf.no_target()
         sub_target(p, "should be about at it", "you are already about at it")
@@ -579,6 +585,7 @@ class TestTarget(Fires):
             self.assertFires(p, "target scale or unit unsaid")
             p = build()
             p["target"]["excess"] = 0.17
+            p["target_parts"] = wf.step17().target_parts(p)
             self.assertEqual(kinds(p), [])
 
     def test_step_17_says_so_when_the_scales_differ(self):
@@ -631,6 +638,93 @@ class TestLabelsAndHands(Fires):
         p = wf.two_takes()
         p["plan_items_by_hand"] = {"R": p["plan_items"]}
         self.assertFires(p, "two plans")
+
+
+class TestWebCardLines(Fires):
+    """The target in parts, the header's rates against its runs, and the strikes."""
+
+    KINDS = ("target parts off the target", "rates against runs", "strikes line misquoted", "strike caution")
+
+    def test_each_part_of_the_target_is_held_to_it(self):
+        kind = "target parts off the target"
+        for build, part, old, new in (
+                (wf.two_takes, "headline", "9", "19"),
+                (wf.two_takes, "plain", "at 19 in 2026", "at 9 in 2026"),
+                (wf.two_takes, "plain", "about 9 in 2027", "about 10 in 2027"),
+                (wf.two_takes, "plain", "leaks 1 and 2", "leak 1"),
+                (wf.no_target, "headline", "No target for 2027.", "Get under 1."),
+                (wf.no_target, "plain", "19 points", "12 points"),
+                (wf.no_target, "plain", "about at it", "at or under it"),
+                (wf.retrospective, "headline", "was 9", "was 11"),
+                (wf.retrospective, "headline", "at 5", "at 7"),
+                (wf.retrospective, "headline", "a fix", "not a fix"),
+                (wf.retrospective, "plain", "a line fit afterward on seasons through 2024", "the line"),
+                (wf.video_only, "headline", "No number to beat.", "Get under 3.")):
+            with self.subTest(card=build.__name__, part=part, new=new):
+                p = build()
+                self.assertIn(old, p["target_parts"][part])
+                p["target_parts"][part] = p["target_parts"][part].replace(old, new)
+                self.assertFires(p, kind)
+
+    def test_a_note_the_reader_needs_is_missing(self):
+        for build, words in ((wf.two_takes, "ABS box"), (wf.frozen_spots, "Frozen on"),
+                             (lambda: wf.two_takes(goal=target(0.12, 0.06)), "simpler league rate")):
+            p = build()
+            kept = [n for n in p["target_parts"]["notes"] if words not in n]
+            self.assertEqual(len(kept), len(p["target_parts"]["notes"]) - 1, words)
+            p["target_parts"]["notes"] = kept
+            self.assertFires(p, "target parts off the target")
+
+    def test_no_parts_beside_a_target(self):
+        p = wf.two_takes()
+        p["target_parts"] = None
+        self.assertFires(p, "target parts off the target")
+
+    def test_an_ascii_minus_in_the_parts(self):
+        p = wf.retrospective(actual=-0.02)
+        p["target_parts"]["headline"] = p["target_parts"]["headline"].replace("−", "-")
+        self.assertIn("ascii minus", kinds(p))
+
+    def test_rates_against_runs_with_no_word_of_it(self):
+        for lost in (True, False):
+            p = wf.rates_against_runs(lost)
+            p["chase_note"] = None
+            self.assertFires(p, "rates against runs")
+
+    def test_the_reason_that_does_not_hold(self):
+        for lost in (True, False):
+            p, q = wf.rates_against_runs(lost, price=True), wf.rates_against_runs(lost, price=False)
+            self.assertNotEqual(p["chase_note"], q["chase_note"])
+            p["chase_note"], q["chase_note"] = q["chase_note"], p["chase_note"]
+            self.assertFires(p, "rates against runs")
+            self.assertFires(q, "rates against runs")
+
+    def test_the_line_said_of_a_card_that_agrees(self):
+        p = wf.two_takes()
+        p["chase_note"] = wf.rates_against_runs()["chase_note"]
+        self.assertFires(p, "rates against runs")
+
+    def test_strikes_line_off_the_two_rates_or_without_its_reason(self):
+        p = wf.takes_strikes()
+        p["strikes"]["line"] = p["strikes"]["line"].replace("57%", "58%")
+        self.assertFires(p, "strikes line misquoted")
+        p = wf.swings_where_it_pays()
+        p["strikes"]["line"] = p["strikes"]["line"].split(", but")[0] + "."
+        self.assertFires(p, "strikes line misquoted")
+
+    def test_caution_missing_misplaced_or_misquoted(self):
+        p = wf.takes_strikes()
+        p["strike_caution"] = None
+        self.assertFires(p, "strike caution")
+        caution = wf.takes_strikes()["strike_caution"]
+        for build in (wf.two_takes, wf.takes_strikes_video_only, wf.swings_where_it_pays, wf.takes_strikes_one_pitch):
+            p = build()
+            p["strike_caution"] = caution
+            self.assertFires(p, "strike caution")
+        for old, new in (("8 runs", "6 runs"), ("57%", "67%"), (" (probably a high estimate)", "")):
+            p = wf.takes_strikes()
+            p["strike_caution"] = caution.replace(old, new)
+            self.assertFires(p, "strike caution")
 
 
 class TestReporting(unittest.TestCase):
