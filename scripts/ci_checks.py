@@ -14,7 +14,8 @@ everything the site fetches and every README link is a file git tracks
 tracked season page),
 the page's JavaScript smoother matches the Python one, and the frozen
 2026 prediction file and step 20's pre-registered criterion are what
-they were on the day they were written.
+they were on the day they were written, and so are the challenger frozen
+beside them (step 29) and the rule 2027 will judge it by.
 
 What it cannot tell: whether the committed leaderboards were written by
 the committed step 04. Step 07's fingerprint answers that, and it hashes
@@ -75,6 +76,17 @@ CRITERION_PRINT_STARTS = "\nPre-registered criterion"   # how the first print(..
 CRITERION_PRINT_ENDS = "  verdict:"                    # and the last
 CRITERION_RECORDS = 4                                  # record("pre-registered: ...") calls in step 20
 
+# The challenger to the target line (step 29, frozen 2026-12-21) and the
+# rule that decides between the two on 2027: the file, the rule's
+# constants, its docstring section ("THE 2027 RULE" up to "MODES") and the
+# verdict() function that applies it, whitespace aside. The functions
+# verdict() calls (gain, error) are not pinned; tests/test_leak_challenger.py
+# covers them. This is separate from the criterion above and can't change it.
+CHALLENGER_SHA256 = "9aa41101de1345412b912287522add66d753f5bfb8e1ff45dd337c64a55f20c5"
+CHALLENGER_CONSTANTS = {"RULE_INTERVAL": 0.80, "RULE_DRAWS": 10000, "RULE_SEED": 2027}
+CHALLENGER_DOC_SHA256 = "79a641af3d735c0a5408a63b55695418b2704b2a37f80c87f0d87f6ae3c8f28b"
+CHALLENGER_CODE_SHA256 = "abbda6a84130abf3ffefb71008bf5ccf48d0626bf7e9443dc860426a9cef319c"
+
 NODE_PARSE = "new (require('vm').Script)(require('fs').readFileSync(0, 'utf8'))"   # step 17's
 SURFACE_TOLERANCE = 1e-9                                                           # step 17's
 LINK = re.compile(r"""(?:src|srcset|href)=(?:"([^"]+)"|'([^']+)')|\]\(([^)\s]+)\)""")
@@ -88,7 +100,8 @@ def use(project_dir):
     The modules some checks import (plan_checks, card_surfaces) are
     always the ones beside this file."""
 
-    global PROJECT_DIR, SCRIPT_DIR, TEMPLATE_DIR, XCHASE, CARDS_DIR, STEP_17, STEP_20, FROZEN_FILE
+    global PROJECT_DIR, SCRIPT_DIR, TEMPLATE_DIR, XCHASE, CARDS_DIR, STEP_17, STEP_20, STEP_29, FROZEN_FILE, \
+        CHALLENGER_FILE
     PROJECT_DIR = Path(project_dir).resolve()
     SCRIPT_DIR = PROJECT_DIR / "scripts"
     TEMPLATE_DIR = SCRIPT_DIR / "templates"
@@ -96,7 +109,9 @@ def use(project_dir):
     CARDS_DIR = XCHASE / "player_cards"
     STEP_17 = SCRIPT_DIR / "17_build_player_cards.py"
     STEP_20 = SCRIPT_DIR / "20_score_leak_predictions.py"
+    STEP_29 = SCRIPT_DIR / "29_freeze_leak_challenger.py"
     FROZEN_FILE = XCHASE / "coaching" / "leak_predictions_2026.csv"
+    CHALLENGER_FILE = XCHASE / "coaching" / "leak_challenger_2026.csv"
     _payloads.clear()
     _tracked.clear()
 
@@ -556,6 +571,12 @@ def squeezed_sha256(text):
     return hashlib.sha256(re.sub(r"\s+", "", text).encode("utf-8")).hexdigest()
 
 
+def file_sha256(path):
+    """Line endings aside: a Windows checkout with core.autocrlf writes CRLF into the working copy."""
+
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def check_frozen():
     """The 2026 prediction file and step 20's pre-registered criterion (its
     constants, the docstring paragraph that states it, the block of code
@@ -563,8 +584,7 @@ def check_frozen():
     other line of step 20 sets a name the criterion is made of."""
 
     need(FROZEN_FILE.exists(), f"{rel(FROZEN_FILE)} is missing")
-    # line endings aside: a Windows checkout with core.autocrlf writes CRLF into the working copy
-    digest = hashlib.sha256(FROZEN_FILE.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    digest = file_sha256(FROZEN_FILE)
     need(digest == FROZEN_SHA256,
          f"{rel(FROZEN_FILE)} has changed since it was frozen (sha256 {digest[:12]}..., "
          f"frozen {FROZEN_SHA256[:12]}...). It is the pre-registered 2027 prediction and must not be edited.")
@@ -609,6 +629,45 @@ def check_frozen():
     return (f"leak_predictions_2026.csv is the frozen file ({FROZEN_SHA256[:12]}) and step 20's criterion "
             f"(3 constants, the docstring paragraph, the block that applies it, the lines that print it; "
             f"{len(CRITERION_CONSTANTS) + len(block_names)} names each set once) is as registered")
+
+
+def challenger_rule_text(source):
+    """Step 29's two statements of the 2027 rule: the docstring section and
+    the function that applies it."""
+
+    tree = ast.parse(source)
+    doc = re.search(r"^THE 2027 RULE.*?(?=^MODES)", ast.get_docstring(tree, clean=False) or "", re.S | re.M)
+    code = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "verdict"]
+    need(doc and len(code) == 1, 'step 29 should hold the docstring section "THE 2027 RULE" (up to "MODES") and '
+         "one function named verdict")
+    return doc.group(0), ast.get_source_segment(source, code[0])
+
+
+def check_challenger():
+    """The challenger to the target line (step 29's frozen 2026 file) and
+    the rule 2027 will judge it by (its constants, the docstring section
+    that states it and the function that applies it) are unchanged."""
+
+    need(CHALLENGER_FILE.exists(), f"{rel(CHALLENGER_FILE)} is missing")
+    digest = file_sha256(CHALLENGER_FILE)
+    need(digest == CHALLENGER_SHA256,
+         f"{rel(CHALLENGER_FILE)} has changed since it was frozen (sha256 {digest[:12]}..., "
+         f"frozen {CHALLENGER_SHA256[:12]}...). It was written before any 2027 pitch and must not be edited.")
+    found = literals(STEP_29, CHALLENGER_CONSTANTS)
+    need(found == CHALLENGER_CONSTANTS,
+         f"step 29's 2027 rule has other constants: {found}, registered {CHALLENGER_CONSTANTS}")
+    source = read(STEP_29)
+    doc, code = challenger_rule_text(source)
+    changed = [what for what, registered, text in (("the docstring section", CHALLENGER_DOC_SHA256, doc),
+                                                   ("the verdict function", CHALLENGER_CODE_SHA256, code))
+               if squeezed_sha256(text) != registered]
+    need(not changed, f"{rel(STEP_29)}: the 2027 rule has changed: {', '.join(changed)}. It was fixed on "
+         "2026-12-21 so 2027 cannot be judged by a rule chosen after seeing it: restore it.")
+    bound = bound_at(ast.parse(source))
+    again = [name for name in [*CHALLENGER_CONSTANTS, "verdict"] if len(bound.get(name, [])) != 1]
+    need(not again, f"{rel(STEP_29)} sets {', '.join(again)} more than once")
+    return (f"leak_challenger_2026.csv is the frozen file ({CHALLENGER_SHA256[:12]}) and step 29's 2027 rule is "
+            "as registered")
 
 
 def check_syntax():
@@ -821,6 +880,7 @@ CHECKS = {
     "site": check_site,
     "surface": check_surface,
     "frozen": check_frozen,
+    "challenger": check_challenger,
     "syntax": check_syntax,
     "imports": check_imports,
     "readme": check_readme_links,

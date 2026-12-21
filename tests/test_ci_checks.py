@@ -6,9 +6,10 @@ passing whatever it is shown fails here.
 
 The made-up project is written into a temporary folder: two season pages
 built from a ten-line template, their pitch files, seasons.js, the two
-redirects, a README with two links. Three checks are pointed at copies
+redirects, a README with two links. Four checks are pointed at copies
 of real committed files instead, because what they guard is in them:
-step 20 and the frozen 2026 prediction file (frozen), step 17 (rules),
+step 20 and the frozen 2026 prediction file (frozen), step 29 and the
+challenger file (challenger), step 17 (rules),
 card_surfaces.js (surface) and the workflows in ci/ (workflows). No
 data/ is read. The cases that parse JavaScript are skipped without Node,
 the two about untracked files without git.
@@ -512,6 +513,50 @@ class TestFrozen(MadeUpProject):
     def test_an_edit_elsewhere_in_step_20_passes(self):
         edit(self.step_20, "PA_SCALE = 600", "PA_SCALE = 600  # per 600 plate appearances")
         self.assertIn("as registered", ci.check_frozen())
+
+
+
+class TestChallenger(MadeUpProject):
+    """On copies of the real step 29 and the real challenger file."""
+
+    def setUp(self):
+        super().setUp()
+        self.step_29 = self.root / "scripts" / "29_freeze_leak_challenger.py"
+        self.frozen = self.root / "results" / "xchase" / "coaching" / "leak_challenger_2026.csv"
+        self.frozen.parent.mkdir(parents=True)
+        shutil.copy(REPO / "scripts" / self.step_29.name, self.step_29)
+        shutil.copy(REPO / "results" / "xchase" / "coaching" / self.frozen.name, self.frozen)
+
+    def test_the_committed_files_are_the_registered_ones(self):
+        self.assertIn("as registered", ci.check_challenger())
+        self.frozen.write_bytes(self.frozen.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertIn("as registered", ci.check_challenger())
+
+    def test_an_edited_or_missing_file_fails(self):
+        edit(self.frozen, "2026-12-21", "2026-12-22")
+        self.fails(ci.check_challenger, "has changed since it was frozen")
+        self.frozen.unlink()
+        self.fails(ci.check_challenger, "leak_challenger_2026.csv is missing")
+
+    def test_a_changed_constant_fails(self):
+        edit(self.step_29, "RULE_INTERVAL = 0.80", "RULE_INTERVAL = 0.50")
+        self.fails(ci.check_challenger, "other constants", "0.5")
+
+    def test_a_constant_set_twice_fails(self):
+        edit(self.step_29, "STAMPS = [", "RULE_INTERVAL -= 0.3\nSTAMPS = [")
+        self.fails(ci.check_challenger, "RULE_INTERVAL more than once")
+
+    def test_a_softer_rule_fails(self):
+        edit(self.step_29, "value < 0 and high < 0 and plain < 0", "value < 0")
+        self.fails(ci.check_challenger, "the verdict function", "restore it")
+
+    def test_a_reworded_rule_fails(self):
+        edit(self.step_29, "Otherwise it is dropped, a near miss included", "Otherwise it is looked at again")
+        self.fails(ci.check_challenger, "the docstring section")
+
+    def test_a_rule_taken_out_fails(self):
+        edit(self.step_29, "THE 2027 RULE (written", "A RULE (written")
+        self.fails(ci.check_challenger, "should hold the docstring section")
 
 
 class TestWorkflows(MadeUpProject):

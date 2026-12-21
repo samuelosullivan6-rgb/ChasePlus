@@ -1,0 +1,120 @@
+table,item,measure,value,low,high,n
+error,line,forward weighted,64.7089,,,613
+error,reliability,forward weighted,61.2314,,,613
+error,far_off,forward weighted,61.5004,,,613
+error,reliability_far,forward weighted,60.4178,,,613
+error,empirical_bayes,forward weighted,60.3611,,,613
+error,line,forward unweighted,84.6890,,,613
+error,reliability,forward unweighted,79.4124,,,613
+error,far_off,forward unweighted,79.6684,,,613
+error,reliability_far,forward unweighted,78.0283,,,613
+error,empirical_bayes,forward unweighted,78.0545,,,613
+error,line,left out weighted,64.1883,,,756
+error,reliability,left out weighted,60.7416,,,756
+error,far_off,left out weighted,60.7992,,,756
+error,reliability_far,left out weighted,59.7387,,,756
+error,empirical_bayes,left out weighted,59.7184,,,756
+error,line,left out unweighted,83.2932,,,756
+error,reliability,left out unweighted,77.8589,,,756
+error,far_off,left out unweighted,77.6074,,,756
+error,reliability_far,left out unweighted,76.0978,,,756
+error,empirical_bayes,left out unweighted,76.2415,,,756
+difference from the line,reliability,forward weighted,-3.4775,-6.1694,-0.7417,613
+difference from the line,reliability,forward unweighted,-5.2766,-9.1969,-1.5132,613
+difference from the line,reliability,left out weighted,-3.4466,-5.8974,-1.0137,756
+difference from the line,reliability,left out unweighted,-5.4343,-9.2596,-1.7439,756
+difference from the line,far_off,forward weighted,-3.2084,-6.4913,0.0785,613
+difference from the line,far_off,forward unweighted,-5.0206,-8.7974,-1.2964,613
+difference from the line,far_off,left out weighted,-3.3891,-6.2146,-0.5522,756
+difference from the line,far_off,left out unweighted,-5.6858,-8.9472,-2.5457,756
+difference from the line,reliability_far,forward weighted,-4.2910,-7.5437,-0.9806,613
+difference from the line,reliability_far,forward unweighted,-6.6607,-10.9096,-2.5645,613
+difference from the line,reliability_far,left out weighted,-4.4496,-7.3997,-1.4524,756
+difference from the line,reliability_far,left out unweighted,-7.1954,-11.3144,-3.2435,756
+difference from the line,empirical_bayes,forward weighted,-4.3478,-7.8265,-0.8268,613
+difference from the line,empirical_bayes,forward unweighted,-6.6344,-11.8624,-1.5695,613
+difference from the line,empirical_bayes,left out weighted,-4.4699,-7.6566,-1.2751,756
+difference from the line,empirical_bayes,left out unweighted,-7.0517,-12.1256,-2.2354,756
+coin-flip floor,floor,forward weighted,28.0423,,,613
+coin-flip floor,floor,forward unweighted,39.8932,,,613
+coin-flip floor,floor,left out weighted,28.6657,,,756
+coin-flip floor,floor,left out unweighted,40.9149,,,756
+choice,empirical_bayes,chosen on all pairs,1.0000,,,
+choice,empirical_bayes,chosen without the newest pair,1.0000,,,
+choice,empirical_bayes,chosen when fit weighted by pitches,1.0000,,,
+frozen form minus reliability,empirical_bayes,forward weighted,-0.8704,-2.1778,0.3841,
+fit weighted by pitches,line,forward weighted error,63.4342,,,
+fit weighted by pitches,empirical_bayes,forward weighted difference,-3.6109,-6.4721,-0.8051,
+by season,2022-2023,forward weighted difference,-6.6083,-14.6561,1.0115,149
+by season,2022-2023,line's forward weighted error,62.9677,,,149
+by season,2022-2023,"mean miss, line",1.5129,,,149
+by season,2022-2023,"mean miss, frozen form",1.1070,,,149
+80% interval,2022-2023,forward coverage,0.8322,,,149
+by season,2023-2024,forward weighted difference,-5.7350,-12.2785,0.4406,153
+by season,2023-2024,line's forward weighted error,72.8211,,,153
+by season,2023-2024,"mean miss, line",1.4033,,,153
+by season,2023-2024,"mean miss, frozen form",0.9789,,,153
+80% interval,2023-2024,forward coverage,0.7647,,,153
+by season,2024-2025,forward weighted difference,-5.0598,-10.7605,0.3800,155
+by season,2024-2025,line's forward weighted error,62.5772,,,155
+by season,2024-2025,"mean miss, line",-0.8064,,,155
+by season,2024-2025,"mean miss, frozen form",-0.8769,,,155
+80% interval,2024-2025,forward coverage,0.8000,,,155
+by season,2025-2026,forward weighted difference,-0.3062,-7.7120,8.1658,156
+by season,2025-2026,line's forward weighted error,60.7808,,,156
+by season,2025-2026,"mean miss, line",-0.9885,,,156
+by season,2025-2026,"mean miss, frozen form",-1.2299,,,156
+80% interval,2025-2026,forward coverage,0.8205,,,156
+80% interval,all,forward coverage,0.8042,,,613
+80% interval,all,coverage on the earlier frozen files,0.7891,,,
+mean miss by quartile,pitches quartile 1,"line, season left out",-3.4630,-5.2534,-1.6727,190
+mean miss by quartile,pitches quartile 1,"frozen form, season left out",0.3663,-1.3854,2.1179,190
+mean miss by quartile,pitches quartile 1,"line, in sample",-3.4379,-5.2203,-1.6554,190
+mean miss by quartile,pitches quartile 1,coin flips alone,0.6372,,,190
+mean miss by quartile,pitches quartile 2,"line, season left out",0.1537,-1.1213,1.4286,195
+mean miss by quartile,pitches quartile 2,"frozen form, season left out",0.2202,-1.0247,1.4650,195
+mean miss by quartile,pitches quartile 2,"line, in sample",0.1421,-1.1258,1.4099,195
+mean miss by quartile,pitches quartile 2,coin flips alone,0.4349,,,195
+mean miss by quartile,pitches quartile 3,"line, season left out",1.4965,0.4631,2.5299,185
+mean miss by quartile,pitches quartile 3,"frozen form, season left out",0.0677,-0.9285,1.0638,185
+mean miss by quartile,pitches quartile 3,"line, in sample",1.4932,0.4666,2.5197,185
+mean miss by quartile,pitches quartile 3,coin flips alone,0.3916,,,185
+mean miss by quartile,pitches quartile 4,"line, season left out",1.9011,0.8528,2.9494,186
+mean miss by quartile,pitches quartile 4,"frozen form, season left out",-0.6674,-1.6767,0.3419,186
+mean miss by quartile,pitches quartile 4,"line, in sample",1.8778,0.8297,2.9258,186
+mean miss by quartile,pitches quartile 4,coin flips alone,0.3328,,,186
+mean miss by quartile,far_off_rate quartile 1,"line, season left out",-3.0213,-4.5270,-1.5156,190
+mean miss by quartile,far_off_rate quartile 1,"frozen form, season left out",-0.1262,-1.5254,1.2729,190
+mean miss by quartile,far_off_rate quartile 1,"line, in sample",-2.9903,-4.4850,-1.4956,190
+mean miss by quartile,far_off_rate quartile 1,coin flips alone,0.5497,,,190
+mean miss by quartile,far_off_rate quartile 2,"line, season left out",-0.1481,-1.5111,1.2149,188
+mean miss by quartile,far_off_rate quartile 2,"frozen form, season left out",0.5372,-0.7845,1.8590,188
+mean miss by quartile,far_off_rate quartile 2,"line, in sample",-0.1372,-1.4969,1.2226,188
+mean miss by quartile,far_off_rate quartile 2,coin flips alone,0.4866,,,188
+mean miss by quartile,far_off_rate quartile 3,"line, season left out",-0.2811,-1.4116,0.8495,189
+mean miss by quartile,far_off_rate quartile 3,"frozen form, season left out",-1.0478,-2.1539,0.0584,189
+mean miss by quartile,far_off_rate quartile 3,"line, in sample",-0.3100,-1.4402,0.8202,189
+mean miss by quartile,far_off_rate quartile 3,coin flips alone,0.4336,,,189
+mean miss by quartile,far_off_rate quartile 4,"line, season left out",3.4786,2.4692,4.4879,189
+mean miss by quartile,far_off_rate quartile 4,"frozen form, season left out",0.6451,-0.3364,1.6266,189
+mean miss by quartile,far_off_rate quartile 4,"line, in sample",3.4525,2.4388,4.4663,189
+mean miss by quartile,far_off_rate quartile 4,coin flips alone,0.3719,,,189
+"2027 rule, earlier files",2022-2023,weighted difference (80% interval),-6.1985,-10.9571,-1.5872,159
+"2027 rule, earlier files",2022-2023,unweighted difference,-5.3864,,,159
+"2027 rule, earlier files",2022-2023,replace,1.0000,,,159
+80% interval,file 2022,coverage,0.7987,,,159
+"2027 rule, earlier files",2023-2024,weighted difference (80% interval),-3.6204,-7.0791,-0.1561,161
+"2027 rule, earlier files",2023-2024,unweighted difference,0.2154,,,161
+"2027 rule, earlier files",2023-2024,replace,0.0000,,,161
+80% interval,file 2023,coverage,0.7764,,,161
+"2027 rule, earlier files",2024-2025,weighted difference (80% interval),-3.1197,-6.5217,0.2779,160
+"2027 rule, earlier files",2024-2025,unweighted difference,-6.5508,,,160
+"2027 rule, earlier files",2024-2025,replace,0.0000,,,160
+80% interval,file 2024,coverage,0.7937,,,160
+"2027 rule, earlier files",2025-2026,weighted difference (80% interval),-0.4187,-5.0881,4.3712,160
+"2027 rule, earlier files",2025-2026,unweighted difference,-3.2908,,,160
+"2027 rule, earlier files",2025-2026,replace,0.0000,,,160
+80% interval,file 2025,coverage,0.7875,,,160
+how often the rule passes,average,2027 like the four files together,0.4410,,,
+how often the rule passes,last,2027 like the newest file,0.1945,,,
+how often the rule passes,none,no true gain,0.1145,,,
