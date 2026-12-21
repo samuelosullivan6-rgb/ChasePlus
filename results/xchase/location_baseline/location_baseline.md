@@ -1,6 +1,6 @@
 # Does it matter where the pitch missed?
 
-Written by `scripts/31_check_location_baseline.py`. Stamp `e3cf4a0bd6615ef8+333e978d78a52aa9` (step 04's run fingerprint + a hash of the script). 1,594 qualified hitter-seasons, 2021-2026. A check beside the pipeline: xChase+ does not change, whatever the verdict, and no card or leaderboard reads these files.
+Written by `scripts/31_check_location_baseline.py`. Stamp `e3cf4a0bd6615ef8+b93b85dede0d875e` (step 04's run fingerprint + a hash of the script). 1,594 qualified hitter-seasons, 2021-2026. A check beside the pipeline: xChase+ does not change, whatever the verdict, and no card or leaderboard reads these files.
 
 ## Verdict
 
@@ -51,7 +51,7 @@ Unshrunk points, r averaged over the seasons, with 95% intervals from resampling
 | Season to season | 0.726 | 0.720 | -0.006 (-0.013 to +0.002) | 0.719 | -0.007 (-0.018 to +0.004) |
 | Season to season, beyond chase rate | 0.495 | 0.471 | -0.023 (-0.041 to -0.005) | 0.497 | +0.003 (-0.028 to +0.030) |
 
-For the region version, no change is shown on "odd against even games" or on "season to season"; a loss is shown on "odd against even games, beyond chase rate" or on "season to season, beyond chase rate". So part of what the headline repeats beyond chase rate is where the hitter keeps being pitched. The exposure itself repeats at 0.65 from one season to the next and 0.58 between odd and even games. A lower r is therefore not proof of a worse number: what was taken out is itself stable.
+For the region version, no change is shown on "odd against even games" or on "season to season"; a loss is shown on "odd against even games, beyond chase rate" and on "season to season, beyond chase rate". So part of what the headline repeats beyond chase rate is where the hitter keeps being pitched. The exposure itself repeats at 0.65 from one season to the next and 0.58 between odd and even games. A lower r is therefore not proof of a worse number: what was taken out is itself stable.
 
 ## Is it closer to offense?
 
@@ -83,13 +83,15 @@ By season, the region version minus the headline:
 
 ## Is where a hitter is pitched the hitter's own doing?
 
-Step 04 keeps its pitch-group column beside the headline because pitchers choose the mix, partly by the hitter's own habit, and a baseline that knows the mix then excuses part of the habit. The same can be said of location. Three readings:
+Step 04 keeps its pitch-group column beside the headline because pitchers choose the mix, partly by the hitter's own habit, and a baseline that knows the mix then excuses part of the habit. The same can be said of location. Four readings:
 
-**Within hitters.** One half of a season's games against the other. If a costlier spot is a plain nuisance, each point of exposure takes one point off the headline (slope -1); if it means nothing to the hitter, none (0). Over 50 random splits of the games the slope averages -0.88 (-0.96 to -0.81). So the headline does charge hitters for where they were pitched, but at less than the league's full price: 88% of it. The region baseline corrects in the right direction and a little too far. (A likely reason, not tested here: qualified hitters chase less than the league, so the gap between a tempting spot and an easy one is smaller for them.) One split is a noisy reading: single splits run from -1.30 to -0.47, and step 23's odd against even games gives -0.98 (-1.39 to -0.57).
+**Within hitters.** One half of a season's games against the other. If a costlier spot is a plain nuisance, each point of exposure takes one point off the headline (slope -1); if it means nothing to the hitter, none (0). Over 50 random splits of the games the slope averages -0.88 (-0.96 to -0.81). So the headline does charge hitters for where they were pitched, but at less than the league's full price: 88% of it. The region baseline corrects in the right direction and too far. Why the price is under 100% is not established here. One split is a noisy reading: single splits run from -1.30 to -0.47, and step 23's odd against even games gives -0.98 (-1.39 to -0.57).
 
-**Across hitters** the slope is -1.66 (-2.23 to -1.09). It is steeper than -1: hitters who are shown costlier spots over a season also chase worse than the spots explain. The region baseline does not excuse that part; it stays in their score.
+**Across hitters** the slope is -1.66 (-2.23 to -1.09). It is steeper than -1: hitters who are shown costlier spots over a season also chase worse than the spots explain. The region baseline leaves that extra chasing in their score, but both sides of this slope come from the same games.
 
-**Pitched to the habit.** Over hitter and region, how much more than the league a hitter chases in a region in one half of the games, against how many more pitches than usual they get there in the other half: r = +0.018 (-0.007 to +0.045). Ten points more chasing goes with +0.06 points of pitch share. Pitchers are not shown to go to the side of the zone where a hitter chases more than the league, so this test gives the objection no support.
+**Worse choosers in costlier spots.** The location-adjusted score in one half of the games against the exposure in the other half: r = -0.068 (-0.127 to -0.010). Hitters who chase more than the league at the same spots are shown somewhat costlier spots in games that share no pitch with that chasing. The link is weak, but it is the objection in its general form: some of what the region baseline forgives may be drawn by the hitter's own chasing.
+
+**Pitched to the habit.** Over hitter and region, how much more than the league a hitter chases in a region in one half of the games, against how many more pitches than usual they get there in the other half: r = +0.018 (-0.007 to +0.045). Ten points more chasing goes with +0.06 points of pitch share. Pitchers are not shown to go to the one side of the zone where a hitter chases more than the league. This test cannot see the general form above: a hitter who chases everywhere raises some regions and lowers others, which largely cancels.
 
 These do not settle whose doing it is. The exposure stays with the hitter from season to season, so something about the hitter draws it (power, swing path, stance), and the last test only sees the side of the zone, not how far out or which pitch. The within-hitter slope's interval covers sampling noise only. It has step 23's two biases: a chase can draw the same pitch again in the same game or in the next one, and they pull opposite ways.
 

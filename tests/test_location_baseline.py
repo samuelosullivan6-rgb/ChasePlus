@@ -189,6 +189,8 @@ class Hitters(unittest.TestCase):
 
 class WhoseDoing(unittest.TestCase):
 
+    TARGETED = "location-adjusted score r with exposure in the other games"
+
     def run_on(self, **kwargs):
         pitches = synthetic(**kwargs)
         h = tables(pitches)
@@ -200,6 +202,7 @@ class WhoseDoing(unittest.TestCase):
         out = self.run_on(hitters=150, per_season=2000)
         self.assertAlmostEqual(out[("slope within hitters", "region")], -1.0, delta=0.12)
         self.assertLess(abs(out[("pitched to the habit, r", "region")]), 0.15)
+        self.assertLess(abs(out[(self.TARGETED, "region")]), 0.2)
 
     def test_random_splits_read_the_same_nuisance(self):
         pitches = synthetic(hitters=80, per_season=1500)
@@ -228,6 +231,7 @@ class WhoseDoing(unittest.TestCase):
     def test_targeting_is_seen(self):
         out = self.run_on(hitters=150, per_season=2000, habit=0.08, follow=1.0)
         self.assertGreater(out[("pitched to the habit, r", "region")], 0.25)
+        self.assertLess(out[(self.TARGETED, "region")], -0.3)
         # hitters who chase low pitches are shown more of them: across
         # hitters the slope is steeper than the spots' own price
         self.assertLess(out[("slope across hitters", "region")],

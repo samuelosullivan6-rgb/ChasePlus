@@ -75,12 +75,22 @@ WHAT IS MEASURED (qualified hitters, one season at a time, then averaged)
                   the average over 50 random splits, with odd against
                   even beside it. Its interval is much narrower because
                   the splits together use every game-to-game difference,
-                  where one split uses one difference a season. The same slope across hitters adds targeting
-                  and hitter type.
+                  where one split uses one difference a season. The same
+                  slope across hitters adds targeting and hitter type.
+  worse choosers in costlier spots  does a hitter's location-adjusted score
+                  in one half of the games go with the exposure in the
+                  other half? Below zero, hitters who chase more than the
+                  league at the same spots are shown costlier spots, which
+                  is the objection in its general form. The two sides
+                  share no pitch. Added in review, after the rule was
+                  written, and not part of the rule.
   pitched to the habit  over hitter x region: does the share of pitches a
                   hitter gets in a region in one half of the games follow
                   how much more than the league they chased there in the
-                  other half?
+                  other half? This sees a habit for one side of the zone.
+                  A hitter who chases everywhere and gets tempting spots
+                  for it raises some regions and lowers others, which
+                  largely cancels here.
 
   Intervals are 95%, from resampling whole hitters with all their seasons
   (survivorship.bootstrap_by_hitter); every version is scored on the same
@@ -209,7 +219,6 @@ VERSIONS = list(BASELINES)
 
 REGIONS = ["up", "up-in", "in", "down-in", "down", "down-away", "away", "up-away"]
 
-MAX_MISSING_SHARE = 0.001
 MAX_EDGE_SHARE = 0.002
 REPRODUCTION_TOLERANCE = 1e-6
 LEAGUE_TOLERANCE = 1e-9
@@ -670,7 +679,9 @@ def whose_doing(frames):
     and the slope is -1. At 0 the spots cost this hitter nothing.
 
     The rest says how much the exposure belongs to the hitter: how well
-    it repeats, and what it goes with.
+    it repeats, and what it goes with. "location-adjusted score r with
+    exposure in the other games" is below zero when hitters who chase more
+    than the league at the same spots are shown costlier spots.
 
     pitched to the habit: over hitter x region, the share of the hitter's
     off-zone pitches in one half of the games on how much more than the
@@ -698,6 +709,9 @@ def whose_doing(frames):
         out[("exposure r with xwOBA in the other games", v)] = np.mean([
             correlation(centre(odd, season), centre(h["xwoba_even"], season)),
             correlation(centre(even, season), centre(h["xwoba_odd"], season))])
+        out[("location-adjusted score r with exposure in the other games", v)] = np.mean([
+            correlation(centre(h[f"odd_without_{v}"], season), centre(even, season)),
+            correlation(centre(h[f"even_without_{v}"], season), centre(odd, season))])
         out[("exposure r with next season's xwOBA", v)] = correlation(
             centre(exposure(p, v), first), centre(p["xwoba_next"], first))
 
@@ -1100,7 +1114,12 @@ def build_markdown(summary, hitters, by_region, stamp):
     known = s.with_interval("next season xwOBA r given xwOBA and chase rate")
     claim(top["cost"] > 1.2 * top["headline"] and bottom["cost"] < 0.8 * bottom["headline"],
           "the headline misprices the costliest and the cheapest region")
+    targeted = s.with_interval("location-adjusted score r with exposure in the other games")
     known_headline = s.with_interval("next season xwOBA r given xwOBA and chase rate", "headline")
+    claim(not known_headline[1] > 0, "the headline does not meet the last ADOPT condition")
+    claim(s.with_interval("exposure year to year r")[1] > 0.3, "the exposure repeats")
+    claim(s.value("r with step 04 pitch-group shift") > 0.3,
+          "the location and pitch-group shifts overlap")
     same_games, other_games = "same games xwOBA r", "other games xwOBA r"
 
     lines = [
@@ -1125,7 +1144,8 @@ def build_markdown(summary, hitters, by_region, stamp):
         "something about next season's xwOBA beyond this season's xwOBA and chase rate (the "
         "headline does not meet that one either; it is asked of a replacement because being "
         "closer to offense only through who gets pitched where does not make a better measure "
-        "of swing decisions). **Keep beside** otherwise. \"Shown\" means the 95% interval is wholly on that side of zero.",
+        "of swing decisions). **Keep beside** otherwise. \"Shown\" means the 95% interval is "
+        "wholly on that side of zero.",
         "",
         "## What changes",
         "",
@@ -1198,10 +1218,10 @@ def build_markdown(summary, hitters, by_region, stamp):
     for k, (_, low, high) in results.items():
         words.setdefault(shown(low, high), []).append(LABELS[k].lower())
     lines += ["", "For the region version, " + "; ".join(
-        f"{what} on " + " or on ".join(f'"{name}"' for name in names)
+        f"{what} on " + (" or on " if what.startswith("no ") else " and on ").join(
+            f'"{name}"' for name in names)
         for what, names in words.items()) + "."]
     if any(results[k][2] < 0 for k in REPEAT_TESTS if "beyond" in k):
-        claim(s.with_interval("exposure year to year r")[1] > 0.3, "the exposure repeats")
         lines[-1] += (
             " So part of what the headline repeats beyond chase rate is where the hitter keeps "
             f"being pitched. The exposure itself repeats at {s.value('exposure year to year r'):.2f} "
@@ -1273,7 +1293,7 @@ def build_markdown(summary, hitters, by_region, stamp):
         "",
         "Step 04 keeps its pitch-group column beside the headline because pitchers choose the "
         "mix, partly by the hitter's own habit, and a baseline that knows the mix then excuses "
-        "part of the habit. The same can be said of location. Three readings:",
+        "part of the habit. The same can be said of location. Four readings:",
         "",
         "**Within hitters.** One half of a season's games against the other. If a costlier "
         "spot is a plain nuisance, each point of exposure takes one point off the headline "
@@ -1285,9 +1305,8 @@ def build_markdown(summary, hitters, by_region, stamp):
            and within[2] < 0 else
            "So the headline does charge hitters for where they were pitched, but at less than "
            f"the league's full price: {100 * abs(within[0]):.0f}% of it. The region baseline "
-           "corrects in the right direction and a little too far. (A likely reason, not "
-           "tested here: qualified hitters chase less than the league, so the gap between a "
-           "tempting spot and an easy one is smaller for them.)" if within[1] > -1 and within[2] < 0 else
+           "corrects in the right direction and too far. Why the price is under 100% is not "
+           "established here." if within[1] > -1 and within[2] < 0 else
            "That is more than the full price." if within[2] < -1 else
            "The spots are not shown to cost these hitters anything.")
         + " One split is a noisy reading: single splits run from "
@@ -1297,17 +1316,29 @@ def build_markdown(summary, hitters, by_region, stamp):
         "",
         f"**Across hitters** the slope is {interval(across, 2)}. "
         + ("It is steeper than -1: hitters who are shown costlier spots over a season also chase "
-           "worse than the spots explain. The region baseline does not excuse that part; it "
-           "stays in their score." if across[2] < -1 else
+           "worse than the spots explain. The region baseline leaves that extra chasing in "
+           "their score, but both sides of this slope come from the same games." if across[2] < -1 else
            "It is not shown to differ from the full price of -1." if across[1] <= -1 else
            "It is flatter than -1."),
+        "",
+        "**Worse choosers in costlier spots.** The location-adjusted score in one half of the "
+        f"games against the exposure in the other half: r = {interval(targeted)}. "
+        + ("Hitters who chase more than the league at the same spots are shown somewhat "
+           "costlier spots in games that share no pitch with that chasing. The link is weak, but it "
+           "is the objection in its general form: some of what the region baseline forgives may "
+           "be drawn by the hitter's own chasing." if targeted[2] < 0 else
+           "Hitters who chase more than the league at the same spots are not shown to get "
+           "costlier spots." if targeted[1] <= 0 else
+           "Hitters who chase less than the league at the same spots are shown costlier spots, "
+           "the opposite of the objection."),
         "",
         "**Pitched to the habit.** Over hitter and region, how much more than the league a "
         "hitter chases in a region in one half of the games, against how many more pitches "
         f"than usual they get there in the other half: r = {interval(habit, 3)}. Ten points "
         f"more chasing goes with {signed(10 * habit_slope[0], 2)} points of pitch share. "
-        + ("Pitchers are not shown to go to the side of the zone where a hitter chases more "
-           "than the league, so this test gives the objection no support."
+        + ("Pitchers are not shown to go to the one side of the zone where a hitter chases more "
+           "than the league. This test cannot see the general form above: a hitter who chases "
+           "everywhere raises some regions and lowers others, which largely cancels."
            if habit[1] <= 0 <= habit[2] else
            "Pitchers do go where the hitter chases more than the league, so the objection "
            "applies." if habit[1] > 0 else
@@ -1316,8 +1347,9 @@ def build_markdown(summary, hitters, by_region, stamp):
         "These do not settle whose doing it is. The exposure stays with the hitter from season "
         "to season, so something about the hitter draws it (power, swing path, stance), and the "
         "last test only sees the side of the zone, not how far out or which pitch. The within-"
-        "hitter slope's interval covers sampling noise only. It has step 23's two biases: a chase can draw the same pitch again in the "
-        "same game or in the next one, and they pull opposite ways.",
+        "hitter slope's interval covers sampling noise only. It has step 23's two biases: a chase "
+        "can draw the same pitch again in the same game or in the next one, and they pull "
+        "opposite ways.",
         "",
         "## Sensitivity",
         "",
@@ -1411,9 +1443,12 @@ def main():
     stamp = current_stamp()
 
     if args.verify_stamp:
-        if not OUTPUT_SUMMARY.exists():
-            raise SystemExit("There is no summary on disk. Run the step.")
-        on_disk = set(pd.read_csv(OUTPUT_SUMMARY)["run_fingerprint"])
+        if not all(path.exists() for path in (OUTPUT_SUMMARY, OUTPUT_BY_SEASON, OUTPUT_MD)):
+            raise SystemExit("A file of this step is missing on disk. Run the step.")
+        on_disk = {found for path in (OUTPUT_SUMMARY, OUTPUT_BY_SEASON)
+                   for found in pd.read_csv(path)["run_fingerprint"]}
+        if f"`{stamp}`" not in OUTPUT_MD.read_text(encoding="utf-8"):
+            raise SystemExit(f"Stale: {OUTPUT_MD.name} does not carry {stamp}.")
         if on_disk != {stamp}:
             raise SystemExit(f"Stale: the files carry {sorted(on_disk)}, a run now is {stamp}.")
         print(f"Current: {stamp}")
