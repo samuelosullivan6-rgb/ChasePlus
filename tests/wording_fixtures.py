@@ -183,7 +183,7 @@ def _load(path):
 # loaded too but nothing here depends on them.
 WORDING = ("plan_items", "plan_lines", "leak_phrase", "start_with", "target_text", "target_beat",
            "frozen_spots", "hand_counts", "strength_clause", "contact_why", "gets_back", "count_pays",
-           "to_json_safe")
+           "to_json_safe", "target_parts", "chase_note", "choices_split", "strike_line", "strike_caution")
 
 
 def _global_reads(fn):
@@ -296,6 +296,12 @@ def regenerate(player):
     p["start_with"] = w.start_with(items, p["leaks"]["all"])
     p["target_text"] = w.target_text(p)
     p["target_beat"] = w.target_beat(p)
+    p["target_parts"] = w.target_parts(p)
+    if "choices_split" in p:                # numbers, not wording: pages from before 2026-12-21 have none
+        p["chase_note"] = w.chase_note(p)
+        if p["strikes"]:
+            p["strikes"]["line"] = w.strike_line(p["strikes"])
+        p["strike_caution"] = w.strike_caution(p)
     return p
 
 
@@ -337,12 +343,21 @@ def target(excess=0.19, predicted=0.09, season=2026, out_of_sample="yes", actual
             "frozen_cells": frozen_cells}
 
 
+def strikes(runs=0.5, rate=68.0, league=67.0, too_many=False):
+    """Step 28's row for one hitter, as step 17 carries it."""
+
+    return {"runs": runs, "rate": rate, "league": league, "too_many": too_many}
+
+
 def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, whiff=0.40,
          whiff_league=0.38, contact_led=False, fastball_choices=0.0, note_start=None, goal=None,
-         hand_leaks=None, order=None):
+         hand_leaks=None, order=None, chase=None, chase_league=0.30, split=None, strike=None):
     """A card as the page stores it, its wording written by step 17's
     functions. order: the plan's leak numbers, to put pitch lines in an
-    order step 17 would not choose (each line still written by step 17)."""
+    order step 17 would not choose (each line still written by step 17).
+    chase: the header's rate, on the side of the league's that the choices
+    are on unless given. split: the choices' price part (the rest is the
+    rate part). strike: step 28's row (strikes()), or none."""
 
     w = step17()
     total = {r["group"]: r for r in rows}["total"]
@@ -379,6 +394,14 @@ def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, wh
     p["target"] = goal
     p["target_text"] = w.target_text(p)
     p["target_beat"] = w.target_beat(p)
+    p["target_parts"] = w.target_parts(p)
+    p["chase"] = chase if chase is not None else chase_league + (0.02 if total["choices"] < 0 else -0.02)
+    p["chase_league"] = chase_league
+    price = split if split is not None else 0.0
+    p["choices_split"] = {"rate": total["choices"] - price, "price": price}
+    p["chase_note"] = w.chase_note(p)
+    p["strikes"] = dict(strike, line=w.strike_line(strike)) if strike else None
+    p["strike_caution"] = w.strike_caution(p)
     return p
 
 
@@ -513,6 +536,42 @@ def hand_tabs():
     """vs RHP lists the card's leak (number 1); vs LHP one the card does not list."""
     return one_take(hand_leaks={"R": [leak(pitches=28, chases=17, share_rhp=1.0)],
                                 "L": [leak("even", "fastball", "up", 20, 10, 0.3, -1.0, 0.0, share_rhp=0.0)]})
+
+
+def rates_against_runs(lost=True, price=True):
+    """Oneil Cruz's shape in 2026: chases less than the league at the same
+    spots (30% against 32%) and the choices cost runs. lost=False: the
+    other way round. price: which part of the choices is the larger."""
+
+    if lost:
+        return one_take(chase=0.30, chase_league=0.32, split=-3.0 if price else -1.0)      # choices -4.5
+    return one_take(leak(choices=-1.5, contact=-0.2), chase=0.32, chase_league=0.30, split=2.0 if price else 0.5,
+                    rows=table(first=(1.0, 0.0), ahead=(0.8, 0.0), even=(0.4, 0.0), two=(0.5, 0.1)))
+
+
+TOO_MANY = dict(runs=-8.2, rate=57.3, league=67.4, too_many=True)
+
+
+def takes_strikes(build=None, **kw):
+    """A hitter step 28 marks as taking too many strikes."""
+
+    return (build or two_takes)(strike=strikes(**dict(TOO_MANY, **kw)))
+
+
+def takes_strikes_one_pitch():
+    return takes_strikes(one_take)
+
+
+def takes_strikes_video_only():
+    """No take on the plan, so no caution."""
+
+    return card([leak(depth_in=2.0)], table(two=(-3.5, -0.5)), goal=target(0.20, 0.10), strike=strikes(**TOO_MANY))
+
+
+def swings_where_it_pays(runs=1.9):
+    """Swings at fewer strikes than the league, and gains runs on them."""
+
+    return two_takes(strike=strikes(runs=runs, rate=66.0, league=68.0))
 
 
 # --------------------------------------------------
@@ -704,6 +763,20 @@ def no_target_at_the_league(points):
     return one_take(leak(pitches=100, chases=40 + points), goal=target(0.02, 0.01))
 
 
+def fewer_chases(points):
+    """`points` under the league's 32% as the rates print, and choices of
+    -4.5 runs."""
+
+    return one_take(chase=0.32 - points / 100, chase_league=0.32, split=-3.0)
+
+
+def chases_less_and_loses(runs):
+    """Two points under the league, and choices of `runs`."""
+
+    return one_take(leak(choices=-0.9, contact=-0.1), chase=0.30, chase_league=0.32, split=runs,
+                    rows=table(first=(0, 0), ahead=(0, 0), even=(0, 0), two=(runs, -0.1)))
+
+
 # builder: (the value on the threshold, a value just off it)
 BOUNDARY_CARDS = {
     overall: [(1.0, 0.9), (0.0, 0.1)],
@@ -731,6 +804,9 @@ BOUNDARY_CARDS = {
     no_target_scale: [(0.16, 0.17), (0.0, 0.01)],
     forecast_scale: [(0.16, 0.17)],
     no_target_at_the_league: [(0, 1)],
+    fewer_chases: [(1, 0)],
+    chases_less_and_loses: [(-1.0, -0.9)],
+    swings_where_it_pays: [(1.0, 0.9)],
 }
 
 
@@ -744,7 +820,8 @@ def _at(build, value):
 CLEAN_CARDS = [two_takes, one_take, video_only, good_chooser, zero_header, fastball_line, small_sample,
                hand_named, contact_card, contact_no_take, nothing_to_change, fallback_average,
                three_leaks, costly_count_left, paying_count, league_rate_leak, early_small, no_target,
-               retrospective, frozen_spots, switch_hitter, hand_tabs]
+               retrospective, frozen_spots, switch_hitter, hand_tabs, rates_against_runs,
+               takes_strikes, takes_strikes_one_pitch, takes_strikes_video_only, swings_where_it_pays]
 CLEAN_CARDS += [_at(build, value) for build, edges in BOUNDARY_CARDS.items() for pair in edges for value in pair]
 
 

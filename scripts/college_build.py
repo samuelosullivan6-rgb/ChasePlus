@@ -69,6 +69,8 @@ import trackman_adapter as ta  # noqa: E402
 
 MLB_BACKTEST = PROJECT_DIR / "results" / "xchase" / "coaching" / "leak_backtest_summary.csv"
 
+MLB_FINDINGS = "https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/findings/index.html"
+
 # The college path's own files, which the copies of the MLB steps never need.
 NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "check_live.py", "__pycache__")
 
@@ -235,7 +237,9 @@ def build(name, trackman, heights, season=None, sign="auto"):
     changes = {
         "02_build_chase_dataset.py": {"settings": {"SEASONS_TO_KEEP": [season]}},
         "17_build_player_cards.py": {
-            "settings": {"NOTED_SEASON": None, "ABS_TOP_SHARE": ta.ZONE_TOP_SHARE},
+            # no step 28 here, so no strikes on the page; the findings are the MLB site's
+            "settings": {"NOTED_SEASON": None, "ABS_TOP_SHARE": ta.ZONE_TOP_SHARE, "STRIKE_NUMBERS": False,
+                         "HOME_FINDINGS": MLB_FINDINGS},
             "replace": [('f"xChase+ 1.1 · Statcast {SEASON} · ',
                          'f"xChase+ 1.1, college path · TrackMan {SEASON} · '),
                         (MLB_EVIDENCE, COLLEGE_EVIDENCE)],
