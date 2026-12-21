@@ -6,7 +6,9 @@ From `scripts/30_build_multiseason_estimate.py`. The headline xChase+ says what 
 
 Earlier seasons help. Scored on the next season's raw runs saved, on 760 pairs of seasons (325 hitters, first seasons 2022-2025, qualified in both), the multi-season number's squared error is 31.0 against 34.1 for the headline (-3.11, 95% interval -4.39 to -1.84, -9%). About 13.8 of either figure is the next season's own sampling noise, which no estimate can predict; with that out the change is -15%. With the next season open to anyone with 100 PA (976 pairs, weighted by its pitches) it is 32.8 against 36.4 (-3.57, -4.88 to -2.49).
 
-The prototype was 0.6 x this season + 0.4 x last season, on the 561 pairs with a qualified season the year before: -3.18 (-4.92 to -1.46), with weights picked on those same pairs. The model's gain over every qualified hitter, rookies included, is about the same size as that; on the prototype's own pairs it is -3.71 (-5.37 to -2.06). Against the prototype's weights over everyone, the model's error is -0.77 (-1.58 to -0.02): lower, and the interval excludes zero.
+The prototype was 0.6 x this season + 0.4 x last season, on the 561 pairs with a qualified season the year before: -3.18 (-4.92 to -1.46), with weights picked on those same pairs. The model's gain over every qualified hitter, rookies included, is about the same size as that; on the prototype's own pairs it is -3.71 (-5.37 to -2.06).
+
+Against simple weights, on the hitters qualified in both, the model's difference is -0.77 (-1.58 to -0.02) against "0.6 this + 0.4 last (weights picked on these seasons)"; -0.65 (-1.65 to +0.30) against "This and last, weight fit on finished pairs"; -0.23 (-0.76 to +0.32) against "5/4/3 on three seasons, by precision, pulled in". It is not clearly better than any of the 3 once every sample and group below is read. So the finding is that earlier seasons help, and not that this model is needed to use them: 5/4/3 weights on the last three seasons do about as well. What the model adds is weights fit on past seasons and an sd for each estimate and forecast.
 
 The gain comes from the earlier seasons and not from the change of level: the same model with them hidden is at -0.12 (-0.27 to +0.01).
 
@@ -23,6 +25,7 @@ The gain comes from the earlier seasons and not from the change of level: the sa
 | Plain average, every season's headline | 32.27 | -1.82 | -3.92 to +0.20 | 32.60 | -1.67 (-4.27 to +1.10) | -0.25 | 1.00 | 0.746 |
 | 0.6 this + 0.4 last (weights picked on these seasons) | 31.75 | -2.34 | -3.58 to -1.11 | 31.97 | -2.30 (-3.98 to -0.66) | -0.21 | 0.99 | 0.752 |
 | This and last, weight fit on finished pairs |  |  |  | 31.99 | -2.28 (-3.80 to -0.78) | -0.07 | 0.95 | 0.741 |
+| 5/4/3 on three seasons, by precision, pulled in | 31.21 | -2.88 | -4.63 to -1.25 | 31.66 | -2.61 (-4.74 to -0.44) | +0.03 | 0.93 | 0.758 |
 | This model, no year-to-year change | 31.82 | -2.27 | -4.48 to -0.19 | 32.40 | -1.87 (-4.44 to +0.86) | +0.07 | 0.91 | 0.754 |
 | Multi-season estimate | 30.98 | -3.11 | -4.39 to -1.84 | 31.34 | -2.93 (-4.60 to -1.28) | +0.06 | 0.92 | 0.762 |
 | Multi-season forecast | 30.74 | -3.35 | -4.67 to -2.15 | 30.76 | -3.51 (-5.19 to -1.82) | +0.11 | 1.00 | 0.762 |
@@ -38,11 +41,31 @@ The gain comes from the earlier seasons and not from the change of level: the sa
 | Plain average, every season's headline | 34.26 | -2.11 | -4.17 to -0.15 | 34.69 | -1.81 (-4.41 to +0.80) | -0.41 | 1.03 | 0.744 |
 | 0.6 this + 0.4 last (weights picked on these seasons) | 33.78 | -2.60 | -3.86 to -1.47 | 34.07 | -2.43 (-3.98 to -0.98) | -0.38 | 1.02 | 0.746 |
 | This and last, weight fit on finished pairs |  |  |  | 34.10 | -2.40 (-3.82 to -1.09) | -0.32 | 0.99 | 0.738 |
+| 5/4/3 on three seasons, by precision, pulled in | 32.99 | -3.38 | -5.11 to -1.93 | 33.39 | -3.11 (-5.17 to -1.15) | -0.14 | 0.96 | 0.754 |
 | This model, no year-to-year change | 33.61 | -2.76 | -4.89 to -0.76 | 34.16 | -2.34 (-4.90 to +0.24) | -0.10 | 0.94 | 0.749 |
 | Multi-season estimate | 32.81 | -3.57 | -4.88 to -2.49 | 33.07 | -3.43 (-4.98 to -1.90) | -0.12 | 0.94 | 0.756 |
 | Multi-season forecast | 32.75 | -3.62 | -4.92 to -2.51 | 32.73 | -3.77 (-5.33 to -2.25) | -0.06 | 1.03 | 0.756 |
 
 Seasons are the first of each pair. Mean miss is next season's raw value minus the number; slope is that of the line of one on the other (1 = right size, under 1 = not pulled in enough for a forecast); r is the mean correlation within a season. The fitted weight on this season needs finished pairs with a season before them, so it starts in 2023 (2023: 0.62, 2024: 0.66, 2025: 0.65) and its last three columns are for that span.
+
+## Is the model better than simple weights?
+
+| Sample | Simple rule | Hitters | Pairs | Its MSE | Multi MSE | Multi minus rule (95% interval) | Reading |
+|---|---|---|---|---|---|---|---|
+| qualified both | 0.6 this + 0.4 last (weights picked on these seasons) | Every hitter | 760 | 31.75 | 30.98 | -0.77 (-1.58 to -0.02) | lower, and the interval excludes zero |
+| qualified both | 0.6 this + 0.4 last (weights picked on these seasons) | Qualified the season before too | 561 | 31.40 | 30.87 | -0.53 (-1.37 to +0.36) | no clear difference: the interval spans zero |
+| qualified both | This and last, weight fit on finished pairs | Every hitter | 569 | 31.99 | 31.34 | -0.65 (-1.65 to +0.30) | no clear difference: the interval spans zero |
+| qualified both | This and last, weight fit on finished pairs | Qualified the season before too | 428 | 32.11 | 31.71 | -0.40 (-1.46 to +0.67) | no clear difference: the interval spans zero |
+| qualified both | 5/4/3 on three seasons, by precision, pulled in | Every hitter | 760 | 31.21 | 30.98 | -0.23 (-0.76 to +0.32) | no clear difference: the interval spans zero |
+| qualified both | 5/4/3 on three seasons, by precision, pulled in | Qualified the season before too | 561 | 31.25 | 30.87 | -0.38 (-1.09 to +0.33) | no clear difference: the interval spans zero |
+| 100+ PA | 0.6 this + 0.4 last (weights picked on these seasons) | Every hitter | 976 | 33.78 | 32.81 | -0.97 (-1.75 to -0.20) | lower, and the interval excludes zero |
+| 100+ PA | 0.6 this + 0.4 last (weights picked on these seasons) | Qualified the season before too | 691 | 32.00 | 31.39 | -0.62 (-1.50 to +0.22) | no clear difference: the interval spans zero |
+| 100+ PA | This and last, weight fit on finished pairs | Every hitter | 736 | 34.10 | 33.07 | -1.03 (-1.99 to -0.15) | lower, and the interval excludes zero |
+| 100+ PA | This and last, weight fit on finished pairs | Qualified the season before too | 525 | 32.60 | 31.99 | -0.61 (-1.67 to +0.38) | no clear difference: the interval spans zero |
+| 100+ PA | 5/4/3 on three seasons, by precision, pulled in | Every hitter | 976 | 32.99 | 32.81 | -0.19 (-0.67 to +0.35) | no clear difference: the interval spans zero |
+| 100+ PA | 5/4/3 on three seasons, by precision, pulled in | Qualified the season before too | 691 | 31.63 | 31.39 | -0.25 (-0.94 to +0.38) | no clear difference: the interval spans zero |
+
+The 0.6 / 0.4 rules use the headline alone when the season before did not qualify, so over every hitter part of the model's edge on them is that it also uses short seasons and seasons further back. The 5/4/3 rule uses short seasons too, and was added after the other scores were known. The rule with the fitted weight is compared from 2023 on.
 
 ## Season by season
 
@@ -62,9 +85,9 @@ Lower error in 4 of 4 pairs of seasons.
 | Every hitter | 760 | 34.1 | 31.0 | -3.11 (-4.39 to -1.84) |
 | Has an earlier season (100+ PA) | 691 | 33.6 | 30.2 | -3.39 (-4.85 to -1.94) |
 | Qualified the season before too | 561 | 34.6 | 30.9 | -3.71 (-5.37 to -2.06) |
-| No earlier season | 69 | 39.4 | 39.1 | -0.31 (-0.84 to +0.24) |
+| No earlier season (100+ PA) | 69 | 39.4 | 39.1 | -0.31 (-0.84 to +0.24) |
 
-A hitter with no earlier season gets one season's shrinkage and nothing more (-0.31, -0.84 to +0.24). For those 69 pairs the two-part number's difference from the headline is -3.90 (-8.06 to -0.16).
+A hitter with no earlier season of 100 PA gets one season's shrinkage and nothing more (-0.31, -0.84 to +0.24). For those 69 pairs the two-part number's difference from the headline is -3.90 (-8.06 to -0.16).
 
 Next season sided with 1.00 of the move from the headline to the multi-season number (0.80 to 1.21; 0.5 is break even, 1 is all of it). Moves this size are about right.
 
@@ -89,7 +112,7 @@ The headline is known to run high on the heaviest chasers (one shrink factor for
 | 80% | 77.8% (74.9% to 80.6%) | 70.7% (67.1% to 74.1%) |
 | 95% | 93.9% (92.3% to 95.5%) | 89.9% (87.7% to 91.9%) |
 
-Next season's raw value against the forecast's sd plus that season's own standard error. The forecast's intervals hold at all three widths. The headline's ± is for the season it was measured in and was never meant as a forecast.
+Next season's raw value against the forecast's sd plus that season's own standard error. The forecast's intervals hold at all three widths, each a little on the narrow side. The headline's ± is for the season it was measured in and was never meant as a forecast.
 
 ## The two fitted numbers
 
@@ -104,9 +127,11 @@ Next season's raw value against the forecast's sd plus that season's own standar
 
 Fit through 2026: spread 20.05 ± 0.57, carry 0.914 ± 0.011 (hitters resampled and both refit). So about 91% of a hitter's distance from the average is still there a year later, and a hitter's real level moves by about 8.2 points a year (one SD). The printed sds take these two numbers as known. Refitting them moves an estimate by 0.19 points (median SD over hitters; largest 0.77).
 
-**2026 and the ABS box.** Each season is measured from its own level, so a shift common to every hitter is out. The recorded zone is shorter in 2026, and chasing cost the league 43.2 runs per 600 PA against 36.8 the season before. That is why the model works in points. In runs the step into 2026 looks much bigger than a normal year's (likelihood ratio 17.8); in points 3.6.
+**2026 and the ABS box.** Each season is measured from its own level, so a shift common to every hitter is out. The recorded zone is shorter in 2026, and chasing cost the league 43.2 runs per 600 PA against 36.8 the season before. The model works in points so that a stretch of the whole scale would drop out. In runs the step into 2026 looks much bigger than a normal year's (likelihood ratio 17.8); in points 3.6.
 
-What is left in points is an extra change of 6.1 points (SD) on top of a normal year's 7.7 (p = 0.028; the largest likelihood ratio at any other step is 0.0). So hitters moved a little more into 2026 than in a normal year, by this one reading. The new box is one possible reason; this cannot say. It is not used, because nothing before 2027 can test it. Using it would move the 2026 estimates by 0.4 points at the median and 2.4 at most, toward the 2026 season.
+The unit is a choice and not a finding. The league's cost in 2026 is 118% of 2025's, and the spread of real talent among qualified hitters is 107% of 2025's in runs (95% to 121%) and 91% in points (81% to 103%). Both intervals include 100%, so these seasons do not say which unit kept its size.
+
+What is left in points is an extra change of 6.1 points (SD) on top of a normal year's 7.7 (p = 0.028; the largest likelihood ratio at any other step is 0.0). So hitters moved a little more into 2026 than in a normal year, by this one reading. The new box is one possible reason; this cannot say. It is not used, because nothing before 2027 can test it. Using it would move the 2026 estimates by 0.4 points at the median and 2.4 at most.
 
 ## Other ways to build it
 

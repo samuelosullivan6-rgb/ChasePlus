@@ -229,6 +229,63 @@ class TestWhatASeasonMaySee(unittest.TestCase):
             ms.panel_through(broken, 2026)
 
 
+class TestTheSimpleRule(unittest.TestCase):
+
+    def test_543_by_hand(self):
+        table = synthetic_table()
+        rule = ms.weighted_seasons(table, 2024).set_index("batter")["estimate"]
+        batters, deviations, errors, levels, now = ms.panel_through(table, 2024)
+        spread, _ = ms.fit_model(deviations, errors)
+        row = next(i for i in np.flatnonzero(now) if not np.isnan(deviations[i]).any())
+        top = bottom = 0.0
+        for column, weight in ((3, 1.0), (2, 0.8), (1, 0.6)):      # 2021 is out of reach
+            top += weight * deviations[row, column] / errors[row, column] ** 2
+            bottom += weight / errors[row, column] ** 2
+        points = levels[2024] + top / (bottom + 1 / spread ** 2)
+        self.assertAlmostEqual(rule[batters[row]], (points - 100) * LEAGUE / 100)
+
+    def test_the_wording_follows_the_intervals(self):
+        def rows(high):
+            return pd.DataFrame([{"against": rule, "group": group, "sample": sample, "difference": -1.0,
+                                  "ci_low": -2.0, "ci_high": high} for rule in ms.SIMPLE_RULES
+                                 for group in ("everyone", "last_qualified") for sample in ms.SAMPLES])
+        self.assertIn("clearly lower than each of them", ms.simple_rules_words(rows(-0.1)))
+        self.assertNotIn("not that this model is needed", ms.simple_rules_words(rows(-0.1)))
+        self.assertIn("not clearly better than any", ms.simple_rules_words(rows(0.1)))
+        self.assertIn("not that this model is needed", ms.simple_rules_words(rows(0.1)))
+        one = rows(-0.1)
+        one.loc[(one["against"] == "fixed_60_40") & (one["group"] == "last_qualified"), "ci_high"] = 0.1
+        self.assertIn("not clearly better than 1 of the 3", ms.simple_rules_words(one))
+
+    def test_against_simple_uses_the_pairs_each_rule_has(self):
+        rng = np.random.default_rng(0)
+        pairs = pd.DataFrame({"batter": range(60), "season_1": np.repeat([2022, 2023, 2024], 20), "weight": 1.0,
+                              "outcome": rng.normal(size=60), "outcome_se": 1.0, "seasons_used": 2})
+        for method in ("headline", "multi", *ms.SIMPLE_RULES):
+            pairs[method] = rng.normal(size=60)
+        pairs["last_headline"] = np.where(np.arange(60) % 2, 1.0, np.nan)
+        pairs.loc[pairs["season_1"] == 2022, "fixed_fitted"] = np.nan
+        out = ms.against_simple({"qualified both": pairs}).set_index(["against", "group"])
+        self.assertEqual(out.loc[("fixed_fitted", "everyone"), "pairs"], 40)
+        self.assertEqual(out.loc[("fixed_60_40", "last_qualified"), "pairs"], 30)
+        gap = (pairs["outcome"] - pairs["multi"]) ** 2 - (pairs["outcome"] - pairs["weights_543"]) ** 2
+        self.assertAlmostEqual(out.loc[("weights_543", "everyone"), "difference"], gap.mean())
+
+
+class TestTheUnit(unittest.TestCase):
+
+    def test_a_stretched_season_shows_in_runs_and_not_in_points(self):
+        table = synthetic_table(hitters=600, carry=0.99)
+        stretched = table["game_year"] == 2026
+        for column in ("runs_saved_per_600_pa", "standard_error_per_600_pa"):
+            table.loc[stretched, column] *= 1.2
+        out = ms.unit_spreads(table, 2026, resamples=200)
+        self.assertAlmostEqual(out["spread_ratio_in_runs"], 1.2 * out["spread_ratio_in_points"])
+        self.assertLess(out["spread_ratio_in_points_low"], 1)
+        self.assertGreater(out["spread_ratio_in_points_high"], 1)
+        self.assertGreater(out["spread_ratio_in_runs_low"], 1)
+
+
 class TestComparisons(unittest.TestCase):
 
     def test_the_fixed_weight_uses_finished_pairs_only(self):

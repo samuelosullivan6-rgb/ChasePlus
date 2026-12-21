@@ -42,11 +42,14 @@ Unshrunk xChase+ (step 04's xchase_plus_raw) for hitter i in season t:
 
 THE UNIT is xChase+ points: a hitter's runs as a share of what chasing
 cost the league that season. The season's estimate is then turned back
-into runs per 600 PA for scoring. In 2021-2025 it makes no difference.
+into runs per 600 PA for scoring. In 2021-2025 it makes little difference.
 In 2026 the zone box got shorter, more pitches count as off the zone and
-the league's chase cost per 600 PA rose by about a sixth, so every
-hitter's distance from the average in runs grew with it. In points it did
-not (see 2026 AND THE ABS BOX).
+the league's chase cost per 600 PA rose by about a sixth. If every
+hitter's distance from the average had stretched with it, points would
+take the stretch out. The spread of hitters did not follow it that
+closely: it grew by less than a sixth in runs and so shrank in points
+(see 2026 AND THE ABS BOX). The unit is a choice between two imperfect
+ones, and the scores barely tell them apart.
 
 This is an AR(1) with known measurement error, run as a Kalman filter per
 hitter (filter_hitters). Two numbers are fit, spread and carry, by
@@ -104,6 +107,13 @@ Compared with:
   fixed_fitted     w this + (1 - w) last, w fit on pairs already
                    finished by T. The first w needs seasons 2021-2023, so
                    it starts at T = 2023.
+  weights_543      5/4/3 on this season, last season and the one before,
+                   each times 1 / SE^2, pulled toward the same level by
+                   the same spread. It sees the same seasons as the model
+                   but has no carry. 5/4/3 are the Marcel forecast's
+                   weights for hitters, published long before this and
+                   not tuned here. Added in review, after the other
+                   scores were known.
   one_season       this model with the earlier seasons hidden: what the
                    change of level and spread does on its own
   no_change        this model with carry fixed at 1: every past season
@@ -115,6 +125,12 @@ A hitter with no qualified season the year before gets the headline
 itself in the three averages of "last season". Every interval resamples
 whole hitters, all their pairs together, 2,000 times. The fits are held
 fixed in the resampling; they were made on earlier seasons.
+
+Beating the headline shows that earlier seasons help. It does not show
+that this model is needed: the report scores it against the three simple
+weightings directly (against_simple), over everyone and over the hitters
+qualified the season before too, where the 0.6 / 0.4 rules have both
+their seasons, and says so where there is no clear difference.
 
 What was chosen with 2021-2026 in view: the form of the model, the 100 PA
 floor for earlier seasons, points rather than runs as the unit (chosen
@@ -128,7 +144,9 @@ matter. The two fitted numbers never see the season they are scored on.
 2026 is the first season under the ABS challenge system. Its recorded
 zone is shorter, so its off-zone pitches are not quite the same set.
 Measuring each season from its own level takes out a shift common to all
-hitters, and working in points takes out a stretch of the whole scale.
+hitters, and working in points would take out a stretch of the whole
+scale. unit_spreads measures how the spread of hitters moved into 2026 in
+each unit, and the report prints both.
 If the change also reshuffled hitters, 2025 to 2026 should show more
 change than a normal year. step_change fits an extra change for one step
 between seasons, with spread and carry refit, and gives the likelihood
@@ -215,6 +233,8 @@ PARAMETER_RESAMPLES = 200
 PARAMETER_DECIMALS = 4
 
 FIXED_WEIGHT = 0.6               # the prototype's weight on this season
+SEASON_WEIGHTS = (5, 4, 3)       # Marcel's, this season first
+SIMPLE_RULES = ("fixed_60_40", "fixed_fitted", "weights_543")
 COVERAGE_LEVELS = (0.5, 0.8, 0.95)
 ABS_SEASON = 2026
 MOVERS_SHOWN = 8
@@ -238,6 +258,7 @@ METHODS = {
     "average_all": "Plain average, every season's headline",
     "fixed_60_40": "0.6 this + 0.4 last (weights picked on these seasons)",
     "fixed_fitted": "This and last, weight fit on finished pairs",
+    "weights_543": "5/4/3 on three seasons, by precision, pulled in",
     "no_change": "This model, no year-to-year change",
     "multi": "Multi-season estimate",
     "multi_next": "Multi-season forecast",
@@ -247,7 +268,7 @@ GROUPS = {
     "everyone": "Every hitter",
     "has_past": "Has an earlier season (100+ PA)",
     "last_qualified": "Qualified the season before too",
-    "no_past": "No earlier season",
+    "no_past": "No earlier season (100+ PA)",
 }
 
 SAMPLES = {
@@ -455,6 +476,29 @@ def estimate_season(table, season, floor_pa=PAST_SEASON_FLOOR_PA, carry=None, hi
     return estimates, parameters
 
 
+def weighted_seasons(table, season, season_weights=SEASON_WEIGHTS):
+    """
+    The simple rule beside the model: the last few seasons' distances from
+    the level, averaged with season_weights (this season first) times
+    1 / SE^2, and pulled toward the level by 1 / spread^2. The spread is
+    the model's, fit on the seasons up to this one; there is no carry.
+    Returns batter, game_year and the estimate in runs per 600 PA.
+    """
+
+    batters, deviations, errors, levels, now = panel_through(table, season)
+    spread, _ = fit_model(deviations, errors)
+    share = np.zeros(deviations.shape[1])
+    for back, weight in enumerate(season_weights[:len(share)]):
+        share[-1 - back] = weight / season_weights[0]
+
+    precision = np.where(np.isnan(deviations), 0.0, share / errors ** 2)
+    mean = (precision * np.nan_to_num(deviations)).sum(axis=1) / (precision.sum(axis=1) + 1 / spread ** 2)
+    league = table.loc[table["game_year"] == season, "league_chase_cost_per_600_pa"].iloc[0]
+
+    return pd.DataFrame({"batter": batters, "game_year": season,
+                         "estimate": (levels[season] + mean - 100) * league / 100})[now].reset_index(drop=True)
+
+
 def parameter_errors(table, season, resamples=PARAMETER_RESAMPLES, seed=BOOTSTRAP_SEED):
     """
     Refit spread and carry on resampled hitters. Returns their standard
@@ -540,11 +584,44 @@ def abs_step(table, season, abs_season=ABS_SEASON):
     out.update({"likelihood_ratio_in_runs": runs["likelihood_ratio"], "extra_sd_in_runs": runs["extra_sd"],
                 "largest_other_likelihood_ratio": max(others, default=0.0),
                 "estimates_would_move_median": np.median(moved), "estimates_would_move_max": moved.max()})
+    out.update(unit_spreads(table, abs_season))
 
     # Rounded like the fitted numbers, so a rerun elsewhere writes the
     # same file; the p-value is small and is left alone.
     return {name: value if name == "p_value" else round(float(value), PARAMETER_DECIMALS)
             for name, value in out.items()}
+
+
+def unit_spreads(table, season=ABS_SEASON, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED):
+    """
+    How the spread of real talent among qualified hitters moved into
+    `season`, in points and in runs: the root of (variance of the raw
+    values minus their mean SE^2), this season over the last one, with a
+    95% interval over resampled hitters. A unit that takes out all of a
+    stretched scale would sit at 1.
+    """
+
+    two = table[table["qualified"] & table["game_year"].isin([season - 1, season])]
+    batters, code = np.unique(two["batter"], return_inverse=True)
+    draws = np.vstack([np.ones(len(batters)), hitter_draws(len(batters), resamples, seed)])
+    out = {}
+
+    for name, (value, error) in (("points", POINTS), ("runs", RUNS)):
+        spreads = []
+        for year in (season - 1, season):
+            here = (two["game_year"] == year).to_numpy()
+            times = draws[:, code[here]]
+            x, noise = two.loc[here, value].to_numpy(float), two.loc[here, error].to_numpy(float) ** 2
+            count = times.sum(axis=1)
+            mean = times @ x / count
+            variance = (times @ x ** 2 / count - mean ** 2) * count / (count - 1) - times @ noise / count
+            spreads.append(np.sqrt(np.clip(variance, 0, None)))
+        ratio = spreads[1] / spreads[0]
+        out[f"spread_ratio_in_{name}"] = ratio[0]
+        out[f"spread_ratio_in_{name}_low"], out[f"spread_ratio_in_{name}_high"] = np.percentile(
+            ratio[1:], [2.5, 97.5])
+
+    return out
 
 
 # --------------------------------------------------
@@ -705,6 +782,29 @@ def score_methods(pairs, against="headline", resamples=BOOTSTRAP_RESAMPLES):
             "slope": sv.shrinkage_score(number, outcome, weight)["calibration_slope"],
             "r_within_season": float(np.mean(within)),
         })
+
+    return pd.DataFrame(rows)
+
+
+def against_simple(samples, method="multi", rules=SIMPLE_RULES):
+    """
+    `method` scored against each simple weighting on the same pairs: one
+    row per sample, rule and group ("everyone", and "last_qualified",
+    where the two-season rules have both their seasons). A rule without a
+    number in the first test season is compared on the later ones.
+    """
+
+    rows = []
+    for sample, pairs in samples.items():
+        for rule in rules:
+            for group in ("everyone", "last_qualified"):
+                part = pairs[group_mask(pairs, group) & pairs[rule].notna()]
+                part = part.drop(columns=[m for m in METHODS if m in part and m not in (method, rule)])
+                scored = score_methods(part, against=rule).set_index("method")
+                rows.append({"sample": sample, "group": group, "against": rule, "method": method,
+                             "first_season_from": part["season_1"].min(), "first_season_to": part["season_1"].max(),
+                             "against_mse": scored.loc[rule, "mse"],
+                             **scored.loc[method, ["pairs", "hitters", "mse", "difference", "ci_low", "ci_high"]]})
 
     return pd.DataFrame(rows)
 
@@ -963,6 +1063,7 @@ def run(table, parameter_resamples=PARAMETER_RESAMPLES):
     comparisons = {
         "one_season": all_estimates(table, seasons, hide_past=True)[0],
         "no_change": all_estimates(table, seasons, carry=1.0)[0],
+        "weights_543": pd.concat([weighted_seasons(table, season) for season in seasons], ignore_index=True),
         "multi": estimates,
     }
     samples, weights = build_pairs(table, tested, comparisons)
@@ -1005,7 +1106,7 @@ def run(table, parameter_resamples=PARAMETER_RESAMPLES):
         "parameter_errors": parameter_errors(table, latest, parameter_resamples),
         "abs_step": abs_step(table, latest) if seasons[0] < ABS_SEASON <= latest else None,
         "samples": samples, "weights": weights, "summary": summary,
-        "against_fixed": score_methods(samples["qualified both"], against="fixed_60_40"),
+        "against_simple": against_simple(samples),
         "move": {sample: share_of_move(pairs, "multi") for sample, pairs in samples.items()},
         "ends": chase_rate_ends(samples["qualified both"]),
         "coverage": covered, "variants": score_variants(table, tested),
@@ -1036,6 +1137,32 @@ def verdict_words(row):
     if row["ci_low"] > 0:
         return "HIGHER, and the interval excludes zero"
     return "no clear difference: the interval spans zero"
+
+
+def simple_rules_words(simple):
+    """The finding against the simple weightings: which ones the model
+    clearly beats in both samples, over everyone and where the two-season
+    rules have both their seasons, and what follows."""
+
+    rows = simple.set_index(["against", "group", "sample"]).sort_index()
+    words = []
+    for rule in SIMPLE_RULES:
+        row = rows.loc[(rule, "everyone", "qualified both")]
+        words.append(f"{row['difference']:+.2f} ({interval_words(row)}) against \"{METHODS[rule]}\"")
+    clear = [rule for rule in SIMPLE_RULES if (rows.loc[rule, "ci_high"] < 0).all()]
+    unclear = [rule for rule in SIMPLE_RULES if rule not in clear]
+    text = "Against simple weights, on the hitters qualified in both, the model's difference is " + "; ".join(words) + ". "
+
+    if not unclear:
+        return text + "It is clearly lower than each of them in both samples and both groups below."
+
+    text += ("It is not clearly better than " + ("any" if not clear else f"{len(unclear)}") + f" of the {len(SIMPLE_RULES)} "
+             "once every sample and group below is read. ")
+    if "weights_543" in unclear:
+        text += ("So the finding is that earlier seasons help, and not that this model is needed to use them: "
+                 "5/4/3 weights on the last three seasons do about as well. What the model adds is weights fit on "
+                 "past seasons and an sd for each estimate and forecast.")
+    return text.rstrip()
 
 
 def report(out):
@@ -1088,10 +1215,8 @@ def report(out):
         f"with a qualified season the year before: {prototype['difference']:+.2f} "
         f"({interval_words(prototype)}), with weights picked on those same pairs. The model's gain over "
         f"every qualified hitter, rookies included, is {size_words} that; on the prototype's own pairs it "
-        f"is {same['difference']:+.2f} ({interval_words(same)}). Against the prototype's weights over "
-        "everyone, the model's error is "
-        + (lambda row: f"{row['difference']:+.2f} ({interval_words(row)}): {verdict_words(row)}.")(
-            out["against_fixed"].set_index("method").loc["multi"]))
+        f"is {same['difference']:+.2f} ({interval_words(same)}).")
+    text.append(simple_rules_words(out["against_simple"]))
 
     alone = summary.loc[("qualified both", "everyone", "pooled", "one_season")]
     text.append(
@@ -1129,6 +1254,13 @@ def report(out):
             ["Method", f"MSE, {span}", "vs headline", "95% interval", f"MSE, {tested[1]}-{tested[-1]}",
              "vs headline (95% interval)", "Mean miss", "Slope", "r"], rows))
 
+    simple = out["against_simple"]
+    rows = [[row["sample"], METHODS[row["against"]], GROUPS[row["group"]], int(row["pairs"]),
+             f"{row['against_mse']:.2f}", f"{row['mse']:.2f}", f"{row['difference']:+.2f} ({interval_words(row)})",
+             verdict_words(row)] for _, row in simple.iterrows()]
+    simple_table = md_table(["Sample", "Simple rule", "Hitters", "Pairs", "Its MSE", "Multi MSE",
+                             "Multi minus rule (95% interval)", "Reading"], rows)
+
     fitted = ", ".join(f"{season}: {weight:.2f}" for season, weight in out["weights"].items()
                        if not np.isnan(weight))
     text.append(
@@ -1136,6 +1268,14 @@ def report(out):
         "is that of the line of one on the other (1 = right size, under 1 = not pulled in enough for a forecast); r is "
         "the mean correlation within a season. The fitted weight on this season needs finished pairs with a "
         f"season before them, so it starts in {tested[1]} ({fitted}) and its last three columns are for that span.")
+
+    text.append("## Is the model better than simple weights?")
+    text.append(simple_table)
+    text.append(
+        "The 0.6 / 0.4 rules use the headline alone when the season before did not qualify, so over every hitter "
+        "part of the model's edge on them is that it also uses short seasons and seasons further back. The 5/4/3 "
+        "rule uses short seasons too, and was added after the other scores were known. "
+        f"The rule with the fitted weight is compared from {tested[1]} on.")
 
     rows = []
     for season in tested:
@@ -1170,7 +1310,7 @@ def report(out):
         rookies = summary.loc[("qualified both", "no_past", "pooled", "multi")]
         pair = summary.loc[("qualified both", "no_past", "pooled", "two_part")]
         text.append(
-            f"A hitter with no earlier season gets one season's shrinkage and nothing more "
+            f"A hitter with no earlier season of 100 PA gets one season's shrinkage and nothing more "
             f"({rookies['difference']:+.2f}, {interval_words(rookies)}). For those {int(rookies['pairs'])} pairs "
             f"the two-part number's difference from the headline is {pair['difference']:+.2f} "
             f"({interval_words(pair)}).")
@@ -1217,7 +1357,8 @@ def report(out):
     short = [covered.loc[("multi_next", level), "share_inside"] < level for level in COVERAGE_LEVELS]
     text.append(
         "Next season's raw value against the forecast's sd plus that season's own standard error. "
-        + ("The forecast's intervals hold at all three widths." if all(holds) else
+        + ("The forecast's intervals hold at all three widths"
+           + (", each a little on the narrow side." if all(short) else ".") if all(holds) else
            f"The forecast's intervals miss at {sum(not h for h in holds)} of the {len(holds)} widths"
            + (", on the narrow side." if all(s for s, h in zip(short, holds) if not h) else "."))
         + " The headline's ± is for the season it was measured in and was never meant as a forecast.")
@@ -1244,14 +1385,26 @@ def report(out):
         text.append(
             f"**{ABS_SEASON} and the ABS box.** Each season is measured from its own level, so a shift common to "
             f"every hitter is out. The recorded zone is shorter in {ABS_SEASON}, and chasing cost the league "
-            f"{cost[ABS_SEASON]:.1f} runs per 600 PA against {cost[ABS_SEASON - 1]:.1f} the season before. That is "
-            f"why the model works in points. In runs the step into {ABS_SEASON} looks much bigger than a normal "
+            f"{cost[ABS_SEASON]:.1f} runs per 600 PA against {cost[ABS_SEASON - 1]:.1f} the season before. The model "
+            f"works in points so that a stretch of the whole scale would drop out. In runs the step into {ABS_SEASON} looks much bigger than a normal "
             f"year's (likelihood ratio {step['likelihood_ratio_in_runs']:.1f}); in points "
             f"{step['likelihood_ratio']:.1f}."
             if step["likelihood_ratio_in_runs"] > 2 * step["likelihood_ratio"] + 2 else
             f"**{ABS_SEASON} and the ABS box.** Each season is measured from its own level, so a shift common to "
             f"every hitter is out. The likelihood ratio for an extra change into {ABS_SEASON} is "
             f"{step['likelihood_ratio']:.1f} in points and {step['likelihood_ratio_in_runs']:.1f} in runs.")
+        ratios = {unit: [step[f"spread_ratio_in_{unit}{end}"] for end in ("", "_low", "_high")]
+                  for unit in ("runs", "points")}
+        text.append(
+            f"The unit is a choice and not a finding. The league's cost in {ABS_SEASON} is "
+            f"{cost[ABS_SEASON] / cost[ABS_SEASON - 1]:.0%} of {ABS_SEASON - 1}'s, and the spread of real talent among "
+            f"qualified hitters is {ratios['runs'][0]:.0%} of {ABS_SEASON - 1}'s in runs ({ratios['runs'][1]:.0%} to "
+            f"{ratios['runs'][2]:.0%}) and {ratios['points'][0]:.0%} in points ({ratios['points'][1]:.0%} to "
+            f"{ratios['points'][2]:.0%}). "
+            + ("Both intervals include 100%, so these seasons do not say which unit kept its size."
+               if all(low <= 1 <= high for _, low, high in ratios.values()) else
+               "Where an interval leaves out 100%, the spread in that unit changed, and the model, which holds the "
+               "spread fixed, does not allow for it."))
         text.append(
             f"What is left in points is an extra change of {step['extra_sd']:.1f} points (SD) on top of a normal "
             f"year's {step['normal_sd']:.1f} (p = {step['p_value']:.3f}; the largest likelihood ratio at any other "
@@ -1263,7 +1416,7 @@ def report(out):
                "a small effect cannot be ruled out. ")
             + f"It is not used, because nothing before {OUT_OF_SAMPLE_SCORE_SEASON} can test it. Using it would "
             f"move the {latest} estimates by {step['estimates_would_move_median']:.1f} points at the median and "
-            f"{step['estimates_would_move_max']:.1f} at most, toward the {latest} season.")
+            f"{step['estimates_would_move_max']:.1f} at most.")
 
     text.append("## Other ways to build it")
     variants = out["variants"].pivot(index="variant", columns="sample", values="mse")
@@ -1357,8 +1510,7 @@ def summary_file(out):
     """Every number the report quotes, in one table (rows named by `test`)."""
 
     parts = [out["summary"].assign(test="next_season")]
-    parts.append(out["against_fixed"].assign(test="next_season_against_fixed_60_40", sample="qualified both",
-                                             group="everyone", span="pooled"))
+    parts.append(out["against_simple"].assign(test="next_season_against_simple_weights", span="pooled"))
     parts.append(pd.DataFrame([{"test": "share_of_move", "sample": sample, "method": "multi", "value": v[0],
                                 "ci_low": v[1], "ci_high": v[2]} for sample, v in out["move"].items()]))
     parts.append(out["coverage"].assign(test="coverage", sample="qualified both").rename(
