@@ -791,7 +791,7 @@ def check_imports():
 
 
 def check_readme_links():
-    """Every relative link and picture in README.md and the write-ups under
+    """Every relative link and picture in README.md, METHODS.md and the write-ups under
     results/ (the dated reviews aside: they cite local screenshots by
     name) points at a file that is there and that git tracks. Fenced code
     blocks are left out: GitHub draws no link there.
@@ -813,8 +813,9 @@ def check_readme_links():
     notes = [p for p in notes if "evaluation" not in p.relative_to(PROJECT_DIR).parts and p.exists()]
     readme = PROJECT_DIR / "README.md"
     need(readme.exists(), "README.md is missing")
+    fronts = [readme] + [p for p in [PROJECT_DIR / "METHODS.md"] if p.exists()]
     count, site_count, problems = 0, 0, []
-    for doc in [readme] + notes:
+    for doc in fronts + notes:
         text = without_fenced_code(read(doc))
         links = local_links(text)
         need(links or doc != readme, "README.md has no relative link or picture: the link pattern has stopped matching")
@@ -838,7 +839,7 @@ def check_readme_links():
                     problems.append(f"{rel(doc)} links {season}/index.html#{fragment} on the site, "
                                     f"and no hitter on that page has the slug {fragment}")
     need(not problems, "links GitHub would show broken: " + "; ".join(problems))
-    return (f"{count} linked files in README.md and {len(notes)} write-ups under results/ are "
+    return (f"{count} linked files in {' and '.join(p.name for p in fronts)} and {len(notes)} write-ups under results/ are "
             + ("tracked" if tracked is not None else "there")
             + f"; {site_count} site link{'' if site_count == 1 else 's'} to a season page checked "
             "against the tracked pages and their hitters' slugs")

@@ -1,7 +1,7 @@
 """
 The numbered scripts: one script per number, a retired number stays
-retired, and every numbered script has a row in the README's table and a
-line in its run order.
+retired, and every numbered script has a row in METHODS.md's table and a
+line in its run order (both were in the README until 2026-12-21).
 
 Two scripts shared number 22 from 2026-11-12 until the pitch-mix check
 was renamed to step 23, and the README never listed the second one. The
@@ -9,7 +9,7 @@ rules here are general (they read whatever scripts/NN_*.py exist, not a
 fixed list), so the next numbered script is held to them too: it needs
 its own number, a table row and a run line in the same commit.
 
-No data/ needed: the tests read file names and README.md. The same rules
+No data/ needed: the tests read file names and METHODS.md. The same rules
 are also run on throwaway folders that break each one, so a rule that
 stops catching its case fails here as well.
 
@@ -25,14 +25,14 @@ import unittest
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = PROJECT_DIR / "scripts"
-README = PROJECT_DIR / "README.md"
+METHODS = PROJECT_DIR / "METHODS.md"
 
 # Step 21 built the separate team page until it was folded into step 17's
 # roster view (a57e964, 2026-10-17). The dated evaluations still say
 # "step 21" and mean that script, so the number is not handed out again.
 RETIRED = {21}
 
-# Steps the README keeps out of the run order on purpose, and why. Each
+# Steps METHODS.md keeps out of the run order on purpose, and why. Each
 # still has a table row like every other script. A new step goes here
 # only if running it top to bottom with the rest would be wrong.
 NOT_IN_RUN_ORDER = {
@@ -173,7 +173,7 @@ class TestScriptNumbers(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.readme = README.read_text(encoding="utf-8")
+        cls.readme = METHODS.read_text(encoding="utf-8")
 
     def test_there_are_numbered_scripts(self):
         self.assertGreaterEqual(len(numbered_scripts(SCRIPTS)), 20)
@@ -188,7 +188,7 @@ class TestScriptNumbers(unittest.TestCase):
         self.assertEqual(
             table_disagreements(SCRIPTS, self.readme),
             {"no table row": [], "row without a script": [], "listed twice": []},
-            "README.md's 'What each script does' table and scripts/ disagree: every "
+            "METHODS.md's 'What each script does' table and scripts/ disagree: every "
             "scripts/NN_*.py needs the row | NN | `scripts/NN_name.py` | ... |",
         )
 
@@ -196,7 +196,7 @@ class TestScriptNumbers(unittest.TestCase):
         self.assertEqual(
             run_order_disagreements(SCRIPTS, self.readme),
             {"no run line": [], "run line without a script": []},
-            "README.md's run order and scripts/ disagree: every scripts/NN_*.py needs a "
+            "METHODS.md's run order and scripts/ disagree: every scripts/NN_*.py needs a "
             "`python scripts/NN_name.py` line in a code fence (or a place, with its reason, "
             "in NOT_IN_RUN_ORDER)",
         )
@@ -204,6 +204,21 @@ class TestScriptNumbers(unittest.TestCase):
     def test_steps_let_off_the_run_order_exist(self):
         missing = sorted(set(NOT_IN_RUN_ORDER) - set(numbered_scripts(SCRIPTS)))
         self.assertEqual(missing, [], "NOT_IN_RUN_ORDER names a step that has no script")
+
+
+class TestSectionLinks(unittest.TestCase):
+    """README.md points into METHODS.md by heading; a renamed heading breaks the link silently."""
+
+    def test_every_section_link_has_its_heading(self):
+        methods = METHODS.read_text(encoding="utf-8")
+        headings = {
+            re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
+            for h in re.findall(r"^#+ (.*)$", methods, re.M)
+        }
+        readme = (PROJECT_DIR / "README.md").read_text(encoding="utf-8")
+        wanted = re.findall(r"\]\(METHODS\.md#([^)]+)\)", readme) + re.findall(r"\]\(#([^)]+)\)", methods)
+        self.assertGreater(len(wanted), 10)
+        self.assertEqual(sorted(set(wanted) - headings), [], "links to sections METHODS.md does not have")
 
 
 class TestTheRulesCatchTheirCases(unittest.TestCase):
