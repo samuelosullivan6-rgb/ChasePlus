@@ -78,13 +78,13 @@ NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "check
 # step 16 needs the same hitters in back-to-back seasons, so a college card
 # says whose finding it is.
 MLB_EVIDENCE = '''\
-    f"{EVIDENCE_QUESTION} Hitters who cut their leak chasing more than expected stopped giving "
-    "counts away: more walks, no more strikeouts, still swinging at strikes. The gain was mostly "
-    "runs not lost; hits come later, if they come.")'''
+    f"{EVIDENCE_QUESTION} From one season to the next, hitters who chased more in their leaks than "
+    "expected lost offense, and those who cut more about broke even. So it is mostly runs not lost. "
+    "It is a pattern, not proof.")'''
 COLLEGE_EVIDENCE = '''\
-    f"{EVIDENCE_QUESTION} In MLB, hitters who cut their leak chasing more than expected walked "
-    "more, struck out no more and still swung at strikes; the gain was mostly runs not lost. "
-    "Testing it on these hitters takes a second season.")'''
+    f"{EVIDENCE_QUESTION} In MLB, hitters who chased more in their leaks than expected lost offense "
+    "the next season, and those who cut more about broke even. Testing it on these hitters takes a "
+    "second season.")'''
 
 
 # --------------------------------------------------

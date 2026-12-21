@@ -50,7 +50,7 @@ what a normal card looks like, compare with the average hitter:
 </picture>
 
 **Does fixing a leak pay?** Hitters who cut their leak chasing 10 points more than their numbers predicted gained 1.4 to 2.1 runs per 600 PA (xwOBA) and 4.2 to 4.9 xChase+ points, with only 0.3 to 0.5 pts fewer swings at strikes. It paid about the same whether or not they hit well in those counts. Two cautions before promising a player anything. Season to season, most of the payoff came from the other direction: hitters who chased more than predicted lost 3.0 ± 1.1 runs of offense, while those who cut more gained 7.2 xChase+ points but only 0.2 ± 1.2 runs (half to half, both sides show it: +3.4 and −3.0). So the first promise to a hitter is fewer wasted counts, not a better slash line. And leaks shrink on their own: how far above the league a hitter chases in his leaks halves the next season with nobody doing anything, so the target under each plan is the number to beat, not the hitter's current rate.
-(Step 16; see the main README for the method.)
+(Step 16; the method is in [METHODS.md](../../../METHODS.md#checking-the-advice).)
 
 **The target.** Under each plan, how far above the league's chase rate, in points,
 the hitter chased in all of his card's leaks together in 2026 (on the backtest's
