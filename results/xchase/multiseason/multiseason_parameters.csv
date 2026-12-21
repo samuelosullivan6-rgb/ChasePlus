@@ -1,0 +1,7 @@
+game_year,spread,carry,level,hitters_fit,hitter_seasons_fit,yearly_change_sd,spread_se,carry_se,estimate_sd_from_refitting_median,estimate_sd_from_refitting_max,abs_step_extra_sd,abs_step_normal_sd,abs_step_likelihood_ratio,abs_step_p_value,abs_step_likelihood_ratio_in_runs,abs_step_extra_sd_in_runs,abs_step_largest_other_likelihood_ratio,abs_step_estimates_would_move_median,abs_step_estimates_would_move_max
+2021,20.1027,,102.62663074517248,251,251,,,,,,,,,,,,,,
+2022,20.3483,0.899,101.81410948647536,337,621,8.911510049312017,,,,,,,,,,,,,
+2023,21.058,0.9274,100.59714627292993,407,1015,7.877190691522158,,,,,,,,,,,,,
+2024,20.6302,0.9254,101.48861899204776,465,1415,7.818678143806732,,,,,,,,,,,,,
+2025,20.3463,0.9239,101.7473880967634,513,1798,7.7851864744157,,,,,,,,,,,,,
+2026,20.0512,0.9136,103.27498357537806,571,2192,8.153100979247546,0.5732237214490602,0.011201229248766275,0.18875365758137508,0.7652095263539465,6.0678,7.727,3.643,0.028151959815529346,17.7569,3.6196,0.0,0.4057,2.3909
