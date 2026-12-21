@@ -45,6 +45,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
+from figure_rules import plain_mean_correlation
 from stable_png import font_missing, no_font_line, png_tally, save_png
 
 parser = argparse.ArgumentParser(description="README charts comparing Chase+ with xChase+.")
@@ -351,7 +352,7 @@ for mode, theme in THEMES.items():
 # Year-to-year correlation for hitters qualified in both seasons (unshrunk
 # values, as in 06_build_chase_reliability.py and 09_build_xchase_comparison.py).
 # One row per measure. Small dots: each pair of seasons. Big dot and
-# number: the average across pairs (Fisher z, weighted by hitters). Pale
+# number: the plain average across pairs, as in the README. Pale
 # bar: the range across pairs.
 # --------------------------------------------------
 
@@ -389,12 +390,6 @@ if X_RELIABILITY_FILE.exists() and CHASE_RELIABILITY_FILE.exists():
     first_season = int(reliability["first_season"].min())
     last_season = int(reliability["second_season"].max())
 
-    def average_correlation(values, hitters):
-        """Average of correlations through Fisher's z, weighted by n - 3."""
-
-        weights = hitters - 3
-        return np.tanh(np.sum(weights * np.arctanh(values)) / np.sum(weights))
-
     for mode, theme in THEMES.items():
 
         apply_style(theme)
@@ -410,7 +405,7 @@ if X_RELIABILITY_FILE.exists() and CHASE_RELIABILITY_FILE.exists():
         for row_number, (column, label) in enumerate(measures):
 
             values = reliability[column].to_numpy()
-            average = average_correlation(values, reliability["paired_hitters"].to_numpy())
+            average = plain_mean_correlation(values)
 
             # spread across the season pairs: pale bar from lowest to highest
             axis.plot([values.min(), values.max()], [row_number, row_number],

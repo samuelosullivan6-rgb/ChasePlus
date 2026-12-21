@@ -50,6 +50,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 
+from figure_rules import season_is_partial
 from stable_png import font_missing, no_font_line, png_tally, save_png
 
 
@@ -284,6 +285,22 @@ if EXPECTED_CONTACT:
 seasons = sorted(int(season) for season in by_season["game_year"].unique())
 latest_season = seasons[-1]
 
+# Games per season, to say whether the latest season is still being played.
+# Same count as step 04's season_share (distinct games over the fullest
+# season's games). Without the pitch file the chart is drawn with no
+# "in progress" mark rather than a guessed one.
+games_by_season = None
+
+if PITCH_COST_FILE.exists():
+    game_ids = pd.read_parquet(PITCH_COST_FILE, columns=["game_pk", "game_year"])
+    games_by_season = game_ids.groupby("game_year")["game_pk"].nunique().to_dict()
+    del game_ids
+else:
+    print(
+        f"{PITCH_COST_FILE.name} is not in data/cleaned/, so the leaders chart "
+        "cannot say whether the latest season is complete and carries no mark."
+    )
+
 FIGURE_DIR.mkdir(parents=True, exist_ok=True)
 
 written = []
@@ -429,15 +446,15 @@ for mode, theme in DRAWN_THEMES.items():
 
     figure, axes = plt.subplots(
         len(seasons), 1,
-        figsize=(7.6, 3.05 * len(seasons) + 1.0),
+        figsize=(7.6, 2.75 * len(seasons) + 1.3),
         sharex=True
     )
     # header and footer in inches, so they don't spread out as seasons are
     # added
     figure.subplots_adjust(left=0.22, right=0.96,
-                           top=from_top(figure, 1.05),
+                           top=from_top(figure, 1.3),
                            bottom=0.5 / figure.get_figheight(),
-                           hspace=0.36)
+                           hspace=0.2)
 
     axes = np.atleast_1d(axes)
 
@@ -504,7 +521,11 @@ for mode, theme in DRAWN_THEMES.items():
         axis.set_xlim(x_low, x_high)
         clean_axes(axis)
 
-        partial = " (season in progress)" if season == latest_season else ""
+        in_progress = (
+            games_by_season is not None
+            and season_is_partial(season, games_by_season)
+        )
+        partial = " (season in progress)" if in_progress else ""
         axis.set_title(
             f"{season}{partial}  ·  {qualified} qualified hitters",
             loc="left", fontsize=10.5, fontweight="bold", pad=6
