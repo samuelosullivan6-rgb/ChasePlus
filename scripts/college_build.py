@@ -38,7 +38,7 @@ footer's "Does fixing a leak pay?" finding is from MLB hitters (step 16
 needs the same hitters in back-to-back seasons). Steps 13 and 15 and
 step 17's page template are copied as they are. Step 19 freezes the
 target and has no college line to freeze one with, so no hitter has one,
-and the template then leaves out the roster's Beat column and every
+and the template then leaves out the roster's Target column and every
 sentence about a target, as on MLB's 2021 page.
 
 The page needs a web server, not a double-click (it fetches its pitches):

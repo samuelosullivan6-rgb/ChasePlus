@@ -61,7 +61,7 @@ MINUS = "−"
 
 def words(p):
     """Everything on a card that step 17 writes as words: the plan, the
-    target sentence and its parts, the Beat column, the start line, the
+    target sentence and its parts, the Target column, the start line, the
     leak names, and the web card's lines on the chase rates and the
     strikes."""
 

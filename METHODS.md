@@ -208,7 +208,7 @@ interval runs from 0.84 to 1.03, so its second decimal is not known.
 xChase+ says how many runs a hitter loses; a card says where and what to
 do. Every qualified hitter since 2021 has one on
 [the interactive page](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/index.html),
-which opens on its Roster view (also
+which opens on the list of every hitter (also
 [`#roster`](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/index.html#roster),
 or `#roster/NYY`), with a season switcher.
 
@@ -243,10 +243,10 @@ table** says whether he struggles there; the **trend** says habit or
 slump; and the **target** is the number to get under, since leak chasing
 halves on its own.
 
-The roster opens on nine columns, with the rest behind "More columns"
-and a folded list of what each one means. Each web card shows what the
-hitter's choices on strikes were worth (step 28) in a tile set apart
-from xChase+, which prices pitches outside the zone only. When step 28
+The list opens on five columns, with the rest behind "Show every column"
+on a wide screen, and a folded list of what each one means. Each web card shows what the
+hitter's choices on strikes were worth (step 28) on a line of its own
+marked "Not part of xChase+", which prices pitches outside the zone only. When step 28
 marks a hitter as taking too many strikes and the plan tells them to let
 a pitch go, a caution
 sits under the plan with the two swing rates, and the plan drops its

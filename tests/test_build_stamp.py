@@ -897,7 +897,7 @@ class TestFooter(unittest.TestCase):
     DRIVER = r"""
 const fs = require("fs"), vm = require("vm");
 const page = fs.readFileSync(process.argv[1], "utf8"), stamps = JSON.parse(fs.readFileSync(0, "utf8"));
-const start = page.indexOf("  // the build stamp:"), end = page.indexOf("  // the reading guide is on the average hitter's card");
+const start = page.indexOf("  // the build stamp:"), end = page.indexOf('  document.getElementById("guide-link").href = GUIDE;');
 if (start < 0 || end < start) throw new Error("the stamp lines are not where the test looks for them");
 const helper = page.slice(page.indexOf("  const el = (tag, attrs, ...kids) => {"), page.indexOf("  const ordinal = "));
 const node = (tag) => ({ tag, attrs: {}, kids: [], append(...xs) { this.kids.push(...xs); },

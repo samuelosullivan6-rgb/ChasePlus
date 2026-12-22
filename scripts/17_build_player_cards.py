@@ -70,17 +70,17 @@ TEAM
 OUTPUTS
   results/xchase/player_cards/<season>/index.html
       every qualified hitter plus the average right- and left-handed
-      hitter, interactive, in two views. Card: one hitter's pictures,
-      leaks, plan and tables (#<hitter>). Roster: every hitter on one
-      page, by team, sorted by the runs at stake, with the top leak,
-      the count check, the number to beat and the plan's first pitch
-      line, each name opening the card (#roster, or #roster/NYY for one
-      team). It shows the columns that fit a 1440 px window; "More
-      columns" adds the rest. The roster is the site's front page: the
-      page opens on it with no hash, under a title, the byline and a
-      Start here panel of the best hitters by xChase+ and the noted
-      hitters (the costliest leaks in a season without a coaching
-      report), and the root index.html sends there. One page
+      hitter, interactive, in two views. Card: one hitter's plan
+      with a picture for each pitch line, leaks, target, zone pictures
+      and tables (#<hitter>). Roster: every hitter on one page, sorted
+      by the runs lost, with xChase+ and the plan's first pitch line,
+      each name opening the card (#roster, or #roster/NYY for one
+      team). "Show every column" adds the top leak, the count check,
+      the number to beat and the rest. The roster is the site's front
+      page: the page opens on it with no hash, under a title, the byline,
+      one line on what xChase+ is and a card to try, and the root
+      index.html sends there. What xChase+ does not do is said under the
+      list. One page
       per season; the season switcher on the page moves between them
       with the view, the hitter or the team kept in the URL.
   results/xchase/player_cards/<season>/pitches.bin
@@ -144,7 +144,7 @@ they keep the wording they were fitted with)
     folded under them. target_text, the same target as one paragraph, stays
     for the PNG and PDF cards and the CSVs.
   - strikes: step 28's number for pitches IN the zone, which xChase+ leaves
-    out, in a tile of its own beside the chase numbers. It is step 28's
+    out, on a line of its own under the chase runs. It is step 28's
     shrunk number, the one its caution rule reads. When that rule marks the
     hitter (takes_too_many_strikes) and the plan has a take line, one
     caution line under the plan says the plan is no reason to take more
@@ -1551,7 +1551,7 @@ def target_text(summary):
 
 
 def target_beat(summary):
-    """The roster's Beat column: the number to get under and this season's
+    """The roster's Target column: the number to get under and this season's
     beside it, or why there is none."""
 
     t = summary["target"]
@@ -1723,7 +1723,7 @@ def chase_note(summary):
 
 
 def strike_line(strikes):
-    """The strikes tile's words: the two rates in whole percents, and why
+    """The strikes line's words: the two rates in whole percents, and why
     the runs point the other way when they do. A strike is priced by its
     count and place, so when the runs and the rates disagree the swings
     must have come where a swing is worth more (or less): no other part is
@@ -2880,7 +2880,7 @@ GUIDE = [
     "chases 15 points or more above average.",
     "Numbers on the pictures match the leaks list, ranked by what the swing choices cost per "
     "600 plate appearances. The plan's lines are numbered in the order to work on them, a take "
-    "before two strikes first on 20+ pitches (a noted hitter's plan starts where his coach's "
+    "before two strikes first on 20+ pitches (a noted hitter's plan starts where the coach's "
     "note says), each tagged with its leak's number.",
     "Choices is what the swing decisions cost. Contact is what the chases produced compared "
     "with an average hitter's chases. A contact problem needs a different fix.",
@@ -3061,25 +3061,19 @@ def build_page():
                       "xwOBA is the whole season's. With a pitcher-hand tab, both sides face that hand."),
         "strikeNote": (STRIKE_NOTE if STRIKE_NUMBERS else ""),
         "home": {
-            "eyebrow": f"Chase Value · Statcast {min(seasons)} to {max(seasons)}",
-            "title": "xChase+ and the decision cards",
-            "lede": ("Chase rate counts how often a hitter swings at pitches outside the zone and treats "
-                     "every one as the same mistake. xChase+ prices every chase in runs (100 is the league, "
-                     "higher is better), and each card turns that into a short plan a coach can hand to a "
-                     "player. The number is mostly chase rate, does not see strikes and does not improve a "
-                     "forecast of next season's offense: use it to find where the chases cost runs. Every "
-                     "name on this page opens that hitter's card."),
+            "title": "xChase+",
+            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs, scaled so "
+                     "100 is average and higher is better."),
             "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
-            "links": [{"text": "The method and the evidence", "href": HOME_METHODS},
+            "links": [{"text": "How it works", "href": HOME_METHODS},
                       {"text": "Findings", "href": HOME_FINDINGS},
-                      {"text": "Printable cards and the coach's notes", "href": HOME_NOTED}],
+                      {"text": "Printable cards", "href": HOME_NOTED}],
         },
         "footer": (f"xChase+ 1.1 · Statcast {SEASON} · {len(players)} qualified hitters. "
                    "xChase+ is what a hitter's chase decisions saved or cost in runs, counting what "
-                   "his chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
+                   "the chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
                    "same spot and count; “Same side and hand” also matches batter side and "
-                   "pitcher hand. Runs are per 600 plate appearances. Built by step 17 of the "
-                   "Chase Leaderboard project."),
+                   "pitcher hand. Runs are per 600 plate appearances."),
     }
     template = (TEMPLATE_DIR / "player_cards.html").read_text()
     math_js = (TEMPLATE_DIR / "card_surfaces.js").read_text()
@@ -3093,7 +3087,7 @@ def build_page():
     print(f"  wrote player_cards/{SEASON}/index.html ({len(page) / 1e6:.1f} MB, {len(page_players)} hitters) "
           f"and pitches.bin ({len(pitch_bytes) / 1e6:.1f} MB, {len(qualified):,} pitches)")
     newest = max(seasons)
-    card_site.write_redirect("index.html", newest, "Chase Decision Cards")
+    card_site.write_redirect("index.html", newest, "xChase+")
     card_site.write_root_redirect(newest)
     # the roster's old page, this season's and the root one, into the roster view
     card_site.write_roster_redirect(SEASON_DIR / "teams.html", "index.html")

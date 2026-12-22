@@ -191,7 +191,7 @@ KINDS = {
                                    "carry the target's own numbers, or is missing beside a target",
     "rates against runs": "the header's chase rates and the choices point opposite ways and no line says why, or "
                           "a line says so where they do not, or gives the reason that does not hold",
-    "strikes line misquoted": "the strikes tile's sentence is not the hitter's two rates, or does not say why the "
+    "strikes line misquoted": "the strikes line's sentence is not the hitter's two rates, or does not say why the "
                               "runs point the other way when they do",
     "strike caution": "a hitter who takes too many strikes gets a plan with a take on it and no caution, or a "
                       "caution stands where it does not belong or misquotes the strikes",
@@ -758,7 +758,7 @@ def rates_problems(player):
 
 
 def strike_problems(player):
-    """Step 28's strikes on the card: the tile's two rates and its reason,
+    """Step 28's strikes on the card: the line's two rates and its reason,
     and the caution under the plan. A page with no strikes (a college
     build) has neither."""
 

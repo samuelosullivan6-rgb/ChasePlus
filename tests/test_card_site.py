@@ -104,11 +104,11 @@ class TestSeasons(SiteCase):
 class TestRedirects(SiteCase):
 
     def test_the_old_cards_address_goes_to_the_newest_season(self):
-        card_site.write_redirect("index.html", 2026, "Chase Decision Cards")
+        card_site.write_redirect("index.html", 2026, "xChase+")
         html = (self.cards / "index.html").read_text(encoding="utf-8")
         self.assertIn('location.replace("2026/index.html" + location.search + location.hash);', html)
         self.assertIn('<meta http-equiv="refresh" content="0; url=2026/index.html">', html)
-        self.assertIn("<title>Chase Decision Cards</title>", html)
+        self.assertIn("<title>xChase+</title>", html)
         self.assertIn('<meta name="robots" content="noindex">', html)
         self.assertIn('<a href="2026/index.html">', html)             # without JavaScript, the link
 
@@ -178,7 +178,7 @@ class TestCommittedSite(SiteCase):
                          (REAL_CARDS / "seasons.js").read_text(encoding="utf-8"))
 
     def test_the_redirects(self):
-        card_site.write_redirect("index.html", self.newest, "Chase Decision Cards")
+        card_site.write_redirect("index.html", self.newest, "xChase+")
         card_site.write_root_redirect(self.newest)
         card_site.write_roster_redirect(self.cards / "teams.html", f"{self.newest}/index.html")
         card_site.write_roster_redirect(self.cards / str(self.newest) / "teams.html", "index.html")

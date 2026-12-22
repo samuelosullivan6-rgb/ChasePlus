@@ -3,25 +3,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Chase Decision Cards</title>
+<title>xChase+</title>
+<meta name="description" content="What each hitter's swings outside the strike zone cost or saved in runs, and what to work on first.">
+<meta property="og:title" content="xChase+">
+<meta property="og:description" content="What each hitter's swings outside the strike zone cost or saved in runs, and what to work on first.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
 <style>
-/* Layout: a scouting sheet. One control row, then the card: zone pictures
-   on the left, the plan and the numbers on the right; one column on phones.
-   Colors are the project's chart palette (README figures, video). */
+/* Two views on one sheet. The list: a title, a line, one row of controls, then every hitter. The card: the
+   plan first, the zone pictures beside it. Colors are the project's chart palette (README figures, video).
+   A circle always means a leak's number, the same on the pictures, in the plan and in the leak list.
+   Type: 12, 13, 15, 18, 26 and 44 px (32 on a phone). Gaps: 4, 8, 12, 16, 24, 32 and 48 px. */
 :root {
   --surface: #fcfcfb;
-  --plane: #f4f3ef;
   --ink: #0b0b0b;
   --ink2: #52514e;
-  --muted: #76746e;
+  --muted: #696760;
   --hair: #e1e0d9;
   --axis: #c3c2b7;
   --mid: #e6e5de;
   --blue: #2a78d6;
   --red: #e34948;
+  --blue-text: #1c62b5;      /* the same two hues, dark enough for small text */
+  --red-text: #bd2e2d;
+  --tint: #ebe9e2;
   --whiff-more: #7a4fc9;
   --whiff-less: #2f9e6b;
   --league: #898781;
@@ -30,484 +38,525 @@
   --font: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+/* dark is for screens: paper always gets the light palette above */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --surface: #1a1a19; --plane: #121211; --ink: #ffffff; --ink2: #c3c2b7; --muted: #959389;
-    --hair: #2c2c2a; --axis: #383835; --mid: #34342f; --blue: #3987e5; --red: #e66767;
+    --surface: #1a1a19; --ink: #ffffff; --ink2: #c3c2b7; --muted: #9b998f;
+    --hair: #2f2f2c; --axis: #4d4d46; --mid: #34342f; --blue: #3987e5; --red: #e66767;
+    --blue-text: #6da7ec; --red-text: #ee8583; --tint: #2b2b28;
     --whiff-more: #a98ae0; --whiff-less: #4fbf8a;
     --league: #898781; --focus: #6da7ec;
     --ramp: #1a1a19,#2b2b28,#3f3e3a,#56554f,#6f6d65,#8c897f,#aaa69b,#cdc8bb;
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --surface: #1a1a19; --plane: #121211; --ink: #ffffff; --ink2: #c3c2b7; --muted: #959389;
-  --hair: #2c2c2a; --axis: #383835; --mid: #34342f; --blue: #3987e5; --red: #e66767;
-  --whiff-more: #a98ae0; --whiff-less: #4fbf8a;
-  --league: #898781; --focus: #6da7ec;
-  --ramp: #1a1a19,#2b2b28,#3f3e3a,#56554f,#6f6d65,#8c897f,#aaa69b,#cdc8bb;
-  color-scheme: dark;
+@media screen {
+  :root[data-theme="dark"] {
+    --surface: #1a1a19; --ink: #ffffff; --ink2: #c3c2b7; --muted: #9b998f;
+    --hair: #2f2f2c; --axis: #4d4d46; --mid: #34342f; --blue: #3987e5; --red: #e66767;
+    --blue-text: #6da7ec; --red-text: #ee8583; --tint: #2b2b28;
+    --whiff-more: #a98ae0; --whiff-less: #4fbf8a;
+    --league: #898781; --focus: #6da7ec;
+    --ramp: #1a1a19,#2b2b28,#3f3e3a,#56554f,#6f6d65,#8c897f,#aaa69b,#cdc8bb;
+    color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--plane); color: var(--ink); font-family: var(--font); font-size: 15px;
-       line-height: 1.45; padding-inline: 16px; padding-block: 20px 40px; }
-.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 16px; }
-/* two views of the same page: the controls each one does not use are hidden */
-body[data-view="roster"] .card-only, body[data-view="card"] .roster-only { display: none; }
-/* the roster view is the site's front page: a title over it, and a Start here panel of the
-   hitters to open first (the noted hitters, or the costliest leaks in a season without a report) */
-.home { display: grid; gap: 10px; max-width: 100ch; }
-.home h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
-.home .lede { margin: 0; color: var(--ink2); font-size: 16px; }
-.home .links { margin: 0; font-size: 14px; color: var(--ink2); display: flex; flex-wrap: wrap; gap: 4px 0; }
-.home .links > * + *::before { content: "·"; color: var(--muted); margin: 0 10px; }
-.home .links a { color: var(--blue); text-decoration: none; }
-.home .links a:hover { text-decoration: underline; }
-.start { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 16px 20px; display: grid; gap: 12px; }
-.start .groups { display: grid; gap: 10px; }
-.start .shead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.start h2 { font-size: 16px; font-weight: 800; }
-.start .why { margin: 0; color: var(--ink2); font-size: 13px; }
-.start .group { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 8px 14px; align-items: start; }
-.start .glabel { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding-top: 8px; }
-.start .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.start .chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 12px; border: 1px solid var(--axis); border-radius: 999px;
-               background: var(--plane); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
-.start .chip:hover { border-color: var(--ink); }
-.start .chip small { color: var(--muted); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) {
-  .home .lede { font-size: 15px; }
-  .home .links { display: grid; gap: 4px; }   /* one link a line, no separators */
-  .home .links > * + *::before { content: none; }
-  .start .group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .start .glabel { padding-top: 0; }
-  .start .chip { padding: 4px 10px; font-size: 13px; }
-  .start .chip small { display: none; }   /* the name alone, two or three a line; the roster has the numbers */
-}
-h1, h2, h3 { margin: 0; text-wrap: balance; }
-.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font); font-size: 15px;
+       line-height: 1.45; padding: 0 32px 48px; }
+.wrap { max-width: 1320px; margin: 0 auto; }
+body[data-view="roster"] .card-only, body[data-view="card"] .roster-only { display: none !important; }
+/* until the data is read the controls are dead, so one plain line stands in for them */
+.loading { display: none; padding: 32px 0; color: var(--ink2); }
+body.wait .loading { display: block; }
+body.wait :is(.bar, .under, .footer) { display: none; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+h1 { font-size: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+h2 { font-size: 18px; font-weight: 800; line-height: 1.25; }
+a { color: var(--blue-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* a link inside a sentence, and a name in the list: a thin line under it, not color alone */
+:is(.lede, .footer, .evidence, .notice, .legend) a, .roster td.who a { text-decoration: underline; text-decoration-color: var(--axis); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+:is(.lede, .footer, .evidence, .notice, .legend) a:hover, .roster tr:hover td.who a { text-decoration-color: currentColor; }
 
-/* controls */
-.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
-.control { display: grid; gap: 4px; min-width: 0; }
-.control label, .control .label { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.picker { display: flex; gap: 8px; flex-wrap: wrap; }
-.picker input, .picker select { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; min-width: 0; }
-.picker input { width: 220px; max-width: 100%; }
-.picker select { max-width: 320px; }
-.notice { color: var(--ink2); background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
-.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; background: var(--surface); }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { padding: 7px 12px; cursor: pointer; font-size: 14px; color: var(--ink2); text-transform: none; letter-spacing: 0; font-weight: 600; }
-.seg label + input + label { border-left: 1px solid var(--axis); }
-.seg input:checked + label { background: var(--ink); color: var(--surface); }
-.seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: -2px; }
-.seg[aria-disabled="true"] { opacity: .45; }
+/* the front page's title and its one line */
+.home { padding-top: 32px; }
+.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 32px; }
+.home .links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.home .lede { margin-top: 8px; font-size: 18px; color: var(--ink2); text-wrap: pretty; }
+.home .example:not([hidden]) { display: block; }
+h1.plain { letter-spacing: normal; line-height: 1.25; font-size: 26px; padding-top: 24px; }
 
-/* card */
-.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 24px; display: grid; gap: 20px; }
-/* the tiles sit beside the name while the name keeps 340px, and wrap under it below that: a grid with an
-   auto tiles column squeezed the name to nothing between phone and wide-desktop widths */
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 16px 32px; padding-bottom: 18px; border-bottom: 1px solid var(--hair); }
-.head > :first-child { flex: 1 1 340px; min-width: 0; }
-.head h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -.01em; }
-.head .sub { color: var(--ink2); font-size: 16px; }
-.tiles { display: flex; gap: 32px; flex-wrap: wrap; }
-.tile .big { font-size: 46px; font-weight: 800; line-height: 1; margin-top: 6px; }
-.tile .note { color: var(--ink2); font-size: 13px; max-width: 34ch; }
-.bars { display: grid; grid-template-columns: auto 190px auto; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: 15px; }
-.bars .track { position: relative; height: 16px; }
-.bars .track::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }
-.bars .bar { position: absolute; top: 0; height: 16px; }
-.bars .val { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-.bars .lab { color: var(--ink2); }
+/* one row of controls on both views; on the list it stays at the top while the page scrolls */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 0 12px; }
+.bar input, .bar select, .morebtn { height: 44px; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 0 12px; font-size: 16px; min-width: 0; }   /* 16px: under that a phone zooms in on a tap */
+.bar select { padding-right: 8px; cursor: pointer; }
+.bar #q { width: 380px; border-color: var(--ink2); }
+.bar #q::placeholder, .bar #player-search::placeholder { color: var(--muted); opacity: 1; }
+.bar #player-search { width: 240px; }
+.bar .gap { flex: 1; }
+.bar .backlink { font-weight: 600; padding: 12px 12px 12px 0; }
+.pager { display: flex; align-items: center; }
+.pager a { min-width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.pager svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bar .guide-link { padding: 12px 0; }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; color: var(--ink2); }
+.under .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.under select { background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 4px 8px; }
+.textbtn { border: 0; background: none; padding: 4px 0; color: var(--blue-text); cursor: pointer; }
+.textbtn:hover { text-decoration: underline; }
+.notice { color: var(--ink2); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 
-/* step 28's strikes, in a tile set off by a rule: they are not part of the numbers beside them */
-.tile.strikes { border-left: 1px solid var(--hair); padding-left: 28px; }
-.tile.strikes .mid { font-size: 13px; color: var(--ink2); line-height: 1.1; margin-top: 8px; }
-.tile.strikes .mid strong { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 5px; }
-.tile.strikes .note { margin-top: 2px; }
-.head .why { color: var(--muted); font-size: 13px; max-width: 68ch; margin-top: 4px; }
-
-/* two columns, then a band: the pictures on the left and the plan and leaks on the right, then the
-   count table and the trend side by side under both, with the 3D view, the zone numbers and the
-   notes folded under them. On one column the plan and leaks come first, then the pictures, then the band. */
-.body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "zones aside" "more more"; gap: 32px; }
-/* a minmax(0, 1fr) column, not the implicit auto one: an auto column grows to a wide table's
-   min-content width, so the table would spill past the card instead of scrolling in its .tablewrap */
-.zones { grid-area: zones; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; align-content: start; }
-.zgrid { display: grid; grid-template-columns: 92px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
-.zgrid .colhead { text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; align-self: end; }   /* one head wrapping to two lines leaves the others on the same bottom */
-.zgrid .colhead span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-.zgrid .rowhead { font-weight: 800; font-size: 14px; line-height: 1.2; }
-.zgrid .rowhead span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.zgrid canvas { width: 100%; aspect-ratio: var(--panel-aspect); display: block; border-radius: 4px; cursor: crosshair; touch-action: none; }
-/* under the first picture, Inside at its left edge and Away at its right, as the PNG card: a key for every picture */
-.zgrid .sides { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; padding: 0 2px; }
-.zfoot { display: grid; gap: 6px; padding-left: 100px; }
-.orient { color: var(--muted); font-size: 13px; }
-/* the legend's words run the column's width above the ramp; the ramp and its ticks keep their 300 px */
-.legend { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
-.legend .rampbox { display: grid; gap: 4px; max-width: 300px; }
-.legend .ramp { height: 12px; border-radius: 2px; }
-.legend .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
-
-aside { grid-area: aside; }
-.col-rest { grid-area: more; }   /* the band under both columns (not the roster's td.more) */
-aside, .col-rest { display: grid; gap: 22px; align-content: start; min-width: 0; }
-/* the band's top row: the count table beside the trend and the target; one under the other on one column */
-.band { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px 32px; align-items: start; min-width: 0; }   /* the table's side a little wider, so its eight columns fit from 1100 px up */
-.band:empty { display: none; }
-@media (max-width: 900px) { .band { grid-template-columns: minmax(0, 1fr); } }   /* the table over the trend; it scrolls in its .tablewrap */
-/* 2. the target under the trend, with its own eyebrow as on the PNG card */
-.targetbox { display: grid; gap: 4px; }
-.targetbox p { margin: 0; }
-.targetbox .goal { font-size: 20px; font-weight: 800; line-height: 1.25; }
-.targetbox .plainly { font-size: 15px; color: var(--ink2); max-width: 62ch; }
-.targetbox details { border: 0; padding: 0; }
-.targetbox summary { font-size: 13px; font-weight: 600; color: var(--muted); width: max-content; max-width: 100%; }
-.targetbox details p { margin-top: 6px; }
-/* the picture switches, above the pictures they change; on a phone they fold behind one button */
-.ztools { gap: 10px 20px; padding-bottom: 4px; }
-.ztools .seg label { padding: 5px 10px; font-size: 13px; }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-aside section, .col-rest section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }   /* the column as in .zones */
-aside h2, .col-rest h2 { font-size: 20px; font-weight: 800; }
-.plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 16px; max-width: 68ch; }
-.plan li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; }
-.plan .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin: 8px 0 0 8px; }
-/* a plan line's step is filled, so it is never read as a leak number; the leak's own number is the small tag */
-.plan .step { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-size: 13px; font-weight: 800; }
-.plan .leaktag { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; white-space: nowrap; margin-left: 6px; }   /* after the line's last word */
-.plan .leaktag .num { width: 18px; height: 18px; font-size: 11px; border-width: 1.2px; border-color: var(--muted); color: var(--ink2); }
-.plan .keep { color: var(--ink2); font-size: 14px; }
-/* on a pitcher-hand tab: the line's pitches from that hand, under the unchanged line */
-.plan .handnote { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
-.state { color: var(--muted); font-size: 13px; margin: 0; }
-.zgrid .rowhead.whiff { border-top: 1px solid var(--axis); padding-top: 6px; }
-.zgrid .whiffrule { grid-column: 1 / -1; border-top: 1px solid var(--axis); height: 0; }
-.coach { border-left: 3px solid var(--axis); padding-left: 12px; color: var(--ink2); font-size: 14px; max-width: 72ch; }
-.coach .eyebrow { display: block; margin-bottom: 2px; }
-.coach.caution { border-left-color: var(--ink); color: var(--ink); }
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-/* pills: buttons, or radio inputs with their labels (the pitcher-hand switch on the leaks heading) */
-.tabs input { position: absolute; opacity: 0; pointer-events: none; }
-.tabs button, .tabs label { border: 1px solid var(--axis); background: transparent; border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: pointer; color: var(--ink2); font-weight: 600; }
-.tabs button[aria-pressed="true"], .tabs input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.tabs input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
-.tabs[aria-disabled="true"] { opacity: .45; }
-.sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.leaks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.leaks li { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(120px, max-content) auto; gap: 10px; align-items: center; }
-.num { width: 24px; height: 24px; border: 1.6px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
-.leaks .what { min-width: 0; }
-.leaks .rate { color: var(--ink2); font-size: 13px; font-variant-numeric: tabular-nums; }
-.leaks .runs { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
-/* a leak against one hand only: no number on the pictures or in the plan */
-.leaks .num.only { border-style: dashed; border-color: var(--muted); color: var(--muted); }
-.leaks .onlyhand { color: var(--muted); font-size: 13px; }
-.empty { color: var(--ink2); }
-.tablewrap { overflow-x: auto; }
-.tablebtn { display: none; border: 1px solid var(--axis); background: transparent; color: var(--ink2); border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: pointer; width: max-content; }
-/* color stated on the table itself: a browser extension's user stylesheet that colors tables
-   would otherwise win, since author rules only beat user rules when they exist */
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink); }
+/* the list */
+.roster { margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink); }   /* color stated on the table: a browser extension's user stylesheet would otherwise win */
 th, td { padding: 4px 8px; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
-thead th { color: var(--muted); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--hair); vertical-align: bottom; }
-thead th small { display: block; font-weight: 400; }
-/* the league's number under the hitter's, so the eight columns fit the right-hand column */
-td .avg { display: block; color: var(--muted); font-size: 12px; line-height: 1.2; }
-td .few { color: var(--muted); font-size: 12px; }
-@media (min-width: 901px) { .col-rest th, .col-rest td { padding: 4px 5px; } }   /* the table shares the band's row */
-tr.total td { font-weight: 800; border-top: 1px solid var(--hair); }
-.trend svg { width: 100%; height: auto; max-width: 520px; display: block; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { color: var(--muted); font-size: 13px; font-weight: 600; vertical-align: bottom; line-height: 1.25; }
+thead th small { display: block; font-weight: 400; font-size: 12px; }
+.roster table { border-collapse: separate; border-spacing: 0; }   /* a collapsed border stays behind when the head sticks */
+.roster th, .roster td { text-align: left; padding-block: 12px; vertical-align: baseline; }
+.roster td { border-bottom: 1px solid var(--hair); }
+/* bottom, not baseline: the sort arrow's font would shift its cell */
+.roster th { vertical-align: bottom; position: sticky; top: 72px; z-index: 3; background: var(--surface); cursor: pointer; user-select: none; padding-block: 8px;
+             border-bottom: 1px solid var(--axis); }
+.roster th:hover, .roster th.sorted { color: var(--ink); }
+.roster th .dir { font-size: 10px; line-height: 0; margin-left: 4px; }
+.roster th.right, .roster td.right { text-align: right; }
+.roster th.xchase, .roster td.xchase { text-align: left; }
+.roster tbody tr { cursor: pointer; }
+.roster tbody tr:hover td { background: var(--tint); }
+.roster td.who a { color: var(--ink); font-weight: 700; }
+.roster td.who .tag { color: var(--muted); font-size: 13px; margin-left: 8px; }
+.roster td.who .tm { display: none; }
+.roster td.plan { white-space: normal; width: 52%; }
+.roster td.plan .ev, .roster td .was { display: inline-block; color: var(--muted); font-size: 13px; }
+.roster td.plan.fine { color: var(--muted); }
+.roster td.leak { white-space: normal; min-width: 24ch; }
+.roster td.neg { color: var(--red-text); }
+.roster td.pos { color: var(--blue-text); }
+.roster td.stake { font-weight: 600; }
+/* xChase+ drawn from its own zero: the rule is 100, the league; the bar runs to the hitter */
+.xc { display: inline-grid; grid-template-columns: 32px 72px 5ch; align-items: center; gap: 12px; }
+.xc b { font-weight: 800; }
+.xc .rk { color: var(--muted); font-size: 13px; }
+.xc .trk { position: relative; height: 16px; }
+.xc .trk::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--league); }
+.xc .trk i { position: absolute; top: 5px; height: 6px; }
+.xc .lo { background: var(--red); right: 50%; }
+.xc .hi { background: var(--blue); left: 50%; }
+@media (min-width: 861px) {
+  body[data-view="roster"] .bar { position: sticky; top: 0; z-index: 5; background: var(--surface); flex-wrap: nowrap; }   /* one row: the heads stick 72px down, right under it */
+  body[data-view="roster"] .bar select { flex: none; }
+  .roster:not(.wide) .extra { display: none; }
+  .roster td.who a { scroll-margin-top: 136px; }        /* keyboard focus stops clear of the controls and the heads */
+  .roster.wide td.who a { scroll-margin-top: 64px; }
+  .roster:not(.wide) .stake { padding-right: 0; }
+  .roster th:not(:first-child, .stake), .roster td:not(:first-child, .stake) { padding-inline: 12px; }
+  /* every column: wider than the window, so the table scrolls in its own box and its heads stick to that */
+  .roster.wide .scroll { overflow: auto; max-height: calc(100vh - 100px); }
+  .roster.wide table { min-width: 1760px; }
+  .roster.wide th { top: 0; }
+  .roster.wide td.plan { width: auto; min-width: 32ch; }
+  body[data-view="roster"]:has(.roster.wide) .wrap { max-width: none; }
+  .roster.wide th:first-child, .roster.wide td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 2; }
+  .roster.wide th:first-child { z-index: 4; }
+  .roster.wide .strikes { border-left: 1px solid var(--axis); }
+}
+/* a narrow window: the note drops under the name and the bars go */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .roster:not(.wide) td.who .tag { display: block; margin-left: 0; }
+  .xc { grid-template-columns: 32px 5ch; }
+  .roster:not(.wide) th:not(:first-child, .stake), .roster:not(.wide) td:not(:first-child, .stake) { padding-inline: 8px; }
+  .xc .trk { display: none; }
+  .roster:not(.wide) th.xchase small { white-space: normal; }
+}
+.morebtn { display: block; margin: 16px auto 0; cursor: pointer; font-weight: 600; }
+.roster .none { padding: 24px 0; color: var(--ink2); }
+.roster .foot { padding-top: 32px; display: grid; gap: 8px; color: var(--ink2); }
+.roster .foot p { max-width: 80ch; }
+.roster .foot summary { width: max-content; padding: 4px 0; }
+.roster .glossary { margin: 8px 0 0; display: grid; grid-template-columns: max-content minmax(0, 80ch); gap: 8px 24px; }
+.roster .glossary dt { font-weight: 700; color: var(--ink); }
+.roster .glossary dd { margin: 0; }
+.footer { color: var(--muted); font-size: 13px; max-width: 100ch; margin-top: 24px; }
+.footer + .footer { margin-top: 8px; }
+
+/* the card */
+.card { padding-top: 16px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 48px; }
+.head .id { flex: 1 1 380px; min-width: 0; }
+.head .sub { color: var(--ink2); max-width: 80ch; text-wrap: pretty; }
+.head .sub b { color: var(--ink); }
+.head h1 + .sub { margin-top: 8px; }
+.rating { display: grid; grid-template-columns: auto 300px; gap: 0 24px; align-items: center; }
+.rating:empty { display: none; }
+.rating .big { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.rating .what { color: var(--ink2); }
+.rating .what b { color: var(--ink); font-weight: 800; }
+.rating svg { display: block; width: 100%; height: auto; margin-top: 4px; overflow: visible; }
+
+/* the plan on the left, the pictures beside it, then the count table with the runs and the trend */
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--hair); }
+aside { align-self: start; display: grid; gap: 32px; align-content: start; min-width: 0; }
+aside > section, .band > section { min-width: 0; }
+.col-rest { grid-column: 1 / -1; min-width: 0; }
+.band { display: grid; grid-template-columns: minmax(640px, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; border-top: 1px solid var(--hair); padding: 24px 0 32px; }
+.band.one { grid-template-columns: minmax(0, 900px); }
+.band.two { column-gap: 48px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+
+.s-plan h2 { font-size: 26px; letter-spacing: -.01em; }
+.s-plan .plan { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.s-plan .plan li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; }
+.s-plan .plan .step, .s-plan .plan .do { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.s-plan .plan .do, .s-plan .plan .ev, .s-plan .plan .handnote { display: block; }
+.s-plan .plan .ev { color: var(--ink2); margin-top: 4px; }
+.s-plan .plan .ev, .s-plan .plan .side { max-width: 66ch; text-wrap: pretty; }
+.s-plan .plan .side { color: var(--ink2); grid-column: 2 / -1; }
+.s-plan .plan .lead { grid-column: 1 / -1; font-size: 18px; max-width: 60ch; }
+.s-plan .plan .handnote { margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--axis); max-width: 66ch; }
+.s-plan .plan .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.s-plan .plan .meta .num, .key i { margin: 0 4px; }
+.num { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.6px solid var(--ink); border-radius: 50%; color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1; }
+/* a line's own picture: its count and pitch type, a dot for each of its pitches */
+.linepic { margin: 4px 0 0 24px; width: 112px; }
+.key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.4px solid var(--ink); }
+.key i.on { background: var(--ink); }
+.key i + i, .key .took { margin-left: 8px; }
+.coach { margin-top: 16px; border-left: 3px solid var(--axis); padding-left: 21px; color: var(--ink2); max-width: 72ch; }
+.coach .label, .notes .label { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+.coach.caution { border-left: 0; background: var(--tint); border-radius: 8px; padding: 12px 16px; color: var(--ink); }
 .evidence { color: var(--muted); font-size: 13px; max-width: 80ch; }
-details { border-top: 1px solid var(--hair); padding-top: 12px; }
-/* the notes behind "What the numbers mean": each under the heading of the section it explains */
-.notes { display: grid; gap: 12px; padding-top: 10px; }
-.notes p { margin: 0; }
-.notes .eyebrow { display: block; margin-bottom: 2px; }
-.terrain { display: grid; gap: 8px; border-top: 1px solid var(--hair); padding-top: 14px; min-width: 0; }
-.terrain h2 { font-size: 20px; font-weight: 800; }
+.s-plan .evidence { margin-top: 12px; }
+
+.sechead { display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
+.leaks { list-style: none; margin: 8px 0 0; padding: 0; }
+.leaks li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 4ch; gap: 0 12px; align-items: center; padding: 6px 0; }
+.leaks .rate { color: var(--ink2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.leaks .runs { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.leaks .num.only { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.leaks .onlyhand { color: var(--muted); font-size: 13px; }
+.empty { color: var(--ink2); margin-top: 8px; }
+
+/* switches: a quiet strip, the choice marked by a tint and full ink */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label, .optbtn { border: 0; background: none; border-radius: 8px; padding: 4px 8px; font-size: 13px; cursor: pointer; color: var(--ink2); font-weight: 600; white-space: nowrap; }
+.seg label:hover, .optbtn:hover { color: var(--ink); }
+.seg input:checked + label, .optbtn[aria-expanded="true"] { background: var(--tint); color: var(--ink); }
+.seg input:focus-visible + label { outline: 2px solid var(--focus); }
+.seg[aria-disabled="true"] { opacity: .45; }
+
+.s-target .goal { font-weight: 700; margin-top: 4px; }
+.s-target .plainly { color: var(--ink2); max-width: 66ch; }
+.s-target details { margin-top: 4px; }
+.s-target summary { font-size: 13px; color: var(--muted); width: max-content; max-width: 100%; }
+.s-target details p { margin-top: 8px; }
+
+/* the pictures */
+.zones { align-self: start; min-width: 0; }
+.ztools { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: flex-end; }
+.picrow { display: none; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+.showopts .picrow { display: flex; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--ink2); margin: 8px 0 16px; }
+.legend .ramp { width: 112px; height: 10px; }
+.legend .rest { flex-basis: 100%; color: var(--muted); text-wrap: pretty; }
+.legend .howto, .ztools .short { display: none; }
+.zgrid { display: grid; grid-template-columns: 84px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.zgrid .colhead, .zgrid .rowhead { font-weight: 700; line-height: 1.2; }
+.zgrid .colhead { font-size: 13px; text-align: center; align-self: end; }
+.zgrid .colhead span, .zgrid .rowhead span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.zpic { width: 100%; aspect-ratio: var(--panel-aspect); display: block; border-radius: 4px; cursor: crosshair; touch-action: pan-y; }
+.sides { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.zgrid .sides { padding: 0 4px; margin-top: -4px; }
+.zgrid .whiffrule { grid-column: 1 / -1; border-top: 1px solid var(--axis); }
+.zgrid canvas.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+.orient { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.s-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 8px 12px; }
+.s-lead .linepic { width: auto; margin: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 4px; }
+.s-lead figcaption { font-size: 13px; color: var(--ink2); }
+.s-lead figcaption b { display: block; color: var(--ink); }
+.s-lead .key { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+#under > section { margin-top: 32px; }
+
+/* the runs: choices and contact make xChase+; strikes stay under their own rule, drawn hollow */
+.per { color: var(--muted); font-size: 13px; }
+.bars { display: grid; grid-template-columns: 64px minmax(60px, 1fr) 6ch; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.bars .track { position: relative; height: 14px; }
+.bars .track::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--league); }
+.bars .fill { position: absolute; top: 0; height: 14px; background: var(--ink2); }
+.bars .val { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.strikebox { border-top: 1px solid var(--axis); margin-top: 16px; }
+.strikebox .fill { background: none; border: 1.5px solid var(--ink2); }
+.runsnote { color: var(--ink2); margin-top: 8px; max-width: 66ch; }
+.runsnote b { color: var(--ink); }
+
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+.tablebtn { display: none; }
+.s-count th, .s-count td { padding: 8px 6px; }
+.s-count th:first-child, .s-count td:first-child { padding-left: 0; }
+.s-count thead th { border-bottom: 1px solid var(--hair); }
+td .avg { color: var(--muted); font-size: 12px; margin-left: 5px; font-weight: 400; }
+td strong, .s-count td.runs { font-weight: 700; }
+.s-count td.worst { background: color-mix(in srgb, var(--red) 20%, transparent); }
+.s-count tr.total td { border-top: 1px solid var(--hair); font-weight: 700; }
+.trend .plot { margin-top: 12px; }
+.trend svg { display: block; }
+.trend .evidence { margin-top: 8px; }
+
+.folds > details { border-top: 1px solid var(--hair); }
+summary { cursor: pointer; font-weight: 600; }
+.folds > details > summary { padding: 12px 0; }
+.folds > details[open] { padding-bottom: 16px; }
+.notes { display: grid; gap: 12px; }
+.terrain { min-width: 0; }
+.terrain .evidence { margin: 8px 0; }
+.terrain .check { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.terrain .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink2); }
 .terrain-plot { width: 100%; height: 480px; min-width: 0; }
-.check { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink2); cursor: pointer; }
-.zgrid canvas.selected { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (max-width: 640px) { .terrain-plot { height: 360px; } }
-summary { cursor: pointer; font-weight: 700; }
-.guide { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 70ch; }
-.footer { color: var(--muted); font-size: 13px; max-width: 100ch; }
-.footer a { color: var(--blue); text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
+.guide { margin: 12px 0 0; padding-left: 24px; display: grid; gap: 8px; max-width: 70ch; }
 
 .tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--axis);
-       border-radius: 6px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.18); max-width: 240px; }
+       border-radius: 8px; padding: 8px 12px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.18); max-width: 240px; }
 .tip strong { font-size: 15px; }
 .tip .k { color: var(--muted); }
-.back { margin: 0; font-size: 14px; }
-.back a { color: var(--blue); text-decoration: none; }
-.back a:hover { text-decoration: underline; }
 
-/* the roster: every hitter on one page, sorted by runs at stake, each name opening his card */
-.roster { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; display: grid; gap: 14px; padding-top: 22px; overflow: hidden; }
-.roster .rhead { padding: 0 24px; display: grid; gap: 6px; }
-.roster h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -.01em; }
-.roster .lede { margin: 0; color: var(--ink2); max-width: 90ch; }
-/* the table scrolls in its own box, both ways, so the column heads stick to the box's top: a sticky head
-   sticks to its nearest scroll box, and the sideways scroll the wide table needs already makes this one.
-   Its height is the window less about the controls above it and the glossary below it, so the whole box
-   fits on screen and the heads stay in view at either end of the page. */
-.roster .scroll { overflow: auto; max-height: max(420px, calc(100vh - 340px)); }
-.roster table { border-collapse: collapse; width: 100%; color: var(--ink); font-size: 14px; }
-.roster th, .roster td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--hair); vertical-align: top; white-space: nowrap; }
-.roster th:first-child, .roster td:first-child { padding-left: 24px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
-.roster th:first-child { z-index: 2; }
-.roster th { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; cursor: pointer;
-             position: sticky; top: 0; background: var(--surface); user-select: none; vertical-align: bottom;
-             border-bottom: 0; box-shadow: inset 0 -1px 0 var(--hair); }   /* a collapsed border stays behind when the head sticks; a shadow goes with it */
-.roster th.sorted { color: var(--ink); }
-.roster th .dir { font-size: 10px; margin-left: 3px; }
-.roster th.right, .roster td.right { text-align: right; font-variant-numeric: tabular-nums; }
-/* a real cell: the card's .plan list rule would make it a grid, which leaves a gap in the row */
-.roster td.plan { display: table-cell; white-space: normal; min-width: 26ch; max-width: none; width: 40%; color: var(--ink2); font-size: 13px; }
-.roster td.leak { white-space: normal; min-width: 22ch; max-width: 28ch; }
-.roster td.neg { color: var(--red); }
-.roster td.pos { color: var(--blue); }
-.roster a { color: var(--blue); text-decoration: none; }
-.roster a:hover { text-decoration: underline; }
-.roster .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--plane); color: var(--ink2); }
-.roster .rbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; }
-.roster .colbtn { border: 1px solid var(--axis); background: transparent; color: var(--ink2); border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.roster .colbtn:hover { border-color: var(--ink); color: var(--ink); }
-/* above a phone the table opens on the columns that fit a 1440 px window; "More columns" shows the rest */
-@media (min-width: 721px) {
-  .roster:not(.wide) .extra { display: none; }
-  .roster.wide table { min-width: 1640px; }
-  .roster.wide td.plan { width: auto; min-width: 34ch; }
+/* a narrow window, three columns: the plan across, the leaks beside the target, the pictures beside the runs and the trend */
+@media (max-width: 1200px) {
+  .body { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  aside, .col-rest, .band { display: contents; }
+  .s-plan, .s-guide, .s-count, .folds, .s-leaks.solo { grid-column: 1 / -1; }
+  .s-leaks { grid-column: span 2; }
+  .zones { grid-column: span 2; grid-row: span 2; }
+  .s-leaks { order: 1; } .s-target { order: 2; } .zones { order: 3; } .s-runs { order: 4; } .s-trend { order: 5; }
+  .s-count { order: 6; } .folds { order: 7; }
 }
-.roster .foot { padding: 0 24px 22px; display: grid; gap: 10px; }
-.roster .foot p { margin: 0; color: var(--ink2); font-size: 13px; max-width: 100ch; }
-.roster .foot details { border: 0; padding: 0; }
-.roster .foot summary { font-size: 14px; width: max-content; }
-.roster .glossary { margin: 10px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; font-size: 13px; max-width: 110ch; }
-.roster .glossary dt { font-weight: 700; }
-.roster .glossary dd { margin: 0; color: var(--ink2); }
-.roster .none { padding: 0 24px 22px; color: var(--ink2); }
-@media (max-width: 1300px) { .roster th, .roster td { padding-inline: 8px; } }
-/* phones: each hitter as a short card (team, name, runs, top leak, start with) that opens on a tap */
-@media (max-width: 720px) {
-  .roster .scroll { max-height: none; }   /* no heads to keep: the page scrolls */
-  .roster .colbtn { display: none; }      /* a tap on a hitter opens every column */
+/* between a phone and that: the plan stays narrow, so a line's picture sits beside its words */
+@media (min-width: 861px) and (max-width: 1200px) {
+  .s-plan .plan { max-width: 700px; }
+}
+/* a phone. The list: a name, two numbers and the first thing to work on, and the whole row opens the card */
+@media (max-width: 860px) {
+  body { padding-inline: 16px; }
+  h1 { font-size: 32px; }
+  .home { padding-top: 12px; }
+  .mast .links { order: -1; flex-basis: 100%; }
+  .home .links { gap: 4px 10px; font-size: 13px; }
+  .home .lede { font-size: 15px; margin-top: 4px; }
+  .bar { padding: 12px 0; gap: 8px; }
+  .bar #q { width: 100%; }
+  body[data-view="roster"] .bar select { flex: 1 1 92px; }
+  body[data-view="roster"] .bar #sort { flex-basis: 120px; }
+  body[data-view="roster"] .bar #season { flex: 0 0 78px; }
+  body[data-view="roster"] .bar .gap, .bar .guide-link, .pager span, #colbtn { display: none; }
+  .bar .backlink { padding-right: 0; }
+  .bar #player-search { order: 1; flex: 1 1 100%; }
+  .roster table, .roster thead, .roster tbody { display: block; }
+  .roster tr { display: grid; grid-template-columns: minmax(0, 1fr) 56px 76px; gap: 4px 8px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .roster thead tr { padding: 8px 0; border-color: var(--axis); }
+  .roster th, .roster td { display: none; border: 0; padding: 0; position: static; }
+  .roster .who, .roster .xchase, .roster .plan, .roster .stake { display: block; white-space: normal; }
+  .roster th.xchase, .roster td.xchase { text-align: right; }
+  .roster .plan { grid-column: 1 / -1; order: 1; }
+  .roster td.plan { width: auto; }
+  .roster th.xchase small { display: none; }
+  .roster tbody tr:hover td { background: none; }
+  .roster td.who .tm { display: inline; color: var(--muted); font-size: 13px; margin-left: 8px; }
+  .roster td.who .tag { display: none; }   /* "With a coach's note" lists them */
+  .roster td.stake { font-weight: 400; }
+  .roster td.xchase, .roster td.stake, .roster td.who { font-size: 16px; }
+  .xc { display: inline; }
+  .xc .rk, .xc .trk { display: none; }
   .roster .glossary { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .roster .glossary dd { margin-bottom: 8px; }
-  .roster thead { display: none; }
-  .roster tbody tr { display: block; padding: 10px 16px; border-bottom: 1px solid var(--hair); cursor: pointer; }
-  .roster tbody td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; white-space: normal; text-align: left; }
-  .roster tbody td:first-child { padding-left: 0; font-weight: 700; position: static; }
-  .roster tbody td::before { content: attr(data-label); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; flex: 0 0 auto; padding-top: 3px; }
-  .roster tbody td.right { text-align: right; }
-  .roster tbody td.plan { display: block; min-width: 0; width: auto; padding-top: 6px; }
-  .roster tbody td.plan::before { display: block; margin-bottom: 2px; }
-  .roster tbody td.leak { min-width: 0; max-width: none; }
-  .roster tbody td.more { display: none; }
-  .roster tbody tr.open td.more { display: flex; }
-}
+  .roster .glossary .later { display: none; }   /* a phone has no way to those columns */
 
-/* one column: the plan and leaks first, so a phone opens on the plan, then the pictures they are numbered on, then the band */
-@media (max-width: 1200px) {
-  .body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "zones" "more"; }
-}
-/* 9. one column above a phone: the pictures keep a desktop size instead of filling the card */
-@media (min-width: 641px) and (max-width: 1200px) { .zgrid, .zfoot { max-width: 640px; } }
-/* between 1201 and 1440 px the left column is about 600 px: the toolbar's labels sit a touch tighter so
-   Show, Pitches and the Picture options button stay on one row */
-@media (min-width: 1201px) and (max-width: 1440px) { .ztools { gap: 10px 10px; } .ztools .seg label { padding: 5px 7px; font-size: 12px; } .ztools .optbtn button { padding: 5px 7px; font-size: 12px; } }
-/* the Picture options button ends the toolbar's row and unfolds Compare with at every width;
-   on a phone it goes first and unfolds every switch, so the first screen reaches the card */
-.optbtn { display: grid; order: 10; }
-.optbtn button { border: 1px solid var(--axis); background: var(--surface); border-radius: 6px; padding: 5px 10px; font-size: 13px; color: var(--ink2); cursor: pointer; }
-.picopt.fold { display: none; order: 11; }
-body.showopts[data-view="card"] .picopt.fold { display: grid; }
-@media (max-width: 640px) {
-  .optbtn { order: -1; }
-  .picopt { display: none; }
-  body.showopts[data-view="card"] .picopt { display: grid; }
-  .picopt.fold { order: 0; }
-  /* the first screen reaches the plan: the name, then the plan and leaks, then the cost tiles and
-     the pictures */
-  .head, .body { display: contents; }
-  .head > :first-child { order: 0; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
-  aside { order: 1; grid-area: auto; }
-  .tiles { order: 2; }
-  .tile.strikes { border-left: 0; padding-left: 0; }
-  .zones { order: 3; grid-area: auto; }
-  .col-rest { order: 4; grid-area: auto; }
-}
-@media (max-width: 640px) {
-  .card { padding: 16px; }
-  th.nar, td.nar { display: none; }
-  .tablewrap.all th.nar, .tablewrap.all td.nar { display: table-cell; }
+  .card { padding-top: 4px; }
+  .head .id, .rating { flex: 1 1 100%; }
+  .rating { grid-template-columns: auto minmax(0, 360px); gap: 0 16px; }
+  .body { margin-top: 16px; padding-top: 16px; }
+  .body > *, aside > *, .band > *, .s-leaks { grid-column: 1 / -1; grid-row: auto; }
+  .legend .howto { display: inline; }      /* the toolbar's own link to the guide is hidden here */
+  .zgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .zgrid .corner { display: none; }
+  .zgrid .rowhead { grid-column: 1 / -1; margin-top: 8px; }
+  .zgrid .rowhead span { display: inline; margin-left: 8px; }
+  .zgrid .sides { margin-top: 0; padding: 0; }
+  .zgrid .sides ~ .sides { display: none; }   /* four in a row would run together */
+  .leaks li { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 8px 0; }
+  .leaks .rate { grid-column: 2; grid-row: 2; }
+  .nar { display: none; }
+  .tablewrap.all .nar { display: table-cell; }
   .tablebtn { display: inline-block; }
-  .zgrid { grid-template-columns: 58px repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .zgrid .colhead { font-size: 12px; }
-  .zgrid .rowhead { font-size: 12px; }
-  .zgrid .rowhead span, .zgrid .colhead span { display: none; }
-  .zfoot { padding-left: 0; }
-  .zgrid .sides { grid-column: 2 / -1; font-size: 12px; }   /* a 55 px picture cannot hold both words: the key spans the row */
-  .leaks li { grid-template-columns: 26px minmax(0, 1fr) auto; }
-  .leaks .rate { grid-column: 2; }
-  .bars { grid-template-columns: auto 120px auto; }
+  .terrain-plot { height: 360px; }
+}
+/* the smallest screens: the pitch types wait behind a button that names them */
+@media (max-width: 599px) {
+  .ztools .seg, .ztools .long { display: none; }
+  .ztools .short { display: inline; }
+  .showopts .ztools .seg { display: inline-flex; }
+}
+/* thumbs: larger tap areas, taken back with a negative margin so the page keeps its spacing */
+@media (max-width: 860px), (pointer: coarse) {
+  .seg label, .optbtn { padding: 12px 8px; }
+  .home .links a, .textbtn, .s-target summary { position: relative; padding-block: 12px; margin-block: -12px; }
+  .textbtn { margin-block: -8px; }
+  .tablebtn { margin-top: 0; }
+  .pager a { min-width: 44px; }
+}
+/* paper: the card without its controls, in the light palette (see beforeprint) */
+@media print {
+  body { padding: 0; }
+  .bar, .under, .folds, .tablebtn, #seg-hand, #build, .picrow, .optbtn, .legend .howto, details:not([open]), .ztools:has(#pitch-all:checked) { display: none !important; }
+  .ztools input:not(:checked) + label { display: none; }   /* a picked pitch type still names the pictures */
+  .body { display: block; }      /* a grid split over two pages can lose a section */
+  .body section, .zones { margin: 0 0 24px; }
+  .zgrid { grid-template-columns: 84px repeat(4, minmax(0, 1fr)); break-inside: avoid; }   /* a row's name beside it, as on a wide screen */
+  .zgrid .rowhead { grid-column: auto; margin: 0; }
+  .zgrid .rowhead span { display: block; margin-left: 0; }
+  .nar { display: table-cell; }      /* paper has room for every column of the count table */
+  .zgrid .corner { display: block; }
+  .zgrid canvas.selected { outline-offset: -2px; }
+  .body section, .s-plan .plan li, .coach, .legend, .leaks li, .roster tr { break-inside: avoid; }
+  h2, .sechead, .legend { break-after: avoid; }
+  .num, .key i, .ramp, .bars .fill, .bars .track, .xc .trk, .xc .trk i, .zpic, .worst, .caution, .seg label { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <body data-view="roster">
+<script>document.body.dataset.view = /^#?(roster(\/.*)?)?$/.test(location.hash) ? "roster" : "card"; document.body.classList.add("wait");</script>
 <div class="wrap">
+  <p class="loading" id="loading" role="status">Loading the hitters…</p>
   <header class="home roster-only" id="home" hidden>
-    <p class="eyebrow" id="home-eyebrow"></p>
-    <h1 id="home-title"></h1>
-    <p class="lede" id="home-lede"></p>
-    <p class="links" id="home-links"></p>
+    <div class="mast"><h1 id="home-title"></h1><nav class="links" id="home-links" aria-label="About xChase+"></nav></div>
+    <p class="lede"><span id="home-lede"></span> <span class="example" id="home-example" hidden></span></p>
   </header>
-  <section class="start roster-only" id="start" aria-labelledby="start-title" hidden>
-    <div class="shead"><h2 id="start-title">Start here</h2><p class="why" id="start-why"></p></div>
-    <div id="start-groups" class="groups"></div>
-  </section>
-  <div class="controls" role="group" aria-label="Page controls">
-    <div class="control">
-      <label for="season">Season</label>
-      <div class="picker"><select id="season" aria-label="Choose a season"></select></div>
+  <h1 class="plain roster-only" id="roster-title" hidden></h1>
+  <div class="bar" role="group" aria-label="Page controls">
+    <input class="roster-only" id="q" type="search" placeholder="Find a hitter or team" aria-label="Find a hitter or team" autocomplete="off">
+    <select class="roster-only" id="team" aria-label="Choose a team"><option value="">All teams</option></select>
+    <select class="roster-only" id="sort" aria-label="Order the hitters">
+      <option value="stake,-1">Most runs lost</option><option value="xchase,-1">Highest xChase+</option><option value="xchase,1">Lowest xChase+</option><option value="player,1">By name</option>
+    </select>
+    <a class="backlink card-only" id="back-link" href="#roster">&larr; All hitters</a>
+    <input class="card-only" id="player-search" list="player-list" placeholder="Find a hitter" aria-label="Open another hitter's card" autocomplete="off">
+    <datalist id="player-list"></datalist>
+    <div class="pager card-only" id="pager" hidden>
+      <a id="prev" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <a id="next" href="#"><span id="next-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
-    <div class="control">
-      <span class="label" id="lab-view">View</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lab-view" id="seg-view">
-        <input type="radio" name="view" id="view-roster" value="roster" checked><label for="view-roster">Roster</label>
-        <input type="radio" name="view" id="view-card" value="card"><label for="view-card">Card</label>
-      </div>
-    </div>
-    <div class="control">
-      <label for="team">Team</label>
-      <div class="picker"><select id="team" aria-label="Choose a team"><option value="">All teams</option></select></div>
-    </div>
-    <div class="control card-only">
-      <label for="player-search">Hitter</label>
-      <div class="picker">
-        <input id="player-search" list="player-list" placeholder="Search by name" autocomplete="off">
-        <datalist id="player-list"></datalist>
-        <select id="player" aria-label="Choose a hitter"></select>
-      </div>
-    </div>
-    <div class="control roster-only">
-      <label for="q">Search</label>
-      <div class="picker"><input id="q" type="search" placeholder="Hitter name" autocomplete="off"></div>
-    </div>
-    <div class="control roster-only">
-      <label for="kind">Problem</label>
-      <div class="picker"><select id="kind" aria-label="Filter by the kind of problem"><option value="">Any</option><option>choices</option><option>mostly choices</option><option>mixed</option><option>mostly contact</option><option>contact</option><option>none (above average)</option></select></div>
+    <span class="gap"></span>
+    <a class="guide-link card-only" id="guide-link" href="#">How to read a card</a>
+    <select id="season" aria-label="Choose a season"></select>
+  </div>
+  <div class="under">
+    <p class="state" id="state" role="status"></p>
+    <div class="opts roster-only">
+      <select id="kind" aria-label="Filter by the kind of problem" hidden><option value="">Any problem</option><option>choices</option><option>mostly choices</option><option>mixed</option><option>mostly contact</option><option>contact</option><option>none (above average)</option></select>
+      <button type="button" class="textbtn" id="colbtn" aria-controls="roster-table" aria-pressed="false">Show every column</button>
+      <button type="button" class="textbtn" id="helpbtn">What the numbers mean</button>
     </div>
   </div>
-  <p class="state" id="state"></p>
-  <p class="notice" id="notice" hidden></p>
-  <p class="back" id="back" hidden><a id="back-link" href="#roster">&larr; Back to the roster</a> · <a id="guide-link" href="#">How to read a card</a></p>
+  <p class="notice" id="notice" role="status" hidden></p>
 
-  <article class="card" id="card" aria-live="polite" hidden>
+  <main>
+  <article class="card" id="card" hidden>
     <div class="head">
-      <div>
-        <h1 id="name"></h1>
+      <div class="id">
+        <h1 id="name" tabindex="-1"></h1>
         <div class="sub" id="line1"></div>
         <div class="sub" id="line2"></div>
-        <div class="why" id="line3" hidden></div>
+        <div class="sub" id="line3"></div>
+        <div class="sub" id="line4"></div>
       </div>
-      <div class="tiles" id="tiles"></div>
+      <div class="rating" id="tiles"></div>
     </div>
     <div class="body">
-      <div class="zones">
-        <div class="controls ztools" role="group" aria-label="Picture controls">
-          <div class="control picopt fold">
-            <span class="label vh" id="lab-base">Compare with</span>
-            <div class="seg" role="radiogroup" aria-labelledby="lab-base" id="seg-base">
-              <input type="radio" name="base" id="base-match" value="match" checked><label for="base-match">Same side and hand</label>
-              <input type="radio" name="base" id="base-all" value="all"><label for="base-all">All hitters</label>
-            </div>
-          </div>
-          <div class="control picopt">
-            <span class="label vh" id="lab-metric">Show</span>
-            <div class="seg" role="radiogroup" aria-labelledby="lab-metric" id="seg-metric">
-              <input type="radio" name="metric" id="metric-chase" value="chase" checked><label for="metric-chase">Chase choices</label>
-              <input type="radio" name="metric" id="metric-whiff" value="whiff"><label for="metric-whiff">Misses on chases</label>
-            </div>
-          </div>
-          <div class="control picopt">
-            <span class="label vh" id="lab-pitch">Pitches</span>
-            <div class="seg" role="radiogroup" aria-labelledby="lab-pitch" id="seg-pitch">
-              <input type="radio" name="pitch" id="pitch-all" value="all" checked><label for="pitch-all">All</label>
+      <aside id="aside"></aside>
+      <div class="zones" id="zones">
+        <div class="sechead">
+          <h2 id="zones-title"></h2>
+          <div class="ztools" role="group" aria-label="Picture controls">
+            <div class="seg" role="radiogroup" aria-label="Pitches" id="seg-pitch">
+              <input type="radio" name="pitch" id="pitch-all" value="all" checked><label for="pitch-all">All pitches</label>
               <input type="radio" name="pitch" id="pitch-fastball" value="0"><label for="pitch-fastball">Fastballs</label>
               <input type="radio" name="pitch" id="pitch-breaking" value="1"><label for="pitch-breaking">Breaking</label>
               <input type="radio" name="pitch" id="pitch-offspeed" value="2"><label for="pitch-offspeed">Changeups</label>
             </div>
+            <button type="button" class="optbtn" id="optbtn" aria-expanded="false"><span class="long">Options</span><span class="short">Pitch types and more</span></button>
           </div>
-          <div class="control optbtn"><span class="label vh">Pictures</span><button type="button" id="optbtn" aria-expanded="false">Picture options</button></div>
         </div>
+        <div class="picrow" role="group" aria-label="More picture options">
+          <div class="seg" role="radiogroup" aria-label="Show" id="seg-metric">
+            <input type="radio" name="metric" id="metric-chase" value="chase" checked><label for="metric-chase">Chase choices</label>
+            <input type="radio" name="metric" id="metric-whiff" value="whiff"><label for="metric-whiff">Misses on chases</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Compare with" id="seg-base">
+            <input type="radio" name="base" id="base-match" value="match" checked><label for="base-match">Same side and hand</label>
+            <input type="radio" name="base" id="base-all" value="all"><label for="base-all">All hitters</label>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
         <div class="zgrid" id="zgrid"></div>
-        <div class="zfoot">
-          <div class="orient" id="orient"></div>
-          <div class="legend" id="legend"></div>
-        </div>
+        <p class="orient" id="orient" hidden></p>
+        <div id="under"></div>
       </div>
-      <aside id="aside"></aside>
       <div class="col-rest">
         <div class="band" id="more"></div>
-        <details class="terrain" id="terrain-box">
-          <summary>In 3D: the selected picture as a hill, taller where you swing more</summary>
-          <label class="check" for="mesh"><input type="checkbox" id="mesh" checked> Show the average hitter as a mesh</label>
-          <p class="evidence" id="terrain-note"></p>
-          <div id="terrain" class="terrain-plot" role="img"></div>
-        </details>
-        <details id="numbers">
-          <summary>Zone numbers</summary>
-          <p class="evidence" id="numbers-note"></p>
-          <div class="tablewrap"><table id="numbers-table"></table></div>
-        </details>
-        <details id="meaning">
-          <summary>What the numbers mean</summary>
-          <div class="notes" id="meaning-body"></div>
-        </details>
+        <div class="folds">
+          <details class="terrain" id="terrain-box">
+            <summary>In 3D: the selected picture as a hill, taller where you swing more</summary>
+            <label class="check" for="mesh"><input type="checkbox" id="mesh" checked> Show the average hitter as a mesh</label>
+            <p class="evidence" id="terrain-note"></p>
+            <div id="terrain" class="terrain-plot" role="img"></div>
+          </details>
+          <details id="numbers">
+            <summary>Zone numbers</summary>
+            <p class="evidence" id="numbers-note"></p>
+            <div class="tablewrap"><table id="numbers-table"></table></div>
+          </details>
+          <details id="meaning">
+            <summary>What the numbers mean</summary>
+            <div class="notes" id="meaning-body"></div>
+          </details>
+        </div>
       </div>
     </div>
   </article>
   <!-- the pitcher-hand switch's home between cards: a card's leaks heading takes it, the average card leaves it here -->
   <div id="hand-park" hidden>
-    <div class="tabs" role="radiogroup" aria-labelledby="lab-hand" id="seg-hand">
-      <span class="vh" id="lab-hand">Leaks and table</span>
+    <div class="seg" role="radiogroup" aria-label="Leaks and table against" id="seg-hand">
       <input type="radio" name="hand" id="hand-all" value="all" checked><label for="hand-all">All pitchers</label>
       <input type="radio" name="hand" id="hand-R" value="R"><label for="hand-R">vs RHP</label>
       <input type="radio" name="hand" id="hand-L" value="L"><label for="hand-L">vs LHP</label>
     </div>
   </div>
 
-  <section class="roster" id="roster-view" aria-label="The roster" hidden>
-    <div class="rhead rbar">
-      <div>
-        <h2 id="roster-title"></h2>
-        <p class="lede" id="roster-lede"></p>
-      </div>
-      <button type="button" class="colbtn" id="colbtn" aria-controls="roster-table" aria-expanded="false">More columns</button>
-    </div>
+  <section class="roster" id="roster-view" aria-label="The hitters" hidden>
     <div class="scroll"><table id="roster-table"><thead><tr></tr></thead><tbody></tbody></table></div>
-    <p class="none" id="roster-none" hidden>No hitter matches. Clear the search, the team or the problem filter.</p>
+    <button type="button" class="morebtn" id="morebtn" hidden></button>
+    <p class="none" id="roster-none" hidden>No hitter matches. <button type="button" class="textbtn" id="clearbtn"></button></p>
     <div class="foot">
       <p id="roster-foot"></p>
-      <details><summary>What the columns mean</summary><dl class="glossary" id="roster-glossary"></dl></details>
+      <details id="roster-help"><summary>What the numbers mean</summary><dl class="glossary" id="roster-glossary"></dl></details>
     </div>
   </section>
+  </main>
   <p class="footer" id="footer"></p>
   <p class="footer">By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a><span id="build"></span></p>
 </div>
 <div class="tip" id="tip" hidden></div>
 
+<script>
+  // only a page cut short, or one whose data will not parse, is still waiting once everything has loaded
+  window.addEventListener("load", () => { if (document.body.classList.contains("wait")) document.getElementById("loading").textContent = "The page did not load fully. Reload it."; });
+</script>
 <script src="../seasons.js"></script>
 <script src="../build.js"></script>
 <script>/*__CARD_MATH__*/</script>
@@ -537,6 +586,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     }
   }
   const everyone = D.players.concat(D.references);
+  const GUIDE = "#" + D.references[0].slug;   // the reading guide is on the average hitter's card
   const bySlug = new Map(everyone.map((p) => [p.slug, p]));
   // a link typed by hand, or with other capitals or accents, still finds its hitter
   const slugKey = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -545,7 +595,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   // Two views of one page: the roster (every hitter, by team) and a card.
   // The URL hash says which: #roster, #roster/NYY, or #<hitter>; no hash is the roster, the front page.
   const state = { view: "roster", team: "", slug: D.defaultSlug, base: "match", metric: "chase", pitch: "all", hand: "all", sel: null, selFor: null,
-                  q: "", kind: "", sort: "stake", dir: -1 };
+                  q: "", kind: "", notedOnly: false, sort: "stake", dir: -1, all: false };
   let panels = {};                         // "row|group" -> what the 3D view needs
   let scrollTo3D = false;                  // a clicked picture brings the 3D fold into view once drawn
   function showTerrainBox() {
@@ -569,6 +619,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     .concat([D.season]).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => b - a);
   for (const y of SEASONS) { const o = document.createElement("option"); o.value = String(y); o.textContent = String(y); seasonSel.append(o); }
   seasonSel.value = String(D.season);
+  window.addEventListener("pageshow", () => { seasonSel.value = String(D.season); });   // Back can bring the page out of the browser's cache with the other season still picked
   seasonSel.addEventListener("change", () => {
     if (state.view === "card") { try { sessionStorage.setItem("chaseFrom", document.getElementById("name").textContent); } catch (e) {} }
     location.href = `../${seasonSel.value}/index.html${ownHash()}`;
@@ -612,7 +663,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     return pitchesPromise;
   }
 
-  // ---- the 3D view's library, loaded with the first card rather than with the page ----
+  // ---- the 3D view's library, about 1 MB: fetched when a reader reaches for the 3D fold, not before ----
   let plotlyPromise = null;
   function ensurePlotly() {
     if (window.Plotly) return Promise.resolve();
@@ -655,21 +706,21 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   };
   const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
 
-  function indices(p, group, hand, metric, side) {
+  function indices(p, group, hand, metric, side, pitch = state.pitch) {
     const out = [];
     for (let i = p.off; i < p.off + p.n; i++) {
       if (group != null && P.group[i] !== group) continue;
       if (side && (P.lhb[i] ? "L" : "R") !== side) continue;
       if (hand === "R" && !P.rhp[i]) continue;
       if (hand === "L" && P.rhp[i]) continue;
-      if (state.pitch !== "all" && P.pitch[i] !== +state.pitch) continue;
+      if (pitch !== "all" && P.pitch[i] !== +pitch) continue;
       if (metric === "whiff" && !P.chase[i]) continue;
       out.push(i);
     }
     return out;
   }
-  function panelSurface(p, group, hand, metric, side) {
-    const idx = indices(p, group, hand, metric, side);
+  function panelSurface(p, group, hand, metric, side, pitch) {
+    const idx = indices(p, group, hand, metric, side, pitch);
     const x = new Float64Array(idx.length), z = new Float64Array(idx.length);
     const y = new Float64Array(idx.length), e = new Float64Array(idx.length);
     const exp = metric === "whiff" ? (state.base === "all" ? P.wAll : P.wMatch) : (state.base === "all" ? P.eAll : P.eMatch);
@@ -683,7 +734,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   // ---- drawing ----
   const off = document.createElement("canvas");
   off.width = NX; off.height = NZ;
-  const offCtx = off.getContext("2d");
+  const offCtx = off.getContext("2d", { willReadFrequently: true });   // kept in memory: Safari's engine otherwise paints a picture with the next one's colors
   const ext = { x0: XS[0] - STEP / 2, x1: XS[NX - 1] + STEP / 2, z0: ZS[0] - STEP / 2, z1: ZS[NZ - 1] + STEP / 2 };
 
   function drawPanel(canvas, colorAt, extras) {
@@ -720,9 +771,17 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         ctx.stroke();
       }
     }
+    if (extras && extras.dots) {           // one dot a pitch: filled for a swing, open for a take
+      const r = Math.max(1.9, Math.min(3, rect.width / 62)) * dpr;
+      for (const [x, z, swung] of extras.dots) {
+        ctx.beginPath(); ctx.arc(sx(x), sz(z), r, 0, Math.PI * 2);
+        ctx.fillStyle = swung ? T.ink : T.surface; ctx.strokeStyle = swung ? T.surface : T.ink;
+        ctx.lineWidth = dpr; ctx.fill(); ctx.stroke();
+      }
+    }
     if (extras && extras.markers) {
       // markers shrink with the panel so they never swamp a small picture (phones)
-      const scale = Math.max(0.8, Math.min(1, rect.width / 150));   // never so small a phone cannot read it
+      const scale = Math.max(0.68, Math.min(1, rect.width / 150));
       for (const [n, x, z] of extras.markers) {
         const r = 11 * dpr * scale;
         ctx.beginPath(); ctx.arc(sx(x), sz(z), r, 0, Math.PI * 2);
@@ -734,7 +793,12 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   }
 
   // ---- tooltip ----
+  // A mouse's number follows the pointer and goes with it. A finger's stays after it lifts, until the next tap or a scroll.
   const tip = document.getElementById("tip");
+  let tipStays = false;
+  const dropTip = () => { if (tipStays) tip.hidden = true; tipStays = false; };
+  document.addEventListener("pointerdown", dropTip, true);
+  window.addEventListener("scroll", dropTip, { capture: true, passive: true });
   function attachTip(canvas, read) {
     const show = (ev) => {
       const r = canvas.getBoundingClientRect();
@@ -743,19 +807,19 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       if (a < 0 || b < 0 || a >= NX || b >= NZ) { tip.hidden = true; return; }
       tip.replaceChildren(...read(b * NX + a));
       tip.hidden = false;
+      tipStays = ev.pointerType === "touch";
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       let left = ev.clientX + 14, top = ev.clientY + 14;
       if (left + tw > window.innerWidth - 8) left = ev.clientX - tw - 14;
       if (top + th > window.innerHeight - 8) top = ev.clientY - th - 14;
-      tip.style.left = left + "px"; tip.style.top = top + "px";
+      tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
     };
     canvas.addEventListener("pointermove", show);
     canvas.addEventListener("pointerdown", show);
-    canvas.addEventListener("pointerleave", () => (tip.hidden = true));
+    canvas.addEventListener("pointerleave", () => { if (!tipStays) tip.hidden = true; });
   }
 
   // ---- render ----
-  const LEAK_PITCH = { fastball: "fastballs", breaking: "breaking balls", offspeed: "changeups / splitters" };
   const LEAK_REGION = { up: "above the zone", down: "below the zone", in: "inside", away: "away", "up-in": "up and in",
                         "up-away": "up and away", "down-in": "down and in", "down-away": "down and away" };
   let lastRender = null;
@@ -805,40 +869,69 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     seg.querySelectorAll("input").forEach((i) => (i.disabled = !on));
   }
 
+  const svgEl = (tag, attrs, text) => {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  // every hitter of the season as a tick on the xChase+ scale, this one tall: what the number means without a sentence
+  function strip(p) {
+    const W = 300, vals = D.players.map((q) => q.xchase_plus), me = Math.round(p.xchase_plus);
+    const lo = Math.min(90, ...vals), hi = Math.max(110, ...vals), sx = (v) => 4 + ((v - lo) / (hi - lo)) * (W - 8);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} 48`, role: "img", "aria-label": `xChase+ ${me} on a scale from ${Math.round(lo)} to ${Math.round(hi)}, where 100 is league average` });
+    for (const v of vals) svg.append(svgEl("line", { x1: sx(v), x2: sx(v), y1: 9, y2: 21, stroke: "var(--muted)", "stroke-width": 1, opacity: 0.45 }));
+    svg.append(svgEl("line", { x1: sx(100), x2: sx(100), y1: 5, y2: 26, stroke: "var(--ink2)", "stroke-width": 1.5 }));
+    svg.append(svgEl("line", { x1: sx(p.xchase_plus), x2: sx(p.xchase_plus), y1: 2, y2: 28, stroke: "var(--surface)", "stroke-width": 8 }));
+    svg.append(svgEl("line", { x1: sx(p.xchase_plus), x2: sx(p.xchase_plus), y1: 2, y2: 28, stroke: p.xchase_plus < 100 ? "var(--red)" : "var(--blue)", "stroke-width": 4, "stroke-linecap": "round" }));
+    svg.append(svgEl("text", { x: Math.max(92, Math.min(W - 92, sx(100))), y: 44, "text-anchor": "middle", "font-size": 13, fill: "var(--ink2)" }, "100 is average, higher is better"));
+    return svg;
+  }
+
   function header(p) {
-    document.getElementById("name").textContent = p.name;
-    const tiles = document.getElementById("tiles"), why = document.getElementById("line3");
-    // the rates and the choices point opposite ways on a few cards: step 17 says why (chase_note)
-    why.textContent = p.chase_note || "";
-    why.hidden = !p.chase_note;
+    document.getElementById("name").textContent = p.reference ? "How to read a player card" : p.name;
+    document.title = p.reference ? "How to read an xChase+ card" : `${p.name}, xChase+ ${D.season}`;
+    const tiles = document.getElementById("tiles"), cost = document.getElementById("line3");
+    // the rates and the choices point opposite ways on a few cards: step 17 says why, beside the rates
+    document.getElementById("line4").textContent = p.chase_note || "";
     if (p.reference) {
-      document.getElementById("line1").textContent = `Every ${p.word}-handed hitter in ${D.season} · ${p.pitches.toLocaleString()} pitches outside the zone`;
+      document.getElementById("line1").textContent = `${p.name}, ${D.season}. ${p.pitches.toLocaleString()} pitches outside the zone.`;
       document.getElementById("line2").textContent = `Swings at ${pct(p.chase)} of pitches outside the zone. This is the baseline every player card is compared against.`;
-      tiles.replaceChildren();
+      cost.replaceChildren(); tiles.replaceChildren();
       return;
     }
     const bats = { R: "Bats right", L: "Bats left", S: "Switch hitter" }[p.bats];
-    const height = p.height_in ? ` \u00b7 ${Math.floor(p.height_in / 12)}'${p.height_in % 12}"` : "";
-    document.getElementById("line1").textContent =
-      `${bats}${height} \u00b7 ${(p.teams || [p.team]).join(" / ")} ${D.season} \u00b7 ${p.pa} PA \u00b7 xChase+ ${Math.round(p.xchase_plus)}, ${ordinal(p.rank)} of ${p.of}`;
+    const height = p.height_in ? `, ${Math.floor(p.height_in / 12)}'${p.height_in % 12}"` : "";
+    document.getElementById("line1").textContent = `${(p.teams || [p.team]).join(" / ")} ${D.season}. ${bats}${height}. ${p.pa} PA.`;
     document.getElementById("line2").textContent =
       `Swings at ${pct(p.chase)} of pitches outside the zone. Hitters on average swing at ${pct(p.chase_league)} of the same pitches.`;
-    const stake = el("div", { class: "tile" }, el("div", { class: "eyebrow", text: "Cost of far-off chases" }),
-      el("div", { class: "big", text: p.runs_at_stake.toFixed(1) }),
-      el("div", { class: "note", text: "runs lost per 600 PA to your choices on pitches at least 4 inches off the plate; 0.0 is no net loss" }));
-    const bars = el("div", { class: "bars" });
-    for (const [lab, v] of [["Choices", p.choices], ["Contact", p.contact]]) {
-      const w = Math.min(25, Math.abs(v)) / 25 * 50;
-      const bar = el("div", { class: "bar" });
-      bar.style.background = "var(--ink2)";
-      bar.style.width = w + "%";
-      bar.style.left = v < 0 ? 50 - w + "%" : "50%";
-      bars.append(el("span", { class: "lab", text: lab }), el("div", { class: "track" }, bar), el("span", { class: "val", text: runs(v) }));
-    }
-    const where = el("div", { class: "tile" }, el("div", { class: "eyebrow", text: "Where the runs go · all chases, per 600 PA" }), bars);
-    tiles.replaceChildren(stake, where);
-    if (p.strikes) tiles.append(el("div", { class: "tile strikes" }, el("div", { class: "eyebrow", text: "Strikes · not part of xChase+" }),
-      el("div", { class: "mid" }, el("strong", { text: runs(p.strikes.runs) }), "runs per 600 PA"), el("div", { class: "note", text: p.strikes.line })));
+    // stays at the top: a plan can point to "the 0.0 at the top"
+    const lost = p.runs_at_stake.toFixed(1);
+    cost.replaceChildren("On pitches 4 or more inches off the plate, swing choices cost ", el("b", { text: lost }), ` runs per 600 PA${lost === "0.0" ? ": no net loss" : ""}.`);
+    tiles.replaceChildren(el("div", { class: "big", text: String(Math.round(p.xchase_plus)) }),
+      el("div", {}, el("div", { class: "what" }, el("b", { text: "xChase+" }), `, ${ordinal(p.rank)} of ${p.of}`), strip(p)));
+  }
+
+  // where the runs behind the number go; strikes sit under a rule and hollow, since they are not part of it
+  function runsSection(p) {
+    const bars = (rows) => {
+      const box = el("div", { class: "bars" });
+      for (const [lab, v] of rows) {
+        const w = Math.abs(v) / RUN_MAX * 50, bar = el("div", { class: "fill" });
+        bar.style.width = w + "%";
+        bar.style.left = v < 0 ? 50 - w + "%" : "50%";
+        box.append(el("span", { text: lab }), el("div", { class: "track" }, bar), el("span", { class: "val", text: runs(v) }));
+      }
+      return box;
+    };
+    const sec = el("section", { class: "s-runs" }, el("h2", { text: "Where the runs go" }), el("div", { class: "per", text: "All chases, runs per 600 PA" }),
+      bars([["Choices", p.choices], ["Contact", p.contact]]));
+    // the far-off cost in the header can be larger than the choices' total: step 13 counts only the losses, early counts and two strikes apart
+    const far = r1(p.runs_at_stake), back = r1(far + r1(p.choices));
+    if (far > 0 && back > 0) sec.append(el("p", { class: "runsnote", text: "The cost at the top adds up losses only, early counts and two strikes separately. Choices here is every pitch outside the zone, gains included." }));
+    if (p.strikes) sec.append(el("div", { class: "strikebox" }, bars([["Strikes", p.strikes.runs]]),
+      el("p", { class: "runsnote" }, el("b", { text: "Not part of xChase+. " }), p.strikes.line)));
+    return sec;
   }
 
   // [label, sublabel, batting side, pitcher hand, metric]. Pictures are never
@@ -861,11 +954,52 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     }
     return rows;
   }
+  // the row a leak's number goes on: the hand it names, else its side's row
+  function leakRow(rows, lk) {
+    const row = rows.findIndex((r) => r[2] === lk.side && r[3] === (lk.hand || "all") && r[4] === "chase");
+    return row >= 0 ? row : rows.findIndex((r) => r[2] === lk.side && r[4] === "chase");
+  }
 
+  const heat = (s, scale) => (j) => {
+    const c = scale(s.gap[j]), a = s.evidence[j];
+    return [c[0] * a + T.surfaceRgb[0] * (1 - a), c[1] * a + T.surfaceRgb[1] * (1 - a), c[2] * a + T.surfaceRgb[2] * (1 - a)];
+  };
+  const readHeat = (s, metric) => (j) => {
+    if (MASK[j]) return [el("span", { text: "Strike zone" })];
+    if (s.evidence[j] < 0.25) return [el("span", { text: "Too few pitches here to say" })];
+    const you = Math.min(1, Math.max(0, s.leagueRate[j] + s.gap[j]));
+    const gap = Math.round(you * 100) - Math.round(s.leagueRate[j] * 100);
+    return [
+      el("strong", { text: `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap)} pts` }),
+      el("div", { text: `${metric === "whiff" ? "Misses" : "Swings"}: you ${pct(you)}, average ${pct(s.leagueRate[j])}` }),
+      el("div", { class: "k", text: `about ${Math.max(1, Math.round(s.weight[j]))} nearby ${metric === "whiff" ? "chases" : "pitches"}, weighted; pulled toward average where there are few` }),
+    ];
+  };
+  const sideKey = (side) => el("div", { class: "sides" }, ...(side === "R" ? ["Inside", "Away"] : ["Away", "Inside"]).map((t) => el("span", { text: t })));
+
+  // A plan line's own picture: the pitches of its count and type, with a dot for each one in the
+  // line's part of the plate. A line that names one hand and has no pitches from the other shows
+  // that hand alone; "mostly" lines count both, so theirs does too.
+  function linePicture(p, it) {
+    const lk = p.leaks.all[it.n - 1], gi = GROUPS.findIndex((g) => g.key === lk.count_group), pi = PITCH_KEYS.indexOf(lk.pitch_group);
+    const hand = lk.hand && (lk.share_rhp === 1 || lk.share_rhp === 0) ? lk.hand : "all";
+    const s = panelSurface(p, gi, hand, "chase", lk.side, pi);
+    const dots = indices(p, gi, hand, "chase", lk.side, pi).filter((i) => regionOf(P.x[i], P.z[i], lk.side) === lk.region)
+      .map((i) => [P.x[i], P.z[i], P.chase[i]]);
+    const from = (p.bats === "S" ? `batting ${lk.side === "L" ? "left" : "right"}` : { all: "all pitchers", R: "vs RHP", L: "vs LHP" }[hand]);
+    const canvas = el("canvas", { class: "zpic", role: "img", "aria-label": `Line ${it.step}: ${GROUPS[gi].label}, ${PITCH_NAMES[pi]}, ${from}. Chases compared with the average hitter, with a dot for each of the line's pitches${p.bats === "S" ? " from that side of the plate" : ""}.` });
+    canvas._redraw = () => drawPanel(canvas, heat(s, T.div), { dots });
+    requestAnimationFrame(canvas._redraw);
+    attachTip(canvas, readHeat(s, "chase"));
+    return { figure: el("figure", { class: "linepic" }, canvas, sideKey(lk.side)), what: `${GROUPS[gi].label}, ${PITCH_NAMES[pi]}, ${from}`, from };
+  }
+  const dotKey = (...before) => el("div", { class: "key" }, ...before, el("i", { class: "on" }), "swung", el("i", { class: "took" }), "took");
+
+  let planKey = null;                      // the picture of the plan's first line, framed until another is picked
   function zones(p) {
     panels = {};
     const grid = document.getElementById("zgrid");
-    grid.replaceChildren(el("div"));
+    grid.replaceChildren(el("div", { class: "corner" }));
     // non-breaking hyphens, so a narrow column breaks "0-1 or 1-1" at a space, never inside a count
     GROUPS.forEach((g) => grid.append(el("div", { class: "colhead" }, g.label.replace(/-/g, "\u2011"), el("span", { text: g.detail }))));
     const rows = rowsFor(p);
@@ -876,8 +1010,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     if (!p.reference && state.metric === "chase") {
       (p.leaks.all || []).forEach((lk, k) => {
         if (state.pitch !== "all" && PITCH_KEYS[+state.pitch] !== lk.pitch_group) return;
-        let row = rows.findIndex((r) => r[2] === lk.side && r[3] === (lk.hand || "all") && r[4] === "chase");
-        if (row < 0) row = rows.findIndex((r) => r[2] === lk.side && r[4] === "chase");
+        const row = leakRow(rows, lk);
         if (row < 0) return;
         (placed[row + "|" + lk.count_group] = placed[row + "|" + lk.count_group] || []).push({ n: k + 1, lk });
       });
@@ -886,18 +1019,25 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       if (metric === "whiff") grid.append(el("div", { class: "whiffrule" }));
       grid.append(el("div", { class: "rowhead" + (metric === "whiff" ? " whiff" : "") }, label, sub ? el("span", { text: sub }) : null));
       GROUPS.forEach((g, gi) => {
-        const canvas = el("canvas", { role: "img" });
+        const canvas = el("canvas", { role: "button", class: "zpic" });
         grid.append(canvas);
         const key = ri + "|" + g.key;
         canvas.tabIndex = 0;
         canvas.dataset.key = key;
-        const pick = () => { state.sel = key; state.selFor = p.slug; markSelected(); document.getElementById("terrain-box").open = true; scrollTo3D = true; drawTerrain(p); };
-        canvas.addEventListener("click", pick);
-        canvas.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
+        // a click or Enter frames the picture and opens it in 3D; a tap frames it and leaves the reader in place, with its number
+        let touched = false;
+        const pick = (open3D) => {
+          state.sel = key; state.selFor = p.slug; state.picked = true; markSelected();
+          if (open3D) { document.getElementById("terrain-box").open = true; scrollTo3D = true; }
+          drawTerrain(p);
+        };
+        canvas.addEventListener("pointerdown", (ev) => { touched = ev.pointerType === "touch"; });
+        canvas.addEventListener("click", () => pick(!touched));
+        canvas.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(true); } });
         if (metric === "rate") {
           const rates = p.grids[hand][g.key];
           panels[key] = { kind: "rate", rates, label: `${label}, ${g.label}` };
-          canvas.setAttribute("aria-label", `${label}, ${g.label}: league chase rate by location`);
+          canvas.setAttribute("aria-label", `${label}, ${g.label}: league chase rate by location. Opens in 3D.`);
           const draw = () => drawPanel(canvas, (j) => T.seq(rates[j] / 255), null);
           requestAnimationFrame(draw);
           canvas._redraw = draw;
@@ -910,67 +1050,61 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         const lines = M.outlines(s.gap, s.evidence, MASK, XS, ZS);
         const marks = placeMarkers(placed[ri + "|" + g.key], s, side);
         const what = metric === "whiff" ? "misses on chases" : "chases";
-        canvas.setAttribute("aria-label", `${label}, ${g.label}: ${what} compared with the average hitter. ${s.n} pitches.`);
-        const scale = metric === "whiff" ? T.divW : T.div;
-        const draw = () => drawPanel(canvas, (j) => {
-          const c = scale(s.gap[j]), a = s.evidence[j];
-          return [c[0] * a + T.surfaceRgb[0] * (1 - a), c[1] * a + T.surfaceRgb[1] * (1 - a), c[2] * a + T.surfaceRgb[2] * (1 - a)];
-        }, { lines, markers: marks });
+        canvas.setAttribute("aria-label", `${label}, ${g.label}: ${what} compared with the average hitter. ${s.n} pitches. Opens in 3D.`);
+        const draw = () => drawPanel(canvas, heat(s, metric === "whiff" ? T.divW : T.div), { lines, markers: marks });
         requestAnimationFrame(draw);
         canvas._redraw = draw;
-        attachTip(canvas, (j) => {
-          if (MASK[j]) return [el("span", { text: "Strike zone" })];
-          if (s.evidence[j] < 0.25) return [el("span", { text: "Too few pitches here to say" })];
-          const you = Math.min(1, Math.max(0, s.leagueRate[j] + s.gap[j]));
-          const gap = Math.round(you * 100) - Math.round(s.leagueRate[j] * 100);
-          return [
-            el("strong", { text: `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap)} pts` }),
-            el("div", { text: `${metric === "whiff" ? "Misses" : "Swings"}: you ${pct(you)}, average ${pct(s.leagueRate[j])}` }),
-            el("div", { class: "k", text: `about ${Math.max(1, Math.round(s.weight[j]))} nearby ${metric === "whiff" ? "chases" : "pitches"}, weighted; pulled toward average where there are few` }),
-          ];
-        });
+        attachTip(canvas, readHeat(s, metric));
       });
     });
     // a one-sided hitter's pictures get the Inside / Away key under the first one, as the PNG card;
     // a switch hitter's row sublabels already say where inside is
     if (p.bats !== "S") {
-      const [left, right] = p.bats === "R" ? ["Inside", "Away"] : ["Away", "Inside"];
-      grid.append(el("div"), el("div", { class: "sides" }, el("span", { text: left }), el("span", { text: right })));
+      grid.append(el("div", { class: "corner" }));
+      GROUPS.forEach(() => grid.append(sideKey(p.bats)));
     }
-    const orient = document.getElementById("orient");
-    const who = p.reference ? `the average ${p.word}-handed hitter` : p.name;
-    orient.textContent = `Catcher's view, drawn to scale around ${who}'s own strike zone; the line at the bottom is home plate.`;
+    document.getElementById("zones-title").textContent = p.reference ? "Where hitters chase" : state.metric === "whiff" ? "Where you miss on chases" : "Where you chase";
+    const orient = document.getElementById("orient");   // on a player's card this line is under "What the numbers mean"
+    orient.textContent = p.reference ? orientText(p) : "";
+    orient.hidden = !p.reference;
     const legend = document.getElementById("legend");
-    const ramp = el("div", { class: "ramp" });
+    const ramp = el("span", { class: "ramp" });
     if (p.reference) {
-      ramp.style.background = `linear-gradient(90deg, ${T.ramp.join(",")})`;
-      legend.replaceChildren(el("span", { text: "Chase rate at each spot" }), el("div", { class: "rampbox" }, ramp, el("div", { class: "ticks" }, el("span", { text: "0%" }), el("span", { text: "70%+" }))));
+      ramp.style.background = "linear-gradient(90deg, var(--ramp))";
+      legend.replaceChildren("Chase rate at each spot: 0%", ramp, "70% or more");
     } else {
       const whiff = state.metric === "whiff";
-      ramp.style.background = whiff ? `linear-gradient(90deg, ${T.whiffLess}, ${T.mid}, ${T.whiffMore})` : `linear-gradient(90deg, ${T.blue}, ${T.mid}, ${T.red})`;
-      const words = whiff ? "Misses on chases vs the average hitter at the same spot and count. Green: fewer. Purple: more."
-                          : "Chases vs the average hitter at the same spot and count. Blue: takes more. Red: chases more.";
-      const dark = M.hexRgb(T.surface).reduce((x, y) => x + y, 0) < 1.5;   // the midpoint is a dark gray there
-      legend.replaceChildren(el("span", { text: `${words} ${dark ? "Dark gray" : "Gray"}: about average. Background: too few pitches to say. Outline: +15 pts.` }),
-        el("div", { class: "rampbox" }, ramp, el("div", { class: "ticks" }, el("span", { text: "−30 pts" }), el("span", { text: "average" }), el("span", { text: "+30 pts" }))));
+      ramp.style.background = `linear-gradient(90deg, ${whiff ? "var(--whiff-less), var(--mid), var(--whiff-more)" : "var(--blue), var(--mid), var(--red)"})`;
+      legend.replaceChildren(whiff ? "Misses less" : "Takes more", ramp, `${whiff ? "misses" : "chases"} more than the average hitter, same spot and count`,
+        el("span", { class: "rest" }, "Catcher's view. Outline: 15+ points more.", el("span", { id: "frame-key" }),
+          el("span", { class: "howto" }, " ", el("a", { href: GUIDE, text: "How to read a card" }))));
     }
     if (state.selFor !== p.slug || !panels[state.sel]) {
       // open on the plan's first line, on the row its marker is drawn on;
       // with no pitch line, the biggest leak; else two strikes on the first row
       const first = !p.reference && (p.plan_items || []).find((it) => it.kind === "pitch");
       const lk = !p.reference && p.leaks.all && (first ? p.leaks.all[first.n - 1] : p.leaks.all[0]);
-      let row = lk ? rows.findIndex((r) => r[2] === lk.side && r[3] === (lk.hand || "all") && r[4] === "chase") : -1;
-      if (lk && row < 0) row = rows.findIndex((r) => r[2] === lk.side && r[4] === "chase");
+      const row = lk ? leakRow(rows, lk) : -1;
       state.sel = (row >= 0 ? row : 0) + "|" + (lk && row >= 0 ? lk.count_group : "two");
+      planKey = first && row >= 0 ? state.sel : null;
+      state.picked = false;
       state.selFor = p.slug;
     }
     markSelected();
     drawTerrain(p);
   }
 
-  function markSelected() {
-    document.querySelectorAll("#zgrid canvas").forEach((c) => c.classList.toggle("selected", c.dataset.key === state.sel));
+  function orientText(p) {
+    const who = p.reference ? `the average ${p.word}-handed hitter` : p.name;
+    return `Catcher's view, drawn to scale around ${who}'s own strike zone; the line at the bottom is home plate.`;
   }
+  function markSelected() {
+    const on = state.picked || planKey === state.sel;   // no plan line and nothing picked: no frame
+    document.querySelectorAll("#zgrid canvas").forEach((c) => c.classList.toggle("selected", on && c.dataset.key === state.sel));
+    const key = document.getElementById("frame-key");
+    if (key) key.textContent = planKey === state.sel && state.metric === "chase" ? " Frame: line 1 of the plan. Circles: leak numbers." : (lastRenderHasLeaks() ? " Circles: leak numbers." : "");
+  }
+  const lastRenderHasLeaks = () => { const p = bySlug.get(state.slug); return state.metric === "chase" && !!(p && p.leaks && (p.leaks.all || []).length); };
 
   // The selected zone picture as a terrain: the floor is the plate area from
   // the catcher's view, height is the rate, and the gray mesh is the average
@@ -1061,51 +1195,54 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     showTerrainBox();
   }
 
-  function countTable(rows, leagueOnly) {
+  function countTable(rows, leagueOnly, plan) {
     const t = el("table");
     const head = el("tr", {}, el("th", { text: "" }), el("th", { text: "Pitches" }));
     head.lastChild.className = "nar";
-    for (const [n, s] of [["Chases", leagueOnly ? "rate" : "you / avg"], ["Far-off", leagueOnly ? "rate" : "you / avg"], ["Misses", leagueOnly ? "per chase" : "you / avg"]])
+    for (const [n, s] of [["Chases", leagueOnly ? "rate" : "you / avg"], ["Far-off", leagueOnly ? "4+ in, rate" : "4+ in, you / avg"], ["Misses", leagueOnly ? "per chase" : "you / avg"]])
       head.append(el("th", { class: n === "Chases" ? "" : "nar" }, n, el("small", { text: s })));
     if (!leagueOnly) head.append(el("th", { class: "nar" }, "xwOBA", el("small", { text: "you / avg" })), el("th", {}, "Choices", el("small", { text: "runs" })), el("th", {}, "Contact", el("small", { text: "runs" })));
     t.append(el("thead", {}, head));
     const body = el("tbody");
     const names = Object.fromEntries(GROUPS.map((g) => [g.key, g.label])); names.total = "All counts";
+    // the count where the choices cost the most is tinted, when it costs half a run or more and the card has a pitch to work on
+    const worst = !plan ? null : rows.filter((r) => r.group !== "total" && r.choices <= -0.5).sort((a, b) => a.choices - b.choices)[0];
     for (const r of rows) {
       const tr = el("tr", { class: r.group === "total" ? "total" : "" }, el("td", { text: names[r.group] }), el("td", { class: "nar", text: r.pitches.toLocaleString() }));
       for (const k of ["chase", "far", "whiff"]) {
         const cls = k === "chase" ? "" : "nar";
         if (leagueOnly) tr.append(el("td", { class: cls, text: pct(r[k]) }));
         else if (k === "whiff" && r.chases != null && r.chases < FEW_CHASES)   // a rate from a handful of chases is not one
-          tr.append(el("td", { class: cls, title: "Too few chases for a miss rate" }, el("strong", { text: r.chases ? `${Math.round(r.whiff * r.chases)} of ${r.chases}` : "–" }), el("span", { class: "avg few", text: "chases" })));
+          tr.append(el("td", { class: cls, title: "Too few chases for a miss rate" }, el("strong", { text: r.chases ? `${Math.round(r.whiff * r.chases)} of ${r.chases}` : "–" }), el("span", { class: "avg", text: "chases" })));
         else tr.append(el("td", { class: cls }, el("strong", { text: pct(r[k]) }), el("span", { class: "avg", text: pct(r[k + "_league"]) })));
       }
-      if (!leagueOnly) tr.append(el("td", { class: "nar" }, el("strong", { text: xw(r.xwoba) }), el("span", { class: "avg", text: xw(r.xwoba_league) })), el("td", { text: runs(r.choices) }), el("td", { text: runs(r.contact) }));
+      if (!leagueOnly) tr.append(el("td", { class: "nar" }, el("strong", { text: xw(r.xwoba) }), el("span", { class: "avg", text: xw(r.xwoba_league) })), el("td", { class: "runs" + (r === worst ? " worst" : ""), text: runs(r.choices) }), el("td", { class: "runs", text: runs(r.contact) }));
       body.append(tr);
     }
     t.append(body);
     const wrap = el("div", { class: "tablewrap" }, t);
-    const btn = el("button", { class: "tablebtn", type: "button", text: "Show every column" });
+    const btn = el("button", { class: "textbtn tablebtn", type: "button", text: "Show every column" });
     btn.addEventListener("click", () => { const all = wrap.classList.toggle("all"); btn.textContent = all ? "Fewer columns" : "Show every column"; });
     return el("div", {}, wrap, btn);
   }
 
-  function trendSvg(series, label) {
+  function trendSvg(series, label, W) {
     const NS = "http://www.w3.org/2000/svg";
-    const W = 520, H = 150, L = 44, R = 50, Tp = 12, B = 28;
+    const H = 160, L = 40, R = 80, Tp = 12, B = 28;
     const years = D.leagueTrend.map((d) => d[0]);
     const vals = series.map((d) => d[1]).concat(D.leagueTrend.map((d) => d[1]));
     const top = Math.max(0.4, Math.ceil(Math.max(...vals) * 10) / 10);
     const sx = (y) => L + ((y - years[0] + 0.4) / (years[years.length - 1] - years[0] + 0.8)) * (W - L - R);
     const sy = (v) => Tp + (1 - v / top) * (H - Tp - B);
     const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
     const add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; svg.append(n); return n; };
     for (let t = 0; t <= top + 1e-9; t += 0.1) {
       add("line", { x1: L, x2: W - R, y1: sy(t), y2: sy(t), stroke: "var(--hair)", "stroke-width": 1 });
       if (Math.round(t * 10) % 2 === 0) add("text", { x: L - 8, y: sy(t) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, Math.round(t * 100) + "%");
     }
-    years.forEach((y) => add("text", { x: sx(y), y: H - 8, "text-anchor": "middle", "font-size": 12, fill: y === D.season ? "var(--ink)" : "var(--muted)", "font-weight": y === D.season ? 800 : 400 }, y));   // the card's own season in bold: older cards show later seasons too
+    const step = sx(1) - sx(0);          // a narrow plot shortens the years, then drops every other one
+    years.filter((y) => step >= 22 || (D.season - y) % 2 === 0).forEach((y) => add("text", { x: sx(y), y: H - 8, "text-anchor": "middle", "font-size": 12, fill: y === D.season ? "var(--ink)" : "var(--muted)", "font-weight": y === D.season ? 800 : 400 }, step < 34 ? "’" + String(y).slice(2) : y));   // the card's own season in bold: older cards show later seasons too
     const path = (pts) => pts.map(([y, v], k) => `${k ? "L" : "M"}${sx(y).toFixed(1)},${sy(v).toFixed(1)}`).join("");
     add("path", { d: path(D.leagueTrend), fill: "none", stroke: "var(--league)", "stroke-width": 2, "stroke-linecap": "round" });
     const lastL = D.leagueTrend[D.leagueTrend.length - 1];
@@ -1115,13 +1252,61 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       const spans = [];
       series.forEach(([y, v], k) => (k && y === series[k - 1][0] + 1 ? spans[spans.length - 1].push([y, v]) : spans.push([[y, v]])));
       if (series.length >= 3) spans.filter((sp) => sp.length >= 2).forEach((sp) => add("path", { d: path(sp), fill: "none", stroke: "var(--ink)", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }));
-      series.forEach(([y, v]) => add("circle", { cx: sx(y), cy: sy(v), r: 4.5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 }));
+      const league = new Map(D.leagueTrend);
+      series.forEach(([y, v]) => {
+        const dot = add("circle", { cx: sx(y), cy: sy(v), r: 4.5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 });
+        const hit = add("circle", { cx: sx(y), cy: sy(v), r: 16, fill: "transparent" });   // easier to land on than the dot
+        for (const c of [dot, hit]) { const t = document.createElementNS(NS, "title"); t.textContent = `${y}: you ${pct(v)}, league ${pct(league.get(y))}`; c.append(t); }
+      });
       const last = series[series.length - 1];
-      add("text", { x: sx(last[0]) + 10, y: sy(last[1]) + 4, "font-size": 13, "font-weight": 800, fill: "var(--ink)" }, "you");
+      // an earlier season's card: its own value stands in bold at its point, and the end label says which season it is
+      const own = last[0] > D.season ? series.find(([y]) => y === D.season) : null, x = sx(last[0]) + 10;
+      if (own) {
+        const y = sy(own[1]), first = own[0] === years[0];   // clear of the axis's own labels
+        add("text", { x: sx(own[0]) - (first ? 5 : 0), y: y < 26 ? y + 20 : y - 10, "text-anchor": first ? "start" : "middle", "font-size": 13, "font-weight": 800, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 4, "paint-order": "stroke" }, pct(own[1]));
+      }
+      const end = add("text", { x, y: sy(last[1]) + 4, "font-size": 13, "font-weight": own ? 400 : 800, fill: "var(--ink)" }, `you ${pct(last[1])}`);
+      if (own) {
+        const said = `${pct(last[1])} in ${last[0]}`;
+        offCtx.font = `400 13px ${getComputedStyle(document.body).fontFamily}`;
+        end.textContent = offCtx.measureText(`you ${said}`).width <= W - x ? `you ${said}` : said;
+      }
       if (Math.abs(sy(last[1]) - sy(lastL[1])) < 14) avgY = Math.max(sy(last[1]), sy(lastL[1])) + 18;
     }
-    add("text", { x: sx(lastL[0]) + 10, y: avgY, "font-size": 13, fill: "var(--muted)" }, "league");
+    add("text", { x: sx(lastL[0]) + 10, y: avgY, "font-size": 13, fill: "var(--muted)" }, `league ${pct(lastL[1])}`);
     return svg;
+  }
+
+  // drawn at the width it is given, so its labels keep their size on a phone
+  let drawTrend = () => {};
+  function trendSection(title, series, label) {
+    const plot = el("div", { class: "plot" });
+    const sec = el("section", { class: "trend s-trend" }, el("h2", { text: title }), el("div", { class: "per", text: "4 or more inches off the plate" }), plot);
+    if (D.trendNote) sec.append(el("p", { class: "evidence", text: D.trendNote }));   // the 2026 point is on the ABS box
+    drawTrend = () => { if (plot.clientWidth) plot.replaceChildren(trendSvg(series, label, Math.min(560, plot.clientWidth))); };
+    return sec;
+  }
+
+  // The runs and the trend sit in the band beside the count table, unless the plan and the pictures end far
+  // apart: then the shorter column takes the trend, or both, whichever leaves the two most even.
+  // Decided once a hitter, so a pitcher-hand tab never moves them.
+  const isStacked = () => window.matchMedia("(max-width: 1200px)").matches;   // nothing to balance
+  let placed = { slug: null };
+  function placeBand(p, runsSec, trendSec) {
+    const left = document.getElementById("aside"), right = document.getElementById("under"), more = document.getElementById("more");
+    right.replaceChildren();
+    if (placed.slug !== p.slug) {
+      const gap = document.getElementById("zones").offsetHeight - left.offsetHeight;
+      const tall = (sec, extra) => { if (!sec) return 0; left.append(sec); const h = sec.offsetHeight + 32 + extra; sec.remove(); return h; };
+      const t = tall(trendSec, 160), r = tall(runsSec, 0);   // the plot is drawn later
+      const ways = [[null, 0, 60], [left, 1, Math.abs(gap - t)], [right, 1, Math.abs(gap + t)], [left, 2, Math.abs(gap - t - r)], [right, 2, Math.abs(gap + t + r)]];
+      ways[0][2] = Math.abs(gap) - 60;     // staying put is worth an uneven 60 px
+      placed = { slug: p.slug, way: isStacked() ? ways[0] : ways.reduce((a, b) => (b[2] < a[2] ? b : a)) };
+    }
+    const [column, count] = placed.way, secs = [trendSec, runsSec].filter(Boolean);
+    if (count) column.append(...secs.splice(0, count).reverse());
+    more.append(...secs.reverse());
+    more.className = "band" + [" one", " one", " two", ""][more.children.length];
   }
 
   // The pitcher-hand switch is one element for the page: a card's leaks heading takes it, so its
@@ -1137,11 +1322,10 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       const guide = el("ol", { class: "guide" });
       const dark = M.hexRgb(T.surface).reduce((x, y) => x + y, 0) < 1.5;
       D.guide.forEach((g) => guide.append(el("li", { text: g.replace("{more}", dark ? "brighter" : "darker").replace("{avg}", dark ? "Dark gray" : "Gray").replace("{none}", dark ? "The background showing through" : "White") })));
-      a.append(el("section", {}, el("h2", { text: "How to read a player card" }), guide));
-      more.append(el("section", {}, el("h2", { text: "The average, by count" }), countTable(p.table, true)));
-      const refTrend = el("section", { class: "trend" }, el("h2", { text: "Far-off chase rate by season, every hitter" }), trendSvg([], "League far-off chase rate by season"));
-      if (D.trendNote) refTrend.append(el("p", { class: "evidence", text: D.trendNote }));
-      more.append(refTrend);
+      a.append(el("section", { class: "s-guide", "aria-label": "How to read a player card" }, guide));
+      more.append(el("section", { class: "s-count" }, el("h2", { text: "The average, by count" }), countTable(p.table, true)));
+      placeBand(p, null, trendSection("Far-off chase rate by season, every hitter", [], "League far-off chase rate by season"));
+      drawTrend();
       return;
     }
     meaning.hidden = false;
@@ -1149,22 +1333,32 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     // each pitch line, that line's pitches from the hand; its leaks and table are the hand's.
     const hand = state.hand, handWords = { R: "right-handers", L: "left-handers" }[hand];
     const plan = el("ul", { class: "plan" });
+    // the instruction (a line's first sentence) in bold, then the evidence, its leak's number and its own picture
+    const phone = isPhone(), lead = el("section", { class: "s-lead", "aria-label": "The plan's pictures" });
+    const lone = !p.plan_items.some((it) => it.kind === "pitch");   // nothing to number: the words stand alone
     p.plan_items.forEach((it) => {
-      if (it.kind === "keep") { plan.append(el("li", {}, el("span"), el("span", { class: "keep", text: it.text }))); return; }
-      if (it.kind !== "pitch") { plan.append(el("li", {}, el("span", { class: "dot" }), el("span", { text: it.text }))); return; }
-      const body = el("span", {}, it.text,
-        el("span", { class: "leaktag", title: "This line's leak, numbered on the pictures and in the All pitchers leak list" }, "leak", el("span", { class: "num", text: String(it.n) })));
+      if (it.kind !== "pitch") { plan.append(el("li", {}, el("span", { class: lone || it.kind === "contact" ? "lead" : "side", text: it.text }))); return; }
+      const cut = it.text.indexOf(". ") + 1 || it.text.length, pic = linePicture(p, it);
+      const body = el("div", {}, el("span", { class: "do", text: it.text.slice(0, cut) }));
+      if (it.text.length > cut) body.append(el("span", { class: "ev", text: it.text.slice(cut).trim() }));
       const c = hand !== "all" && it.by_hand ? it.by_hand[hand] : null;
       if (c) body.append(el("span", { class: "handnote", text: c.pitches
         ? `Against ${handWords}: you swung at ${c.chases} of ${c.pitches} of these (${pct(c.rate)}); hitters on average swing at ${pct(c.league)}.`
         : `Against ${handWords}: none of these pitches.` }));
-      plan.append(el("li", {}, el("span", { class: "step", text: String(it.step) }), body));
+      // a circle is a size rank, the line's own number the order to work in
+      const badge = el("span", {}, it.n === 1 ? "Biggest leak" : `${ordinal(it.n)}-biggest leak`, el("span", { class: "num", title: "The same number on the pictures and in the list of leaks", text: String(it.n) }));
+      body.append(el("div", { class: "meta" }, badge, phone ? null : dotKey(`Dots, ${pic.from}${p.bats === "S" ? " only" : ""}:`)));
+      plan.append(el("li", {}, el("span", { class: "step", text: String(it.step) }), body, phone ? null : pic.figure));
+      // a phone reads both lines first, then sees their pictures side by side
+      if (phone) { pic.figure.prepend(el("figcaption", {}, el("b", { text: `Line ${it.step}` }), pic.what)); lead.append(pic.figure); }
     });
-    const sec = el("section", {}, el("h2", { text: "What to work on" }), plan);
-    if (hand !== "all") sec.append(el("p", { class: "evidence", text: `The plan is the same on every tab. Under each line: those pitches from ${handWords} only. The leaks and the table below are against ${handWords} only.` + ((p.target_beat || "").startsWith("under") ? " The target is on the All pitchers view." : "") }));
-    if (p.strike_caution) sec.append(el("div", { class: "coach caution" }, el("span", { class: "eyebrow", text: "Caution: strikes" }), p.strike_caution));
-    if (p.coach_note) sec.append(el("div", { class: "coach" }, el("span", { class: "eyebrow", text: "Coach's note, for the staff" }), p.coach_note));
+    const sec = el("section", { class: "s-plan" }, el("h2", { text: "What to work on" }), plan);
+    if (p.strike_caution) sec.append(el("div", { class: "coach caution" }, el("span", { class: "label", text: "Caution: strikes" }), p.strike_caution));
+    if (p.coach_note) sec.append(el("div", { class: "coach" }, el("span", { class: "label", text: "Coach's note, for the staff" }), p.coach_note));
+    if (hand !== "all") sec.append(el("p", { class: "evidence", text: `The plan is the same on every tab. Under each line: those pitches from ${handWords} only. The leaks and the count table are against ${handWords} only.` + ((p.target_beat || "").startsWith("under") ? " The target is on the All pitchers view." : "") }));
     a.append(sec);
+
+    if (lead.children.length) { lead.append(dotKey(p.bats === "S" ? "Dots, each line's pitches from that side only:" : "Dots, each line's pitches:")); a.append(lead); }
 
     // A hand tab's leak carries the card's number for the same pitch (all_n), so a number
     // means one pitch everywhere on the card; a leak against that hand only gets a dash.
@@ -1175,27 +1369,27 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       list.append(el("li", {},
         el("span", { class: "num" + (n ? "" : " only"), text: n ? String(n) : "–" }),
         el("span", { class: "what" }, lk.phrase, n ? null : el("span", { class: "onlyhand", text: ` · against ${handWords} only` })),
-        el("span", { class: "rate", text: `${pct(lk.rate)} vs ${pct(lk.league)} avg · ${lk.chases} of ${lk.pitches}` }),
+        el("span", { class: "rate", text: `${pct(lk.rate)} vs ${pct(lk.league)} avg, ${lk.chases} of ${lk.pitches}` }),
         el("span", { class: "runs", text: runs(lk.choices) })));
     });
     const leakTitle = hand === "all" ? "Biggest leaks" : `Biggest leaks vs ${handWords}`, countTitle = hand === "all" ? "By count" : `By count vs ${handWords}`;
-    const leakSec = el("section", {}, el("div", { class: "sechead" }, el("h2", { text: leakTitle }), handSeg));
+    const leakSec = el("section", { class: "s-leaks" }, el("div", { class: "sechead" }, el("h2", { text: leakTitle }), handSeg));
     leakSec.append(leaks.length ? list : el("p", { class: "empty", text: "None worth 0.75 runs per 600 PA." }));
     a.append(leakSec);
-    // the band: the count table beside the trend, with the target under the trend; the notes on
-    // how to read the leaks, the table and the evidence fold behind "What the numbers mean"
-    more.append(el("section", {}, el("h2", { text: countTitle }), countTable(p.tables[hand], false)));
-    const seasons = p.trend.length && p.trend.length < 3 ? ` (${p.trend.length} season${p.trend.length > 1 ? "s" : ""})` : "";
-    const trendSec = el("section", { class: "trend" }, el("h2", { text: "Far-off chase rate by season" + seasons }), trendSvg(p.trend, `${p.name} far-off chase rate by season against the league`));
-    if (D.trendNote) trendSec.append(el("p", { class: "evidence", text: D.trendNote }));   // the 2026 point is on the ABS box
     const goal = hand === "all" ? p.target_parts : null;
     if (goal) {
-      const box = el("div", { class: "targetbox" }, el("span", { class: "eyebrow", text: "Target" }), el("p", { class: "goal", text: goal.headline }), el("p", { class: "plainly", text: goal.plain }));
+      const box = el("section", { class: "s-target" }, el("h2", { text: `Target for ${D.season + 1}` }), el("p", { class: "goal", text: goal.headline }), el("p", { class: "plainly", text: goal.plain }));
       if (goal.notes.length) box.append(el("details", {}, el("summary", { text: "How this is measured" }), ...goal.notes.map((t) => el("p", { class: "evidence", text: t }))));
-      trendSec.append(box);
-    }
-    more.append(trendSec);
-    const note = (title, text) => el("div", {}, title ? el("span", { class: "eyebrow", text: title }) : null, el("p", { class: "evidence", text }));
+      a.append(box);
+    } else leakSec.classList.add("solo");
+    // the band: the count table, the runs and the trend; the notes on how to read them fold behind "What the numbers mean"
+    more.append(el("section", { class: "s-count" }, el("h2", { text: countTitle }), countTable(p.tables[hand], false, !lone)));
+    const seasons = p.trend.length && p.trend.length < 3 ? ` (${p.trend.length} season${p.trend.length > 1 ? "s" : ""})` : "";
+    placeBand(p, runsSection(p), trendSection("Far-off chase rate by season" + seasons, p.trend, `${p.name} far-off chase rate by season against the league`));
+    drawTrend();
+    const note = (title, text) => el("div", {}, title ? el("span", { class: "label", text: title }) : null, el("p", { class: "evidence", text }));
+    const dark = M.hexRgb(T.surface).reduce((x, y) => x + y, 0) < 1.5;   // the midpoint is a dark gray there
+    notes.append(note("The pictures", `${orientText(p)} ${dark ? "Dark gray" : "Gray"}: about average. Plain background: too few pitches to say. The color runs from 30 points under the average hitter to 30 over.`));
     if (leaks.length) notes.append(note(leakTitle, hand === "all"
       ? "Numbered on the pictures, on the row of the hand a leak names" + (p.bats === "S" ? " (for a switch hitter, on the side of the plate most of its extra chases came from; the leak counts both sides)" : "")
         + ". A picture counts every pitch type, so pick a leak's own under Pitches to see it alone; numbers show with Chase choices. Ranked by what the choices cost, per 600 PA; the plan takes up to two, in the order to work on them, so it can leave a bigger one out."
@@ -1209,7 +1403,7 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     const note = document.getElementById("numbers-note");
     const t = document.getElementById("numbers-table");
     t.replaceChildren();
-    if (p.reference) { note.textContent = "The average card's numbers are in the table on the right."; return; }
+    if (p.reference) { note.textContent = "The average card's numbers are in the table above, “The average, by count”."; return; }
     const metric = state.metric;
     note.textContent = `All pitchers, ${state.pitch === "all" ? "every pitch type (a leak counts one type, so its rates differ)" : PITCH_NAMES[+state.pitch]}. Each cell: ${metric === "whiff" ? "misses per chase" : "chase rate"}, you then the average hitter on the same pitches, and how many ${metric === "whiff" ? "chases" : "pitches"}.`;
     const regions = ["up-in", "up", "up-away", "in", "away", "down-in", "down", "down-away"];
@@ -1241,15 +1435,17 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     const p = bySlug.get(state.slug) || bySlug.get(D.defaultSlug);
     state.slug = p.slug;
     // the team filter never hides the hitter on the card
-    if (!p.reference && state.team && !p.teams.includes(state.team)) { state.team = ""; document.getElementById("team").value = ""; document.getElementById("back-link").href = rosterHash(""); }
+    if (!p.reference && state.team && !p.teams.includes(state.team)) { state.team = ""; document.getElementById("team").value = ""; }
     fillHitters();
     ZONE = p.zone;
     MASK = M.zoneMask(XS, ZS, ZONE[0], ZONE[1]);
     setSegEnabled("seg-base", !p.reference); setSegEnabled("seg-metric", !p.reference); setSegEnabled("seg-pitch", !p.reference); setSegEnabled("seg-hand", !p.reference);
     document.getElementById("card").hidden = false;
-    header(p); zones(p); aside(p); numbersTable(p);
+    header(p); zones(p); aside(p); numbersTable(p); pager(p);
     document.getElementById("state").textContent = "";   // the switches show their own state
     lastRender = p;
+    if (toName) document.getElementById("name").focus({ preventScroll: true });
+    toName = false;
     try { if (location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug); } catch (e) {}
   }
 
@@ -1259,17 +1455,14 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
   const r1 = (v) => Math.round(v * 10) / 10;
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   // Step 19 freezes the targets; a page whose hitters have none (2021, with no
-  // earlier line, or a college page) has no Beat column and no word of one.
+  // earlier line, or a college page) has no Target column and no word of one.
   const HAS_TARGET = D.players.some((p) => p.target_text);
   const HAS_STRIKES = D.players.some((p) => p.strikes);   // step 28's; a college page has none
   const ROSTER = D.players.map((p) => {
     const top = (p.leaks.all || [])[0] || null, t = p.target;
     const beat = p.target_beat !== undefined ? p.target_beat
       : !t ? "" : Math.round(t.predicted * 100) <= 2 ? "no target" : `under ${Math.round(t.predicted * 100)} (was ${Math.round(t.excess * 100)})`;
-    // the plan's first pitch line names its leak when that is not leak 1, the one the Top leak
-    // columns describe, and Top leak says when the plan leaves it for later
-    const lines = (p.plan_items || []).filter((it) => it.kind === "pitch");
-    const lead = lines.length ? lines[0].n : null;
+    const lines = (p.plan_items || []).filter((it) => it.kind === "pitch");   // Top leak says when the plan leaves it for later
     return { slug: p.slug, player: p.name, key: fold(p.name), team: p.team, teams: p.teams, bats: p.bats,
              xchase: Math.round(p.xchase_plus), rank: p.rank, rank_txt: ordinal(p.rank), pa: p.pa,
              stake: r1(p.runs_at_stake), choices: r1(p.choices), contact: r1(p.contact),
@@ -1279,21 +1472,22 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
              leak_runs: top ? r1(top.choices) : null,
              check: top ? (STATUS_WORDS[top.count_status] || "") : "", depth: top ? Math.round(top.depth_in * 10) / 10 : null,
              target: beat, beat_sort: t && beat.startsWith("under") ? t.predicted : null,
-             plan: (lead && lead !== 1 ? `Leak ${lead}: ` : "") + (p.start_with || (p.plan_items && p.plan_items.length ? p.plan_items[0].text : "")) };
+             lines: lines.length, plan: (p.start_with || (p.plan_items && p.plan_items.length ? p.plan_items[0].text : "")) };
   });
-  // the hitter first (it stays in view while the table scrolls sideways), then what to do
+  // [key, heading, a number, the heading's second line]
   const COLS = [
-    ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+ · rank", true],
-    ["plan", "Start with", false], ["target", "Beat", true],
-    ["stake", "Far-off cost", true], ["choices", "Choices", true], ["contact", "Contact", true], ["strikes", "Strikes", true],
-    ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak runs", true],
-    ["depth", "Inches off", true], ["check", "Count check", false],
+    ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+", true, "100 is average, then rank"],
+    ["plan", "What to work on first", false, "chase rate vs the average hitter's, typical inches off the zone"],
+    ["stake", "Runs lost", true, "4+ inches off"], ["target", `Target for ${D.season + 1}`, true, "chase points over league"],
+    ["choices", "Choices", true, "runs"], ["contact", "Contact", true, "runs"], ["strikes", "Strikes", true, "not in xChase+"],
+    ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak cost", true, "runs"],
+    ["depth", "Inches off", true, "top leak"], ["check", "Count check", false, "top leak"],
     ["pa", "PA", true], ["bats", "Bats", false],
   ].filter(([k]) => (HAS_TARGET || k !== "target") && (HAS_STRIKES || k !== "strikes"));
-  // the columns a 1440 px window holds with no sideways scrolling; the rest wait behind "More columns"
-  const FIRST = new Set(["player", "team", "xchase", "plan", "target", "stake", "choices", "contact", "strikes"]);
-  const PHONE = new Set(["team", "player", "stake", "leak", "plan"]);   // the rest opens on a tap
-  let rosterRows = [];                     // the rows as last shown, in order
+  // what a coach reads; the rest waits behind "Show every column"
+  const FIRST = new Set(["player", "team", "xchase", "plan", "stake"]);
+  const isPhone = () => window.matchMedia("(max-width: 860px)").matches;
+  const PHONE_ROWS = 25;                   // a phone opens on this many, with a button for the rest
   let rosterView = null, rosterScroll = [0, 0];   // the order and filters last shown, and where the reader was
   const SIGNED = new Set(["choices", "contact", "strikes", "leak_runs"]);   // runs with a sign, colored
   const fmtCell = (k, v) => {
@@ -1303,58 +1497,39 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     if (k === "depth") return v < 4 ? "under 4" : String(Math.round(v));   // under 4 inches is a video item
     return String(v);
   };
-  // ---- the front page: the title and the Start here panel over the roster (step 17's "home"; a page without one has neither) ----
+  // ---- the front page: a title, a line and one card to try (step 17's "home"; a page without one names the list instead) ----
+  document.getElementById("roster-title").textContent = `Every qualified hitter, ${D.season}`;
+  document.getElementById("roster-title").hidden = !!D.home;
   if (D.home) {
     const H = D.home;
     document.getElementById("home").hidden = false;
-    document.getElementById("home-eyebrow").textContent = H.eyebrow;
     document.getElementById("home-title").textContent = H.title;
     document.getElementById("home-lede").textContent = H.lede;
-    const links = document.getElementById("home-links");
-    links.append(el("span", {}, `By ${H.by.name} (`, el("a", { href: H.by.href, text: "LinkedIn" }), ")"));
-    for (const l of H.links) links.append(el("a", { href: l.href, text: l.text }));
-    // under the best: the noted hitters, easiest to fix then biggest losses; a season with no coaching report shows the costliest leaks
-    const byStake = (a, b) => b.runs_at_stake - a.runs_at_stake;
-    let groups = [["easiest", "Easiest to fix"], ["biggest", "Biggest losses"]]
-      .map(([k, label]) => [label, D.players.filter((p) => p.noted === k).sort(byStake)]).filter(([, g]) => g.length);
-    const n = groups.reduce((s, [, g]) => s + g.length, 0);
-    let why = `The ${n} hitters the ${D.season} coaching reports name: the chase losses that look easiest to fix, and the bottom 10 by xChase+. Each of those ${n} cards carries a coach's note. Or pick a team, search a name, or sort the roster below.`;
-    if (!n) {
-      groups = [["Most at stake", D.players.slice().sort(byStake).slice(0, 8)]];
-      why = `No coaching report for ${D.season}: the eight hitters whose far-off chases cost the most. Or pick a team, search a name, or sort the roster below.`;
-    }
-    // the page does not open on problems only: the season's top hitters by xChase+ come first
-    // (hitters above the league's 100 only: a college roster can have fewer than eight)
-    const best = D.players.filter((p) => Math.round(p.xchase_plus) > 100).sort((a, b) => a.rank - b.rank).slice(0, 8);
-    if (best.length) {
-      groups.unshift(["Top xChase+", best]);
-      why = `Top xChase+: the best ${best.length > 1 ? best.length + " " : ""}in ${D.season} on a number that prices pitches outside the zone only. ` + why;
-    }
-    document.getElementById("start").hidden = false;
-    document.getElementById("start-why").textContent = why;
-    const box = document.getElementById("start-groups");
-    for (const [label, people] of groups) {
-      const chips = el("div", { class: "chips" });
-      for (const p of people)
-        chips.append(el("a", { class: "chip", href: "#" + p.slug }, p.name, el("small", { text: `${p.team} · ${Math.round(p.xchase_plus)}` })));
-      box.append(el("div", { class: "group" }, el("span", { class: "glabel", text: label }), chips));
+    for (const l of H.links) document.getElementById("home-links").append(el("a", { href: l.href, text: l.text }));
+    if (H.by) document.getElementById("home-links").prepend(el("a", { href: H.by.href, text: `By ${H.by.name}` }));
+    const demo = bySlug.get(D.defaultSlug);
+    if (demo && !demo.reference) {
+      const ex = document.getElementById("home-example");
+      ex.append("New here? Try ", el("a", { href: "#" + demo.slug, text: `${demo.name}'s card` }), ".");
+      ex.hidden = false;
     }
   }
-  document.getElementById("roster-title").textContent = `Every qualified hitter, ${D.season}`;
-  document.getElementById("roster-lede").textContent = `Sorted by the runs his swing choices on far-off pitches cost per 600 plate appearances. Tap a name for his decision card.${HAS_TARGET ? ` Beat is the number to get under in ${D.season + 1}: what the frozen line expects with no change at all, with this season's number beside it.` : ""} On a phone, tap a hitter for the rest of his row.`;
-  document.getElementById("roster-foot").textContent = "Runs are per 600 plate appearances. Choices" + (HAS_STRIKES ? ", Contact and Strikes" : " and Contact") + " are against the league: plus is runs gained, minus is runs lost.";
+  const NOTED = D.players.filter((p) => p.noted).length;
+  // a season with no coaching report has no notes to list; Safari shows an option that is only marked hidden, so it is left out
+  if (NOTED) document.getElementById("sort").append(el("option", { value: "noted", text: `With a coach's note (${NOTED})` }));
+  document.getElementById("roster-foot").textContent = "xChase+ covers pitches outside the zone only. It follows chase rate closely and does not improve a forecast of next season's offense. Runs are per 600 plate appearances, against the league.";
   // one term a line, in the table's order
   const MEANS = {
-    player: "Opens the hitter's card. “noted”: the card has a coach's note.",
+    player: "Opens the hitter's card, with the season's team or teams.",
     team: "Every team of the season, most plate appearances first. A traded hitter is on each team's roster.",
     xchase: "What the hitter's chase decisions saved or cost, counting what the chases produced, then the rank. 100 is league average, higher is better.",
-    plan: "The plan's first pitch line, with the hitter's chase rate against the league's when they are 5 or more points apart (otherwise what the swings cost) and how many inches off the zone. It names its leak when that is not leak 1. The rest of the plan is on the card.",
-    target: `The number to get under in ${D.season + 1}, with this season's beside it: points above the league's chase rate in all of the card's leaks. It is what the frozen line expects with no change at all (step 19), so only under it is a fix. “no target”: the forecast is already within 2 points of the league, or under it. “none: video only”: every leak is a video item. Blank: no leaks.`,
+    plan: "The plan's first pitch line, with the hitter's chase rate against the league's when they are 5 or more points apart (otherwise what the swings cost) and how many inches off the zone. The rest of the plan is on the card.",
+    target: `The number to get under in ${D.season + 1}, with this season's beside it: points above the league's chase rate in all of the card's leaks. With no change at all the hitter would be expected to land on it, so only under it is a fix. “no target”: the forecast is already within 2 points of the league, or under it. “none: video only”: every leak is a video item. Blank: no leaks.`,
     stake: "Runs lost to choices on pitches 4 or more inches off the plate. 0.0 is no net loss.",
     choices: "What the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
     contact: "What the chases produced against that price.",
-    strikes: "What swinging at some strikes and taking others was worth (step 28), pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
-    kind: "Whether a net loss comes from choices or contact (step 13). Mixed: neither leads. None: the chases saved runs, so there is no loss to split.",
+    strikes: "What swinging at some strikes and taking others was worth, pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
+    kind: "Whether a net loss comes from choices or contact. Mixed: neither leads. None: the chases saved runs, so there is no loss to split.",
     leak: "The costliest count, pitch group and side of the zone. “mostly vs RHP” or “LHP”: that hand threw most of these pitches and carries most of the extra chases and their cost. It says when the plan leaves this leak for later.",
     leak_runs: "What the choices in the top leak cost.",
     depth: "How far off the zone the chased pitches in the top leak were (median). Under 4 is a video item, not a take rule.",
@@ -1362,51 +1537,117 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     pa: "Plate appearances.",
     bats: "S is a switch hitter.",
   };
-  for (const [k, label] of COLS) document.getElementById("roster-glossary").append(el("dt", { text: label }), el("dd", { text: MEANS[k] }));
-  const colbtn = document.getElementById("colbtn");
+  for (const [k, label] of COLS) document.getElementById("roster-glossary").append(...[["dt", label], ["dd", MEANS[k]]].map(([tag, text]) => el(tag, { class: FIRST.has(k) ? "" : "later", text })));
+  const colbtn = document.getElementById("colbtn"), kindSel = document.getElementById("kind");
   colbtn.addEventListener("click", () => {
     const wide = document.getElementById("roster-view").classList.toggle("wide");
-    colbtn.setAttribute("aria-expanded", String(wide)); colbtn.textContent = wide ? "Fewer columns" : "More columns";
-    if (!wide) document.querySelector("#roster-view .scroll").scrollLeft = 0;
+    colbtn.setAttribute("aria-pressed", String(wide));
+    colbtn.textContent = wide ? "Fewer columns" : "Show every column";
+    kindSel.hidden = !wide;      // the filter goes with the column it reads
+    if (!wide) {
+      document.querySelector("#roster-view .scroll").scrollLeft = 0;
+      if (state.kind) { state.kind = kindSel.value = ""; renderRoster(); }
+    }
+  });
+  document.getElementById("helpbtn").addEventListener("click", () => {
+    const help = document.getElementById("roster-help");
+    help.open = true;
+    document.querySelector("#roster-view .foot").scrollIntoView({ block: "center" });
+    help.querySelector("summary").focus({ preventScroll: true });
   });
 
-  function renderRoster() {
-    const head = document.querySelector("#roster-table thead tr"); head.replaceChildren();
-    for (const [k, label, num] of COLS) {
-      const th = el("th", { class: (num ? "right " : "") + (FIRST.has(k) ? "" : "extra ") + (state.sort === k ? "sorted" : ""), text: label, tabindex: "0",
-                            "aria-sort": state.sort === k ? (state.dir < 0 ? "descending" : "ascending") : "none" });
-      if (state.sort === k) th.append(el("span", { class: "dir", text: state.dir < 0 ? "▼" : "▲" }));
-      const sortBy = () => { if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = num ? -1 : 1; } renderRoster(); };
-      th.addEventListener("click", sortBy);
-      th.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sortBy(); } });
-      head.append(th);
-    }
-    const q = fold(state.q.trim());
-    let rows = ROSTER.filter((r) => (!state.team || r.teams.includes(state.team)) && (!q || r.key.includes(q)) && (!state.kind || r.kind === state.kind));
+  // The search finds teams too: a whole code (KC) adds that team's hitters to any name matches, and a club's
+  // name (Royals, Kansas City) is tried only when no hitter's name matches. A page with other codes has no clubs.
+  const CLUBS = { ATH: "Athletics", ATL: "Atlanta Braves", AZ: "Arizona Diamondbacks", BAL: "Baltimore Orioles", BOS: "Boston Red Sox",
+    CHC: "Chicago Cubs", CIN: "Cincinnati Reds", CLE: "Cleveland Guardians", COL: "Colorado Rockies", CWS: "Chicago White Sox",
+    DET: "Detroit Tigers", HOU: "Houston Astros", KC: "Kansas City Royals", LAA: "Los Angeles Angels", LAD: "Los Angeles Dodgers",
+    MIA: "Miami Marlins", MIL: "Milwaukee Brewers", MIN: "Minnesota Twins", NYM: "New York Mets", NYY: "New York Yankees",
+    PHI: "Philadelphia Phillies", PIT: "Pittsburgh Pirates", SD: "San Diego Padres", SEA: "Seattle Mariners", SF: "San Francisco Giants",
+    STL: "St. Louis Cardinals", TB: "Tampa Bay Rays", TEX: "Texas Rangers", TOR: "Toronto Blue Jays", WSH: "Washington Nationals" };
+  const query = () => fold(state.q.trim());
+  function teamsNamed(q) {
+    if (!q) return [];
+    const plain = (s) => " " + fold(s).replace(/\./g, ""), code = TEAMS.filter((t) => fold(t) === q);
+    if (code.length || ROSTER.some((r) => r.key.includes(q))) return code;
+    return TEAMS.filter((t) => CLUBS[t] && plain(CLUBS[t]).includes(plain(q)));
+  }
+
+  // the hitters the filters leave, in the list's order; the card's previous and next step through the same ones
+  function listed() {
+    const q = query(), named = teamsNamed(q);
+    const rows = ROSTER.filter((r) => (!state.team || r.teams.includes(state.team)) && (!q || r.key.includes(q) || r.teams.some((t) => named.includes(t))) && (!state.kind || r.kind === state.kind) && (!state.notedOnly || r.noted));
     const key = state.sort === "target" ? "beat_sort" : state.sort;
-    rows = rows.slice().sort((a, b) => {
+    return rows.sort((a, b) => {
       const x = a[key], y = b[key];
       if (x === null || x === undefined || x === "") return 1;
       if (y === null || y === undefined || y === "") return -1;
       return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * state.dir;
     });
-    rosterRows = rows;
+  }
+  function pager(p) {
+    const rows = listed(), at = rows.findIndex((r) => r.slug === p.slug);
+    document.getElementById("pager").hidden = at < 0 || rows.length < 2;
+    document.getElementById("back-link").textContent = `\u2190 ${state.team ? state.team : "All"} hitters`;
+    document.getElementById("back-link").href = rosterHash(state.team);
+    if (at < 0) return;
+    for (const [id, word, step] of [["prev", "Previous", rows.length - 1], ["next", "Next", 1]]) {
+      const a = document.getElementById(id), r = rows[(at + step) % rows.length];
+      a.href = "#" + r.slug; a.title = `${word}: ${r.player}`; a.setAttribute("aria-label", a.title);
+    }
+    document.getElementById("next-name").textContent = document.getElementById("next").title;
+  }
+  const XC_MAX = Math.max(30, ...ROSTER.map((r) => Math.abs(r.xchase - 100)));   // the bars share one scale
+  // the same for the runs on a card, never drawn on a scale under 25 a side
+  const RUN_MAX = Math.max(25, ...D.players.flatMap((p) => [p.choices, p.contact, p.strikes ? p.strikes.runs : 0].map(Math.abs)));
+  function xcCell(r) {
+    const gap = r.xchase - 100, bar = el("i", { class: gap < 0 ? "lo" : "hi" });
+    bar.style.width = Math.abs(gap) / XC_MAX * 50 + "%";
+    return el("span", { class: "xc" }, el("b", { text: String(r.xchase) }), el("span", { class: "trk", "aria-hidden": "true" }, bar), el("span", { class: "rk", text: r.rank_txt }));
+  }
+
+  function renderRoster() {
+    const head = document.querySelector("#roster-table thead tr"); head.replaceChildren();
+    for (const [k, label, num, sub] of COLS) {
+      const th = el("th", { class: (num ? "right " : "") + (FIRST.has(k) ? "" : "extra ") + (k === "player" ? "who " : ["strikes", "xchase", "plan", "stake"].includes(k) ? k + " " : "") + (state.sort === k ? "sorted" : ""), text: label, tabindex: "0",
+                            "aria-sort": state.sort === k ? (state.dir < 0 ? "descending" : "ascending") : "none" });
+      if (state.sort === k) th.append(el("span", { class: "dir", text: state.dir < 0 ? "▼" : "▲" }));
+      if (sub) th.append(el("small", { text: sub }));
+      const sortBy = () => { if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = num ? -1 : 1; } renderRoster();
+        document.querySelector("#roster-table th.sorted").focus({ preventScroll: true }); };   // the row was rebuilt
+      th.addEventListener("click", sortBy);
+      th.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sortBy(); } });
+      head.append(th);
+    }
+    const rows = listed();
     // a new order or filter starts at its first row; coming back from a card keeps the place
-    const box = document.querySelector("#roster-view .scroll"), view = [state.team, state.q, state.kind, state.sort, state.dir].join("|");
-    if (view !== rosterView) { box.scrollTop = 0; rosterView = view; rosterScroll = [0, 0]; }
+    const box = document.querySelector("#roster-view .scroll"), view = [state.team, state.q, state.kind, state.notedOnly, state.sort, state.dir].join("|");
+    if (view !== rosterView) { box.scrollTop = 0; if (rosterView !== null) state.all = false; rosterView = view; rosterScroll = [0, 0]; }
     const body = document.querySelector("#roster-table tbody"); body.replaceChildren();
-    for (const r of rows) {
+    const shown = isPhone() && !state.all ? rows.slice(0, PHONE_ROWS) : rows;
+    const morebtn = document.getElementById("morebtn");
+    morebtn.hidden = shown.length === rows.length;
+    morebtn.textContent = `Show all ${rows.length} hitters`;
+    const keepPlace = () => { rosterScroll = [box.scrollTop, window.scrollY]; };
+    for (const r of shown) {
       const tr = el("tr");
-      tr.addEventListener("click", (e) => { if (!e.target.closest("a")) tr.classList.toggle("open"); });
-      for (const [k, label, num] of COLS) {
-        const td = el("td", { class: [num ? "right" : "", k === "plan" ? "plan" : "", k === "leak" ? "leak" : "", PHONE.has(k) ? "" : "more", FIRST.has(k) ? "" : "extra"].filter(Boolean).join(" "), "data-label": label });
+      tr.addEventListener("click", (e) => { if (!e.target.closest("a") && !String(window.getSelection())) { keepPlace(); location.hash = r.slug; } });
+      for (const [k, , num] of COLS) {
+        const td = el("td", { class: [num ? "right" : "", k === "player" ? "who" : ["plan", "leak", "xchase", "stake", "strikes"].includes(k) ? k : "", FIRST.has(k) ? "" : "extra"].filter(Boolean).join(" ") });
         if (k === "player") {
           const a = el("a", { href: "#" + r.slug, text: r.player });
-          a.addEventListener("click", () => { rosterScroll = [box.scrollTop, window.scrollY]; });
-          td.append(a); if (r.noted) td.append(" ", el("span", { class: "tag", text: "noted" }));
+          a.addEventListener("click", keepPlace);
+          td.append(a, el("span", { class: "tm", text: r.teams.join(", ") }));
+          if (r.noted) td.append(el("span", { class: "tag", text: "Coach's note" }));
         }
         else if (k === "team") td.textContent = r.teams.join(", ");
-        else if (k === "xchase") td.textContent = `${r.xchase} · ${r.rank_txt}`;
+        else if (k === "xchase") td.append(xcCell(r));
+        else if (k === "plan" || k === "target") {
+          // the words are the card's; the evidence in brackets is only set lighter
+          const m = /^(.*?) (\([^()]*\))$/.exec(r[k] || "");
+          td.append(m ? m[1] + " " : r[k] || "");
+          if (m) td.append(el("span", { class: k === "plan" ? "ev" : "was", text: m[2] }));
+          if (k === "plan" && !r.lines) td.classList.add("fine");
+        }
         else if (SIGNED.has(k)) { td.textContent = fmtCell(k, r[k]); if (r[k] < -0.05) td.classList.add("neg"); else if (r[k] > 0.05) td.classList.add("pos"); }
         else td.textContent = fmtCell(k, r[k]);
         tr.append(td);
@@ -1414,41 +1655,46 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
       body.append(tr);
     }
     document.getElementById("roster-none").hidden = rows.length > 0;
-    if (rosterScroll[0] || rosterScroll[1]) { box.scrollTop = rosterScroll[0]; window.scrollTo(0, rosterScroll[1]); }
-    const phone = window.matchMedia("(max-width: 720px)").matches;   // no column heads to click there
-    document.getElementById("state").textContent = `${rows.length} of ${ROSTER.length} hitters${state.team ? ` · ${state.team}` : ""} · sorted by ${COLS.find((c) => c[0] === state.sort)[1].toLowerCase()}${state.dir < 0 ? ", most first" : ""}.${phone ? "" : " Click a column to sort by it."}`;
+    if (backToList) {
+      box.scrollTop = rosterScroll[0]; window.scrollTo(0, rosterScroll[1]);
+      const from = body.querySelector(`a[href="#${CSS.escape(state.slug)}"]`);
+      if (from) from.focus({ preventScroll: true });
+    }
+    backToList = false;
+    const sortSel = document.getElementById("sort"), byColumn = sortSel.querySelector('option[value=""]');
+    if (byColumn) byColumn.remove();
+    sortSel.value = state.notedOnly ? "noted" : `${state.sort},${state.dir}`;
+    if (sortSel.selectedIndex < 0) { sortSel.append(el("option", { value: "", text: "By a column" })); sortSel.value = ""; }   // a column the menu does not name
+    document.getElementById("state").textContent = rows.length === ROSTER.length ? `${rows.length} hitters` : `${rows.length} of ${ROSTER.length} hitters`;
   }
 
   // ---- the views ----
-  const sel = document.getElementById("player"), list = document.getElementById("player-list"), teamSel = document.getElementById("team");
+  let backToList = false;                  // set when a card closes, so the list opens where the reader left it
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  const list = document.getElementById("player-list"), teamSel = document.getElementById("team");
   TEAMS.forEach((t) => teamSel.append(el("option", { value: t, text: t })));
-  const og = (label, people) => { const g = el("optgroup", { label }); people.forEach((p) => g.append(el("option", { value: p.slug, text: p.reference ? p.name : `${p.name} (${Math.round(p.xchase_plus)})` }))); return g; };
   let filledFor = null;
-  function fillHitters() {                 // the hitter dropdown, narrowed to the team when one is picked
-    if (filledFor !== state.team) {
-      const mine = state.team ? D.players.filter((p) => p.teams.includes(state.team)) : D.players;
-      sel.replaceChildren(og("Reference", D.references));
-      for (const [key, label] of [["easiest", "Noted: easiest to improve"], ["biggest", "Noted: biggest losses"]]) {
-        const group = mine.filter((p) => p.noted === key);
-        if (group.length) sel.append(og(label, group));
-      }
-      sel.append(og(`${state.team ? state.team + " hitters" : "Every qualified hitter"}, by xChase+ (${mine.length})`, mine));
-      list.replaceChildren(...mine.concat(D.references).map((p) => el("option", { value: p.name })));
-      filledFor = state.team;
-    }
-    sel.value = state.slug;
+  function fillHitters() {                 // the card's hitter search, narrowed to the team when one is picked
+    if (filledFor === state.team) return;
+    const mine = state.team ? D.players.filter((p) => p.teams.includes(state.team)) : D.players;
+    list.replaceChildren(...mine.concat(D.references).map((p) => el("option", { value: p.name, label: p.reference ? "how to read a card" : `${p.teams.join(", ")}, xChase+ ${Math.round(p.xchase_plus)}` })));
+    filledFor = state.team;
   }
+  let shownView = null, toName = false;    // toName: a card opened from the list takes the keyboard to its heading
   function showView() {
+    backToList = shownView === "card" && state.view === "roster";
+    toName = state.view === "card" && (toName || shownView === "roster");
+    if (shownView === "roster" && state.view === "card") window.scrollTo(0, 0);
+    shownView = state.view;
+    if (state.view === "roster") document.title = `xChase+ ${D.season}`;
     document.body.dataset.view = state.view;
     document.getElementById("roster-view").hidden = state.view !== "roster";
-    document.getElementById("back").hidden = state.view !== "card";
-    if (state.view === "roster") { document.getElementById("card").hidden = true; document.getElementById("tip").hidden = true; }
-    document.querySelectorAll('input[name="view"]').forEach((r) => (r.checked = r.value === state.view));
+    if (state.view === "roster") document.getElementById("card").hidden = true;
+    tip.hidden = true;
     teamSel.value = state.team;
     document.getElementById("back-link").href = rosterHash(state.team);
   }
   function showCard() {
-    ensurePlotly().catch(() => {});
     if (P) { render(); return; }
     document.getElementById("card").hidden = true;
     document.getElementById("state").textContent = `Loading the ${D.season} pitches…`;
@@ -1471,50 +1717,74 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
         const who = from || h.slug.replace(/_+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
         state.slug = D.references[0].slug;
         const instead = `Showing ${bySlug.get(state.slug).name.toLowerCase()} instead.`;
-        note = from ? `${who} has no ${D.season} card: he did not qualify that season. ${instead}`
+        note = from ? `${who} has no ${D.season} card: no qualifying season there. ${instead}`
           : `No ${D.season} card for “${who}”: that hitter did not qualify in ${D.season}, or the link is mistyped. ${instead}`;
       } else if (!bySlug.has(state.slug)) state.slug = D.defaultSlug;
       showView(); showCard();
     }
-    const n = document.getElementById("notice");
-    n.textContent = note || ""; n.hidden = !note;
+    notice(note);
+    document.body.classList.remove("wait");
+  }
+  function notice(...words) {              // nothing to say hides it
+    const n = document.getElementById("notice"), said = words.filter(Boolean);
+    n.replaceChildren(...said); n.hidden = !said.length;
   }
 
   // ---- controls ----
-  sel.addEventListener("change", () => { state.slug = sel.value; render(); });
+  function clearFilters() {                // every hitter, from the top; the order stays
+    state.q = state.team = state.kind = ""; state.notedOnly = false; state.all = true;
+    document.getElementById("q").value = kindSel.value = teamSel.value = "";
+    rosterView = null;
+  }
   const search = document.getElementById("player-search");
   search.addEventListener("change", () => {
     const q = fold(search.value.trim());
     if (!q) return;
     const hit = everyone.find((p) => fold(p.name) === q) || everyone.find((p) => fold(p.name).includes(q));
-    if (hit) { state.slug = hit.slug; render(); search.value = ""; }
+    if (!hit) {
+      const all = el("a", { href: "#roster", text: "See all hitters" });
+      all.addEventListener("click", clearFilters);
+      notice(`No hitter named “${search.value.trim()}” in ${D.season}. `, all);
+      return;
+    }
+    search.value = ""; notice();
+    if (location.hash === "#" + hit.slug) return;
+    window.scrollTo(0, 0);
+    location.hash = hit.slug;              // through the address, so Back steps through every card
   });
-  document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListener("change", () => {
-    if (!r.checked) return;
-    // Roster to Card opens the first hitter listed unless the card's hitter is on the list
-    if (r.value === "card" && state.view === "roster" && rosterRows.length && !rosterRows.some((x) => x.slug === state.slug)) state.slug = rosterRows[0].slug;
-    const next = r.value === "roster" ? rosterHash(state.team) : "#" + state.slug;
-    if (location.hash === next) applyHash(); else location.hash = next;
-  }));
   teamSel.addEventListener("change", () => {
     state.team = teamSel.value;
-    document.getElementById("back-link").href = rosterHash(state.team);
-    if (state.view === "roster") { try { history.replaceState(null, "", rosterHash(state.team)); } catch (e) {} renderRoster(); return; }
-    fillHitters();
-    const p = bySlug.get(state.slug);
-    if (state.team && p && !p.reference && !p.teams.includes(state.team)) {
-      const first = D.players.find((q) => q.teams.includes(state.team));   // the team's first hitter in the dropdown
-      if (first) { state.slug = first.slug; render(); }
-    }
+    try { history.replaceState(null, "", rosterHash(state.team)); } catch (e) {}
+    fillHitters(); renderRoster();
+  });
+  document.getElementById("sort").addEventListener("change", (e) => {
+    state.notedOnly = e.target.value === "noted";
+    const [k, d] = (state.notedOnly ? "stake,-1" : e.target.value).split(",");
+    state.sort = k; state.dir = +d;
+    renderRoster();
+  });
+  document.getElementById("morebtn").addEventListener("click", () => { state.all = true; renderRoster(); });
+  document.getElementById("clearbtn").textContent = `Show all ${ROSTER.length} hitters`;
+  document.getElementById("clearbtn").addEventListener("click", () => {
+    clearFilters();
+    try { history.replaceState(null, "", rosterHash("")); } catch (e) {}
+    fillHitters(); renderRoster();
+    document.querySelector("#roster-table td.who a").focus({ preventScroll: true });   // the button is gone
+  });
+  document.getElementById("q").addEventListener("keydown", (e) => {   // Enter opens a card for a name, not for a team
+    const q = query(), hit = e.key === "Enter" && q && listed().find((r) => r.key.includes(q));
+    if (hit) location.hash = hit.slug;
   });
   document.getElementById("q").addEventListener("input", (e) => { state.q = e.target.value; renderRoster(); });
   document.getElementById("kind").addEventListener("change", (e) => { state.kind = e.target.value; renderRoster(); });
   for (const [name, key] of [["base", "base"], ["metric", "metric"], ["pitch", "pitch"]])
     document.querySelectorAll(`input[name="${name}"]`).forEach((r) => r.addEventListener("change", () => { state[key] = r.value; render(); }));
-  document.querySelectorAll('input[name="hand"]').forEach((r) => r.addEventListener("change", () => { state.hand = r.value; if (lastRender) aside(lastRender); }));
+  document.querySelectorAll('input[name="hand"]').forEach((r) => r.addEventListener("change", () => { state.hand = r.value; if (lastRender) aside(lastRender); r.focus({ preventScroll: true }); }));   // aside() moves the switch, which drops its focus
 
   document.getElementById("mesh").addEventListener("change", () => lastRender && drawTerrain(lastRender));
   document.getElementById("terrain-box").addEventListener("toggle", () => { if (lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
+  for (const type of ["pointerenter", "touchstart", "focus"])   // a head start on the click
+    document.querySelector("#terrain-box summary").addEventListener(type, () => ensurePlotly().catch(() => {}), { passive: true });
   document.getElementById("footer").textContent = D.footer;
   // the build stamp: ../build.js (step 17, card_site.py) says what this season's page was built from; without the file, nothing is shown.
   // It names the day (UTC) and the commit the build started from. When the source it ran was not that commit's (the usual case: the
@@ -1526,21 +1796,40 @@ body.showopts[data-view="card"] .picopt.fold { display: grid; }
     if (short) stampEl.append(" from commit ", STAMP.repo ? el("a", { href: `${STAMP.repo}/commit/${BUILD.commit}`, text: short }) : short);
     if (short && !BUILD.clean) stampEl.append(` plus uncommitted source ${String(BUILD.source).slice(0, 8)}`);
   }
-  // the reading guide is on the average hitter's card; on a phone the picture switches fold behind a button
-  document.getElementById("guide-link").href = "#" + D.references[0].slug;
+  document.getElementById("guide-link").href = GUIDE;
   const optbtn = document.getElementById("optbtn");
-  optbtn.addEventListener("click", () => { const on = document.body.classList.toggle("showopts"); optbtn.setAttribute("aria-expanded", String(on)); });
+  optbtn.addEventListener("click", () => { const on = document.getElementById("zones").classList.toggle("showopts"); optbtn.setAttribute("aria-expanded", String(on)); });
   // the Problem filter offers only the kinds this season has
   [...document.getElementById("kind").options].forEach((o) => { if (o.value && !ROSTER.some((r) => r.kind === o.value)) o.remove(); });
   window.addEventListener("hashchange", applyHash);
 
   readTheme();
   applyHash();
-  const redrawAll = () => { readTheme(); if (lastRender && state.view === "card") { zones(lastRender); aside(lastRender); } };
+  // Paper is light whatever the screen is, and printing waits for no animation frame: read the light colors and
+  // paint every picture at once, then put the screen's back.
+  let printing = false;
+  const repaint = () => document.querySelectorAll("canvas.zpic").forEach((c) => c._redraw && c._redraw());
+  window.addEventListener("beforeprint", () => {
+    const root = document.documentElement, was = root.dataset.theme;
+    printing = true;
+    root.dataset.theme = "light"; readTheme();
+    if (was === undefined) delete root.dataset.theme; else root.dataset.theme = was;
+    repaint();
+  });
+  window.addEventListener("afterprint", () => { printing = false; readTheme(); repaint(); });
+  const redrawAll = () => { if (printing) return; readTheme(); if (lastRender && state.view === "card") { zones(lastRender); aside(lastRender); } };
   try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll); } catch (e) {}
   new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => document.querySelectorAll("#zgrid canvas").forEach((c) => c._redraw && c._redraw()), 120); });
+  let wasPhone = isPhone(), wasStacked = isStacked();
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
+    repaint();
+    const phone = isPhone(), stacked = isStacked(), crossed = phone !== wasPhone || stacked !== wasStacked;
+    wasPhone = phone; wasStacked = stacked;
+    if (state.view === "roster") { if (crossed) renderRoster(); }   // the phone list is cut short
+    else if (crossed && lastRender) { placed.slug = null; aside(lastRender); }
+    else drawTrend();
+  }, 120); });
 })();
 </script>
 </html>
