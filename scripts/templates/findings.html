@@ -17,7 +17,7 @@
   --font: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) { /* screens only: a dark page prints light */
   :root {
     --surface: #1a1a19; --plane: #121211; --ink: #ffffff; --ink2: #c3c2b7; --muted: #a09e94;
     --hair: #2c2c2a; --axis: #4a4a46; --dot: #6b6962; --pale: .5; --blue: #3987e5; --red: #e66767;
@@ -162,7 +162,7 @@ tbody th { color: var(--ink); font-weight: 600; }
       differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the
       smaller part, and most of that part is what came of the chases: the misses and the contact.</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
-      so part of their distance is luck. Each score is known to about ± {{typical_sd}} points
+      so part of their distance is one season's noise. Each score is known to about ± {{typical_sd}} points
       (one standard deviation).</p>
   </div>
   <figure>
@@ -180,7 +180,7 @@ tbody th { color: var(--ink); font-weight: 600; }
       that chase rate does not explain repeats at {{r_beyond}}, so some of what pricing adds
       is more than one season's noise.</p>
     <p>Chase+ prices a ball in play by its result, where xChase+ uses how it was hit. It repeats at {{r_chase_plus}}.
-      The gap between the two scores, which we call luck, repeats at {{r_luck}}.</p>
+      The gap between the two scores, called luck here, repeats at {{r_luck}}.</p>
     <p class="caveat"><strong>Limit.</strong> These hitters qualified in both seasons. {{drop_share}} of a season's
       qualifiers do not qualify the next year, and they are not in these figures.</p>
   </div>
@@ -200,8 +200,8 @@ tbody th { color: var(--ink); font-weight: 600; }
       counts beyond that.</p>
     <p>Season to season, most of the effect is hitters who chased more than predicted and hit worse than those who
       chased as predicted ({{season_more}} runs). Those who cut more finished about even with them ({{season_cut}}).</p>
-    <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which leaves
-      out luck on balls in play. By actual results (wOBA) the season figure is {{season_woba}} runs.</p>
+    <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which prices
+      a ball in play by how it was hit, not how it turned out. By actual results (wOBA) the season figure is {{season_woba}} runs.</p>
   </div>
   <div class="figures">
   <figure>

@@ -162,8 +162,10 @@ if not SHRINKAGE_FILES:
                      "--expected-contact first.")
 shrinkage = pd.concat([pd.read_csv(f)[["batter", "game_year", "shrinkage_factor"]]
                        for f in SHRINKAGE_FILES], ignore_index=True)
-if shrinkage.duplicated(["batter", "game_year"]).any():
-    raise SystemExit(f"{SHRINKAGE_FILE.name} lists a hitter-season twice.")
+twice = shrinkage[shrinkage.duplicated(["batter", "game_year"], keep=False)]
+if len(twice):
+    raise SystemExit(f"The chase_cost_leaderboard_<season>.csv files list a hitter-season twice "
+                     f"(batter {int(twice['batter'].iloc[0])}, {int(twice['game_year'].iloc[0])}).")
 
 # --------------------------------------------------
 # DECISION / EXECUTION SPLIT

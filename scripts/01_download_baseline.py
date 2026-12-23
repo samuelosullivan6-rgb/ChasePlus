@@ -328,7 +328,7 @@ print("Pitches per season:")
 print(manifest.groupby("season")["pitches"].sum())
 
 # Rough expectation: a full regular season is around 700,000 pitches once
-# postseason and spring training are filtered out in script 03.
+# postseason and spring training are filtered out in script 02.
 
 
 # --------------------------------------------------

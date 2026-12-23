@@ -21,18 +21,29 @@ through, its limitations in full, and how to run it.
 ## How it works
 
 1. **Price each chase.** Cost = the value of taking the pitch minus the
-   value of what the swing produced, from that season's count run values.
+   value of what the swing produced, from that season's count run values
+   (the average RE24 linear-weight value of every plate appearance that
+   passed through each count).
    A per-season logistic called-strike model (distance, count, one curve
-   per side of the zone) weighs ball against called strike. A ball in
-   play is worth its outcome's league-average value (Chase+) or a
-   straight-line fit from xwOBA to those values (xChase+); neither depends
-   on runners or outs.
-2. **Compare to the league** on the same season, count and distance. A
+   per side of the zone) weighs ball against called strike, so no hitter
+   is charged or credited for one umpire's call. A whiff or foul tip adds
+   a strike; a foul adds one unless there are two. A ball in play is put
+   in one of five classes (single, double, triple, home run, or out, with
+   errors, fielder's choices, sacrifices and double plays counted as
+   outs) and is worth its class's league-average value that season
+   (Chase+), or a straight-line fit from xwOBA to those values (xChase+;
+   the 1% of chases in play with no xwOBA, mostly bunts, keep their
+   class's value). Neither depends on runners or outs.
+2. **Compare to the league** on the same season, count and distance (four
+   buckets, cut at 0.15, 0.35 and 0.70 ft off the zone). A
    second baseline that also knows the pitch group (fastball, breaking,
    offspeed) is carried beside it as `xchase_plus_pitch_group`, for
    comparison; see Limitations.
-3. **Shrink small samples** toward the qualified hitters' weighted mean
-   (DerSimonian-Laird). The target sits at 103-105. Qualified hitters
+3. **Shrink small samples** toward the qualified hitters'
+   inverse-variance-weighted mean (each hitter weighted by 1/SE²). How
+   far each hitter is pulled, SE² / (SE² + τ²), uses the spread of true
+   talent τ² from the DerSimonian-Laird estimator. That mean, the shrink
+   target, sits at 103-105. Qualified hitters
    average 101-103 before shrinking, because part-timers who don't
    qualify chase worse. The other 1.7 to 3.3 points are the weights: heavy
    chasers have larger standard errors, so they count for less. A second
@@ -41,6 +52,35 @@ through, its limitations in full, and how to run it.
    see Limitations.
 4. **Put it on a 100 scale:**
    `xchase_plus = 100 + 100 * runs_saved_shrunk / league_chase_cost_per_600_pa`
+   So 130 means saving runs worth 30% of what the league's chases cost
+   per 600 PA. That cost was 35-38 runs in 2021-2025 and 43 in 2026
+   (`chase_plus_league_scale.csv`), so a point is about 0.37 runs, and
+   0.43 in 2026.
+
+**Definitions.**
+- *Outside the zone* is Statcast's zones 11-14, so chase rate here is
+  Statcast's (and Savant's). Regular-season games only. Pitchouts,
+  intentional balls, hit-by-pitches and fouled or missed bunts are not
+  decisions and are left out; a bunt put in play is priced like any
+  other chase (see Limitations).
+- *Distance off the zone* is measured from a box whose sides sit 0.83 ft
+  from the middle of the plate (half the plate plus a ball's radius) and
+  whose top and bottom are the hitter's recorded `sz_top` and `sz_bot`,
+  with no ball radius. So the cards' "4 inches off" (0.35 ft, where under
+  1% of takes are called strikes) is 4 inches past the ball touching the
+  plate at the sides, and about 1.5 inches looser above and below.
+- *PA* counts the plate appearances with at least one tracked,
+  competitive pitch: intentional walks and plate appearances that end on
+  a first-pitch hit-by-pitch are not counted. The PA column therefore
+  runs a little under the official count (2.5 on average for qualified
+  hitters, at most 33: Aaron Judge 2025 shows 646 against 679), and the
+  300 PA floor is on this count.
+- *Unfinished half innings.* A game's last half inning that did not end
+  on its third out (walk-offs and called games) has no run value in step
+  03, so its pitches are dropped, 0.4% of out-of-zone pitches. Those
+  plate appearances still count in the PA total. See Limitations: these
+  innings end because the batting team scored, so the pitches dropped are
+  not a random 0.4%.
 
 Every season is computed on its own; 2026 is the first under MLB's ABS
 Challenge System.
@@ -49,7 +89,8 @@ Challenge System.
 
 `runs_saved_shrunk` ranks within a season (runs per 600 PA), `xchase_plus`
 compares across seasons, `runs_saved_vs_anchor_shrunk` prices every
-season against 2024; ± is `xchase_plus_posterior_sd` (7-10 points).
+season against 2024; ± is `xchase_plus_posterior_sd` (about 7 to 11 points for nine hitters in
+ten, 8 to 9 in the middle).
 `xchase_plus_two_part` is the same stat with choices and contact shrunk
 as two parts (± `xchase_plus_two_part_posterior_sd`), and
 `two_part_shift` is how far it sits from `xchase_plus`.
@@ -203,6 +244,36 @@ the number measures, which includes the pitches a hitter keeps being
 shown, not only his own habit. And for the part pricing adds the
 interval runs from 0.84 to 1.03, so its second decimal is not known.
 
+## Beside the public measures
+
+Step 33 joins every qualified hitter-season to Baseball Savant's
+swing/take run values, which price every pitch a hitter swung at or took
+by what it produced and sum the runs by attack region. The chase and
+waste regions are the nearest to the pitches xChase+ prices, so the
+comparison uses those two, per 600 PA.
+
+- Within a season xChase+ and Savant's chase-and-waste runs correlate at
+  r = 0.77 to 0.82 (Chase+ 0.76 to 0.80). Chase rate alone correlates
+  -0.78 to -0.83 with Savant's number: both are mostly chase rate.
+- On the hitters qualified in two seasons in a row, xChase+ repeats at
+  0.73 averaged over five pairs, Savant's chase-and-waste runs at 0.68,
+  Chase+ at 0.65 and chase rate at 0.85. xChase+ is higher in all five
+  pairs, by 0.041 on average (95% interval 0.004 to 0.081, resampling
+  hitters).
+- The gain is the xwOBA. Chase+ has everything xChase+ has except that
+  it prices a ball in play by what happened, as Savant does, and it
+  repeats a little less than Savant's number. Comparing each decision
+  with the league in the same count and distance, and pricing a take by
+  its chance of a called strike, do not by themselves make the number
+  repeat better; what they buy is the fairer comparison and the cards.
+- Is the part beyond chase rate just O-Contact%? Mostly. Chase rate alone
+  explains 57-71% of xChase+ within a season; with misses per chase (one
+  minus O-Contact%) added, the two explain 75-82%. The rest is which
+  counts and distances a hitter chases in and what his contact produced.
+
+Savant's per-hitter values stay in `data/raw/`, which is not committed;
+the summaries are in `results/xchase/public_measures/`.
+
 ## The decision cards
 
 xChase+ says how many runs a hitter loses; a card says where and what to
@@ -278,7 +349,7 @@ hitters, each qualified in both seasons), holding each hitter's
 first-season far-off chase rate and first-season level of the outcome
 fixed, a 10-point cut in far-off chase rate came with +3.1 points of walk
 rate, −1.5 of strikeout rate, +.021 xwOBA and −2.7 points of swings at
-strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.4): a
+strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.3): a
 small cost next to the gain. Without the 2025-2026 pair, which straddles
 the ABS zone change, the figures are +3.5, −1.4, +.022 and −3.0 over 753
 pairs. With the second season open to anyone with 100 PA (1,204 pairs)
@@ -314,7 +385,7 @@ cut beyond predicted:
 |---|---:|---:|---:|
 | **Offense, runs per 600 PA (xwOBA)** | **+1.4 ± 0.5** | **+2.1 ± 0.4** | +1.6 ± 0.6 / +2.4 ± 0.5 |
 | Offense, runs per 600 PA (wOBA) | +0.9 ± 0.6 | +1.3 ± 0.5 | +1.0 ± 0.7 / +1.6 ± 0.6 |
-| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.3 |
+| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.2 |
 | Swing rate at strikes | -0.5 pts | -0.3 pts | -0.8 / -0.3 |
 | *xChase+ (accounting)* | *+4.9 ± 0.6* | *+4.2 ± 0.5* | *+6.2 / +4.9* |
 | *Walk rate (accounting)* | *+0.8 pts* | *+0.5 pts* | *+1.0 / +0.6* |
@@ -498,7 +569,23 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
 - **The shrink target sits above the plain mean** (103-105 against
   101-103), so the headline sits 0.3 runs (0.8 points) above the plain
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
-  carries both each season.
+  carries both each season. The target weights each hitter by 1/SE²; the
+  random-effects mean, which weights by 1/(SE² + τ²), would sit at
+  101.2-103.6, 0.3 to 0.6 points above the plain mean. Moving to it
+  would lower every hitter by 0.1 to 1.0 points; it is left for after
+  the 2027 test.
+- **Unfinished half innings are dropped, and they are not a random
+  sample.** A walk-off inning ends because the batting team scored, so of
+  the 617 out-of-zone chases put in play in those innings 56% were hits
+  and 5.2% home runs, against 28% and 1.8% of all others (2021-2026). The
+  prices do not need a finished inning, so these pitches could be priced
+  with the same tables; the 2026-12-23 review's rebuild put that at 15-29
+  qualified hitters a season moving by a point or more (at most about 4),
+  most of them up. Left for after the 2027 test.
+- **Bunts put in play count as chases** (827 out-of-zone sacrifice bunts
+  in 2021-2026, each priced as an out), while fouled and missed bunts are
+  not decisions at all. The hitters who bunt most are charged a few
+  points for it. Left for after the 2027 test.
 - **The called-strike model knows the side of the zone but not the
   pitch**: no pitch type, catcher, umpire or challenge.
   `results/xchase/called_strike_variants.md` measures what the pitch
@@ -651,6 +738,12 @@ pip install -r requirements.txt
 Run the scripts in order; steps 4-8 build Chase+, and rerun with
 `--expected-contact` they build xChase+ into `results/xchase/`.
 
+A fresh pull will not give exactly the committed numbers, because Savant
+revises its records (re-scored plays, re-measured pitches). On a pull of
+2026-12-22, 2021-2023 rebuilt within 0.02 points of the committed
+leaderboards and 2024-2026 moved xChase+ by up to 1.7 points (Chase+ by
+up to 3.1, one re-scored play). The committed `results/` are the record.
+
 <details>
 <summary>What each script does</summary>
 
@@ -694,6 +787,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 30 | `scripts/30_build_multiseason_estimate.py` | A best guess of each hitter's level from every season up to that one (`xchase_plus_multi`) and one season forward (`xchase_plus_next`), beside the single-season headline: a small model of talent that drifts from year to year plus noise of known size, scored on the next season's raw runs against the headline, plain averages, fixed weights, a 5/4/3 rule on three seasons and the two-part number. Writes one CSV per season, the fitted numbers, a summary and `multiseason_estimate.md` into `results/xchase/multiseason/`; nothing downstream reads them (needs step 4 with `--expected-contact`; under a minute). Tested by `tests/test_multiseason_estimate.py` |
 | 31 | `scripts/31_check_location_baseline.py` | A diagnostic that nothing downstream reads: xChase+ against a league baseline that also knows which side of the zone the pitch missed, how far that moves hitters, whether it repeats, whether it is closer to xwOBA (in games that share no pitch and the next season), and whether where a hitter is pitched is the hitter's own doing, with a verdict, into `results/xchase/location_baseline/` (needs step 4 with `--expected-contact` and step 9; about a minute). `--verify-stamp` says whether its files are current. Tested by `tests/test_location_baseline.py` |
 | 32 | `scripts/32_build_findings_page.py` | Writes the site's findings page, `results/xchase/findings/index.html`: four findings with a chart each, and what the stat does not do. Reads committed files under `results/` only, stops when a sentence no longer matches its numbers, and with `--check` says whether the committed page is what a rebuild gives (needs steps 04, 06, 08, 09, 16, 19, 20 and 24, and step 22 for the newest season). Tested by `tests/test_findings_page.py` |
+| 33 | `scripts/33_compare_public_measures.py` | A diagnostic that nothing downstream reads: xChase+ beside Baseball Savant's swing/take run values (its chase and waste regions, per 600 PA) and O-Contact%, within a season and from one season to the next, into `results/xchase/public_measures/` (needs steps 04 and 17; downloads Savant's leaderboard once per season into `data/raw/`; under a minute). Tested by `tests/test_public_measures.py` |
 | | `scripts/figure_rules.py` | Two small rules shared by steps 08 and 10: when a season counts as in progress (under 98% of the fullest season's games), and the plain mean of correlations printed on the reliability chart. Tested by `tests/test_figure_rules.py` |
 | | `scripts/check_live.py` | Says whether the hosted site is serving the commit `main`: fetches the site's pages, redirects and pitch files and compares each with the same file in the commit. `--local` checks the build stamp (`player_cards/build.js`, written by step 17) against the commit with no network. Not a pipeline step. Tested by `tests/test_build_stamp.py` |
 
@@ -736,6 +830,7 @@ python scripts/18_make_terrain_figures.py
 python scripts/23_check_pitch_mix_confound.py
 python scripts/25_compare_zone_definitions.py
 python scripts/31_check_location_baseline.py
+python scripts/33_compare_public_measures.py
 ```
 
 Step 19 was run once before 2027; step 20 runs after 2027 is in, and then
@@ -857,8 +952,8 @@ it could not look. It asks for the build stamp first. When the site
 serves another build's stamp it asks for nothing else, and it does not
 look at all for a commit that is not pushed: the CDN keeps a "not found"
 answer for a file asked for before the site has it (at least 29 minutes,
-measured, against 10 for a file it has). `--full` compares the 2.5 MB
-pages byte for byte instead of by size.
+measured, against 10 for a file it has). `--full` compares the 2.6 to 3.0
+MB pages byte for byte instead of by size.
 
 `--local` needs no network. It checks that the stamp in a commit
 describes that commit: each season's entry carries the ids of the page
@@ -940,9 +1035,10 @@ can carry a team's data.
 They mostly agree (r = 0.91-0.95). Luck has an SD of 5.8-7.3 points and
 doesn't repeat; 12-20 hitters a season (4.5-7.1%) sit 2 standard errors
 from zero (`regression_candidates.csv`), against about 4.6% by chance
-alone, give or take 1.3 points at 250-280 hitters, so no season is
-clearly above chance (2022 and 2023, at 6.4% and 7.1%, are 1.4-1.9
-standard errors over it).
+alone, give or take 1.3 points at 250-280 hitters. 2022 and 2023, at
+6.4% and 7.1%, are 1.4 and 2.1 standard errors over it; one season in
+six that far over is about what chance gives, so no season is clearly
+above it.
 Same season,
 xChase+ tracks xwOBA better than Chase+ tracks wOBA; next season, once
 this year's xwOBA and chase rate are known, neither adds anything.
@@ -956,9 +1052,9 @@ matchup per season. 100 on a board is the average hitter in that
 matchup, not the league, so a board score and the overall score beside
 it are on different baselines. On the overall scale, hitters chase worse
 against same-handed pitchers (average 93-99) and better against
-opposite-handed ones (102-107), every season. Boards against righties repeat about like overall xChase+ (R/R
-0.74); boards against lefties rest on a quarter of the pitches and are
-noisier (L/L 0.44).
+opposite-handed ones (102-107), every season. The R/R board repeats about like overall xChase+
+(0.74) and L/R a little less (0.64); boards against lefties rest on
+27-30% of the plate appearances and are noisier (R/L 0.47, L/L 0.44).
 
 <details>
 <summary>2026 top 5 and bottom 5 on each board</summary>
