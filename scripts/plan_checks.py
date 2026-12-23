@@ -632,7 +632,7 @@ def target_problems(player):
     if not spots and text.startswith(("No target", "No chase target")):
         xf = round(t["excess"] * 100)
         if (min(abs(r - xf) for r in card_gap(player["leaks"]["all"])) >= RULES["TARGET_SCALE_NOTE_PTS"]
-                and "simpler league rate" not in text):
+                and "coarser league rate" not in text):
             out.append(("target scale or unit unsaid", text[:70]))
     if not spots and not text.startswith(("No target", "No chase target", "No number")):
         x = round(t["excess"] * 100)
@@ -714,7 +714,7 @@ def parts_problems(player):
     if spots and not (all(spot_name(c) in notes for c in spots) and str(t.get("freeze_date")) in notes):
         return bad("the frozen spots")
     far = min(abs(r - x) for r in rows_x) >= RULES["TARGET_SCALE_NOTE_PTS"]
-    if far != ("simpler league rate" in notes):
+    if far != ("coarser league rate" in notes):
         return bad("the other scale")
     if (season >= RULES["ABS_FIRST_SEASON"]) != ("ABS box" in notes):
         return bad("the ABS box")

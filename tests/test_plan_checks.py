@@ -590,7 +590,7 @@ class TestTarget(Fires):
 
     def test_step_17_says_so_when_the_scales_differ(self):
         p = wf.two_takes(goal=target(0.12, 0.06))
-        self.assertIn("(19 on the rows above; the target uses a simpler league rate", p["target_text"])
+        self.assertIn("(19 on the rows above; the target uses a coarser league rate", p["target_text"])
         self.assertEqual(kinds(p), [])
 
 
@@ -669,7 +669,7 @@ class TestWebCardLines(Fires):
 
     def test_a_note_the_reader_needs_is_missing(self):
         for build, words in ((wf.two_takes, "ABS box"), (wf.frozen_spots, "Frozen on"),
-                             (lambda: wf.two_takes(goal=target(0.12, 0.06)), "simpler league rate")):
+                             (lambda: wf.two_takes(goal=target(0.12, 0.06)), "coarser league rate")):
             p = build()
             kept = [n for n in p["target_parts"]["notes"] if words not in n]
             self.assertEqual(len(kept), len(p["target_parts"]["notes"]) - 1, words)
