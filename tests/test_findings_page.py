@@ -167,20 +167,32 @@ class TestOnACopy(unittest.TestCase):
         self.stops(f"the newest card page is {self.newest + 1}")
 
     def test_words_that_outlive_their_numbers_stop(self):
-        payoff = {"pair_kind": "season", "measure": "offense_runs"}
+        more, cut = "group vs as expected: chased more than expected", "group vs as expected: cut more than expected"
+        season = {"pair_kind": "season", "measure": "offense_runs"}
+        half = {"pair_kind": "half", "measure": "offense_runs"}
         cases = [
-            ("most of the effect is hitters who chased more", -0.4, {**payoff, "test": "group vs as expected: chased more than expected"}),
-            ("finished about even with them", 1.45, {**payoff, "test": "group vs as expected: cut more than expected"}),
-            ("goes with slightly better offense", 0.6, {**payoff, "test": "per 10-pt cut beyond expected"}),
-            ("Leaks about halve", 0.12, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"}),
+            ("Chasing more in a leak goes with worse offense", [(-0.4, {**season, "test": more})]),
+            ("Chasing more in a leak goes with worse offense", [(-0.4, {**half, "test": more})]),
+            ("Cutting more went with better offense within a season", [(0.5, {**half, "test": cut})]),
+            ("but not from one season to the next", [(1.45, {**season, "test": cut})]),
+            ("mostly runs not lost", [(-1.2, {**season, "test": cut}), (-2.3, {**season, "test": more})]),
+            ("Leaks about halve", [(0.12, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"})]),
         ]
         path = self.results / "xchase" / "coaching" / "leak_backtest_summary.csv"
         kept = path.read_bytes()
-        for sentence, value, where in cases:
-            with self.subTest(sentence):
-                self.set_summary(value, **where)
+        for sentence, changes in cases:
+            with self.subTest(sentence, changes=changes):
+                for value, where in changes:
+                    self.set_summary(value, **where)
                 self.stops(sentence, "Rewrite that sentence")
                 path.write_bytes(kept)
+
+    def test_each_payoff_claim_is_a_sentence_on_the_page(self):
+        page = step.TEMPLATE_FILE.read_text(encoding="utf-8")
+        for sentence in ("Chasing more in a leak goes with worse offense",
+                         "Cutting more went with better offense within a season",
+                         "but not from one season to the next", "so what a card can promise is mostly runs not lost"):
+            self.assertIn(sentence, " ".join(page.split()))
 
     def test_luck_that_repeats_stops(self):
         self.change("xchase/xchase_reliability.csv", lambda d: d.assign(luck_r=0.4))

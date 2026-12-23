@@ -292,16 +292,16 @@ def read_payoff(results):
             "more_woba": (get("woba_runs", more), get("woba_runs", more, "se")),
             "leak": (get("leak_excess", "first period mean"), get("leak_excess", "second period mean")),
         }
-        value, se = found[kind]["payoff"]
-        claim(value > 2 * se and value < 5, "Less chasing in a leak goes with slightly better offense",
-              f"{kind}: {value:.2f} +- {se:.2f}")
         first, second = found[kind]["leak"]
         claim(0.4 <= second / first <= 0.6, "Leaks about halve on their own", f"{kind}: {first:.3f} to {second:.3f}")
-    year = found["season"]
-    claim(year["more"][0] < -2 * year["more"][1] and abs(year["more"][0]) > 2 * abs(year["cut"][0]),
-          "Season to season, most of the effect is hitters who chased more than predicted and hit worse",
+    year, half = found["season"], found["half"]
+    claim(all(f["more"][0] < -2 * f["more"][1] for f in (year, half)),
+          "Chasing more in a leak goes with worse offense",
+          f"chased more: season {year['more']}, half {half['more']}")
+    claim(half["cut"][0] > 2 * half["cut"][1], "Cutting more went with better offense within a season", half["cut"])
+    claim(abs(year["cut"][0]) < year["cut"][1], "but not from one season to the next", year["cut"])
+    claim(abs(year["more"][0]) > 2 * abs(year["cut"][0]), "so what a card can promise is mostly runs not lost",
           f"chased more {year['more']}, cut more {year['cut']}")
-    claim(abs(year["cut"][0]) < year["cut"][1], "Those who cut more finished about even with them", year["cut"])
 
     # The groups' cutoff, read off the pairs: the whole number of points that
     # separates "as expected" from the two other groups.
@@ -695,6 +695,7 @@ def values(results=RESULTS_DIR):
         "leak_first": f"{100 * year['leak'][0]:.0f}", "leak_second": f"{100 * year['leak'][1]:.0f}",
         "season_more": plus_minus(year["more"]), "season_cut": plus_minus(year["cut"]),
         "season_woba": plus_minus(year["woba"]),
+        "half_more": plus_minus(half["more"]), "half_cut": plus_minus(half["cut"]),
         "season_payoff": big(year["payoff"]), "half_payoff": big(half["payoff"]),
         "chart_payoff": chart_payoff, "table_payoff": table_payoff,
         # what it does not do
