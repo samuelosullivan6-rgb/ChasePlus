@@ -21,18 +21,29 @@ through, its limitations in full, and how to run it.
 ## How it works
 
 1. **Price each chase.** Cost = the value of taking the pitch minus the
-   value of what the swing produced, from that season's count run values.
+   value of what the swing produced, from that season's count run values
+   (the average RE24 linear-weight value of every plate appearance that
+   passed through each count).
    A per-season logistic called-strike model (distance, count, one curve
-   per side of the zone) weighs ball against called strike. A ball in
-   play is worth its outcome's league-average value (Chase+) or a
-   straight-line fit from xwOBA to those values (xChase+); neither depends
-   on runners or outs.
-2. **Compare to the league** on the same season, count and distance. A
+   per side of the zone) weighs ball against called strike, so no hitter
+   is charged or credited for one umpire's call. A whiff or foul tip adds
+   a strike; a foul adds one unless there are two. A ball in play is put
+   in one of five classes (single, double, triple, home run, or out, with
+   errors, fielder's choices, sacrifices and double plays counted as
+   outs) and is worth its class's league-average value that season
+   (Chase+), or a straight-line fit from xwOBA to those values (xChase+;
+   the 1% of chases in play with no xwOBA, mostly bunts, keep their
+   class's value). Neither depends on runners or outs.
+2. **Compare to the league** on the same season, count and distance (four
+   buckets, cut at 0.15, 0.35 and 0.70 ft off the zone). A
    second baseline that also knows the pitch group (fastball, breaking,
    offspeed) is carried beside it as `xchase_plus_pitch_group`, for
    comparison; see Limitations.
-3. **Shrink small samples** toward the qualified hitters' weighted mean
-   (DerSimonian-Laird). The target sits at 103-105. Qualified hitters
+3. **Shrink small samples** toward the qualified hitters'
+   inverse-variance-weighted mean (each hitter weighted by 1/SE²). How
+   far each hitter is pulled, SE² / (SE² + τ²), uses the spread of true
+   talent τ² from the DerSimonian-Laird estimator. That mean, the shrink
+   target, sits at 103-105. Qualified hitters
    average 101-103 before shrinking, because part-timers who don't
    qualify chase worse. The other 1.7 to 3.3 points are the weights: heavy
    chasers have larger standard errors, so they count for less. A second
@@ -41,6 +52,35 @@ through, its limitations in full, and how to run it.
    see Limitations.
 4. **Put it on a 100 scale:**
    `xchase_plus = 100 + 100 * runs_saved_shrunk / league_chase_cost_per_600_pa`
+   So 130 means saving runs worth 30% of what the league's chases cost
+   per 600 PA. That cost was 35-38 runs in 2021-2025 and 43 in 2026
+   (`chase_plus_league_scale.csv`), so a point is about 0.37 runs, and
+   0.43 in 2026.
+
+**Definitions.**
+- *Outside the zone* is Statcast's zones 11-14, so chase rate here is
+  Statcast's (and Savant's). Regular-season games only. Pitchouts,
+  intentional balls, hit-by-pitches and fouled or missed bunts are not
+  decisions and are left out; a bunt put in play is priced like any
+  other chase (see Limitations).
+- *Distance off the zone* is measured from a box whose sides sit 0.83 ft
+  from the middle of the plate (half the plate plus a ball's radius) and
+  whose top and bottom are the hitter's recorded `sz_top` and `sz_bot`,
+  with no ball radius. So the cards' "4 inches off" (0.35 ft, where under
+  1% of takes are called strikes) is 4 inches past the ball touching the
+  plate at the sides, and about 1.5 inches looser above and below.
+- *PA* counts the plate appearances with at least one tracked,
+  competitive pitch: intentional walks and plate appearances that end on
+  a first-pitch hit-by-pitch are not counted. The PA column therefore
+  runs a little under the official count (2.5 on average for qualified
+  hitters, at most 33: Aaron Judge 2025 shows 646 against 679), and the
+  300 PA floor is on this count.
+- *Unfinished half innings.* A game's last half inning that did not end
+  on its third out (walk-offs and called games) has no run value in step
+  03, so its pitches are dropped, 0.4% of out-of-zone pitches. Those
+  plate appearances still count in the PA total. See Limitations: these
+  innings end because the batting team scored, so the pitches dropped are
+  not a random 0.4%.
 
 Every season is computed on its own; 2026 is the first under MLB's ABS
 Challenge System.
@@ -529,7 +569,23 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
 - **The shrink target sits above the plain mean** (103-105 against
   101-103), so the headline sits 0.3 runs (0.8 points) above the plain
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
-  carries both each season.
+  carries both each season. The target weights each hitter by 1/SE²; the
+  random-effects mean, which weights by 1/(SE² + τ²), would sit at
+  101.2-103.6, within about half a point of the plain mean. Moving to it
+  would lower every hitter by 0.1 to 1.0 points; it is left for after
+  the 2027 test.
+- **Unfinished half innings are dropped, and they are not a random
+  sample.** A walk-off inning ends because the batting team scored, so of
+  the 617 out-of-zone chases put in play in those innings 56% were hits
+  and 5.2% home runs, against 28% and 1.8% of all others (2021-2026). The
+  prices do not need a finished inning, so these pitches could be priced
+  with the same tables; the 2026-12-23 review's rebuild put that at 15-29
+  qualified hitters a season moving by a point or more (at most about 4),
+  most of them up. Left for after the 2027 test.
+- **Bunts put in play count as chases** (827 out-of-zone sacrifice bunts
+  in 2021-2026, each priced as an out), while fouled and missed bunts are
+  not decisions at all. The hitters who bunt most are charged a few
+  points for it. Left for after the 2027 test.
 - **The called-strike model knows the side of the zone but not the
   pitch**: no pitch type, catcher, umpire or challenge.
   `results/xchase/called_strike_variants.md` measures what the pitch
@@ -681,6 +737,12 @@ pip install -r requirements.txt
 
 Run the scripts in order; steps 4-8 build Chase+, and rerun with
 `--expected-contact` they build xChase+ into `results/xchase/`.
+
+A fresh pull will not give exactly the committed numbers, because Savant
+revises its records (re-scored plays, re-measured pitches). On a pull of
+2026-12-22, 2021-2023 rebuilt within 0.02 points of the committed
+leaderboards and 2024-2026 moved xChase+ by up to 1.7 points (Chase+ by
+up to 3.1, one re-scored play). The committed `results/` are the record.
 
 <details>
 <summary>What each script does</summary>
