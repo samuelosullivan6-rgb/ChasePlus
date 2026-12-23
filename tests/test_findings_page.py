@@ -181,10 +181,12 @@ class TestOnACopy(unittest.TestCase):
             ("Cutting more went with better offense within a season", [(0.5, None, {**half, "test": cut})]),
             ("but not from one season to the next", [(1.45, None, {**season, "test": cut})]),
             ("the figure for each 10-point cut", [(0.6, None, {**season, "test": slope})]),
-            ("most of the effect behind the figure", [(-2.0, 3.0, {**season, "test": cut})]),
+            ("most of the effect behind the figure for each 10-point cut is hitters who chased more",
+             [(2.0, 3.0, {**season, "test": cut})]),
             ("By actual results (wOBA) it is weaker", [(2.0, None, {**season_woba, "test": slope})]),
-            ("only the half-to-half loss for chasing more", [(-3.0, None, {**season_woba, "test": more})]),
-            ("Leaks about halve", [(0.12, None, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"})]),
+            ("only the half-to-half loss for chasing more clears two standard errors",
+             [(-3.0, None, {**season_woba, "test": more})]),
+            ("Leaks about halve on their own", [(0.12, None, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"})]),
         ]
         path = self.results / "xchase" / "coaching" / "leak_backtest_summary.csv"
         kept = path.read_bytes()
@@ -192,7 +194,7 @@ class TestOnACopy(unittest.TestCase):
             with self.subTest(sentence, changes=changes):
                 for value, se, where in changes:
                     self.set_summary(value, se=se, **where)
-                self.stops(sentence, "Rewrite that sentence")
+                self.stops(f"the page says {sentence!r}", "Rewrite that sentence")   # this claim, not one inside it
                 path.write_bytes(kept)
 
     def test_each_claim_names_words_the_page_prints(self):

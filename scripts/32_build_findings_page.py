@@ -302,7 +302,7 @@ def read_payoff(results):
     claim(abs(year["cut"][0]) < year["cut"][1], "but not from one season to the next", year["cut"])
     claim(all(2 * f["payoff"][1] < f["payoff"][0] < 5 for f in (year, half)), "the figure for each 10-point cut",
           f"season {year['payoff']}, half {half['payoff']}")
-    claim(abs(year["more"][0]) > 2 * abs(year["cut"][0]),
+    claim(-year["more"][0] > 2 * year["cut"][0],      # a cut-more group that did worse only adds to it
           "most of the effect behind the figure for each 10-point cut is hitters who chased more",
           f"chased more {year['more']}, cut more {year['cut']}")
     claim(year["woba"][0] < year["payoff"][0], "By actual results (wOBA) it is weaker",
