@@ -180,7 +180,7 @@ tables: `results/xchase/xchase_leaderboard_<season>.csv`.
 | 266 | Harrison Bader | 434 | 33.6% | -12.0 | **67** ± 9 | 70 | +3 |
 | 267 | Ceddanne Rafaela | 569 | 46.7% | -15.4 | **57** ± 9 | 67 | +10 |
 | 268 | Ezequiel Tovar | 695 | 43.8% | -15.5 | **57** ± 9 | 72 | +15 |
-| 269 | Mickey Moniak | 418 | 39.1% | -16.3 | **55** ± 9 | 63 | +8 |
+| 269 | Mickey Moniak | 418 | 39.1% | -16.6 | **54** ± 9 | 63 | +9 |
 
 **2025** (266 qualified hitters)
 
@@ -192,7 +192,7 @@ tables: `results/xchase/xchase_leaderboard_<season>.csv`.
 | 4 | Bryson Stott | 563 | 23.4% | +15.0 | **141** ± 8 | 131 | -10 |
 | 5 | Will Smith | 438 | 19.4% | +14.8 | **140** ± 9 | 136 | -4 |
 | | ... | | | | | | |
-| 262 | Pedro Pagés | 388 | 35.9% | -12.8 | **65** ± 10 | 74 | +8 |
+| 262 | Pedro Pagés | 388 | 35.9% | -12.7 | **65** ± 10 | 74 | +8 |
 | 263 | Jordan Walker | 394 | 34.1% | -13.7 | **63** ± 9 | 71 | +9 |
 | 264 | Hunter Goodman | 577 | 36.9% | -14.3 | **61** ± 9 | 76 | +15 |
 | 265 | Gabriel Arias | 470 | 39.0% | -14.4 | **61** ± 10 | 69 | +9 |
@@ -203,16 +203,16 @@ tables: `results/xchase/xchase_leaderboard_<season>.csv`.
 | Rank | Player | PA | Chase% | Runs saved / 600 PA | xChase+ ± 1 SD | Chase+ | Luck |
 |---:|---|---:|---:|---:|---|---:|---:|
 | 1 | Taylor Ward | 606 | 15.0% | +23.3 | **154** ± 6 | 148 | -6 |
-| 2 | Geraldo Perdomo | 681 | 20.6% | +21.2 | **149** ± 6 | 143 | -6 |
-| 3 | Steven Kwan | 637 | 19.4% | +20.5 | **147** ± 6 | 147 | -1 |
-| 4 | Gleyber Torres | 419 | 18.9% | +19.1 | **144** ± 8 | 137 | -7 |
+| 2 | Geraldo Perdomo | 681 | 20.6% | +21.1 | **149** ± 6 | 143 | -6 |
+| 3 | Steven Kwan | 637 | 19.4% | +20.6 | **148** ± 6 | 147 | -1 |
+| 4 | Gleyber Torres | 419 | 18.9% | +19.2 | **144** ± 8 | 137 | -7 |
 | 5 | Miguel Vargas | 696 | 20.9% | +18.6 | **143** ± 7 | 140 | -3 |
 | | ... | | | | | | |
 | 257 | Colson Montgomery | 633 | 32.7% | -13.8 | **68** ± 7 | 67 | -1 |
 | 258 | Jarren Duran | 607 | 34.5% | -14.1 | **67** ± 7 | 66 | -1 |
 | 259 | Andrés Giménez | 503 | 44.1% | -14.2 | **67** ± 7 | 81 | +14 |
 | 260 | Ezequiel Tovar | 508 | 43.7% | -14.9 | **66** ± 8 | 60 | -5 |
-| 261 | Mickey Moniak | 435 | 44.1% | -19.9 | **54** ± 8 | 48 | -6 |
+| 261 | Mickey Moniak | 435 | 44.1% | -20.1 | **54** ± 8 | 48 | -5 |
 
 Luck is Chase+ minus xChase+. Hitters at the top of a list sorted by
 xChase+ tend to have negative luck (and the bottom positive luck): that's
@@ -258,7 +258,7 @@ comparison uses those two, per 600 PA.
 - On the hitters qualified in two seasons in a row, xChase+ repeats at
   0.73 averaged over five pairs, Savant's chase-and-waste runs at 0.68,
   Chase+ at 0.65 and chase rate at 0.85. xChase+ is higher in all five
-  pairs, by 0.041 on average (95% interval 0.004 to 0.081, resampling
+  pairs, by 0.042 on average (95% interval 0.004 to 0.082, resampling
   hitters).
 - The gain is the xwOBA. Chase+ has everything xChase+ has except that
   it prices a ball in play by what happened, as Savant does, and it
@@ -353,9 +353,9 @@ strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.3): a
 small cost next to the gain. Without the 2025-2026 pair, which straddles
 the ABS zone change, the figures are +3.5, −1.4, +.022 and −3.0 over 753
 pairs. With the second season open to anyone with 100 PA (1,204 pairs)
-the xwOBA gain is +.023 and the cost in swings at strikes −2.3 points.
+the xwOBA gain is +.023 and the cost in swings at strikes −2.4 points.
 The differences from the survivor figures are +.002 ± .002 (1.3
-standard errors) and +0.3 ± 0.2 (1.7). The second depends on the floor
+standard errors) and +0.3 ± 0.2 (1.6). The second depends on the floor
 and grows as it drops: at 20 PA the cost is −2.1 points, 2.6 standard
 errors from the survivor figure. Weighted by second-season PA, so that a
 short season counts for less, it moves less: −2.6 at 100 PA and at 20
@@ -370,47 +370,47 @@ hitter's level barely repeats (r = 0.07); two-strike performance does
 (0.53). Both are shrunk (DerSimonian-Laird), and ±10 points of xwOBA
 marks *struggling* or *productive*.
 
-**Does fixing a leak pay? (step 16)** For 756 season pairs and 1,194
+**Does fixing a leak pay? (step 16)** For 754 season pairs and 1,196
 half-season pairs, each hitter's card leaks are found in the first period
 and watched in the next. Excess chasing in leaks halves on its own (15
 points to 7), so everything is measured against that prediction, with the
 first period's leak chasing and the first period's level of each outcome
 held fixed. About half of a hitter's "cut beyond predicted" is sampling
 noise (the median pair has 77 second-period pitches in its leak cells,
-37 for halves), so the slopes are attenuated toward zero; a version
+36 for halves), so the slopes are attenuated toward zero; a version
 weighted by those pitches is shown beside the plain one. Per 10-point
 cut beyond predicted:
 
 | Change | Season to season | First half to second | Weighted by pitches (season / half) |
 |---|---:|---:|---:|
-| **Offense, runs per 600 PA (xwOBA)** | **+1.4 ± 0.5** | **+2.1 ± 0.4** | +1.6 ± 0.6 / +2.4 ± 0.5 |
+| **Offense, runs per 600 PA (xwOBA)** | **+1.5 ± 0.5** | **+2.1 ± 0.4** | +1.7 ± 0.6 / +2.4 ± 0.5 |
 | Offense, runs per 600 PA (wOBA) | +0.9 ± 0.6 | +1.3 ± 0.5 | +1.0 ± 0.7 / +1.6 ± 0.6 |
-| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.2 |
-| Swing rate at strikes | -0.5 pts | -0.3 pts | -0.8 / -0.3 |
-| *xChase+ (accounting)* | *+4.9 ± 0.6* | *+4.2 ± 0.5* | *+6.2 / +4.9* |
+| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.3 |
+| Swing rate at strikes | -0.5 pts | -0.3 pts | -0.8 / -0.4 |
+| *xChase+ (accounting)* | *+4.9 ± 0.6* | *+4.3 ± 0.5* | *+6.2 / +4.9* |
 | *Walk rate (accounting)* | *+0.8 pts* | *+0.5 pts* | *+1.0 / +0.6* |
 
 The first four rows are the test. The last two are accounting, not
 evidence: xChase+, walk rate and the far-off chase rate are built from the
 same swings as the fix, so a hitter who takes the pitches in his leak
-cells gains xChase+ points by construction (2.66 ± 0.39 per run of leak
+cells gains xChase+ points by construction (2.61 ± 0.39 per run of leak
 choices recovered, against a season scale of 2.7 points per run) and
 walks more. They confirm the cells were priced consistently.
 
 Each run of choices recovered came back as 0.75 ± 0.31 (seasons) and
-1.22 ± 0.27 (halves) runs of xwOBA offense; 1 would mean the card's runs
+1.25 ± 0.26 (halves) runs of xwOBA offense; 1 would mean the card's runs
 are the runs a hitter gets back. The count check doesn't change the
 payoff, so every leak stays in the plan.
 
 **Limits.** Association, not an experiment, on hitters qualified in both
 periods (with the season pairs opened to anyone with 100 PA the next
-year, 967 pairs, the offense payoff is +1.7 ± 0.4 and each run of
+year, 965 pairs, the offense payoff is +1.8 ± 0.4 and each run of
 choices recovered comes back as 0.87 ± 0.29: no smaller, and the
 differences are within sampling error. At floors from 20 to 200 PA the
 offense payoff runs from +1.5 to +1.8. The wOBA version depends on the
-floor: +0.5 to +1.1, against +0.9 for the survivors; step 24). Season
+floor: +0.6 to +1.2, against +0.9 for the survivors; step 24). Season
 to season most of the effect is hitters who chased
-*more* than predicted losing offense (−3.0 ± 1.1 runs); those who cut
+*more* than predicted losing offense (−3.2 ± 1.1 runs); those who cut
 more gained xChase+ but about broke even. So the first promise is fewer
 wasted counts, not a better slash line.
 
@@ -510,7 +510,7 @@ not go with xwOBA (r = +0.02, -0.06 to +0.09). Added to xChase+'s runs
 it raises the same-season correlation from 0.325 to 0.362 (gain 0.006 to
 0.067), but the plain zone swing rate carries that link and the pricing
 adds nothing to it that can be told from zero. The next-season gain
-could be nothing (+0.023, -0.020 to +0.070). In 2026 adding it lowered
+could be nothing (+0.023, -0.021 to +0.070). In 2026 adding it lowered
 the same-season correlation (-0.020, -0.069 to +0.030). 2026 is the
 lowest of six seasons, and some season would land that far from the
 others in 7% of resamples even if all were alike, so this is a warning
@@ -520,7 +520,7 @@ overstated by an amount this data cannot give. If every swing at a
 strike were worth 0.02 runs less, the same-season gain would be +0.015
 (-0.002 to +0.034). A caution, `takes_too_many_strikes`, marks 28
 hitters in 2026, 20 of them with a card leak; its thresholds were picked
-on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
+on 2021-2026, and it would mark 9 with the same 0.02 off. Details in
 `results/xchase/strike_decisions/strike_decisions.md`.
 
 ## Limitations
@@ -547,7 +547,7 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   season sides with 0.56 of the move and break-even is 0.5). It
   overstates how bad its own bottom 15 are by 1.4 runs against 0.9. It
   follows chase rate more closely (72-85% of its variance against
-  57-71%). And it sits about 0.04 runs (0.1 points) below the plain mean
+  57-71%). And it sits about 0.03 runs (0.1 points) below the plain mean
   of the same hitters' raw numbers, about the same when fit on half a
   season (0.05): small but detectable, 0.00 to 0.06 runs a season. Until
   2026-12-06 it shrank toward the fitted means of the two parts, which
@@ -571,8 +571,8 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
   carries both each season. The target weights each hitter by 1/SE²; the
   random-effects mean, which weights by 1/(SE² + τ²), would sit at
-  101.2-103.6, 0.3 to 0.6 points above the plain mean. Moving to it
-  would lower every hitter by 0.1 to 1.0 points; it is left for after
+  101.1-103.6, 0.3 to 0.6 points above the plain mean. Moving to it
+  would lower every hitter by 0.1 to 0.9 points; it is left for after
   the 2027 test.
 - **Unfinished half innings are dropped, and they are not a random
   sample.** A walk-off inning ends because the batting team scored, so of
@@ -610,7 +610,7 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   takes. What can be checked is small: on takes that look like the
   pitches hitters chase (weighted by a league swing model), today's
   model is within half a point of strike chance of the calls in 2021 to
-  2025 (0.2 to 0.4 too high, SE about 0.25 a season) and 0.9 too low in
+  2025 (0.1 to 0.4 too high, SE about 0.25 a season) and 0.9 too low in
   2026 (SE 0.23), the first season on the ABS box. One indirect check
   runs against the usual story: in 2021 to 2025 the more a hitter chased
   near the zone, the more his near-zone takes were called strikes beyond
@@ -659,7 +659,7 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   survivors'. With the noise out, the part pricing adds repeats more.
   Step 14's cost in swings at strikes is smaller. Step 16's payoff per
   run recovered is larger. Its wOBA payoff is larger at the high floors
-  and smaller at the low ones (+0.5 at 20 PA against +0.9), the one case
+  and smaller at the low ones (+0.6 at 20 PA against +0.9), the one case
   where the survivor number is the flattering one. The rule step 24 uses
   to decide which number is quoted first was set after these numbers
   were known, so it describes 2021-2026 and binds from 2027. The
@@ -681,7 +681,7 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   90th percentile hitters in that share 16 points apart (every pitch-mix
   proxy at once: 22 points, adjusted R² 0.24). Most of that is targeting
   and hitter type rather than the pitches: within hitters (odd against
-  even games) the same range is worth about 5 points, possibly 8 (-4.8 ±
+  even games) the same range is worth about 5 points, possibly 8 (-4.7 ±
   1.6, robust SE; 2026 alone about 8), an estimate rather than a bound
   since same-half and lagged targeting bias it in opposite directions.
   A baseline that also knows the pitch group is computed beside the main
@@ -1022,7 +1022,7 @@ model and the league baseline on the files alone. A round trip of every
 MLB team's first 60 games of 2026
 ([results/trackman_roundtrip/](results/trackman_roundtrip/README.md))
 landed 6.1 xChase+ points (RMSE) from the MLB build with the same top
-leak for 93% of hitters. `college/<name>/` is gitignored, so no commit
+leak for 92% of hitters. `college/<name>/` is gitignored, so no commit
 can carry a team's data.
 
 ## Appendix: Chase+ vs xChase+
@@ -1054,7 +1054,7 @@ it are on different baselines. On the overall scale, hitters chase worse
 against same-handed pitchers (average 93-99) and better against
 opposite-handed ones (102-107), every season. The R/R board repeats about like overall xChase+
 (0.74) and L/R a little less (0.64); boards against lefties rest on
-27-30% of the plate appearances and are noisier (R/L 0.47, L/L 0.44).
+26-30% of the plate appearances and are noisier (R/L 0.47, L/L 0.44).
 
 <details>
 <summary>2026 top 5 and bottom 5 on each board</summary>
@@ -1067,20 +1067,20 @@ opposite-handed ones (102-107), every season. The R/R board repeats about like o
 | 2 | Miguel Vargas | R | 491 | 21.0% | **146** ± 9 | 143 |
 | 3 | Gleyber Torres | R | 292 | 21.4% | **142** ± 9 | 144 |
 | 4 | Isaac Paredes | R | 500 | 25.9% | **136** ± 8 | 126 |
-| 5 | Gabriel Moreno | R | 403 | 28.1% | **136** ± 10 | 133 |
+| 5 | Gabriel Moreno | R | 403 | 28.2% | **135** ± 10 | 133 |
 | | ... | | | | | |
 | 97 | Salvador Pérez | R | 453 | 44.2% | **73** ± 10 | 72 |
 | 98 | Trea Turner | R | 466 | 37.4% | **72** ± 9 | 77 |
 | 99 | Ezequiel Tovar | R | 338 | 45.2% | **71** ± 10 | 66 |
 | 100 | Jeremy Peña | R | 370 | 39.8% | **71** ± 9 | 76 |
-| 101 | Oswald Peraza | R | 230 | 40.0% | **69** ± 11 | 75 |
+| 101 | Oswald Peraza | R | 230 | 39.9% | **69** ± 11 | 75 |
 
 **L/L** (81 qualified hitters)
 
 | Rank | Player | Bats | PA | Chase% | xChase+ ± 1 SD | Overall xChase+ |
 |---:|---|:---:|---:|---:|---|---:|
 | 1 | J. P. Crawford | L | 159 | 18.7% | **143** ± 12 | 135 |
-| 2 | Steven Kwan | L | 204 | 19.9% | **138** ± 10 | 147 |
+| 2 | Steven Kwan | L | 204 | 19.9% | **138** ± 10 | 148 |
 | 3 | Jonathan Aranda | L | 188 | 24.9% | **137** ± 11 | 130 |
 | 4 | JJ Wetherholt | L | 218 | 21.9% | **130** ± 11 | 126 |
 | 5 | Wilyer Abreu | L | 218 | 27.3% | **130** ± 12 | 112 |
@@ -1104,24 +1104,24 @@ opposite-handed ones (102-107), every season. The R/R board repeats about like o
 | 178 | Brenton Doyle | R | 97 | 36.5% | **72** ± 15 | - |
 | 179 | Hunter Goodman | R | 185 | 40.3% | **70** ± 14 | 78 |
 | 180 | Ozzie Albies | S | 260 | 44.5% | **68** ± 11 | 82 |
-| 181 | Brooks Lee | S | 206 | 36.9% | **66** ± 12 | 83 |
+| 181 | Brooks Lee | S | 206 | 36.8% | **67** ± 12 | 83 |
 | 182 | Colby Thomas | R | 104 | 40.6% | **61** ± 14 | - |
 
 **L/R** (161 qualified hitters)
 
 | Rank | Player | Bats | PA | Chase% | xChase+ ± 1 SD | Overall xChase+ |
 |---:|---|:---:|---:|---:|---|---:|
-| 1 | Steven Kwan | L | 433 | 19.2% | **145** ± 7 | 147 |
+| 1 | Steven Kwan | L | 433 | 19.2% | **145** ± 7 | 148 |
 | 2 | Geraldo Perdomo | S | 481 | 20.2% | **145** ± 7 | 149 |
 | 3 | Trent Grisham | L | 349 | 19.0% | **135** ± 8 | 133 |
 | 4 | Kevin McGonigle | L | 501 | 19.1% | **134** ± 7 | 130 |
 | 5 | Juan Soto | L | 306 | 19.0% | **132** ± 10 | 130 |
 | | ... | | | | | |
-| 157 | Spencer Jones | L | 229 | 35.7% | **68** ± 12 | - |
+| 157 | Spencer Jones | L | 229 | 35.7% | **69** ± 12 | - |
 | 158 | Colson Montgomery | L | 438 | 32.7% | **62** ± 8 | 68 |
 | 159 | Luke Raley | L | 257 | 34.4% | **61** ± 9 | - |
 | 160 | Jarren Duran | L | 465 | 35.2% | **60** ± 8 | 67 |
-| 161 | Mickey Moniak | L | 344 | 43.6% | **57** ± 9 | 54 |
+| 161 | Mickey Moniak | L | 344 | 43.6% | **56** ± 9 | 54 |
 
 </details>
 

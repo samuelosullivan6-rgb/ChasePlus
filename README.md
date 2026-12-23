@@ -73,16 +73,16 @@ uncertainty, and the thin gray line is the league (100).
 | Rank | Player | PA | Chase% | Runs saved / 600 PA | xChase+ ± 1 SD | Chase+ | Luck |
 |---:|---|---:|---:|---:|---|---:|---:|
 | 1 | Taylor Ward | 606 | 15.0% | +23.3 | **154** ± 6 | 148 | -6 |
-| 2 | Geraldo Perdomo | 681 | 20.6% | +21.2 | **149** ± 6 | 143 | -6 |
-| 3 | Steven Kwan | 637 | 19.4% | +20.5 | **147** ± 6 | 147 | -1 |
-| 4 | Gleyber Torres | 419 | 18.9% | +19.1 | **144** ± 8 | 137 | -7 |
+| 2 | Geraldo Perdomo | 681 | 20.6% | +21.1 | **149** ± 6 | 143 | -6 |
+| 3 | Steven Kwan | 637 | 19.4% | +20.6 | **148** ± 6 | 147 | -1 |
+| 4 | Gleyber Torres | 419 | 18.9% | +19.2 | **144** ± 8 | 137 | -7 |
 | 5 | Miguel Vargas | 696 | 20.9% | +18.6 | **143** ± 7 | 140 | -3 |
 | | ... | | | | | | |
 | 257 | Colson Montgomery | 633 | 32.7% | -13.8 | **68** ± 7 | 67 | -1 |
 | 258 | Jarren Duran | 607 | 34.5% | -14.1 | **67** ± 7 | 66 | -1 |
 | 259 | Andrés Giménez | 503 | 44.1% | -14.2 | **67** ± 7 | 81 | +14 |
 | 260 | Ezequiel Tovar | 508 | 43.7% | -14.9 | **66** ± 8 | 60 | -5 |
-| 261 | Mickey Moniak | 435 | 44.1% | -19.9 | **54** ± 8 | 48 | -6 |
+| 261 | Mickey Moniak | 435 | 44.1% | -20.1 | **54** ± 8 | 48 | -5 |
 
 Runs saved is the total behind xChase+, after it is pulled toward
 average. A card's Choices and Contact are the same runs before that pull
@@ -128,7 +128,7 @@ hitter's chases cost the most, are a harder test, because about half of a
 leak goes away on its own. A leak is also small (the median hitter's
 leaks saw 77 pitches the next season), so 10 points there is far fewer
 chases than 10 points of far-off chase rate. Measured against that, each 10
-points cut beyond the prediction came with +1.4 ± 0.5 runs per 600 PA
+points cut beyond the prediction came with +1.5 ± 0.5 runs per 600 PA
 from season to season. Most of that is hitters who chased *more* than
 predicted losing offense; those who cut more about broke even. This is
 association, not an experiment
@@ -224,7 +224,7 @@ numbers when the page is built.
 The method also runs on a team's own TrackMan files, for a college or
 minor-league season ([how](METHODS.md#trackman-files-the-college-path)).
 On every MLB team's first 60 games of 2026 that path landed 6.1 xChase+
-points (RMSE) from the MLB build, with the same top leak for 93% of
+points (RMSE) from the MLB build, with the same top leak for 92% of
 hitters.
 
 ## Use of AI
