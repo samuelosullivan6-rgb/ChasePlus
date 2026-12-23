@@ -571,7 +571,7 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`
   carries both each season. The target weights each hitter by 1/SE²; the
   random-effects mean, which weights by 1/(SE² + τ²), would sit at
-  101.2-103.6, within about half a point of the plain mean. Moving to it
+  101.2-103.6, 0.3 to 0.6 points above the plain mean. Moving to it
   would lower every hitter by 0.1 to 1.0 points; it is left for after
   the 2027 test.
 - **Unfinished half innings are dropped, and they are not a random

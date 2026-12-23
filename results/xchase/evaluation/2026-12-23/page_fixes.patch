@@ -1,0 +1,277 @@
+diff --git a/scripts/17_build_player_cards.py b/scripts/17_build_player_cards.py
+index 7dadddc..db1886b 100644
+--- a/scripts/17_build_player_cards.py
++++ b/scripts/17_build_player_cards.py
+@@ -233,7 +233,7 @@ XCHASE = PROJECT_DIR / "results" / "xchase"
+ CARDS_DIR = XCHASE / "player_cards"
+ NOTED_DIR = XCHASE / "noted_players"
+ TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
+-HOME_METHODS = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/METHODS.md"
++HOME_METHODS = "https://github.com/samuelosullivan6-rgb/ChasePlus#readme"   # the short version first; it links METHODS
+ HOME_NOTED = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md"
+ HOME_FINDINGS = "../../findings/index.html"   # from a season's page; the college copy sets its own
+ 
+@@ -489,14 +489,18 @@ main_side = sides[["L", "R"]].idxmax(axis=1)
+ 
+ # Each hitter's teams, from the raw files: the home team when he bats in
+ # the bottom of the inning, else the away team, most plate appearances first.
++# Regular season only, like everything else on the card: the raw files also
++# hold spring training and the postseason, and a spring plate appearance
++# once made a hitter's primary team the wrong one (Moises Ballesteros 2026).
+ raw_files = sorted(RAW.glob(f"statcast_{SEASON}-*.parquet"))
+ if not raw_files:
+     raise SystemExit(f"No raw Statcast files for {SEASON} in data/raw/ (run step 01); "
+                      "the cards need them for each hitter's team.")
+ raw = pd.concat([pd.read_parquet(f, columns=["batter", "game_pk", "at_bat_number", "home_team",
+-                                             "away_team", "inning_topbot"]) for f in raw_files],
++                                             "away_team", "inning_topbot", "game_type"]) for f in raw_files],
+                 ignore_index=True)
+-raw = raw[raw["batter"].isin(board["batter"])].drop_duplicates(["game_pk", "at_bat_number", "batter"])
++raw = raw[(raw["game_type"] == "R") & raw["batter"].isin(board["batter"])]
++raw = raw.drop_duplicates(["game_pk", "at_bat_number", "batter"])
+ raw["team"] = raw["home_team"].where(raw["inning_topbot"] == "Bot", raw["away_team"])
+ by_team = raw.groupby(["batter", "team"]).size().rename("pa").reset_index()
+ by_team = by_team.sort_values(["batter", "pa"], ascending=[True, False])
+@@ -3062,8 +3066,10 @@ def build_page():
+         "strikeNote": (STRIKE_NOTE if STRIKE_NUMBERS else ""),
+         "home": {
+             "title": "xChase+",
+-            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs, scaled so "
+-                     "100 is average and higher is better."),
++            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs against what "
++                     "the league does in the same count at the same distance off the zone: 100 is the league, "
++                     "higher is better. The list starts with the runs each hitter would get back by chasing "
++                     "pitches 4 or more inches off the plate no more often than the league does."),
+             "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
+             "links": [{"text": "How it works", "href": HOME_METHODS},
+                       {"text": "Findings", "href": HOME_FINDINGS},
+diff --git a/scripts/card_site.py b/scripts/card_site.py
+index bfd6c01..f5ccbf5 100644
+--- a/scripts/card_site.py
++++ b/scripts/card_site.py
+@@ -79,6 +79,12 @@ def write_root_redirect(season):
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light dark">
+ <title>Chase Value: xChase+ and the decision cards</title>
++<meta name="description" content="Every chase priced in runs, a score for every qualified MLB hitter since 2021, and a one-page plan for each.">
++<meta property="og:title" content="Chase Value: xChase+ and the decision cards">
++<meta property="og:description" content="Every chase priced in runs, a score for every qualified MLB hitter since 2021, and a one-page plan for each.">
++<meta property="og:type" content="website">
++<meta property="og:image" content="https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/figures/chase_plus_vs_chase_rate.png">
++<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c0392b'/%3E%3C/svg%3E">
+ <script>location.replace("{target}" + location.search + location.hash);</script>
+ <meta http-equiv="refresh" content="0; url={target}">
+ <style>
+@@ -90,7 +96,7 @@ p {{ margin: 0; }}
+ <main>
+   <h1>Chase Value: xChase+ and the decision cards</h1>
+   <p>By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a></p>
+-  <p>Chase rate counts how often a hitter swings at pitches outside the zone and treats every one as the same mistake. This project prices every chase in runs with Statcast data, ranks every qualified hitter, and turns the number into a one-pitch plan a coach can hand to a player.</p>
++  <p>Chase rate counts how often a hitter swings at pitches outside the zone and treats every one as the same mistake. This project prices every chase in runs with Statcast data, ranks every qualified hitter, and turns the number into a one-page plan a coach can hand to a player.</p>
+   <p>Opening <a href="{target}">the roster and the decision cards, {season}</a> (every season since 2021 is on the page's season switcher). Also: <a href="https://github.com/samuelosullivan6-rgb/ChasePlus#readme">the method and the evidence</a> and <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md">the noted hitters' printable cards</a>.</p>
+ </main>
+ </html>
+diff --git a/scripts/templates/player_cards.html b/scripts/templates/player_cards.html
+index d6fda40..239dfc8 100644
+--- a/scripts/templates/player_cards.html
++++ b/scripts/templates/player_cards.html
+@@ -351,8 +351,8 @@ summary { cursor: pointer; font-weight: 600; }
+   .bar { padding: 12px 0; gap: 8px; }
+   .bar #q { width: 100%; }
+   body[data-view="roster"] .bar select { flex: 1 1 92px; }
+-  body[data-view="roster"] .bar #sort { flex-basis: 120px; }
+-  body[data-view="roster"] .bar #season { flex: 0 0 78px; }
++  body[data-view="roster"] .bar #sort { flex-basis: 100%; order: 2; }
++  body[data-view="roster"] .bar #season { flex: 0 0 86px; }
+   body[data-view="roster"] .bar .gap, .bar .guide-link, .pager span, #colbtn { display: none; }
+   .bar .backlink { padding-right: 0; }
+   .bar #player-search { order: 1; flex: 1 1 100%; }
+@@ -983,6 +983,10 @@ summary { cursor: pointer; font-weight: 600; }
+   function linePicture(p, it) {
+     const lk = p.leaks.all[it.n - 1], gi = GROUPS.findIndex((g) => g.key === lk.count_group), pi = PITCH_KEYS.indexOf(lk.pitch_group);
+     const hand = lk.hand && (lk.share_rhp === 1 || lk.share_rhp === 0) ? lk.hand : "all";
++    if (!P) {                              // the words first; render() draws the picture once the pitches are in
++      const from = (p.bats === "S" ? `batting ${lk.side === "L" ? "left" : "right"}` : { all: "all pitchers", R: "vs RHP", L: "vs LHP" }[hand]);
++      return { figure: el("figure", { class: "linepic" }, el("p", { class: "zwait", text: "Loading the pitches…" })), what: `${GROUPS[gi].label}, ${PITCH_NAMES[pi]}, ${from}`, from };
++    }
+     const s = panelSurface(p, gi, hand, "chase", lk.side, pi);
+     const dots = indices(p, gi, hand, "chase", lk.side, pi).filter((i) => regionOf(P.x[i], P.z[i], lk.side) === lk.region)
+       .map((i) => [P.x[i], P.z[i], P.chase[i]]);
+@@ -1355,6 +1359,7 @@ summary { cursor: pointer; font-weight: 600; }
+     const sec = el("section", { class: "s-plan" }, el("h2", { text: "What to work on" }), plan);
+     if (p.strike_caution) sec.append(el("div", { class: "coach caution" }, el("span", { class: "label", text: "Caution: strikes" }), p.strike_caution));
+     if (p.coach_note) sec.append(el("div", { class: "coach" }, el("span", { class: "label", text: "Coach's note, for the staff" }), p.coach_note));
++    if (D.evidence) sec.append(el("p", { class: "evidence", text: D.evidence }));
+     if (hand !== "all") sec.append(el("p", { class: "evidence", text: `The plan is the same on every tab. Under each line: those pitches from ${handWords} only. The leaks and the count table are against ${handWords} only.` + ((p.target_beat || "").startsWith("under") ? " The target is on the All pitchers view." : "") }));
+     a.append(sec);
+ 
+@@ -1396,7 +1401,6 @@ summary { cursor: pointer; font-weight: 600; }
+       : `Ranked by what the choices cost against ${handWords}, per 600 PA. A number is the leak's number on the pictures and in the plan; a dash is a leak that shows up against ${handWords} only, so it is not on the pictures or in the plan.`));
+     notes.append(note(countTitle, D.countNote));
+     if (p.strikes && D.strikeNote) notes.append(note("Strikes", D.strikeNote));
+-    notes.append(note(null, D.evidence));
+   }
+ 
+   function numbersTable(p) {
+@@ -1431,6 +1435,18 @@ summary { cursor: pointer; font-weight: 600; }
+     t.append(body);
+   }
+ 
++  // Before pitches.bin is in (2 MB or more, slow on a phone), a card shows its header, plan,
++  // leaks, target and counts, with a note where the pictures and the table of numbers go.
++  function zonesWaiting() {
++    panels = {};
++    document.getElementById("zones-title").textContent = "";
++    document.getElementById("zgrid").replaceChildren(el("p", { class: "zwait", role: "status", text: `Loading the ${D.season} pitches for the pictures…` }));
++  }
++  function numbersWaiting() {
++    document.getElementById("numbers-table").replaceChildren();
++    document.getElementById("numbers-note").textContent = `Loading the ${D.season} pitches…`;
++  }
++
+   function render() {
+     const p = bySlug.get(state.slug) || bySlug.get(D.defaultSlug);
+     state.slug = p.slug;
+@@ -1441,7 +1457,11 @@ summary { cursor: pointer; font-weight: 600; }
+     MASK = M.zoneMask(XS, ZS, ZONE[0], ZONE[1]);
+     setSegEnabled("seg-base", !p.reference); setSegEnabled("seg-metric", !p.reference); setSegEnabled("seg-pitch", !p.reference); setSegEnabled("seg-hand", !p.reference);
+     document.getElementById("card").hidden = false;
+-    header(p); zones(p); aside(p); numbersTable(p); pager(p);
++    header(p);
++    if (P) zones(p); else zonesWaiting();
++    aside(p);
++    if (P) numbersTable(p); else numbersWaiting();
++    pager(p);
+     document.getElementById("state").textContent = "";   // the switches show their own state
+     lastRender = p;
+     if (toName) document.getElementById("name").focus({ preventScroll: true });
+@@ -1453,7 +1473,8 @@ summary { cursor: pointer; font-weight: 600; }
+   const ARCHETYPE_WORDS = { "decision-only": "choices", "decision-led": "mostly choices", mixed: "mixed", "execution-led": "mostly contact", "execution-only": "contact", "above average": "none (above average)" };
+   const STATUS_WORDS = { struggling: "struggling", average: "average", productive: "hitting well" };
+   const r1 = (v) => Math.round(v * 10) / 10;
+-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
++  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
++    .replace(/[.'’]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").replace(/\b(\w) (?=\w\b)/g, "$1");
+   // Step 19 freezes the targets; a page whose hitters have none (2021, with no
+   // earlier line, or a college page) has no Target column and no word of one.
+   const HAS_TARGET = D.players.some((p) => p.target_text);
+@@ -1478,7 +1499,7 @@ summary { cursor: pointer; font-weight: 600; }
+   const COLS = [
+     ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+", true, "100 is average, then rank"],
+     ["plan", "What to work on first", false, "chase rate vs the average hitter's, typical inches off the zone"],
+-    ["stake", "Runs lost", true, "4+ inches off"], ["target", `Target for ${D.season + 1}`, true, "chase points over league"],
++    ["stake", "Runs lost", true, "4+ in off, per 600 PA"], ["target", `Target for ${D.season + 1}`, true, "chase points over league"],
+     ["choices", "Choices", true, "runs"], ["contact", "Contact", true, "runs"], ["strikes", "Strikes", true, "not in xChase+"],
+     ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak cost", true, "runs"],
+     ["depth", "Inches off", true, "top leak"], ["check", "Count check", false, "top leak"],
+@@ -1525,7 +1546,7 @@ summary { cursor: pointer; font-weight: 600; }
+     xchase: "What the hitter's chase decisions saved or cost, counting what the chases produced, then the rank. 100 is league average, higher is better.",
+     plan: "The plan's first pitch line, with the hitter's chase rate against the league's when they are 5 or more points apart (otherwise what the swings cost) and how many inches off the zone. The rest of the plan is on the card.",
+     target: `The number to get under in ${D.season + 1}, with this season's beside it: points above the league's chase rate in all of the card's leaks. With no change at all the hitter would be expected to land on it, so only under it is a fix. “no target”: the forecast is already within 2 points of the league, or under it. “none: video only”: every leak is a video item. Blank: no leaks.`,
+-    stake: "Runs lost to choices on pitches 4 or more inches off the plate. 0.0 is no net loss.",
++    stake: "Runs per 600 PA the hitter would get back by chasing pitches 4 or more inches off the plate no more often than the league does, each chase priced at a league-average chase there. 0.0: he already chases them no more than the league.",
+     choices: "What the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
+     contact: "What the chases produced against that price.",
+     strikes: "What swinging at some strikes and taking others was worth, pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
+@@ -1695,10 +1716,8 @@ summary { cursor: pointer; font-weight: 600; }
+     document.getElementById("back-link").href = rosterHash(state.team);
+   }
+   function showCard() {
+-    if (P) { render(); return; }
+-    document.getElementById("card").hidden = true;
+-    document.getElementById("state").textContent = `Loading the ${D.season} pitches…`;
+-    ensurePitches().then((ok) => { if (ok && state.view === "card") render(); });
++    render();
++    if (!P) ensurePitches().then((ok) => { if (ok && state.view === "card") render(); });
+   }
+   function applyHash() {
+     const h = parseHash();
+@@ -1781,8 +1800,8 @@ summary { cursor: pointer; font-weight: 600; }
+     document.querySelectorAll(`input[name="${name}"]`).forEach((r) => r.addEventListener("change", () => { state[key] = r.value; render(); }));
+   document.querySelectorAll('input[name="hand"]').forEach((r) => r.addEventListener("change", () => { state.hand = r.value; if (lastRender) aside(lastRender); r.focus({ preventScroll: true }); }));   // aside() moves the switch, which drops its focus
+ 
+-  document.getElementById("mesh").addEventListener("change", () => lastRender && drawTerrain(lastRender));
+-  document.getElementById("terrain-box").addEventListener("toggle", () => { if (lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
++  document.getElementById("mesh").addEventListener("change", () => P && lastRender && drawTerrain(lastRender));
++  document.getElementById("terrain-box").addEventListener("toggle", () => { if (P && lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
+   for (const type of ["pointerenter", "touchstart", "focus"])   // a head start on the click
+     document.querySelector("#terrain-box summary").addEventListener(type, () => ensurePlotly().catch(() => {}), { passive: true });
+   document.getElementById("footer").textContent = D.footer;
+@@ -1817,7 +1836,7 @@ summary { cursor: pointer; font-weight: 600; }
+     repaint();
+   });
+   window.addEventListener("afterprint", () => { printing = false; readTheme(); repaint(); });
+-  const redrawAll = () => { if (printing) return; readTheme(); if (lastRender && state.view === "card") { zones(lastRender); aside(lastRender); } };
++  const redrawAll = () => { if (printing) return; readTheme(); if (lastRender && state.view === "card") { if (P) zones(lastRender); aside(lastRender); } };
+   try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll); } catch (e) {}
+   new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+   let resizeTimer;
+diff --git a/tests/test_card_teams.py b/tests/test_card_teams.py
+new file mode 100644
+index 0000000..e422326
+--- /dev/null
++++ b/tests/test_card_teams.py
+@@ -0,0 +1,63 @@
++"""
++A card's teams come from regular-season games only.
++
++Step 17 gives each hitter his teams from the raw monthly files, which
++also hold spring training and the postseason. Until 2026-12-23 it read
++them without game_type, so a spring plate appearance counted toward a
++team: Moises Ballesteros 2026 showed as CHC (175 regular-season PA, 13
++in spring) when his most were for LAA (178), and 18 hitter-seasons were
++listed under a team they played for only in spring, which put them in
++that team's roster filter. Everything else on a card was already
++regular season only (step 02 keeps game_type "R").
++
++No data/ needed: the test reads step 17's source.
++
++Run with:  .venv/bin/python -m unittest tests.test_card_teams -v
++"""
++
++import ast
++import unittest
++from pathlib import Path
++
++STEP_17 = Path(__file__).resolve().parents[1] / "scripts" / "17_build_player_cards.py"
++
++
++def raw_reads_that_set_teams(source):
++    """The read_parquet calls in the statement that builds `raw`, the frame
++    the team lists come from: the first top-level assignment to `raw`
++    after `raw_files` is set."""
++
++    tree = ast.parse(source)
++    after_files = False
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "raw_files" for t in node.targets):
++            after_files = True
++        elif after_files and isinstance(node, ast.Assign) and any(
++                isinstance(t, ast.Name) and t.id == "raw" for t in node.targets):
++            return node, [c for c in ast.walk(node) if isinstance(c, ast.Call)
++                          and getattr(c.func, "attr", "") == "read_parquet"]
++    return None, []
++
++
++class TestStep17ReadsTheRegularSeasonOnly(unittest.TestCase):
++
++    def test_the_team_read_loads_game_type_and_keeps_only_r(self):
++        source = STEP_17.read_text(encoding="utf-8")
++        node, reads = raw_reads_that_set_teams(source)
++        self.assertIsNotNone(node, "step 17 no longer builds `raw` after `raw_files`: update this test")
++        self.assertTrue(reads, "the team read has no read_parquet call: update this test")
++        columns = set()
++        for call in reads:
++            for kw in call.keywords:
++                if kw.arg == "columns" and isinstance(kw.value, (ast.List, ast.Tuple)):
++                    columns |= {e.value for e in kw.value.elts if isinstance(e, ast.Constant)}
++        self.assertIn("game_type", columns,
++                      "step 17 reads the raw files for teams without game_type, so spring and "
++                      "postseason plate appearances count toward a hitter's teams")
++        team_block = source[source.index("raw_files = "):source.index("TEAMS = ")]
++        self.assertRegex(team_block, r"""\[\s*["']game_type["']\s*\]\s*==\s*["']R["']""",
++                         "step 17 should keep game_type == 'R' before counting plate appearances by team")
++
++
++if __name__ == "__main__":
++    unittest.main()
