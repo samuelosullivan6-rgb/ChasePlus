@@ -68,10 +68,10 @@ advice changed:
 - **Mookie Betts**: the card had no line ("nothing stands out"); it now
   has one, two-strike breaking balls below the zone, 1.0 runs a season.
 - **Max Muncy**: the same line added beside his first.
-- **Munetaka Murakami**: his first line is now fastballs above the zone
-  when he is ahead. The two-strike breaking ball below the zone, his
-  costliest leak, comes after the lines, which go first because a take
-  before two strikes costs no strikeouts.
+- **Munetaka Murakami**: his first line was the two-strike breaking ball
+  below the zone. It is now fastballs above the zone when he is ahead. The
+  card adds that the two-strike leak costs more, but the earlier-count
+  lines go first because a take before two strikes costs no strikeouts.
 - **Jeremy Peña**: the breaking ball below the zone at 0-1 or 1-1, chased
   typically 4.2 inches off the zone, is a take rule; it was a video item
   at under 4 inches.
