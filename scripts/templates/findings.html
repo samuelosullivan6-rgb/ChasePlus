@@ -200,10 +200,13 @@ tbody th { color: var(--ink); font-weight: 600; }
       counts beyond that.</p>
     <p>Hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
       next ({{season_more}} runs) and from the first half to the second ({{half_more}}). Cutting more went with better
-      offense within a season ({{half_cut}}) but not from one season to the next ({{season_cut}}), so what a card
-      can promise is mostly runs not lost.</p>
+      offense within a season ({{half_cut}}) but not from one season to the next ({{season_cut}}). So season to
+      season, most of the effect behind the figure for each {{per_points}}-point cut is hitters who chased more, and what a card
+      can point to over a season is mostly runs not lost.</p>
     <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which prices
-      a ball in play by how it was hit, not how it turned out. By actual results (wOBA) the season figure is {{season_woba}} runs.</p>
+      a ball in play by how it was hit, not how it turned out. By actual results (wOBA) it is weaker: {{season_woba}} runs
+      for each {{per_points}}-point cut season to season, and of the four group figures only the half-to-half loss for chasing
+      more clears two standard errors ({{half_more_woba}}).</p>
   </div>
   <div class="figures">
   <figure>

@@ -14,6 +14,7 @@ No data/ needed.
 Run with:  .venv/bin/python -m unittest tests.test_findings_page -v
 """
 
+import ast
 import html
 import importlib.util
 import re
@@ -116,13 +117,15 @@ class TestOnACopy(unittest.TestCase):
         path = self.results / name
         edit(pd.read_csv(path)).to_csv(path, index=False)
 
-    def set_summary(self, value, **where):
+    def set_summary(self, value, se=None, **where):
         def edit(data):
             rows = pd.Series(True, index=data.index)
             for key, wanted in where.items():
                 rows &= data[key] == wanted
             self.assertEqual(rows.sum(), 1)
             data.loc[rows, "value"] = value
+            if se is not None:
+                data.loc[rows, "se"] = se
             return data
         self.change("xchase/coaching/leak_backtest_summary.csv", edit)
 
@@ -168,31 +171,41 @@ class TestOnACopy(unittest.TestCase):
 
     def test_words_that_outlive_their_numbers_stop(self):
         more, cut = "group vs as expected: chased more than expected", "group vs as expected: cut more than expected"
+        slope = "per 10-pt cut beyond expected"
         season = {"pair_kind": "season", "measure": "offense_runs"}
         half = {"pair_kind": "half", "measure": "offense_runs"}
-        cases = [
-            ("Chasing more in a leak goes with worse offense", [(-0.4, {**season, "test": more})]),
-            ("Chasing more in a leak goes with worse offense", [(-0.4, {**half, "test": more})]),
-            ("Cutting more went with better offense within a season", [(0.5, {**half, "test": cut})]),
-            ("but not from one season to the next", [(1.45, {**season, "test": cut})]),
-            ("mostly runs not lost", [(-1.2, {**season, "test": cut}), (-2.3, {**season, "test": more})]),
-            ("Leaks about halve", [(0.12, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"})]),
+        season_woba = {"pair_kind": "season", "measure": "woba_runs"}
+        cases = [   # each sentence, and changes that leave every claim before it standing
+            ("Chasing more in a leak goes with worse offense", [(-0.4, None, {**season, "test": more})]),
+            ("Chasing more in a leak goes with worse offense", [(-0.4, None, {**half, "test": more})]),
+            ("Cutting more went with better offense within a season", [(0.5, None, {**half, "test": cut})]),
+            ("but not from one season to the next", [(1.45, None, {**season, "test": cut})]),
+            ("the figure for each 10-point cut", [(0.6, None, {**season, "test": slope})]),
+            ("most of the effect behind the figure", [(-2.0, 3.0, {**season, "test": cut})]),
+            ("By actual results (wOBA) it is weaker", [(2.0, None, {**season_woba, "test": slope})]),
+            ("only the half-to-half loss for chasing more", [(-3.0, None, {**season_woba, "test": more})]),
+            ("Leaks about halve", [(0.12, None, {"pair_kind": "season", "measure": "leak_excess", "test": "second period mean"})]),
         ]
         path = self.results / "xchase" / "coaching" / "leak_backtest_summary.csv"
         kept = path.read_bytes()
         for sentence, changes in cases:
             with self.subTest(sentence, changes=changes):
-                for value, where in changes:
-                    self.set_summary(value, **where)
+                for value, se, where in changes:
+                    self.set_summary(value, se=se, **where)
                 self.stops(sentence, "Rewrite that sentence")
                 path.write_bytes(kept)
 
-    def test_each_payoff_claim_is_a_sentence_on_the_page(self):
-        page = step.TEMPLATE_FILE.read_text(encoding="utf-8")
-        for sentence in ("Chasing more in a leak goes with worse offense",
-                         "Cutting more went with better offense within a season",
-                         "but not from one season to the next", "so what a card can promise is mostly runs not lost"):
-            self.assertIn(sentence, " ".join(page.split()))
+    def test_each_claim_names_words_the_page_prints(self):
+        # a claim() guards a sentence on the page; its label must be that sentence, or part of it
+        source = Path(step.__file__).read_text(encoding="utf-8")
+        page = html.unescape(re.sub(r"<[^>]+>", " ", step.build(self.results)))
+        page = " ".join(page.split()).lower()
+        labels = [node.args[1].value for node in ast.walk(ast.parse(source))
+                  if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "claim"]
+        self.assertGreater(len(labels), 10)
+        for label in labels:
+            with self.subTest(label):
+                self.assertIn(" ".join(label.split()).lower(), page)
 
     def test_luck_that_repeats_stops(self):
         self.change("xchase/xchase_reliability.csv", lambda d: d.assign(luck_r=0.4))

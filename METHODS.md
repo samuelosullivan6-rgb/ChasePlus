@@ -411,8 +411,10 @@ offense payoff runs from +1.5 to +1.8. The wOBA version depends on the
 floor: +0.6 to +1.2, against +0.9 for the survivors; step 24). Season
 to season most of the effect is hitters who chased
 *more* than predicted losing offense (−3.2 ± 1.1 runs); those who cut
-more gained xChase+ but about broke even. So the first promise is fewer
-wasted counts, not a better slash line.
+more gained xChase+ but about broke even (half to half both sides show:
++3.5 ± 1.2 runs for those who cut more, −3.1 ± 1.1 for those who chased
+more). So the first promise is fewer wasted counts, not a better slash
+line.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/xchase/figures/leak_fix_direction_dark.png">
