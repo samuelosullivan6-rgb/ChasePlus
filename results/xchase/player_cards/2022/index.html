@@ -24,6 +24,7 @@
   --muted: #696760;
   --hair: #e1e0d9;
   --axis: #c3c2b7;
+  --control: #8a8880;            /* a form control's outline: 3.5:1 on the surface (WCAG 1.4.11 asks 3:1) */
   --mid: #e6e5de;
   --blue: #2a78d6;
   --red: #e34948;
@@ -42,7 +43,7 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --surface: #1a1a19; --ink: #ffffff; --ink2: #c3c2b7; --muted: #9b998f;
-    --hair: #2f2f2c; --axis: #4d4d46; --mid: #34342f; --blue: #3987e5; --red: #e66767;
+    --hair: #2f2f2c; --axis: #4d4d46; --control: #706e67; --mid: #34342f; --blue: #3987e5; --red: #e66767;
     --blue-text: #6da7ec; --red-text: #ee8583; --tint: #2b2b28;
     --whiff-more: #a98ae0; --whiff-less: #4fbf8a;
     --league: #898781; --focus: #6da7ec;
@@ -53,7 +54,7 @@
 @media screen {
   :root[data-theme="dark"] {
     --surface: #1a1a19; --ink: #ffffff; --ink2: #c3c2b7; --muted: #9b998f;
-    --hair: #2f2f2c; --axis: #4d4d46; --mid: #34342f; --blue: #3987e5; --red: #e66767;
+    --hair: #2f2f2c; --axis: #4d4d46; --control: #706e67; --mid: #34342f; --blue: #3987e5; --red: #e66767;
     --blue-text: #6da7ec; --red-text: #ee8583; --tint: #2b2b28;
     --whiff-more: #a98ae0; --whiff-less: #4fbf8a;
     --league: #898781; --focus: #6da7ec;
@@ -93,7 +94,7 @@ h1.plain { letter-spacing: normal; line-height: 1.25; font-size: 26px; padding-t
 
 /* one row of controls on both views; on the list it stays at the top while the page scrolls */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 0 12px; }
-.bar input, .bar select, .morebtn { height: 44px; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 0 12px; font-size: 16px; min-width: 0; }   /* 16px: under that a phone zooms in on a tap */
+.bar input, .bar select, .morebtn { height: 44px; background: var(--surface); border: 1px solid var(--control); border-radius: 8px; padding: 0 12px; font-size: 16px; min-width: 0; }   /* 16px: under that a phone zooms in on a tap */
 .bar select { padding-right: 8px; cursor: pointer; }
 .bar #q { width: 380px; border-color: var(--ink2); }
 .bar #q::placeholder, .bar #player-search::placeholder { color: var(--muted); opacity: 1; }
@@ -106,7 +107,7 @@ h1.plain { letter-spacing: normal; line-height: 1.25; font-size: 26px; padding-t
 .bar .guide-link { padding: 12px 0; }
 .under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; color: var(--ink2); }
 .under .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
-.under select { background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 4px 8px; }
+.under select { background: var(--surface); border: 1px solid var(--control); border-radius: 8px; padding: 4px 8px; }
 .textbtn { border: 0; background: none; padding: 4px 0; color: var(--blue-text); cursor: pointer; }
 .textbtn:hover { text-decoration: underline; }
 .notice { color: var(--ink2); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
@@ -870,11 +871,15 @@ summary { cursor: pointer; font-weight: 600; }
 
   // ---- the 3D view's library, about 1 MB: fetched when a reader reaches for the 3D fold, not before ----
   let plotlyPromise = null;
+  const ZOOM_OUT_NARROW = 1.3;
   function ensurePlotly() {
     if (window.Plotly) return Promise.resolve();
     if (!plotlyPromise) plotlyPromise = new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js";
+      // the file's own hash, from the npm package: a changed file on the CDN does not run
+      s.integrity = "sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7";
+      s.crossOrigin = "anonymous";
       s.onload = () => resolve();
       s.onerror = () => { plotlyPromise = null; reject(new Error("plotly.js did not load")); };
       document.head.append(s);
@@ -1388,8 +1393,9 @@ summary { cursor: pointer; font-weight: 600; }
       traces.push({ type: "scatter3d", mode: "lines", x: [zx[k], zx[k]], y: [zy[k], zy[k]], z: [0, rim], line: { color: T.ink2, width: 2 }, opacity: 0.6, hoverinfo: "skip", showlegend: false });
     traces.push({ type: "scatter3d", mode: "lines", x: [-0.708, 0.708], y: [0, 0], z: [0, 0], line: { color: T.axis, width: 8 }, hoverinfo: "skip", showlegend: false });
     const axis = (title, range) => ({ title: { text: title, font: { size: 12, color: T.muted } }, range, color: T.muted,
-      gridcolor: T.axis, zerolinecolor: T.axis, showbackground: false, tickfont: { size: 11, color: T.muted } });
+      gridcolor: T.axis, zerolinecolor: T.axis, showbackground: false, tickfont: { size: 12, color: T.muted } });
     const font = getComputedStyle(document.body).fontFamily;
+    const back = box.clientWidth < 560 ? ZOOM_OUT_NARROW : 1;     // a phone's plot is narrow: step back so the axis titles fit
     Plotly.react(box, traces, {
       paper_bgcolor: T.surface, plot_bgcolor: T.surface, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false,
       font: { family: font, color: T.ink2 },
@@ -1398,7 +1404,7 @@ summary { cursor: pointer; font-weight: 600; }
         xaxis: axis("Catcher's view, ft", [-2, 2]), yaxis: axis("Height, ft", [ZS[0], ZS[NZ - 1]]),
         zaxis: axis(what + ", %", [0, 100]),
         aspectmode: "manual", aspectratio: { x: 1, y: (ZS[NZ - 1] - ZS[0]) / 4, z: 0.75 },
-        camera: { eye: { x: -0.75, y: -1.45, z: 1.95 } },
+        camera: { eye: { x: -0.75 * back, y: -1.45 * back, z: 1.95 * back } },
       },
     }, { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["toImage", "resetCameraLastSave3d"] });
     showTerrainBox();
