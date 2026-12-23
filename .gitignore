@@ -42,6 +42,7 @@ venv/
 data/raw/*.parquet
 data/cleaned/*.parquet
 data/cleaned/*.json
+data/raw/savant_*.csv
 
 # Local backup of the pre-methodology-change results, kept for my
 # own before/after comparison. Not something anyone else needs.

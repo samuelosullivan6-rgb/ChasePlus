@@ -204,6 +204,36 @@ the number measures, which includes the pitches a hitter keeps being
 shown, not only his own habit. And for the part pricing adds the
 interval runs from 0.84 to 1.03, so its second decimal is not known.
 
+## Beside the public measures
+
+Step 33 joins every qualified hitter-season to Baseball Savant's
+swing/take run values, which price every pitch a hitter swung at or took
+by what it produced and sum the runs by attack region. The chase and
+waste regions are the nearest to the pitches xChase+ prices, so the
+comparison uses those two, per 600 PA.
+
+- Within a season xChase+ and Savant's chase-and-waste runs correlate at
+  r = 0.77 to 0.82 (Chase+ 0.76 to 0.80). Chase rate alone correlates
+  -0.78 to -0.83 with Savant's number: both are mostly chase rate.
+- On the hitters qualified in two seasons in a row, xChase+ repeats at
+  0.73 averaged over five pairs, Savant's chase-and-waste runs at 0.68,
+  Chase+ at 0.65 and chase rate at 0.85. xChase+ is higher in all five
+  pairs, by 0.041 on average (95% interval 0.004 to 0.081, resampling
+  hitters).
+- The gain is the xwOBA. Chase+ has everything xChase+ has except that
+  it prices a ball in play by what happened, as Savant does, and it
+  repeats a little less than Savant's number. Comparing each decision
+  with the league in the same count and distance, and pricing a take by
+  its chance of a called strike, do not by themselves make the number
+  repeat better; what they buy is the fairer comparison and the cards.
+- Is the part beyond chase rate just O-Contact%? Mostly. Chase rate alone
+  explains 57-71% of xChase+ within a season; with misses per chase (one
+  minus O-Contact%) added, the two explain 75-82%. The rest is which
+  counts and distances a hitter chases in and what his contact produced.
+
+Savant's per-hitter values stay in `data/raw/`, which is not committed;
+the summaries are in `results/xchase/public_measures/`.
+
 ## The decision cards
 
 xChase+ says how many runs a hitter loses; a card says where and what to
@@ -695,6 +725,7 @@ Run the scripts in order; steps 4-8 build Chase+, and rerun with
 | 30 | `scripts/30_build_multiseason_estimate.py` | A best guess of each hitter's level from every season up to that one (`xchase_plus_multi`) and one season forward (`xchase_plus_next`), beside the single-season headline: a small model of talent that drifts from year to year plus noise of known size, scored on the next season's raw runs against the headline, plain averages, fixed weights, a 5/4/3 rule on three seasons and the two-part number. Writes one CSV per season, the fitted numbers, a summary and `multiseason_estimate.md` into `results/xchase/multiseason/`; nothing downstream reads them (needs step 4 with `--expected-contact`; under a minute). Tested by `tests/test_multiseason_estimate.py` |
 | 31 | `scripts/31_check_location_baseline.py` | A diagnostic that nothing downstream reads: xChase+ against a league baseline that also knows which side of the zone the pitch missed, how far that moves hitters, whether it repeats, whether it is closer to xwOBA (in games that share no pitch and the next season), and whether where a hitter is pitched is the hitter's own doing, with a verdict, into `results/xchase/location_baseline/` (needs step 4 with `--expected-contact` and step 9; about a minute). `--verify-stamp` says whether its files are current. Tested by `tests/test_location_baseline.py` |
 | 32 | `scripts/32_build_findings_page.py` | Writes the site's findings page, `results/xchase/findings/index.html`: four findings with a chart each, and what the stat does not do. Reads committed files under `results/` only, stops when a sentence no longer matches its numbers, and with `--check` says whether the committed page is what a rebuild gives (needs steps 04, 06, 08, 09, 16, 19, 20 and 24, and step 22 for the newest season). Tested by `tests/test_findings_page.py` |
+| 33 | `scripts/33_compare_public_measures.py` | A diagnostic that nothing downstream reads: xChase+ beside Baseball Savant's swing/take run values (its chase and waste regions, per 600 PA) and O-Contact%, within a season and from one season to the next, into `results/xchase/public_measures/` (needs steps 04 and 17; downloads Savant's leaderboard once per season into `data/raw/`; under a minute). Tested by `tests/test_public_measures.py` |
 | | `scripts/figure_rules.py` | Two small rules shared by steps 08 and 10: when a season counts as in progress (under 98% of the fullest season's games), and the plain mean of correlations printed on the reliability chart. Tested by `tests/test_figure_rules.py` |
 | | `scripts/check_live.py` | Says whether the hosted site is serving the commit `main`: fetches the site's pages, redirects and pitch files and compares each with the same file in the commit. `--local` checks the build stamp (`player_cards/build.js`, written by step 17) against the commit with no network. Not a pipeline step. Tested by `tests/test_build_stamp.py` |
 
@@ -737,6 +768,7 @@ python scripts/18_make_terrain_figures.py
 python scripts/23_check_pitch_mix_confound.py
 python scripts/25_compare_zone_definitions.py
 python scripts/31_check_location_baseline.py
+python scripts/33_compare_public_measures.py
 ```
 
 Step 19 was run once before 2027; step 20 runs after 2027 is in, and then
