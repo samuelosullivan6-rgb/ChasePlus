@@ -670,7 +670,9 @@ The adapter finds what TrackMan does not carry. The sign of PlateLocSide
 comes from the hit-by-pitches, which are inside by definition. The
 zones come from the roster's heights, and they match Savant's to a few
 thousandths of an inch (the roster lists heights to a hundredth of an
-inch). The runners on base are rebuilt play by play from the result, the
+inch), except on the rare pitch whose zone height on Savant's record is
+not the hitter's usual one: the largest gaps in the table above are
+those. The runners on base are rebuilt play by play from the result, the
 outs and the runs scored. They are exactly right at the start of {bases}
 of plate appearances (the range over the {n} teams); a wrong base is mostly
 a runner who took an extra base on a hit, moved up on an out or stole a
