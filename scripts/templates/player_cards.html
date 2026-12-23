@@ -351,8 +351,8 @@ summary { cursor: pointer; font-weight: 600; }
   .bar { padding: 12px 0; gap: 8px; }
   .bar #q { width: 100%; }
   body[data-view="roster"] .bar select { flex: 1 1 92px; }
-  body[data-view="roster"] .bar #sort { flex-basis: 120px; }
-  body[data-view="roster"] .bar #season { flex: 0 0 78px; }
+  body[data-view="roster"] .bar #sort { flex-basis: 100%; order: 2; }
+  body[data-view="roster"] .bar #season { flex: 0 0 86px; }
   body[data-view="roster"] .bar .gap, .bar .guide-link, .pager span, #colbtn { display: none; }
   .bar .backlink { padding-right: 0; }
   .bar #player-search { order: 1; flex: 1 1 100%; }
@@ -983,6 +983,10 @@ summary { cursor: pointer; font-weight: 600; }
   function linePicture(p, it) {
     const lk = p.leaks.all[it.n - 1], gi = GROUPS.findIndex((g) => g.key === lk.count_group), pi = PITCH_KEYS.indexOf(lk.pitch_group);
     const hand = lk.hand && (lk.share_rhp === 1 || lk.share_rhp === 0) ? lk.hand : "all";
+    if (!P) {                              // the words first; render() draws the picture once the pitches are in
+      const from = (p.bats === "S" ? `batting ${lk.side === "L" ? "left" : "right"}` : { all: "all pitchers", R: "vs RHP", L: "vs LHP" }[hand]);
+      return { figure: el("figure", { class: "linepic" }, el("p", { class: "zwait", text: "Loading the pitches…" })), what: `${GROUPS[gi].label}, ${PITCH_NAMES[pi]}, ${from}`, from };
+    }
     const s = panelSurface(p, gi, hand, "chase", lk.side, pi);
     const dots = indices(p, gi, hand, "chase", lk.side, pi).filter((i) => regionOf(P.x[i], P.z[i], lk.side) === lk.region)
       .map((i) => [P.x[i], P.z[i], P.chase[i]]);
@@ -1355,6 +1359,7 @@ summary { cursor: pointer; font-weight: 600; }
     const sec = el("section", { class: "s-plan" }, el("h2", { text: "What to work on" }), plan);
     if (p.strike_caution) sec.append(el("div", { class: "coach caution" }, el("span", { class: "label", text: "Caution: strikes" }), p.strike_caution));
     if (p.coach_note) sec.append(el("div", { class: "coach" }, el("span", { class: "label", text: "Coach's note, for the staff" }), p.coach_note));
+    if (D.evidence) sec.append(el("p", { class: "evidence", text: D.evidence }));
     if (hand !== "all") sec.append(el("p", { class: "evidence", text: `The plan is the same on every tab. Under each line: those pitches from ${handWords} only. The leaks and the count table are against ${handWords} only.` + ((p.target_beat || "").startsWith("under") ? " The target is on the All pitchers view." : "") }));
     a.append(sec);
 
@@ -1396,7 +1401,6 @@ summary { cursor: pointer; font-weight: 600; }
       : `Ranked by what the choices cost against ${handWords}, per 600 PA. A number is the leak's number on the pictures and in the plan; a dash is a leak that shows up against ${handWords} only, so it is not on the pictures or in the plan.`));
     notes.append(note(countTitle, D.countNote));
     if (p.strikes && D.strikeNote) notes.append(note("Strikes", D.strikeNote));
-    notes.append(note(null, D.evidence));
   }
 
   function numbersTable(p) {
@@ -1431,6 +1435,18 @@ summary { cursor: pointer; font-weight: 600; }
     t.append(body);
   }
 
+  // Before pitches.bin is in (2 MB or more, slow on a phone), a card shows its header, plan,
+  // leaks, target and counts, with a note where the pictures and the table of numbers go.
+  function zonesWaiting() {
+    panels = {};
+    document.getElementById("zones-title").textContent = "";
+    document.getElementById("zgrid").replaceChildren(el("p", { class: "zwait", role: "status", text: `Loading the ${D.season} pitches for the pictures…` }));
+  }
+  function numbersWaiting() {
+    document.getElementById("numbers-table").replaceChildren();
+    document.getElementById("numbers-note").textContent = `Loading the ${D.season} pitches…`;
+  }
+
   function render() {
     const p = bySlug.get(state.slug) || bySlug.get(D.defaultSlug);
     state.slug = p.slug;
@@ -1441,7 +1457,11 @@ summary { cursor: pointer; font-weight: 600; }
     MASK = M.zoneMask(XS, ZS, ZONE[0], ZONE[1]);
     setSegEnabled("seg-base", !p.reference); setSegEnabled("seg-metric", !p.reference); setSegEnabled("seg-pitch", !p.reference); setSegEnabled("seg-hand", !p.reference);
     document.getElementById("card").hidden = false;
-    header(p); zones(p); aside(p); numbersTable(p); pager(p);
+    header(p);
+    if (P) zones(p); else zonesWaiting();
+    aside(p);
+    if (P) numbersTable(p); else numbersWaiting();
+    pager(p);
     document.getElementById("state").textContent = "";   // the switches show their own state
     lastRender = p;
     if (toName) document.getElementById("name").focus({ preventScroll: true });
@@ -1453,7 +1473,8 @@ summary { cursor: pointer; font-weight: 600; }
   const ARCHETYPE_WORDS = { "decision-only": "choices", "decision-led": "mostly choices", mixed: "mixed", "execution-led": "mostly contact", "execution-only": "contact", "above average": "none (above average)" };
   const STATUS_WORDS = { struggling: "struggling", average: "average", productive: "hitting well" };
   const r1 = (v) => Math.round(v * 10) / 10;
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[.'’]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").replace(/\b(\w) (?=\w\b)/g, "$1");
   // Step 19 freezes the targets; a page whose hitters have none (2021, with no
   // earlier line, or a college page) has no Target column and no word of one.
   const HAS_TARGET = D.players.some((p) => p.target_text);
@@ -1478,7 +1499,7 @@ summary { cursor: pointer; font-weight: 600; }
   const COLS = [
     ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+", true, "100 is average, then rank"],
     ["plan", "What to work on first", false, "chase rate vs the average hitter's, typical inches off the zone"],
-    ["stake", "Runs lost", true, "4+ inches off"], ["target", `Target for ${D.season + 1}`, true, "chase points over league"],
+    ["stake", "Runs lost", true, "4+ in off, per 600 PA"], ["target", `Target for ${D.season + 1}`, true, "chase points over league"],
     ["choices", "Choices", true, "runs"], ["contact", "Contact", true, "runs"], ["strikes", "Strikes", true, "not in xChase+"],
     ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak cost", true, "runs"],
     ["depth", "Inches off", true, "top leak"], ["check", "Count check", false, "top leak"],
@@ -1525,7 +1546,7 @@ summary { cursor: pointer; font-weight: 600; }
     xchase: "What the hitter's chase decisions saved or cost, counting what the chases produced, then the rank. 100 is league average, higher is better.",
     plan: "The plan's first pitch line, with the hitter's chase rate against the league's when they are 5 or more points apart (otherwise what the swings cost) and how many inches off the zone. The rest of the plan is on the card.",
     target: `The number to get under in ${D.season + 1}, with this season's beside it: points above the league's chase rate in all of the card's leaks. With no change at all the hitter would be expected to land on it, so only under it is a fix. “no target”: the forecast is already within 2 points of the league, or under it. “none: video only”: every leak is a video item. Blank: no leaks.`,
-    stake: "Runs lost to choices on pitches 4 or more inches off the plate. 0.0 is no net loss.",
+    stake: "Runs per 600 PA the hitter would get back by chasing pitches 4 or more inches off the plate no more often than the league does, each chase priced at a league-average chase there. 0.0: he already chases them no more than the league.",
     choices: "What the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
     contact: "What the chases produced against that price.",
     strikes: "What swinging at some strikes and taking others was worth, pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
@@ -1695,10 +1716,8 @@ summary { cursor: pointer; font-weight: 600; }
     document.getElementById("back-link").href = rosterHash(state.team);
   }
   function showCard() {
-    if (P) { render(); return; }
-    document.getElementById("card").hidden = true;
-    document.getElementById("state").textContent = `Loading the ${D.season} pitches…`;
-    ensurePitches().then((ok) => { if (ok && state.view === "card") render(); });
+    render();
+    if (!P) ensurePitches().then((ok) => { if (ok && state.view === "card") render(); });
   }
   function applyHash() {
     const h = parseHash();
@@ -1781,8 +1800,8 @@ summary { cursor: pointer; font-weight: 600; }
     document.querySelectorAll(`input[name="${name}"]`).forEach((r) => r.addEventListener("change", () => { state[key] = r.value; render(); }));
   document.querySelectorAll('input[name="hand"]').forEach((r) => r.addEventListener("change", () => { state.hand = r.value; if (lastRender) aside(lastRender); r.focus({ preventScroll: true }); }));   // aside() moves the switch, which drops its focus
 
-  document.getElementById("mesh").addEventListener("change", () => lastRender && drawTerrain(lastRender));
-  document.getElementById("terrain-box").addEventListener("toggle", () => { if (lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
+  document.getElementById("mesh").addEventListener("change", () => P && lastRender && drawTerrain(lastRender));
+  document.getElementById("terrain-box").addEventListener("toggle", () => { if (P && lastRender && document.getElementById("terrain-box").open) drawTerrain(lastRender); });
   for (const type of ["pointerenter", "touchstart", "focus"])   // a head start on the click
     document.querySelector("#terrain-box summary").addEventListener(type, () => ensurePlotly().catch(() => {}), { passive: true });
   document.getElementById("footer").textContent = D.footer;
@@ -1817,7 +1836,7 @@ summary { cursor: pointer; font-weight: 600; }
     repaint();
   });
   window.addEventListener("afterprint", () => { printing = false; readTheme(); repaint(); });
-  const redrawAll = () => { if (printing) return; readTheme(); if (lastRender && state.view === "card") { zones(lastRender); aside(lastRender); } };
+  const redrawAll = () => { if (printing) return; readTheme(); if (lastRender && state.view === "card") { if (P) zones(lastRender); aside(lastRender); } };
   try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll); } catch (e) {}
   new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   let resizeTimer;
