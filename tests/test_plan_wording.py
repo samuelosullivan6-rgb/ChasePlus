@@ -787,15 +787,15 @@ class TestThresholds(unittest.TestCase):
 
     def test_the_other_scale_is_said_from_three_points_apart(self):
         rows = "were 19 points above the league's chase rate in 2026"
-        self.assertIn(f"{rows} (16 on the coarser league rate the target uses), and",
+        self.assertIn(f"{rows} (16 on the target's own league rate), and",
                       wf.no_target_scale(0.16)["target_text"])
         self.assertIn(f"{rows}, and", wf.no_target_scale(0.17)["target_text"])
-        self.assertIn(f"{rows} (at or under it on the coarser league rate the target uses), and",
+        self.assertIn(f"{rows} (at or under it on the target's own league rate), and",
                       wf.no_target_scale(0.0)["target_text"])
-        self.assertIn(f"{rows} (1 on the coarser league rate the target uses), and",
+        self.assertIn(f"{rows} (1 on the target's own league rate), and",
                       wf.no_target_scale(0.01)["target_text"])
         self.assertIn("you chased 16 points above the league's chase rate in 2026 (19 on the rows above; the "
-                      "target uses a coarser league rate, the one it is scored on).",
+                      "target is scored on its own league rate).",
                       wf.forecast_scale(0.16)["target_text"])
         self.assertIn("you chased 17 points above the league's chase rate in 2026. Those spots",
                       wf.forecast_scale(0.17)["target_text"])
@@ -832,8 +832,8 @@ class TestTarget(unittest.TestCase):
 
     def test_no_target_points_are_the_cards_own_rows(self):
         p = wf.two_takes(goal=target(0.12, 0.01))
-        self.assertIn("were 19 points above the league's chase rate in 2026 (12 on the coarser league rate "
-                      "the target uses)", p["target_text"])
+        self.assertIn("were 19 points above the league's chase rate in 2026 (12 on the target's own league "
+                      "rate)", p["target_text"])
 
     def test_a_contact_card_with_no_target(self):
         p = wf.contact_card(goal=target(0.20, 0.01))
@@ -897,9 +897,11 @@ class TestTargetParts(unittest.TestCase):
     def test_the_other_scale_is_a_note(self):
         _, plain, notes = self.parts(wf.two_takes(goal=target(0.12, 0.06)))
         self.assertIn("you were at 12 in 2026", plain)
-        self.assertIn("The leak list above adds up to 19 points, not 12. The target uses a coarser league rate, the "
-                      "one it is scored on: the league's chase rate in the same count, pitch group, side of the zone "
-                      "and band of distance off it, not at each pitch's exact spot or for the pitcher's hand.", notes)
+        self.assertIn("The leak list above adds up to 19 points, not 12, which is on the target's own league rate: "
+                      "the league's chase rate for the same pitch group, count, side of the zone and band of "
+                      "distance off it, over both batter sides and pitcher hands. The leak list's is the league at "
+                      "each pitch's own spot and count, for the same batter side and pitcher hand, over all pitch "
+                      "types.", notes)
 
     def test_no_target(self):
         self.assertEqual(self.parts(wf.no_target()), (
@@ -907,17 +909,19 @@ class TestTargetParts(unittest.TestCase):
             "Leaks 1 and 2 together were 19 points above the league's chase rate in 2026, and with no change should "
             "be about at it in 2027.", [self.ABS]))
         _, _, notes = self.parts(wf.no_target(excess=0.12))
-        self.assertEqual(notes[0], "The forecast starts from a coarser league rate than the leak list's: the league's "
-                                   "chase rate in the same count, pitch group, side of the zone and band of distance "
-                                   "off it, not at each pitch's exact spot or for the pitcher's hand. On that one "
-                                   "the 2026 number is 12 points above the league, not 19 points above.")
+        self.assertEqual(notes[0], "The forecast starts from the target's own league rate: the league's chase rate "
+                                   "for the same pitch group, count, side of the zone and band of distance off it, "
+                                   "over both batter sides and pitcher hands. The leak list's is the league at each "
+                                   "pitch's own spot and count, for the same batter side and pitcher hand, over all "
+                                   "pitch types. On the target's rate the 2026 number is 12 points above the league, "
+                                   "not 19 points above.")
         _, _, notes = self.parts(wf.no_target(excess=-0.01))
         self.assertIn("the 2026 number is at or under the league, not 19 points above.", notes[0])
         # rows at the league's rate: "about at", so there are no points above for the note to deny
         p = wf.one_take(wf.leak(pitches=100, chases=40), goal=target(-0.04, -0.05))
         _, plain, notes = self.parts(p)
         self.assertIn("Leak 1 was about at the league's chase rate", plain)
-        self.assertTrue(notes[0].endswith("On that one the 2026 number is at or under the league."), notes[0])
+        self.assertTrue(notes[0].endswith("On the target's rate the 2026 number is at or under the league."), notes[0])
 
     def test_no_target_for_a_contact_hitter(self):
         head, _, _ = self.parts(wf.contact_card(goal=target(0.20, 0.01)))

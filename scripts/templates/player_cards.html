@@ -1189,18 +1189,18 @@ summary { cursor: pointer; font-weight: 600; }
     for (let k = 0; k < 4; k++)
       traces.push({ type: "scatter3d", mode: "lines", x: [zx[k], zx[k]], y: [zy[k], zy[k]], z: [0, rim], line: { color: T.ink2, width: 2 }, opacity: 0.6, hoverinfo: "skip", showlegend: false });
     traces.push({ type: "scatter3d", mode: "lines", x: [-0.708, 0.708], y: [0, 0], z: [0, 0], line: { color: T.axis, width: 8 }, hoverinfo: "skip", showlegend: false });
-    const axis = (title, range) => ({ title: { text: title, font: { size: 12, color: T.muted } }, range, color: T.muted,
+    const axis = (title, range, dtick) => ({ title: { text: title, font: { size: 12, color: T.muted } }, range, dtick, color: T.muted,
       gridcolor: T.axis, zerolinecolor: T.axis, showbackground: false, tickfont: { size: 12, color: T.muted } });
     const font = getComputedStyle(document.body).fontFamily;
-    const back = terrainZoomDrawn = terrainZoom(box);
+    const back = terrainZoomDrawn = terrainZoom(box), sparse = back > 1.3;   // the narrowest phones: fewer ticks, or they run together
     Plotly.react(box, traces, {
       paper_bgcolor: T.surface, plot_bgcolor: T.surface, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false,
       font: { family: font, color: T.ink2 },
       hoverlabel: { bgcolor: T.surface, bordercolor: T.axis, font: { family: font, color: T.ink, size: 13 } },
       modebar: { color: T.muted, activecolor: T.ink, bgcolor: "rgba(0,0,0,0)" },   // the toolbar's icons at the text's contrast
       scene: {
-        xaxis: axis("Catcher's view, ft", [-2, 2]), yaxis: axis("Height, ft", [ZS[0], ZS[NZ - 1]]),
-        zaxis: axis(what + ", %", [0, 100]),
+        xaxis: axis("Catcher's view, ft", [-2, 2], sparse ? 1 : undefined), yaxis: axis("Height, ft", [ZS[0], ZS[NZ - 1]]),
+        zaxis: axis(what + ", %", [0, 100], sparse ? 50 : undefined),
         aspectmode: "manual", aspectratio: { x: 1, y: (ZS[NZ - 1] - ZS[0]) / 4, z: 0.75 },
         camera: { eye: { x: -0.75 * back, y: -1.45 * back, z: 1.95 * back } },
       },

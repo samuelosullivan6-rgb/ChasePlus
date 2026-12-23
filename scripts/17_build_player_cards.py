@@ -1425,9 +1425,12 @@ if TARGETS and SCORE_FILE.exists():
 
 TARGET_MIN_PTS = 2              # no target when the no-change forecast rounds to this or less
 TARGET_SCALE_NOTE_PTS = 3       # a number to beat this far from the leak rows' own gap says so
-# what the target's league rate is (step 16's cell, leak_rules.BACKTEST_LEAGUE_CELL), said where it differs
-TARGET_RATE_WHAT = ("the league's chase rate in the same count, pitch group, side of the zone and band of "
-                    "distance off it, not at each pitch's exact spot or for the pitcher's hand")
+# the two league rates, said where they differ: the target's is step 16's cell
+# (leak_rules.BACKTEST_LEAGUE_CELL), the leak list's is e_match below
+TARGET_RATE_WHAT = ("the league's chase rate for the same pitch group, count, side of the zone and band of "
+                    "distance off it, over both batter sides and pitcher hands")
+CARD_RATE_WHAT = ("the league at each pitch's own spot and count, for the same batter side and pitcher hand, "
+                  "over all pitch types")
 
 
 def frozen_spots(cells):
@@ -1517,8 +1520,8 @@ def target_text(summary):
         # the forecast is on step 19's league rate; when the rows add up to something
         # else, say what the forecast starts from
         scale = ("" if spots or abs(x - xf) < TARGET_SCALE_NOTE_PTS else
-                 f" ({xf} on the coarser league rate the target uses)" if xf > 0 else
-                 " (at or under it on the coarser league rate the target uses)")
+                 f" ({xf} on the target's own league rate)" if xf > 0 else
+                 " (at or under it on the target's own league rate)")
         at = "at or under" if pred < -TARGET_MIN_PTS else "about at"
         line = (f"{head}: {lead}. There you were {where} in {season}, and " if spots else
                 f"{head}: {which.lower()} {verb} {where} in {season}{scale}, and ")
@@ -1536,8 +1539,7 @@ def target_text(summary):
     x = round(t["excess"] * 100)
     rows_x = x if spots else card_gap(leaks_all)
     scale = ("" if abs(rows_x - x) < TARGET_SCALE_NOTE_PTS else
-             f" ({rows_x} on the rows above; the target uses a coarser league rate, the one it is "
-             "scored on)")
+             f" ({rows_x} on the rows above; the target is scored on its own league rate)")
     now = (f"{lead}: you chased {points(x)} above the league's chase rate there in {season}."
            if spots else
            f"{which}: you chased {points(x)} above the league's chase rate in {season}{scale}.")
@@ -1624,7 +1626,8 @@ def target_parts(summary):
         else:
             plain += f"with no change should be {at} it in {nxt}."
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
-            notes.append(f"The forecast starts from a coarser league rate than the leak list's: {TARGET_RATE_WHAT}. On that one the "
+            notes.append(f"The forecast starts from the target's own league rate: {TARGET_RATE_WHAT}. The leak list's "
+                         f"is {CARD_RATE_WHAT}. On the target's rate the "
                          f"{season} number is {points(x) + ' above' if x > 0 else 'at or under'} the league"
                          + (f", not {points(rows_x)} above." if rows_x > 0 else "."))
     else:
@@ -1653,8 +1656,8 @@ def target_parts(summary):
                              f"{leak_numbers(video)} for video before they are takes, and their chases still "
                              "count in this number.")
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
-            notes.append(f"The leak list above adds up to {rows_x} points, not {x}. The target uses a coarser "
-                         f"league rate, the one it is scored on: {TARGET_RATE_WHAT}.")
+            notes.append(f"The leak list above adds up to {rows_x} points, not {x}, which is on the target's own "
+                         f"league rate: {TARGET_RATE_WHAT}. The leak list's is {CARD_RATE_WHAT}.")
     if season >= ABS_FIRST_SEASON:
         notes.append(ABS_TARGET_NOTE)
     return {"headline": head, "plain": plain, "notes": notes}
