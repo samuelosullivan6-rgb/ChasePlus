@@ -899,9 +899,9 @@ class TestTargetParts(unittest.TestCase):
         self.assertIn("you were at 12 in 2026", plain)
         self.assertIn("The leak list above adds up to 19 points, not 12, which is on the target's own league rate: "
                       "the league's chase rate for the same pitch group, count, side of the zone and band of "
-                      "distance off it, over both batter sides and pitcher hands. The leak list's is the league at "
-                      "each pitch's own spot and count, for the same batter side and pitcher hand, over all pitch "
-                      "types.", notes)
+                      "distance off it, over both batter sides and pitcher hands. The leak list's is the league's "
+                      "chase rate around each pitch's spot in its count, adjusted for batter side and pitcher hand, "
+                      "over all pitch types.", notes)
 
     def test_no_target(self):
         self.assertEqual(self.parts(wf.no_target()), (
@@ -911,9 +911,9 @@ class TestTargetParts(unittest.TestCase):
         _, _, notes = self.parts(wf.no_target(excess=0.12))
         self.assertEqual(notes[0], "The forecast starts from the target's own league rate: the league's chase rate "
                                    "for the same pitch group, count, side of the zone and band of distance off it, "
-                                   "over both batter sides and pitcher hands. The leak list's is the league at each "
-                                   "pitch's own spot and count, for the same batter side and pitcher hand, over all "
-                                   "pitch types. On the target's rate the 2026 number is 12 points above the league, "
+                                   "over both batter sides and pitcher hands. The leak list's is the league's chase "
+                                   "rate around each pitch's spot in its count, adjusted for batter side and pitcher "
+                                   "hand, over all pitch types. On the target's rate the 2026 number is 12 points above the league, "
                                    "not 19 points above.")
         _, _, notes = self.parts(wf.no_target(excess=-0.01))
         self.assertIn("the 2026 number is at or under the league, not 19 points above.", notes[0])

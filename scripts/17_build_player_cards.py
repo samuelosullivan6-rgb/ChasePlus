@@ -1429,8 +1429,8 @@ TARGET_SCALE_NOTE_PTS = 3       # a number to beat this far from the leak rows' 
 # (leak_rules.BACKTEST_LEAGUE_CELL), the leak list's is e_match below
 TARGET_RATE_WHAT = ("the league's chase rate for the same pitch group, count, side of the zone and band of "
                     "distance off it, over both batter sides and pitcher hands")
-CARD_RATE_WHAT = ("the league at each pitch's own spot and count, for the same batter side and pitcher hand, "
-                  "over all pitch types")
+CARD_RATE_WHAT = ("the league's chase rate around each pitch's spot in its count, adjusted for batter side "
+                  "and pitcher hand, over all pitch types")
 
 
 def frozen_spots(cells):
