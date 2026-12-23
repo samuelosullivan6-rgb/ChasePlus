@@ -162,8 +162,10 @@ The full list, with the numbers behind each, is in
   heaviest-chasing tenth, and 1 to 3 points too harsh on the most
   selective tenth, because one shrink factor covers both.
 - **The league baseline knows the count and the distance**, not the pitch
-  type or the side of the zone. Hitters shown more breaking balls score
-  lower, and part of that is the pitches they were shown.
+  type or the side of the zone. Hitters shown more breaking and offspeed
+  pitches off the zone score lower (16 points between the 10th and 90th
+  percentile), and about 5 of those points are the pitches they were
+  shown.
 - **2026 is measured on a shorter zone.** Rankings within 2026 are
   unaffected, but a 2026 point on a trend sits on a different box.
 - **Most choices were made with 2021-2026 in view**, the rules for the

@@ -49,7 +49,8 @@ Challenge System.
 
 `runs_saved_shrunk` ranks within a season (runs per 600 PA), `xchase_plus`
 compares across seasons, `runs_saved_vs_anchor_shrunk` prices every
-season against 2024; ± is `xchase_plus_posterior_sd` (7-10 points).
+season against 2024; ± is `xchase_plus_posterior_sd` (about 7 to 11 points for nine hitters in
+ten, 8 to 9 in the middle).
 `xchase_plus_two_part` is the same stat with choices and contact shrunk
 as two parts (± `xchase_plus_two_part_posterior_sd`), and
 `two_part_shift` is how far it sits from `xchase_plus`.
@@ -278,7 +279,7 @@ hitters, each qualified in both seasons), holding each hitter's
 first-season far-off chase rate and first-season level of the outcome
 fixed, a 10-point cut in far-off chase rate came with +3.1 points of walk
 rate, −1.5 of strikeout rate, +.021 xwOBA and −2.7 points of swings at
-strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.4): a
+strikes (standard errors clustered by hitter: 0.2, 0.3, .003 and 0.3): a
 small cost next to the gain. Without the 2025-2026 pair, which straddles
 the ABS zone change, the figures are +3.5, −1.4, +.022 and −3.0 over 753
 pairs. With the second season open to anyone with 100 PA (1,204 pairs)
@@ -314,7 +315,7 @@ cut beyond predicted:
 |---|---:|---:|---:|
 | **Offense, runs per 600 PA (xwOBA)** | **+1.4 ± 0.5** | **+2.1 ± 0.4** | +1.6 ± 0.6 / +2.4 ± 0.5 |
 | Offense, runs per 600 PA (wOBA) | +0.9 ± 0.6 | +1.3 ± 0.5 | +1.0 ± 0.7 / +1.6 ± 0.6 |
-| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.3 |
+| Strikeout rate | -0.1 pts | -0.3 pts | +0.0 / -0.2 |
 | Swing rate at strikes | -0.5 pts | -0.3 pts | -0.8 / -0.3 |
 | *xChase+ (accounting)* | *+4.9 ± 0.6* | *+4.2 ± 0.5* | *+6.2 / +4.9* |
 | *Walk rate (accounting)* | *+0.8 pts* | *+0.5 pts* | *+1.0 / +0.6* |
@@ -857,8 +858,8 @@ it could not look. It asks for the build stamp first. When the site
 serves another build's stamp it asks for nothing else, and it does not
 look at all for a commit that is not pushed: the CDN keeps a "not found"
 answer for a file asked for before the site has it (at least 29 minutes,
-measured, against 10 for a file it has). `--full` compares the 2.5 MB
-pages byte for byte instead of by size.
+measured, against 10 for a file it has). `--full` compares the 2.6 to 3.0
+MB pages byte for byte instead of by size.
 
 `--local` needs no network. It checks that the stamp in a commit
 describes that commit: each season's entry carries the ids of the page
@@ -940,9 +941,10 @@ can carry a team's data.
 They mostly agree (r = 0.91-0.95). Luck has an SD of 5.8-7.3 points and
 doesn't repeat; 12-20 hitters a season (4.5-7.1%) sit 2 standard errors
 from zero (`regression_candidates.csv`), against about 4.6% by chance
-alone, give or take 1.3 points at 250-280 hitters, so no season is
-clearly above chance (2022 and 2023, at 6.4% and 7.1%, are 1.4-1.9
-standard errors over it).
+alone, give or take 1.3 points at 250-280 hitters. 2022 and 2023, at
+6.4% and 7.1%, are 1.4 and 2.1 standard errors over it; one season in
+six that far over is about what chance gives, so no season is clearly
+above it.
 Same season,
 xChase+ tracks xwOBA better than Chase+ tracks wOBA; next season, once
 this year's xwOBA and chase rate are known, neither adds anything.
@@ -956,9 +958,9 @@ matchup per season. 100 on a board is the average hitter in that
 matchup, not the league, so a board score and the overall score beside
 it are on different baselines. On the overall scale, hitters chase worse
 against same-handed pitchers (average 93-99) and better against
-opposite-handed ones (102-107), every season. Boards against righties repeat about like overall xChase+ (R/R
-0.74); boards against lefties rest on a quarter of the pitches and are
-noisier (L/L 0.44).
+opposite-handed ones (102-107), every season. The R/R board repeats about like overall xChase+
+(0.74) and L/R a little less (0.64); boards against lefties rest on
+27-30% of the plate appearances and are noisier (R/L 0.47, L/L 0.44).
 
 <details>
 <summary>2026 top 5 and bottom 5 on each board</summary>
