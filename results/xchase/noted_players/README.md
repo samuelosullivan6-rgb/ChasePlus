@@ -94,7 +94,7 @@ xChase+ 72 (255 of 261). Far-off chases cost 16.9 runs per 600 PA. Choices −23
 
 **Count check.** Two strikes: .226 xwOBA once there, league .234; allowing for noise, about average (.231). 0-1 or 1-1: .278 xwOBA once there, league .276; allowing for noise, about average (.280).
 
-**Target.** Leaks 1 to 3 together: you chased 24 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 13 points above it in 2027. Under 13 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 24 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 13 points above it in 2027. Under 13 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** At 0-1 or 1-1, breaking balls below the zone: the plan's first line, where the take costs nothing in strikeouts. Volume, not contact: these chases turn out better than the league's, which softens every leak but erases none.
 
@@ -113,7 +113,7 @@ xChase+ 78 (249 of 261). Far-off chases cost 16.8 runs per 600 PA. Choices −21
 
 **Count check.** Two strikes: .254 xwOBA once there, league .234; allowing for noise, hitting well (.252).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line. The breaking balls, changeups and splitters below the zone that right-handers throw him with two strikes are about half of what his chases cost him, net of contact; the changeups and splitters among them are the plan's second line. His contact is among the best two of the nine hitters noted as easiest to improve.
 
@@ -132,7 +132,7 @@ xChase+ 73 (254 of 261). Far-off chases cost 13.8 runs per 600 PA. Choices −17
 
 **Count check.** Two strikes: .213 xwOBA once there, league .234; allowing for noise, struggling (.211). First pitch: .258 xwOBA once there, league .315; allowing for noise, struggling (.275).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (32 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (32 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** On the first pitch, fastballs above the zone: the plan's first line. Before two strikes he puts 43% of his chased fastballs above the zone in play (league 18%), so it never looks like a mistake, but it is weak contact (.177 xwOBA vs .283) that gives away a hitter's count.
 
@@ -151,7 +151,7 @@ xChase+ 87 (223 of 261). Far-off chases cost 12.6 runs per 600 PA. Choices −17
 
 **Count check.** Two strikes: .211 xwOBA once there, league .234; allowing for noise, struggling (.223).
 
-**Target.** Leaks 1 to 3 together: you chased 28 points above the league's chase rate in 2026 (31 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 16 points above it in 2027. Under 16 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 28 points above the league's chase rate in 2026 (31 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 16 points above it in 2027. Under 16 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone, then changeups and splitters below the zone: the plan's two lines. More of what they cost him comes from right-handers than from left-handers, and the contact is there on the swings that stay.
 
@@ -170,7 +170,7 @@ xChase+ 86 (224 of 261). Far-off chases cost 12.3 runs per 600 PA. Choices −16
 
 **Count check.** Two strikes: .212 xwOBA once there, league .234; allowing for noise, struggling (.220). 0-1 or 1-1: .247 xwOBA once there, league .276; allowing for noise, struggling (.257).
 
-**Target.** Leaks 1 to 3 together: you chased 17 points above the league's chase rate in 2026 (21 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 17 points above the league's chase rate in 2026 (21 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, fastballs above the zone: the plan's first line. His early-count chasing came down in 2025 (35% to 28% of far-off pitches) and held at 27% in 2026, still well above the league's 17%; it costs about 4 runs per 600 PA, and it is next.
 
@@ -208,7 +208,7 @@ xChase+ 78 (248 of 261). Far-off chases cost 10.0 runs per 600 PA. Choices −14
 
 **Count check.** Two strikes: .226 xwOBA once there, league .234; allowing for noise, about average (.231). Ahead in the count: .410 xwOBA once there, league .358; allowing for noise, hitting well (.370).
 
-**Target.** Leaks 1 to 3 together: you chased 11 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 4 points above it in 2027. Under 4 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 11 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 4 points above it in 2027. Under 4 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead in the count, breaking balls below the zone: the plan's first line, and the free part, since the take costs nothing in strikeouts. Across every count before two strikes, not only ahead, he chases them 48% of the time against 30% on the same pitches, about 5 runs per 600 PA net of contact. Fastballs above the zone before two strikes look worse than they are: his contact nearly pays for them. The two-strike breaking ball, the plan's second line, may be contact as much as choice.
 
@@ -227,7 +227,7 @@ xChase+ 82 (239 of 261). Far-off chases cost 8.5 runs per 600 PA. Choices −13.
 
 **Count check.** Two strikes: .224 xwOBA once there, league .234; allowing for noise, about average (.224). 0-1 or 1-1: .262 xwOBA once there, league .276; allowing for noise, struggling (.258).
 
-**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 25 points above the league's chase rate in 2026 (29 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 14 points above it in 2027. Under 14 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, changeups and splitters below the zone: the plan's first line and his biggest leak. He chases them in every count and from both hands, and at 0-1 or 1-1 they are the plan's second line. Against left-handers he chases far-off pitches more (35% vs 18%, the vs LHP table's All counts).
 
@@ -246,7 +246,7 @@ xChase+ 85 (226 of 261). Far-off chases cost 8.4 runs per 600 PA. Choices −14.
 
 **Count check.** Ahead in the count: .369 xwOBA once there, league .358; allowing for noise, hitting well (.377). Two strikes: .285 xwOBA once there, league .234; allowing for noise, hitting well (.269).
 
-**Target.** Leaks 1 to 3 together: you chased 14 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 6 points above it in 2027. Under 6 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 14 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 6 points above it in 2027. Under 6 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead in the count, fastballs above the zone: the plan's first line, on 14 pitches so far. Three-ball counts sit inside it and in the 3-2 part of 'Two strikes', and with three balls his choices cost about 5 runs per 600 PA; the card cannot show those counts on their own yet, so swinging only at strikes there is the staff's rule to add, not the card's. With two strikes he chases nine fastballs above the zone in ten, but his contact there pays for it, so don't coach that one.
 
@@ -270,7 +270,7 @@ xChase+ 54 (261 of 261). Far-off chases cost 13.5 runs per 600 PA. Choices −18
 
 **Count check.** Two strikes: .216 xwOBA once there, league .234; allowing for noise, struggling (.223). Ahead in the count: .368 xwOBA once there, league .358; allowing for noise, struggling (.341).
 
-**Target.** Leaks 1 to 3 together: you chased 22 points above the league's chase rate in 2026 (27 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 12 points above it in 2027. Under 12 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 22 points above the league's chase rate in 2026 (27 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 12 points above it in 2027. Under 12 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead against right-handers, changeups and splitters below the zone: the plan's first line, a take that costs nothing in strikeouts, on 18 pitches so far. The second line, breaking balls below the zone with two strikes, mostly against right-handers, is the bigger leak; fix the early one first.
 
@@ -289,7 +289,7 @@ xChase+ 66 (260 of 261). Far-off chases cost 12.0 runs per 600 PA. Choices −18
 
 **Count check.** Two strikes: .188 xwOBA once there, league .234; allowing for noise, struggling (.205).
 
-**Target.** Leaks 1 to 3 together: you chased 26 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 15 points above it in 2027. Under 15 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 26 points above the league's chase rate in 2026 (30 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 15 points above it in 2027. Under 15 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line, and he chases them above the league in every count, so after the plan's two lines the earlier counts are next. With two strikes, changeups and splitters below the zone are the plan's second line. The fastball decisions are fine.
 
@@ -308,7 +308,7 @@ xChase+ 70 (256 of 261). Far-off chases cost 10.5 runs per 600 PA. Choices −13
 
 **Count check.** Two strikes: .214 xwOBA once there, league .234; allowing for noise, struggling (.221).
 
-**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (20 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line, from either hand. The sliders among them from right-handers are the steady part: he chased those well above league in 2024 and 2025 too, and in 2026 pitchers threw him far more (289 in any count, up from 184 in 2024). The fastball decisions are a strength.
 
@@ -327,7 +327,7 @@ xChase+ 67 (259 of 261). Far-off chases cost 9.9 runs per 600 PA. Choices −14.
 
 **Count check.** Two strikes: .223 xwOBA once there, league .234; allowing for noise, about average (.227).
 
-**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 16 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 8 points above it in 2027. Under 8 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, mostly against right-handers, fastballs above the zone, then breaking balls below the zone: the plan's two lines, the cheap rules while the staff looks into the rest. Not new: xChase+ 69 and 74 in 2022-23, then 95 and 105, and back to 67, so find out what made 2024-25 work before any mechanical change. His biggest net loss by count is at 0-1 and 1-1, where none of his three biggest leaks sits, which is why the plan starts with two strikes.
 
@@ -346,7 +346,7 @@ xChase+ 76 (252 of 261). Far-off chases cost 8.8 runs per 600 PA. Choices −12.
 
 **Count check.** Two strikes: .237 xwOBA once there, league .234; allowing for noise, about average (.240). 0-1 or 1-1: .288 xwOBA once there, league .276; allowing for noise, hitting well (.287).
 
-**Target.** Leaks 1 to 3 together: you chased 30 points above the league's chase rate in 2026 (33 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 18 points above it in 2027. Under 18 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 30 points above the league's chase rate in 2026 (33 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 18 points above it in 2027. Under 18 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, fastballs above the zone: the plan's first line. His contact pays for most of his chases on fastballs above the zone, so keep him swinging at strikes at the top of it. The second line, the breaking ball below the zone at 0-1 or 1-1 (mostly from right-handers), is a take rule by a whisker: he chased those typically 4.2 inches off the zone, just past the 4 a take rule needs. The two-strike breaking ball away (mostly sliders from right-handers) was typically under 4 inches off the zone: a video item, not a take rule.
 
@@ -365,7 +365,7 @@ xChase+ 75 (253 of 261). Far-off chases cost 7.6 runs per 600 PA. Choices −13.
 
 **Count check.** Two strikes: .175 xwOBA once there, league .234; allowing for noise, struggling (.201).
 
-**Target.** Leaks 1 to 3 together: you chased 15 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a simpler league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** Leaks 1 to 3 together: you chased 15 points above the league's chase rate in 2026 (19 on the leak rows of the card linked above; the target uses a coarser league rate, the one it is scored on). Those spots get better on their own, so with no change you'd be about 7 points above it in 2027. Under 7 is a fix. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, breaking balls below the zone: the plan's first line and his biggest leak. The second line is breaking balls down and away, mostly from right-handers. Three-ball counts are a separate piece the card cannot show on its own yet (62% chase against about 40%, about 5 runs per 600 PA net of contact, from 45 pitches; they sit inside 'Ahead in the count' and the 3-2 part of 'Two strikes'): swinging only at strikes there is the staff's rule to add, not the card's. Fewest plate appearances of the 17, so flag the sample on anything beyond these.
 
@@ -384,7 +384,7 @@ xChase+ 67 (258 of 261). Far-off chases cost 4.6 runs per 600 PA. Choices −6.7
 
 **Count check.** Two strikes: .204 xwOBA once there, league .234; allowing for noise, struggling (.215). Ahead in the count: .360 xwOBA once there, league .358; allowing for noise, about average (.353).
 
-**Target.** No chase target: leaks 1 to 3 together were 11 points above the league's chase rate in 2026 (7 on the simpler league rate the target uses), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** No chase target: leaks 1 to 3 together were 11 points above the league's chase rate in 2026 (7 on the coarser league rate the target uses), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** With two strikes, mostly against right-handers, breaking balls below the zone: the plan's first line, a take even when he could reach it, since six chases in ten are misses. A contact problem, so his two-strike take line should be stricter than league norms.
 
@@ -403,6 +403,6 @@ xChase+ 68 (257 of 261). Far-off chases cost 3.1 runs per 600 PA. Choices −3.5
 
 **Count check.** Two strikes: .191 xwOBA once there, league .234; allowing for noise, struggling (.205). Ahead in the count: .304 xwOBA once there, league .358; allowing for noise, struggling (.340).
 
-**Target.** No chase target: leaks 1 and 2 together were 10 points above the league's chase rate in 2026 (4 on the simpler league rate the target uses), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
+**Target.** No chase target: leaks 1 and 2 together were 10 points above the league's chase rate in 2026 (4 on the coarser league rate the target uses), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
 **Coach's note, for the staff.** When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes, the same pitch, mostly from right-handers, is the plan's second line.
