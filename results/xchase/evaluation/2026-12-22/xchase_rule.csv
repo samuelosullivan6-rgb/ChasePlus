@@ -1,0 +1,8 @@
+test,method,label,gate_a1,gate_a2,gate_a3,verdict,decided_by,mean_miss,mean_miss_se,gate_a2_next_season,gate_a2_next_season_100_pa
+decision_rule_set_on_2021_2026,raw,Unshrunk,False,False,False,DROP,A1 (split halves) fails,-8.915216257968634e-18,7.57834238998602e-18,False,False
+decision_rule_set_on_2021_2026,two_part,Choices and contact shrunk together (two-part),True,False,True,KEEP BESIDE,"A1 holds, A2 (next season) fails",0.0481109046468508,0.1186295699824949,False,False
+decision_rule_set_on_2021_2026,cr_line,Target a line on this sample's chase rate,True,False,False,KEEP BESIDE,"A1 holds, A2 (next season) and A3 (calibration) fail",0.1054485352329326,0.1420884822814295,False,False
+decision_rule_set_on_2021_2026,cr_line_re,"Target a line on this sample's chase rate, random-effects weights",True,False,False,KEEP BESIDE,"A1 holds, A2 (next season) and A3 (calibration) fail",0.0878943303780879,0.1420352369598484,False,False
+decision_rule_set_on_2021_2026,prev_cr_line,Target a line on last season's chase rate,True,True,True,ADOPT,"A1, A2 and A3 all hold",-0.2006753566518243,0.1022109992488417,True,True
+decision_rule_set_on_2021_2026,two_part_prev_cr,"Two-part, prior means on a line in last season's chase rate",True,False,True,KEEP BESIDE,"A1 holds, A2 (next season) fails",0.0681971605583826,0.1171525909420485,False,True
+decision_rule_set_on_2021_2026,prev_runs_line,Target a line on last season's runs saved,True,True,True,ADOPT,"A1, A2 and A3 all hold",-0.1725478983167011,0.0826276720387929,True,True
