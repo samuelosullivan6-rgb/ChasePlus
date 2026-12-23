@@ -490,7 +490,11 @@ on 2021-2026, and it would mark 8 with the same 0.02 off. Details in
   "waiting for 2027" until that season is finished. The column it tests
   became the plain-mean version on 2026-12-06, before any 2027 pitch;
   the fitted-mean version is still scored there as its own row. The
-  tables are in `shrinkage_check.md`.
+  tables are in `shrinkage_check.md`. Targets that know chase rate are
+  tried in [the 2026-12-22 evaluation](results/xchase/evaluation/2026-12-22/README.md):
+  only those that borrow from the season before beat today's on all three
+  gates, and the 2027 fold tests the best of them, a target on last
+  season's runs saved.
 - **The shrink target sits above the plain mean** (103-105 against
   101-103), so the headline sits 0.3 runs (0.8 points) above the plain
   mean of the same hitters' raw numbers. `shrinkage_comparison.csv`

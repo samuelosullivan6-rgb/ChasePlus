@@ -312,6 +312,15 @@ def main():
     out["described"].to_csv(args.out / f"{tag}_described.csv", index=False)
     out["one_pair"].to_csv(args.out / f"{tag}_one_pair.csv", index=False)
 
+    # Step 27's 2027 fold, read for every row, the new ones included. It
+    # says "waiting for 2027" until that season is finished; README.md's
+    # "The 2027 test" says which row it decides for and what follows.
+    print(f"{s27.OUT_OF_SAMPLE_SCORE_SEASON} fold: {out['fold_status']}")
+    if not out["fold_rule"].empty:
+        out["fold_summary"].to_csv(args.out / f"{tag}_fold_summary.csv", index=False)
+        out["fold_rule"].to_csv(args.out / f"{tag}_fold_reading.csv", index=False)
+        print(out["fold_rule"][["method", "verdict", "decided_by"]].to_string(index=False))
+
     # The report step 27 writes, with the new rows, into the scratch folder.
     try:
         s27.write_report(

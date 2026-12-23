@@ -149,8 +149,8 @@ highest floors.
   the pull the committed files were built from. 2021 and 2022 rebuild to
   within 0.002 points and 2023 to 0.02; in 2024-2026 the largest moves are
   1.1, 1.4 and 1.7 points, and in 2026, the most revised, 95% of hitters
-  rebuild within 0.4 (2026 also has four plays re-scored from a fielder's choice out
-  to a force out). Every row above was scored on that same pull, today's
+  rebuild within 0.4 (2026 also has four plays re-scored from a fielder's
+  choice out to a force out). Every row above was scored on that same pull, today's
   number included, so the comparisons stand, but the absolute errors are
   not quite the committed report's. Step 27's reproduction check passed on
   this pull (2e-13 points). Run against the committed leaderboards, the
@@ -162,9 +162,34 @@ Whether the headline should borrow from last season at all. If it should,
 `prev_runs_line` is the simplest candidate with the largest next-season
 gain, and it barely moves chase rate's share (0.63 to 0.65). If it should
 not, the one-season headline stays and the two-part number stays the
-alternative, as now. Either way, a target worth testing would be frozen
-into step 27's 2027 fold before any 2027 pitch, the way the two-part
-column was.
+alternative, as now. The headline is not changed here; 2027 tests the
+candidate first.
+
+## The 2027 test (set 2026-12-23, before any 2027 pitch)
+
+- **One candidate: `prev_runs_line`** on xChase+, as `shrinkage_targets.py`
+  stands in this commit: last season counts at 300 or more pitches out of
+  the zone, hitters without one get the mean and a level of their own,
+  and the spread is the method-of-moments one. Do not edit the script once
+  the 2027 season has started.
+- **Read by step 27's own 2027 fold, unchanged**: fit on 2026 and score
+  2027's raw value; fit on one half of 2027 and score the other; read as
+  SUPPORTS, AGAINST or INCONCLUSIVE by the rule in
+  `scripts/27_check_shrinkage.py`, once, when 2027 is finished. The script
+  prints the reading for every row and writes `xchase_fold_reading.csv`.
+  Every other row, and Chase+, is printed too and decides nothing.
+- **What follows.** SUPPORTS: a target on last season's runs saved beat
+  today's on a season none of this could have seen, which is the case for
+  the headline borrowing from last season; whether it should is still a
+  choice about what the number is for. AGAINST: drop it. INCONCLUSIVE: the
+  headline stays as it is.
+- **How likely a reading is.** The fold's next-season part, applied to each
+  past pair on its own, read "for" `prev_runs_line` on 3 of 5 pairs (fit on
+  2022, 2024 and 2025) and for the two-part number on 1 of 5. Run through
+  step 27's fold code with 2025 as the fit season and 2026 as the score
+  season, it reads SUPPORTS for `prev_runs_line` and INCONCLUSIVE for every
+  other row. Those seasons are in sample, so this shows the code works, not
+  that the candidate does.
 
 ## Running it
 
@@ -177,6 +202,8 @@ python results/xchase/evaluation/2026-12-22/shrinkage_targets.py --out <folder>
 ```
 
 It writes the summary, rule, ends, level, description and one-pair tables
-and step 27's report with the new rows into `<folder>`.
+and step 27's report with the new rows into `<folder>`, prints the 2027
+fold's status ("waiting for 2027" until that season is finished) and,
+once the fold is scored, writes its summary and reading too.
 `xchase_summary.csv`, `xchase_rule.csv`, `chase_summary.csv` and
 `chase_rule.csv` here are those tables for the rows above.
