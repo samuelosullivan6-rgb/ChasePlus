@@ -50,7 +50,7 @@ NOTED = {
     # Easiest to improve (step 13): decision-only, persistent pattern
     "Salvador Pérez": ("easiest", "At 0-1 or 1-1, breaking balls below the zone: the plan's first line, where the take costs nothing in strikeouts. Volume, not contact: these chases turn out better than the league's, which softens every leak but erases none.", ("even", "breaking", "down")),
     "Michael Harris": ("easiest", "With two strikes, breaking balls below the zone: the plan's first line. The breaking balls, changeups and splitters below the zone that right-handers throw him with two strikes are about half of what his chases cost him, net of contact; the changeups and splitters among them are the plan's second line. His contact is among the best two of the nine hitters noted as easiest to improve.", ("two", "breaking", "down")),
-    "Ernie Clement": ("easiest", "On the first pitch, fastballs above the zone: the plan's first line. Before two strikes he puts 44% of his chased fastballs above the zone in play (league 18%), so it never looks like a mistake, but it is weak contact (.173 xwOBA vs .283) that gives away a hitter's count.", ("first", "fastball", "up")),
+    "Ernie Clement": ("easiest", "On the first pitch, fastballs above the zone: the plan's first line. Before two strikes he puts 43% of his chased fastballs above the zone in play (league 18%), so it never looks like a mistake, but it is weak contact (.177 xwOBA vs .283) that gives away a hitter's count.", ("first", "fastball", "up")),
     "Angel Martínez": ("easiest", "With two strikes, breaking balls below the zone, then changeups and splitters below the zone: the plan's two lines. More of what they cost him comes from right-handers than from left-handers, and the contact is there on the swings that stay.", ("two", "breaking", "down")),
     "Ceddanne Rafaela": ("easiest", "With two strikes, fastballs above the zone: the plan's first line. His early-count chasing came down in 2025 (35% to 28% of far-off pitches) and held at 27% in 2026, still well above the league's 17%; it costs about 4 runs per 600 PA, and it is next.", ("two", "fastball", "up")),
     "José Caballero": ("easiest", "With two strikes, fastballs above the zone: the plan's first line, then breaking balls below the zone. He has chased more of the far-off (4+ inch) fastballs above the zone with two strikes every year (55%, 65%, 77% since 2024; 81% in 2026 counting the near ones, as the leak list does), even in 2025, when his xChase+ was 109.", ("two", "fastball", "up")),
@@ -63,9 +63,9 @@ NOTED = {
     "Andrés Giménez": ("biggest", "With two strikes, mostly against right-handers, fastballs above the zone, then breaking balls below the zone: the plan's two lines, the cheap rules while the staff looks into the rest. Not new: xChase+ 69 and 74 in 2022-23, then 95 and 105, and back to 67, so find out what made 2024-25 work before any mechanical change. His biggest net loss by count is at 0-1 and 1-1, where none of his three biggest leaks sits, which is why the plan starts with two strikes.", ("two", "fastball", "up")),
     "Jarren Duran": ("biggest", "With two strikes, mostly against right-handers, breaking balls below the zone: the plan's first line, a take even when he could reach it, since six chases in ten are misses. A contact problem, so his two-strike take line should be stricter than league norms.", ("two", "breaking", "down")),
     "Colson Montgomery": ("biggest", "When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes, the same pitch, mostly from right-handers, is the plan's second line.", ("ahead", "breaking", "down")),
-    "Zach Neto": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line, from either hand. The sliders among them from right-handers are the steady part: he chased those well above league in 2024 and 2025 too, and in 2026 pitchers threw him far more (290 in any count, up from 184 in 2024). The fastball decisions are a strength.", ("two", "breaking", "down")),
+    "Zach Neto": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line, from either hand. The sliders among them from right-handers are the steady part: he chased those well above league in 2024 and 2025 too, and in 2026 pitchers threw him far more (289 in any count, up from 184 in 2024). The fastball decisions are a strength.", ("two", "breaking", "down")),
     "Oswald Peraza": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line and his biggest leak. The second line is breaking balls down and away, mostly from right-handers. Three-ball counts are a separate piece the card cannot show on its own yet (62% chase against about 40%, about 5 runs per 600 PA net of contact, from 45 pitches; they sit inside 'Ahead in the count' and the 3-2 part of 'Two strikes'): swinging only at strikes there is the staff's rule to add, not the card's. Fewest plate appearances of the 17, so flag the sample on anything beyond these.", ("two", "breaking", "down")),
-    "Jeremy Peña": ("biggest", "With two strikes, fastballs above the zone: the plan's first line and the one clear take on his card. His contact pays for most of his chases on fastballs above the zone, so keep him swinging at strikes at the top of it. The two-strike breaking ball away (mostly sliders) and the breaking ball below the zone at 0-1 or 1-1, both mostly from right-handers, were typically under 4 inches off the zone: video items, not take rules.", ("two", "fastball", "up")),
+    "Jeremy Peña": ("biggest", "With two strikes, fastballs above the zone: the plan's first line. His contact pays for most of his chases on fastballs above the zone, so keep him swinging at strikes at the top of it. The second line, the breaking ball below the zone at 0-1 or 1-1 (mostly from right-handers), is a take rule by a whisker: he chased those typically 4.2 inches off the zone, just past the 4 a take rule needs. The two-strike breaking ball away (mostly sliders from right-handers) was typically under 4 inches off the zone: a video item, not a take rule.", ("two", "fastball", "up")),
 }
 
 
@@ -262,11 +262,11 @@ def claims(d):
     lg = d.league()
     sel = lambda f: f[(f["strikes"] < 2) & (f["pitch_group"] == "fastball") & f["up"] & (f["is_chase"] == 1)]  # noqa: E731
     mine, theirs = sel(m), sel(lg)
-    add("Ernie Clement", "before two strikes he puts 44% of his chased fastballs above the zone in play",
-        pct(mine["in_play"].mean(), 44))
+    add("Ernie Clement", "before two strikes he puts 43% of his chased fastballs above the zone in play",
+        pct(mine["in_play"].mean(), 43))
     add("Ernie Clement", "(league 18%)", pct(theirs["in_play"].mean(), 18))
     bip = lambda f: f.loc[f["in_play"], "estimated_woba_using_speedangle"].mean()  # noqa: E731
-    add("Ernie Clement", "weak contact (.173 xwOBA", xwoba(bip(mine), 0.173))
+    add("Ernie Clement", "weak contact (.177 xwOBA", xwoba(bip(mine), 0.177))
     add("Ernie Clement", "vs .283)", xwoba(bip(theirs), 0.283))
 
     # Angel Martínez
@@ -396,7 +396,7 @@ def claims(d):
     # Zach Neto
     first = p["Zach Neto"]["leaks"]["all"][plan_pitches(p["Zach Neto"])[0]["n"] - 1]
     add("Zach Neto", "the plan's first line, from either hand", holds(first["hand"] is None, f"{first['share_rhp']:.0%} RHP"))
-    for year, q in ((2024, None), (2025, None), (2026, 290)):
+    for year, q in ((2024, None), (2025, None), (2026, 289)):
         m = d.me("Zach Neto", year)
         f = m[m["pitch_type"].isin(["SL", "ST"]) & m["down"] & (m["p_throws"] == "R")]
         if q is None:
@@ -404,7 +404,7 @@ def claims(d):
                 holds(f["is_chase"].mean() - f["e"].mean() >= 0.04,
                       f"{f['is_chase'].mean():.0%} vs {f['e'].mean():.0%}"))
         else:
-            add("Zach Neto", "pitchers threw him far more (290", holds(len(f) == q, str(len(f))))
+            add("Zach Neto", "pitchers threw him far more (289", holds(len(f) == q, str(len(f))))
     m = d.me("Zach Neto", 2024)
     n24 = len(m[m["pitch_type"].isin(["SL", "ST"]) & m["down"] & (m["p_throws"] == "R")])
     add("Zach Neto", "up from 184)", holds(n24 == 184, str(n24)))
@@ -443,11 +443,22 @@ def claims(d):
     (ms, mx), (ls, lx) = zone_damage(mine), zone_damage(z)
     add("Jeremy Peña", "keep him swinging at strikes at the top of it",
         holds(ms > ls and mx > lx, f"swing {ms:.0%} vs {ls:.0%}, xwOBA {mx:.3f} vs {lx:.3f}"))
-    takes = [it for it in p["Jeremy Peña"]["plan_items"] if it["kind"] == "pitch" and not it["video"]]
-    add("Jeremy Peña", "the one clear take on his card", holds(len(takes) == 1, f"{len(takes)} take lines"))
-    videos = [it for it in p["Jeremy Peña"]["plan_items"] if it["kind"] == "pitch" and it["video"]]
-    add("Jeremy Peña", "the breaking ball below the zone at 0-1 or 1-1 ... a video item",
-        holds(any(tuple(it["cell"]) == ("even", "breaking", "down") for it in videos), "plan video items"))
+    takes = [it for it in plan_pitches(p["Jeremy Peña"]) if not it["video"]]
+    add("Jeremy Peña", "The second line, the breaking ball below the zone at 0-1 or 1-1",
+        holds(len(takes) == 2 and tuple(takes[1]["cell"]) == ("even", "breaking", "down"),
+              f"{len(takes)} take lines: " + "; ".join(" ".join(it["cell"]) for it in takes)))
+    leaks = {(lk["count_group"], lk["pitch_group"], lk["region"]): lk for lk in p["Jeremy Peña"]["leaks"]["all"]}
+    lk = leaks.get(("even", "breaking", "down"))
+    add("Jeremy Peña", "(mostly from right-handers)",
+        holds(lk is not None and lk["hand"] == "R" and lk["share_rhp"] < 1, lk and f"{lk['share_rhp']:.0%} RHP"))
+    # 4 is step 17's CLEARLY_OFF_IN: a take rule needs the chased pitches typically that far off
+    add("Jeremy Peña", "typically 4.2 inches off the zone, just past the 4 a take rule needs",
+        holds(lk is not None and 4.15 <= lk["depth_in"] < 4.25, lk and f"{lk['depth_in']:.2f} in"))
+    lk = leaks.get(("two", "breaking", "away"))
+    add("Jeremy Peña", "The two-strike breaking ball away ... under 4 inches off the zone: a video item",
+        holds(lk is not None and lk["depth_in"] < 4
+              and ("two", "breaking", "away") not in {tuple(it["cell"]) for it in takes},
+              lk and f"{lk['depth_in']:.2f} in"))
     f = m[(m["pitch_group"] == "fastball") & m["up"]]
     c, ch = f["contact"].sum(), f["choices"].sum()
     add("Jeremy Peña", "his contact pays for most of his chases on fastballs above the zone",

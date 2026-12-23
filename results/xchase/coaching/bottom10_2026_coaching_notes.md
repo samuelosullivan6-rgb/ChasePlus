@@ -299,9 +299,10 @@ Ordered worst to best. "Repeats?" compares with 2024 and 2025.
   +5.4, so across counts the high fastball nets out to about zero and is
   not a target in general. The two-strike fastball a ball above the zone
   is still a net loss after contact, and it is his card's first line:
-  with two strikes, fastballs above the zone. The slider away and the
-  breaking ball below the zone at 0-1 or 1-1 are video items on the card
-  (most of those chases were within a ball of the zone), not take rules.
+  with two strikes, fastballs above the zone. The slider away is a video
+  item on the card (most of those chases were within a ball of the zone),
+  not a take rule; the breaking ball below the zone at 0-1 or 1-1 is its
+  second take line, by a whisker (chased typically 4.2 inches off).
 - The leaks: RHP breaking balls away and down-and-away with two strikes
   (84% chase vs 47% on breaking balls away; 34% vs 26% down-and-away with
   whiffs, -8.6 for the two cells), and the first pitch (-4.1, 32% vs 17%
@@ -310,7 +311,7 @@ Ordered worst to best. "Repeats?" compares with 2024 and 2025.
   group all three years (-10.7, -8.1, -16.9) at a 44-48% chase rate
   against a league 31-33%.
 - **Draft adjustment:** start where his card starts: with two strikes,
-  fastballs a ball or more above the zone are the one clear take. The
+  fastballs a ball or more above the zone are the clearest take. The
   two-strike slider away from a right-hander (27 of 32 swings on breaking
   balls away with two strikes) is a pattern a pitcher can plan an at-bat
   around, but those chases were mostly within a ball of the zone, so it
