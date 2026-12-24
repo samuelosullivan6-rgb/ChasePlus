@@ -8,7 +8,15 @@ site on phone and desktop, and a five-minute read as a hiring analyst. The
 2027 test, its frozen files and its rules were left alone, and nothing was
 searched for a better xChase+ on 2021-2026.
 
-Everything below is on the branch `review-2026-12-23`, not on `main`.
+**Later the same day:** the review branch was merged into `main`, and the
+page patch was applied and every page rebuilt from the 2026-12-22 pull on
+the branch `rebuild-2026-12-23`, which is not published. What that moved
+is in [rebuild.md](rebuild.md). A pass over the "Left for later" list below, on
+the branch `improve-2026-12-23` (also not published), is in
+[improve.md](improve.md).
+
+Everything below was done on the branch `review-2026-12-23`, merged into
+`main` the same day.
 **No commit on the branch changes a published number:** xChase+, Chase+,
 ranks, plans, targets and every table and chart are as they were. Step 33
 adds new numbers (a comparison with Savant) and changes none. Changes that

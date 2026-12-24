@@ -28,7 +28,7 @@ alike).
   5 pairs of seasons, Savant's chase-and-waste runs at
   0.68, Chase+ at 0.65 and chase rate at
   0.85. xChase+ is higher in 5 of 5 pairs; the average gap is
-  +0.041 (95% interval +0.004 to +0.081, resampling hitters).
+  +0.042 (95% interval +0.004 to +0.082, resampling hitters).
 - **The gain is the xwOBA.** Chase+ has everything xChase+ has except
   that it prices a ball in play by what happened, as Savant does, and it
   repeats a little less than Savant's number. So comparing each decision

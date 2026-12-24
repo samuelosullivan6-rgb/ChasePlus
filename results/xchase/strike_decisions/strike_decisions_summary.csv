@@ -1,267 +1,267 @@
 section,measure,season,value,low,high,n,run_fingerprint
-sensitivity,cells need 25 swings and takes: r,all,0.998719,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 25 swings and takes: sd_of_move,all,0.176175,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 25 swings and takes: largest_move,all,0.746262,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 25 swings and takes: flags,all,184.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 25 swings and takes: flags_kept,all,176.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 25 swings and takes: flags_latest,all,28.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: r,all,0.998528,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: sd_of_move,all,0.187671,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: largest_move,all,0.683722,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: flags,all,174.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: flags_kept,all,172.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 100 swings and takes: flags_latest,all,28.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: r,all,0.996324,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: sd_of_move,all,0.295792,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: largest_move,all,1.702069,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: flags,all,180.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: flags_kept,all,173.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells need 200 swings and takes: flags_latest,all,29.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: r,all,0.995751,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: sd_of_move,all,0.319432,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: largest_move,all,1.162948,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: flags,all,174.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: flags_kept,all,168.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,no pitch group: flags_latest,all,27.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: r,all,0.991444,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: sd_of_move,all,0.453638,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: largest_move,all,1.705374,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: flags,all,162.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: flags_kept,all,154.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells also split at 0.2 ft from the edge: flags_latest,all,26.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: r,all,0.999994,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: sd_of_move,all,0.016415,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: largest_move,all,0.084797,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: flags,all,181.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: flags_kept,all,181.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,hitter left out of the league: flags_latest,all,28.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: r,all,0.999479,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: sd_of_move,all,0.116333,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: largest_move,all,0.515244,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: flags,all,185.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: flags_kept,all,180.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,cells where taking is worth more count zero: flags_latest,all,28.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: r,all,0.955031,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: sd_of_move,all,1.320363,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: largest_move,all,5.877028,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: flags,all,52.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: flags_kept,all,52.000000,,,1594.000000,e3cf4a0bd6615ef8
-sensitivity,every swing worth 0.02 runs less: flags_latest,all,8.000000,,,1594.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,mean,0.826614,0.801541,0.848933,1594.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2021,0.823330,0.780722,0.859860,251.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2022,0.844041,0.804632,0.877520,267.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2023,0.840182,0.807585,0.870001,280.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2024,0.841075,0.804512,0.874034,269.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2025,0.813009,0.769928,0.849626,266.000000,e3cf4a0bd6615ef8
-tests,r with zone swing rate,2026,0.798045,0.746038,0.843387,261.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,mean,0.537982,0.480243,0.592449,1594.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2021,0.540052,0.444950,0.627484,251.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2022,0.527125,0.433407,0.607172,267.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2023,0.525967,0.436625,0.603810,280.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2024,0.551157,0.473097,0.626987,269.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2025,0.500020,0.403687,0.586334,266.000000,e3cf4a0bd6615ef8
-tests,r with chase rate,2026,0.583569,0.503442,0.656478,261.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,mean,-0.400528,-0.464191,-0.334452,1594.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2021,-0.354449,-0.464544,-0.231086,251.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2022,-0.438062,-0.537500,-0.325134,267.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2023,-0.395340,-0.496779,-0.287435,280.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2024,-0.399599,-0.492815,-0.301318,269.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2025,-0.339645,-0.447192,-0.231818,266.000000,e3cf4a0bd6615ef8
-tests,r with xChase+,2026,-0.476070,-0.569010,-0.372721,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,mean,0.015559,-0.058739,0.094672,1594.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2021,0.059927,-0.077173,0.201492,251.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2022,0.034543,-0.085145,0.165578,267.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2023,0.101069,-0.014386,0.212992,280.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2024,0.022700,-0.091803,0.143750,269.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2025,0.014390,-0.098679,0.132845,266.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of strike choices,2026,-0.139272,-0.259437,-0.015161,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,mean,0.325186,0.261299,0.390992,1594.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2021,0.344984,0.226747,0.450747,251.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2022,0.323233,0.216419,0.425187,267.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2023,0.342384,0.237917,0.441504,280.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2024,0.300780,0.181589,0.408266,269.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2025,0.318083,0.204090,0.421327,266.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of xChase+,2026,0.321652,0.221056,0.418491,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,mean,0.361842,0.299942,0.422893,1594.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2021,0.394311,0.288431,0.490554,251.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2022,0.375934,0.273221,0.475708,267.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2023,0.418107,0.314345,0.507965,280.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2024,0.338760,0.228259,0.436092,269.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2025,0.342693,0.223093,0.453260,266.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of the two added,2026,0.301249,0.193269,0.397103,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,mean,0.036656,0.006056,0.067325,1594.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2021,0.049327,-0.001857,0.103454,251.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2022,0.052701,0.004352,0.104313,267.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2023,0.075723,0.030853,0.120211,280.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2024,0.037980,-0.011211,0.090240,269.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2025,0.024611,-0.024994,0.076963,266.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: gain from adding,2026,-0.020403,-0.069496,0.029701,261.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",mean,0.172155,0.096919,0.248232,1594.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2021,0.208386,0.083519,0.335048,251.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2022,0.217966,0.094143,0.342751,267.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2023,0.280224,0.166970,0.387834,280.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2024,0.170044,0.064347,0.277963,269.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2025,0.138389,0.020295,0.260435,266.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2026,0.017918,-0.117666,0.156227,261.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",mean,2.065583,1.193032,2.988132,1594.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2021,2.891581,1.257106,4.600922,251.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2022,2.654401,1.151895,4.199152,267.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2023,2.965131,1.717178,4.270890,280.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2024,2.103502,0.858552,3.444430,269.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2025,1.664539,0.385809,3.048858,266.000000,e3cf4a0bd6615ef8
-tests,"payback across hitters: xwOBA points per run, holding xChase+",2026,0.114342,-1.265444,1.593385,261.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",mean,0.036154,0.004709,0.068820,1594.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2021,0.050894,-0.000581,0.104580,251.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2022,0.051568,0.002167,0.102577,267.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2023,0.070758,0.026329,0.114499,280.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2024,0.039556,-0.009695,0.090796,269.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2025,0.028041,-0.021475,0.080386,266.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season, every PA: gain from adding",2026,-0.023896,-0.073893,0.027238,261.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",mean,0.015459,-0.002420,0.033638,1594.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2021,0.020952,-0.008729,0.050954,251.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2022,0.025338,-0.003414,0.053798,267.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2023,0.044519,0.016945,0.072060,280.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2024,0.016568,-0.013480,0.048537,269.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2025,0.006932,-0.024964,0.040459,266.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2026,-0.021556,-0.054032,0.011910,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,mean,0.004692,-0.076710,0.091202,1594.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2021,0.086311,-0.066856,0.240627,251.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2022,-0.001160,-0.120253,0.127983,267.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2023,0.058183,-0.058536,0.178379,280.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2024,0.021413,-0.098393,0.140641,269.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2025,-0.013596,-0.124290,0.105749,266.000000,e3cf4a0bd6615ef8
-tests,xwOBA same season: r of zone swing rate,2026,-0.123000,-0.233086,-0.019469,261.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",mean,0.013203,-0.090903,0.115175,1594.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2021,0.002495,-0.179993,0.184382,251.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2022,0.106239,-0.105617,0.319513,267.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2023,0.138729,-0.042313,0.307796,280.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2024,-0.016292,-0.193804,0.159374,269.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2025,-0.036169,-0.241120,0.164349,266.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2026,-0.115783,-0.303070,0.087928,261.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",mean,0.214460,0.089885,0.334454,1594.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2021,0.263913,0.053737,0.474400,251.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2022,0.147786,-0.068646,0.370237,267.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2023,0.185598,-0.014593,0.381519,280.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2024,0.244489,0.042262,0.441821,269.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2025,0.243268,0.028226,0.472265,266.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2026,0.201709,0.020869,0.382771,261.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,mean,0.752593,0.712121,0.788482,941.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,2021,0.685987,0.606546,0.761661,181.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,2022,0.789892,0.733493,0.833389,191.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,2023,0.783881,0.727277,0.832190,192.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,2024,0.779846,0.717536,0.833022,189.000000,e3cf4a0bd6615ef8
-tests,repeats: strike choices,2025,0.723361,0.635103,0.797899,188.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,mean,0.817895,0.788022,0.844475,941.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,2021,0.779106,0.710182,0.834609,181.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,2022,0.824075,0.778145,0.864552,191.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,2023,0.840721,0.797233,0.876566,192.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,2024,0.823457,0.767442,0.869494,189.000000,e3cf4a0bd6615ef8
-tests,repeats: zone swing rate,2025,0.822115,0.771453,0.867152,188.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,mean,0.008650,-0.095181,0.121663,941.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,2021,0.087839,-0.075613,0.260121,181.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,2022,0.056528,-0.070610,0.191238,191.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,2023,-0.014584,-0.177203,0.155099,192.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,2024,0.027652,-0.116217,0.178899,189.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of strike choices,2025,-0.114185,-0.266073,0.058087,188.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,mean,0.215113,0.125831,0.307539,941.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,2021,0.224946,0.072927,0.379431,181.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,2022,0.201772,0.071216,0.327954,191.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,2023,0.232003,0.088043,0.365773,192.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,2024,0.285213,0.161591,0.400325,189.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of xChase+,2025,0.131630,-0.003319,0.270398,188.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,mean,0.238495,0.156273,0.319570,941.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,2021,0.282904,0.116948,0.442527,181.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,2022,0.255002,0.127645,0.377916,191.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,2023,0.251756,0.129685,0.361467,192.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,2024,0.320367,0.195122,0.434541,189.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: r of the two added,2025,0.082448,-0.061247,0.227817,188.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,mean,0.023383,-0.020367,0.070359,941.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,2021,0.057958,-0.007651,0.126214,181.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,2022,0.053230,-0.003063,0.109964,191.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,2023,0.019753,-0.042837,0.082938,192.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,2024,0.035154,-0.033074,0.107782,189.000000,e3cf4a0bd6615ef8
-tests,xwOBA next season: gain from adding,2025,-0.049182,-0.131527,0.035278,188.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",mean,-0.010850,-0.068565,0.055615,941.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2021,0.104980,-0.064906,0.272000,181.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2022,0.022154,-0.078670,0.125489,191.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2023,-0.064395,-0.177494,0.054952,192.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2024,0.052154,-0.077467,0.184376,189.000000,e3cf4a0bd6615ef8
-tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2025,-0.169144,-0.305783,-0.011442,188.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,mean,1.526671,0.813611,2.233515,941.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,2021,0.657245,-1.119029,2.412869,181.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,2022,2.383828,0.884716,3.991490,191.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,2023,1.980737,0.131403,3.718226,192.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,2024,2.126100,0.779611,3.620773,189.000000,e3cf4a0bd6615ef8
-tests,payback of a change: next-season xwOBA points per run changed,2025,0.485444,-0.808202,1.723275,188.000000,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, latest season minus the mean of the others",2026,-0.068471,-0.121073,-0.013609,,e3cf4a0bd6615ef8
-tests,"xwOBA same season: gain from adding, share of resamples with some season as far from the others if all seasons were alike",2026,0.070500,,,,e3cf4a0bd6615ef8
-flag,"xwOBA, flagged minus the rest",mean,0.001461,-0.005424,0.008740,181.000000,e3cf4a0bd6615ef8
-flag,"xChase+, flagged minus the rest",mean,15.131124,11.685680,18.501800,181.000000,e3cf4a0bd6615ef8
-flag,"strike choices of the flagged, that season",mean,-5.998068,-6.398988,-5.602924,101.000000,e3cf4a0bd6615ef8
-flag,"strike choices of the flagged, next season",mean,-4.303623,-4.954012,-3.615610,101.000000,e3cf4a0bd6615ef8
-flag,share of the flagged who are flagged again,mean,0.534653,0.423529,0.630639,101.000000,e3cf4a0bd6615ef8
-flag,share of the others who are flagged next season,mean,0.059524,0.043155,0.077304,101.000000,e3cf4a0bd6615ef8
-by season,spread,2021,3.224327,,,251.000000,e3cf4a0bd6615ef8
-by season,se,2021,1.174002,,,251.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2021,1.085758,,,251.000000,e3cf4a0bd6615ef8
-by season,tau,2021,2.854493,,,251.000000,e3cf4a0bd6615ef8
-by season,target,2021,1.489665,,,251.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2021,0.144680,,,251.000000,e3cf4a0bd6615ef8
-by season,flagged,2021,20.000000,,,251.000000,e3cf4a0bd6615ef8
-by season,spread,2022,3.272793,,,267.000000,e3cf4a0bd6615ef8
-by season,se,2022,1.115065,,,267.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2022,1.036413,,,267.000000,e3cf4a0bd6615ef8
-by season,tau,2022,2.809379,,,267.000000,e3cf4a0bd6615ef8
-by season,target,2022,1.007985,,,267.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2022,0.136096,,,267.000000,e3cf4a0bd6615ef8
-by season,flagged,2022,29.000000,,,267.000000,e3cf4a0bd6615ef8
-by season,spread,2023,3.711447,,,280.000000,e3cf4a0bd6615ef8
-by season,se,2023,1.253860,,,280.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2023,1.170569,,,280.000000,e3cf4a0bd6615ef8
-by season,tau,2023,3.266209,,,280.000000,e3cf4a0bd6615ef8
-by season,target,2023,1.111004,,,280.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2023,0.128442,,,280.000000,e3cf4a0bd6615ef8
-by season,flagged,2023,42.000000,,,280.000000,e3cf4a0bd6615ef8
-by season,spread,2024,3.454907,,,269.000000,e3cf4a0bd6615ef8
-by season,se,2024,1.230229,,,269.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2024,1.148706,,,269.000000,e3cf4a0bd6615ef8
-by season,tau,2024,3.208962,,,269.000000,e3cf4a0bd6615ef8
-by season,target,2024,1.288026,,,269.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2024,0.128141,,,269.000000,e3cf4a0bd6615ef8
-by season,flagged,2024,32.000000,,,269.000000,e3cf4a0bd6615ef8
-by season,spread,2025,3.481477,,,266.000000,e3cf4a0bd6615ef8
-by season,se,2025,1.200351,,,266.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2025,1.119829,,,266.000000,e3cf4a0bd6615ef8
-by season,tau,2025,3.109880,,,266.000000,e3cf4a0bd6615ef8
-by season,target,2025,1.237007,,,266.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2025,0.129663,,,266.000000,e3cf4a0bd6615ef8
-by season,flagged,2025,30.000000,,,266.000000,e3cf4a0bd6615ef8
-by season,spread,2026,3.493026,,,261.000000,e3cf4a0bd6615ef8
-by season,se,2026,1.340780,,,261.000000,e3cf4a0bd6615ef8
-by season,posterior_sd,2026,1.231844,,,261.000000,e3cf4a0bd6615ef8
-by season,tau,2026,3.119889,,,261.000000,e3cf4a0bd6615ef8
-by season,target,2026,1.057425,,,261.000000,e3cf4a0bd6615ef8
-by season,median_shrinkage,2026,0.155895,,,261.000000,e3cf4a0bd6615ef8
-by season,flagged,2026,28.000000,,,261.000000,e3cf4a0bd6615ef8
-tests,xwOBA points in one run per 600 PA,mean,2.011602,,,,e3cf4a0bd6615ef8
-flag,hitters with a card leak,2026,229.000000,,,,e3cf4a0bd6615ef8
-flag,flagged hitters with a card leak,2026,20.000000,,,,e3cf4a0bd6615ef8
-build,strikes priced,all,2077353.000000,,,,e3cf4a0bd6615ef8
-build,chases on which the pricing reproduces step 04,all,621816.000000,,,,e3cf4a0bd6615ef8
-build,"swing value minus take value, mean over strikes",all,0.075883,,,,e3cf4a0bd6615ef8
-build,share of strikes where taking is worth more,all,0.056762,,,,e3cf4a0bd6615ef8
-build,share of strikes in a cell split by pitch group,all,0.643779,,,,e3cf4a0bd6615ef8
-build,"price noise, median hitter-season",all,0.128946,,,,e3cf4a0bd6615ef8
-build,"standard error clustered by game over the plain one, median",all,0.997653,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2021,0.847143,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2021,0.859446,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2022,0.813869,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2022,0.823550,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2023,0.840820,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2023,0.872260,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2024,0.825374,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2024,0.847759,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2025,0.822362,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2025,0.847892,,,,e3cf4a0bd6615ef8
-build,xwOBA line on strikes: slope,2026,0.816453,,,,e3cf4a0bd6615ef8
-build,xwOBA line on chases (step 04): slope,2026,0.843471,,,,e3cf4a0bd6615ef8
+sensitivity,cells need 25 swings and takes: r,all,0.998714,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 25 swings and takes: sd_of_move,all,0.176565,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 25 swings and takes: largest_move,all,0.751815,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 25 swings and takes: flags,all,184.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 25 swings and takes: flags_kept,all,176.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 25 swings and takes: flags_latest,all,28.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: r,all,0.998527,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: sd_of_move,all,0.187831,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: largest_move,all,0.685703,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: flags,all,174.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: flags_kept,all,172.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 100 swings and takes: flags_latest,all,28.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: r,all,0.996336,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: sd_of_move,all,0.295342,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: largest_move,all,1.705757,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: flags,all,179.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: flags_kept,all,173.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells need 200 swings and takes: flags_latest,all,28.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: r,all,0.995775,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: sd_of_move,all,0.318581,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: largest_move,all,1.160737,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: flags,all,174.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: flags_kept,all,168.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,no pitch group: flags_latest,all,27.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: r,all,0.991451,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: sd_of_move,all,0.453524,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: largest_move,all,1.710200,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: flags,all,162.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: flags_kept,all,154.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells also split at 0.2 ft from the edge: flags_latest,all,26.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: r,all,0.999994,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: sd_of_move,all,0.016414,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: largest_move,all,0.085144,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: flags,all,181.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: flags_kept,all,181.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,hitter left out of the league: flags_latest,all,28.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: r,all,0.999478,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: sd_of_move,all,0.116494,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: largest_move,all,0.515279,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: flags,all,186.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: flags_kept,all,181.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,cells where taking is worth more count zero: flags_latest,all,28.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: r,all,0.955060,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: sd_of_move,all,1.320325,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: largest_move,all,5.876753,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: flags,all,53.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: flags_kept,all,53.000000,,,1594.000000,b3c3cf6fbe0470a4
+sensitivity,every swing worth 0.02 runs less: flags_latest,all,9.000000,,,1594.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,mean,0.826700,0.801743,0.848986,1594.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2021,0.823353,0.780717,0.859873,251.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2022,0.844038,0.804768,0.877506,267.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2023,0.840328,0.807676,0.870120,280.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2024,0.841213,0.804643,0.874270,269.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2025,0.813182,0.770097,0.849698,266.000000,b3c3cf6fbe0470a4
+tests,r with zone swing rate,2026,0.798089,0.746162,0.843492,261.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,mean,0.537952,0.480286,0.592350,1594.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2021,0.540061,0.444906,0.627493,251.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2022,0.527225,0.433711,0.607336,267.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2023,0.526257,0.437014,0.603888,280.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2024,0.551450,0.473464,0.627246,269.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2025,0.500024,0.403221,0.586204,266.000000,b3c3cf6fbe0470a4
+tests,r with chase rate,2026,0.582694,0.502344,0.655759,261.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,mean,-0.400450,-0.464261,-0.334546,1594.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2021,-0.354316,-0.464509,-0.230784,251.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2022,-0.438014,-0.537586,-0.325139,267.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2023,-0.395530,-0.496898,-0.287345,280.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2024,-0.400071,-0.492968,-0.301789,269.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2025,-0.340273,-0.447546,-0.232582,266.000000,b3c3cf6fbe0470a4
+tests,r with xChase+,2026,-0.474498,-0.567482,-0.370893,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,mean,0.015571,-0.059144,0.094376,1594.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2021,0.060025,-0.077114,0.201595,251.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2022,0.034492,-0.085419,0.165662,267.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2023,0.101132,-0.014188,0.212803,280.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2024,0.022587,-0.091976,0.143322,269.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2025,0.013963,-0.099262,0.133230,266.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of strike choices,2026,-0.138772,-0.258920,-0.013728,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,mean,0.325277,0.261337,0.391007,1594.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2021,0.344983,0.226746,0.450747,251.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2022,0.323233,0.216419,0.425187,267.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2023,0.342383,0.237914,0.441503,280.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2024,0.300588,0.182275,0.408963,269.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2025,0.318028,0.204007,0.421147,266.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of xChase+,2026,0.322446,0.221325,0.418758,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,mean,0.361938,0.300039,0.423047,1594.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2021,0.394327,0.288450,0.490534,251.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2022,0.375904,0.273165,0.475807,267.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2023,0.418166,0.314398,0.507876,280.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2024,0.338581,0.229181,0.435717,269.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2025,0.342545,0.222772,0.452782,266.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of the two added,2026,0.302102,0.193341,0.398147,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,mean,0.036661,0.006131,0.067443,1594.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2021,0.049345,-0.001785,0.103442,251.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2022,0.052672,0.004129,0.104211,267.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2023,0.075784,0.030813,0.120268,280.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2024,0.037994,-0.011175,0.090428,269.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2025,0.024517,-0.024794,0.076648,266.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: gain from adding,2026,-0.020345,-0.069431,0.030421,261.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",mean,0.172221,0.096988,0.248295,1594.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2021,0.208423,0.083700,0.335036,251.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2022,0.217872,0.093989,0.343152,267.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2023,0.280426,0.166853,0.387856,280.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2024,0.170063,0.064645,0.278167,269.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2025,0.138179,0.019886,0.260365,266.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+, SD per SD",2026,0.018362,-0.117906,0.156169,261.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",mean,2.066119,1.190538,2.988047,1594.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2021,2.891633,1.255664,4.601799,251.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2022,2.652872,1.150292,4.196790,267.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2023,2.968274,1.721626,4.283930,280.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2024,2.101668,0.863279,3.439930,269.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2025,1.657973,0.375111,3.036764,266.000000,b3c3cf6fbe0470a4
+tests,"payback across hitters: xwOBA points per run, holding xChase+",2026,0.124294,-1.246643,1.615320,261.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",mean,0.036162,0.004675,0.068817,1594.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2021,0.050898,-0.000566,0.104496,251.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2022,0.051545,0.002376,0.102604,267.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2023,0.070838,0.026429,0.114540,280.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2024,0.039531,-0.009704,0.090599,269.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2025,0.027837,-0.021796,0.080370,266.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season, every PA: gain from adding",2026,-0.023674,-0.073873,0.027894,261.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",mean,0.015493,-0.002452,0.033721,1594.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2021,0.020974,-0.008690,0.051040,251.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2022,0.025286,-0.003534,0.053806,267.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2023,0.044549,0.017023,0.072141,280.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2024,0.016578,-0.013421,0.048527,269.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2025,0.006916,-0.024843,0.040371,266.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, every swing worth 0.02 less",2026,-0.021346,-0.054191,0.012246,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,mean,0.004427,-0.076804,0.091077,1594.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2021,0.086311,-0.066856,0.240627,251.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2022,-0.001160,-0.120253,0.127983,267.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2023,0.058183,-0.058536,0.178379,280.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2024,0.021188,-0.098335,0.140314,269.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2025,-0.014036,-0.124558,0.105439,266.000000,b3c3cf6fbe0470a4
+tests,xwOBA same season: r of zone swing rate,2026,-0.123925,-0.234519,-0.020635,261.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",mean,0.013820,-0.089926,0.115524,1594.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2021,0.002594,-0.179685,0.184565,251.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2022,0.105987,-0.106972,0.318674,267.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2023,0.139229,-0.043048,0.308046,280.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2024,-0.015713,-0.193830,0.160231,269.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2025,-0.036130,-0.241305,0.164874,266.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: strike choices holding xChase+ and zone swing rate, SD per SD",2026,-0.113048,-0.299547,0.091480,261.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",mean,0.213609,0.088721,0.333455,1594.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2021,0.263832,0.053618,0.474467,251.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2022,0.147997,-0.068856,0.368985,267.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2023,0.185160,-0.014846,0.380986,280.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2024,0.243714,0.040542,0.441252,269.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2025,0.242921,0.028337,0.472116,266.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: zone swing rate holding xChase+ and strike choices, SD per SD",2026,0.198031,0.015093,0.377246,261.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,mean,0.752836,0.712446,0.788633,941.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,2021,0.686217,0.606716,0.762096,181.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,2022,0.789859,0.733047,0.833765,191.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,2023,0.783985,0.727570,0.832399,192.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,2024,0.779907,0.717836,0.833193,189.000000,b3c3cf6fbe0470a4
+tests,repeats: strike choices,2025,0.724212,0.635554,0.798545,188.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,mean,0.817823,0.787888,0.844360,941.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,2021,0.779106,0.710182,0.834609,181.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,2022,0.824075,0.778145,0.864552,191.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,2023,0.840689,0.797178,0.876539,192.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,2024,0.823483,0.767442,0.869495,189.000000,b3c3cf6fbe0470a4
+tests,repeats: zone swing rate,2025,0.821758,0.771261,0.866920,188.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,mean,0.008337,-0.095787,0.121481,941.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,2021,0.087712,-0.075701,0.260209,181.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,2022,0.056732,-0.071208,0.191015,191.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,2023,-0.016037,-0.179464,0.153999,192.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,2024,0.027400,-0.116807,0.178853,189.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of strike choices,2025,-0.114122,-0.265966,0.058561,188.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,mean,0.215543,0.126147,0.307619,941.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,2021,0.224945,0.072926,0.379430,181.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,2022,0.201772,0.071216,0.327954,191.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,2023,0.232550,0.089623,0.365060,192.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,2024,0.285146,0.161197,0.400110,189.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of xChase+,2025,0.133302,-0.000487,0.271658,188.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,mean,0.238846,0.156585,0.320214,941.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,2021,0.282838,0.116883,0.442416,181.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,2022,0.255082,0.127631,0.378070,191.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,2023,0.251731,0.129571,0.361910,192.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,2024,0.320256,0.195049,0.433143,189.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: r of the two added,2025,0.084323,-0.059872,0.229204,188.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,mean,0.023303,-0.020822,0.070220,941.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,2021,0.057893,-0.007680,0.126219,181.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,2022,0.053310,-0.003201,0.110007,191.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,2023,0.019181,-0.043622,0.082608,192.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,2024,0.035110,-0.032949,0.107977,189.000000,b3c3cf6fbe0470a4
+tests,xwOBA next season: gain from adding,2025,-0.048979,-0.131262,0.035185,188.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",mean,-0.010923,-0.068706,0.055369,941.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2021,0.104746,-0.065071,0.271707,181.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2022,0.022357,-0.078661,0.125886,191.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2023,-0.065552,-0.178730,0.053462,192.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2024,0.052033,-0.078321,0.184383,189.000000,b3c3cf6fbe0470a4
+tests,"xwOBA next season: strike choices holding xChase+ and this season's xwOBA, SD per SD",2025,-0.168201,-0.304737,-0.010881,188.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,mean,1.525824,0.815068,2.232623,941.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,2021,0.648104,-1.127752,2.399312,181.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,2022,2.376599,0.882480,3.982276,191.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,2023,1.994164,0.153096,3.737014,192.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,2024,2.117562,0.777292,3.607017,189.000000,b3c3cf6fbe0470a4
+tests,payback of a change: next-season xwOBA points per run changed,2025,0.492689,-0.807596,1.730602,188.000000,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, latest season minus the mean of the others",2026,-0.068407,-0.121116,-0.013696,,b3c3cf6fbe0470a4
+tests,"xwOBA same season: gain from adding, share of resamples with some season as far from the others if all seasons were alike",2026,0.071000,,,,b3c3cf6fbe0470a4
+flag,"xwOBA, flagged minus the rest",mean,0.001480,-0.005408,0.008757,181.000000,b3c3cf6fbe0470a4
+flag,"xChase+, flagged minus the rest",mean,15.138794,11.699228,18.508248,181.000000,b3c3cf6fbe0470a4
+flag,"strike choices of the flagged, that season",mean,-5.996977,-6.398395,-5.601805,101.000000,b3c3cf6fbe0470a4
+flag,"strike choices of the flagged, next season",mean,-4.312448,-4.962184,-3.623673,101.000000,b3c3cf6fbe0470a4
+flag,share of the flagged who are flagged again,mean,0.534653,0.423529,0.630639,101.000000,b3c3cf6fbe0470a4
+flag,share of the others who are flagged next season,mean,0.059524,0.043155,0.077304,101.000000,b3c3cf6fbe0470a4
+by season,spread,2021,3.224131,,,251.000000,b3c3cf6fbe0470a4
+by season,se,2021,1.173939,,,251.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2021,1.085707,,,251.000000,b3c3cf6fbe0470a4
+by season,tau,2021,2.854472,,,251.000000,b3c3cf6fbe0470a4
+by season,target,2021,1.489691,,,251.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2021,0.144669,,,251.000000,b3c3cf6fbe0470a4
+by season,flagged,2021,20.000000,,,251.000000,b3c3cf6fbe0470a4
+by season,spread,2022,3.273500,,,267.000000,b3c3cf6fbe0470a4
+by season,se,2022,1.115249,,,267.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2022,1.036589,,,267.000000,b3c3cf6fbe0470a4
+by season,tau,2022,2.809948,,,267.000000,b3c3cf6fbe0470a4
+by season,target,2022,1.007803,,,267.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2022,0.136087,,,267.000000,b3c3cf6fbe0470a4
+by season,flagged,2022,29.000000,,,267.000000,b3c3cf6fbe0470a4
+by season,spread,2023,3.711132,,,280.000000,b3c3cf6fbe0470a4
+by season,se,2023,1.253616,,,280.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2023,1.170335,,,280.000000,b3c3cf6fbe0470a4
+by season,tau,2023,3.265416,,,280.000000,b3c3cf6fbe0470a4
+by season,target,2023,1.111049,,,280.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2023,0.128453,,,280.000000,b3c3cf6fbe0470a4
+by season,flagged,2023,42.000000,,,280.000000,b3c3cf6fbe0470a4
+by season,spread,2024,3.455534,,,269.000000,b3c3cf6fbe0470a4
+by season,se,2024,1.230458,,,269.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2024,1.148909,,,269.000000,b3c3cf6fbe0470a4
+by season,tau,2024,3.209317,,,269.000000,b3c3cf6fbe0470a4
+by season,target,2024,1.288071,,,269.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2024,0.128158,,,269.000000,b3c3cf6fbe0470a4
+by season,flagged,2024,32.000000,,,269.000000,b3c3cf6fbe0470a4
+by season,spread,2025,3.480808,,,266.000000,b3c3cf6fbe0470a4
+by season,se,2025,1.200567,,,266.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2025,1.119976,,,266.000000,b3c3cf6fbe0470a4
+by season,tau,2025,3.109258,,,266.000000,b3c3cf6fbe0470a4
+by season,target,2025,1.236346,,,266.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2025,0.129749,,,266.000000,b3c3cf6fbe0470a4
+by season,flagged,2025,30.000000,,,266.000000,b3c3cf6fbe0470a4
+by season,spread,2026,3.496759,,,261.000000,b3c3cf6fbe0470a4
+by season,se,2026,1.341144,,,261.000000,b3c3cf6fbe0470a4
+by season,posterior_sd,2026,1.232383,,,261.000000,b3c3cf6fbe0470a4
+by season,tau,2026,3.124065,,,261.000000,b3c3cf6fbe0470a4
+by season,target,2026,1.057313,,,261.000000,b3c3cf6fbe0470a4
+by season,median_shrinkage,2026,0.155615,,,261.000000,b3c3cf6fbe0470a4
+by season,flagged,2026,28.000000,,,261.000000,b3c3cf6fbe0470a4
+tests,xwOBA points in one run per 600 PA,mean,2.011602,,,,b3c3cf6fbe0470a4
+flag,hitters with a card leak,2026,229.000000,,,,b3c3cf6fbe0470a4
+flag,flagged hitters with a card leak,2026,20.000000,,,,b3c3cf6fbe0470a4
+build,strikes priced,all,2077370.000000,,,,b3c3cf6fbe0470a4
+build,chases on which the pricing reproduces step 04,all,621805.000000,,,,b3c3cf6fbe0470a4
+build,"swing value minus take value, mean over strikes",all,0.075888,,,,b3c3cf6fbe0470a4
+build,share of strikes where taking is worth more,all,0.059671,,,,b3c3cf6fbe0470a4
+build,share of strikes in a cell split by pitch group,all,0.643779,,,,b3c3cf6fbe0470a4
+build,"price noise, median hitter-season",all,0.128928,,,,b3c3cf6fbe0470a4
+build,"standard error clustered by game over the plain one, median",all,0.997350,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2021,0.847143,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2021,0.859438,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2022,0.813869,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2022,0.823550,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2023,0.840819,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2023,0.872264,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2024,0.825339,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2024,0.847723,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2025,0.822315,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2025,0.847834,,,,b3c3cf6fbe0470a4
+build,xwOBA line on strikes: slope,2026,0.816434,,,,b3c3cf6fbe0470a4
+build,xwOBA line on chases (step 04): slope,2026,0.843204,,,,b3c3cf6fbe0470a4

@@ -8,7 +8,7 @@ The findings page: what the project found, for a reader with two minutes.
 Writes results/xchase/findings/index.html, which the hosted site serves.
 Four findings, each a headline, one chart, a few sentences and a limit:
 what a chase costs in each count, what chase rate misses, what repeats
-from year to year, and whether cutting a leak goes with better offense.
+from year to year, and how chasing in a leak goes with offense.
 Then what the stat does not do, and links to the roster and the README.
 
 WHERE THE NUMBERS COME FROM
@@ -229,8 +229,8 @@ def read_misses(results, seasons):
         from_contact[int(season)] = float(np.corrcoef(left, group["contact_per_600_pa"])[0, 1] ** 2)
     claim(min(from_contact.values()) > 0.6, "Most of that part is what came of the chases", from_contact)
     named = set(above["batter"]) | set(below["batter"])
-    claim({high["batter"], low["batter"]} <= named, "In color: the two farthest above it and the two farthest below "
-          "(the headline's pair among them)", f"the pair is {high['label']} and {low['label']}")
+    claim({high["batter"], low["batter"]} <= named, "In color: the two farthest above it and the two farthest below",
+          f"the headline's pair, {high['label']} and {low['label']}, should be among them")
     sd = now["off_line"].std()
     claim((now["off_line"].abs() < gap / 4).mean() > 0.5, "Most hitters sit much closer to the line", f"SD {sd:.1f}")
     return {"now": now, "shares": shares, "slope": slope, "intercept": intercept, "above": above, "below": below,
@@ -292,16 +292,24 @@ def read_payoff(results):
             "more_woba": (get("woba_runs", more), get("woba_runs", more, "se")),
             "leak": (get("leak_excess", "first period mean"), get("leak_excess", "second period mean")),
         }
-        value, se = found[kind]["payoff"]
-        claim(value > 2 * se and value < 5, "Less chasing in a leak goes with slightly better offense",
-              f"{kind}: {value:.2f} +- {se:.2f}")
         first, second = found[kind]["leak"]
         claim(0.4 <= second / first <= 0.6, "Leaks about halve on their own", f"{kind}: {first:.3f} to {second:.3f}")
-    year = found["season"]
-    claim(year["more"][0] < -2 * year["more"][1] and abs(year["more"][0]) > 2 * abs(year["cut"][0]),
-          "Season to season, most of the effect is hitters who chased more than predicted and hit worse",
+    year, half = found["season"], found["half"]
+    claim(all(f["more"][0] < -2 * f["more"][1] for f in (year, half)),
+          "Chasing more in a leak goes with worse offense",
+          f"chased more: season {year['more']}, half {half['more']}")
+    claim(half["cut"][0] > 2 * half["cut"][1], "Cutting more went with better offense within a season", half["cut"])
+    claim(abs(year["cut"][0]) < year["cut"][1], "but not from one season to the next", year["cut"])
+    claim(all(2 * f["payoff"][1] < f["payoff"][0] < 5 for f in (year, half)), "the figure for each 10-point cut",
+          f"season {year['payoff']}, half {half['payoff']}")
+    claim(-year["more"][0] > 2 * year["cut"][0],      # a cut-more group that did worse only adds to it
+          "most of the effect behind the figure for each 10-point cut is hitters who chased more",
           f"chased more {year['more']}, cut more {year['cut']}")
-    claim(abs(year["cut"][0]) < year["cut"][1], "Those who cut more finished about even with them", year["cut"])
+    claim(year["woba"][0] < year["payoff"][0], "By actual results (wOBA) it is weaker",
+          f"wOBA {year['woba']}, xwOBA {year['payoff']}")
+    clears = [(k, g) for k, f in found.items() for g in ("cut_woba", "more_woba") if abs(f[g][0]) > 2 * f[g][1]]
+    claim(clears == [("half", "more_woba")] and half["more_woba"][0] < 0,
+          "only the half-to-half loss for chasing more clears two standard errors", f"beyond 2 SE: {clears}")
 
     # The groups' cutoff, read off the pairs: the whole number of points that
     # separates "as expected" from the two other groups.
@@ -695,6 +703,8 @@ def values(results=RESULTS_DIR):
         "leak_first": f"{100 * year['leak'][0]:.0f}", "leak_second": f"{100 * year['leak'][1]:.0f}",
         "season_more": plus_minus(year["more"]), "season_cut": plus_minus(year["cut"]),
         "season_woba": plus_minus(year["woba"]),
+        "half_more": plus_minus(half["more"]), "half_cut": plus_minus(half["cut"]),
+        "half_more_woba": plus_minus(half["more_woba"]),
         "season_payoff": big(year["payoff"]), "half_payoff": big(half["payoff"]),
         "chart_payoff": chart_payoff, "table_payoff": table_payoff,
         # what it does not do

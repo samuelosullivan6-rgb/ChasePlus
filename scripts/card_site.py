@@ -79,6 +79,12 @@ def write_root_redirect(season):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Chase Value: xChase+ and the decision cards</title>
+<meta name="description" content="Every chase priced in runs, a score for every qualified MLB hitter since 2021, and a one-page plan for each.">
+<meta property="og:title" content="Chase Value: xChase+ and the decision cards">
+<meta property="og:description" content="Every chase priced in runs, a score for every qualified MLB hitter since 2021, and a one-page plan for each.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/figures/chase_plus_vs_chase_rate.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c0392b'/%3E%3C/svg%3E">
 <script>location.replace("{target}" + location.search + location.hash);</script>
 <meta http-equiv="refresh" content="0; url={target}">
 <style>
@@ -90,7 +96,7 @@ p {{ margin: 0; }}
 <main>
   <h1>Chase Value: xChase+ and the decision cards</h1>
   <p>By Samuel Sullivan · <a href="https://www.linkedin.com/in/SamuelOttoSullivan">LinkedIn</a></p>
-  <p>Chase rate counts how often a hitter swings at pitches outside the zone and treats every one as the same mistake. This project prices every chase in runs with Statcast data, ranks every qualified hitter, and turns the number into a one-pitch plan a coach can hand to a player.</p>
+  <p>Chase rate counts how often a hitter swings at pitches outside the zone and treats every one as the same mistake. This project prices every chase in runs with Statcast data, ranks every qualified hitter, and turns the number into a one-page plan a coach can hand to a player.</p>
   <p>Opening <a href="{target}">the roster and the decision cards, {season}</a> (every season since 2021 is on the page's season switcher). Also: <a href="https://github.com/samuelosullivan6-rgb/ChasePlus#readme">the method and the evidence</a> and <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md">the noted hitters' printable cards</a>.</p>
 </main>
 </html>

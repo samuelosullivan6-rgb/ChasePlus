@@ -33,57 +33,57 @@ A1: lower mean squared error on split halves, the 95% interval excludes zero, be
 
 ### Split halves (fit on half the games, score the other half)
 
-3188 hitter-folds, 571 hitters. Today's mean squared error 72.49, of which 47.81 is the scored games' own sampling noise.
+3188 hitter-folds, 571 hitters. Today's mean squared error 72.50, of which 47.80 is the scored games' own sampling noise.
 
 | Method | MSE | vs today's | 95% interval of the difference | Seasons better | Error with target noise out, vs today's | Slope | Mean miss | Held-out games side with this much of the move |
 |---|---|---|---|---|---|---|---|---|
-| Unshrunk | 95.78 | +32.1% | +19.55 to +27.44 | 0 of 6 | +94.3% | 0.53 | -0.00 | -0.05 |
-| Today's: one factor on the total | 72.49 |  |  |  |  | 0.96 | -0.17 |  |
-| Today's tau, random-effects target | 72.37 | -0.2% | -0.19 to -0.05 | 6 of 6 | -0.5% | 0.96 | -0.07 |  |
-| Today's tau, plain-mean target | 72.34 | -0.2% | -0.25 to -0.05 | 4 of 6 | -0.6% | 0.96 | -0.04 |  |
-| Count groups shrunk separately, summed | 72.18 | -0.4% | -1.57 to +0.99 | 3 of 6 | -1.3% | 1.22 | +0.14 | 0.57 |
-| Choices and contact shrunk separately, summed | 70.78 | -2.4% | -4.42 to +0.94 | 4 of 6 | -6.9% | 0.80 | +1.85 | 0.69 |
-| Raw choices plus shrunk contact | 76.28 | +5.2% | +0.78 to +6.91 | 0 of 6 | +15.3% | 0.70 | +1.99 | 0.50 |
-| Count groups shrunk together | 71.34 | -1.6% | -2.10 to -0.24 | 5 of 6 | -4.7% | 0.94 | +0.38 | 0.84 |
+| Unshrunk | 95.78 | +32.1% | +19.54 to +27.43 | 0 of 6 | +94.3% | 0.53 | -0.00 | -0.05 |
+| Today's: one factor on the total | 72.50 |  |  |  |  | 0.96 | -0.17 |  |
+| Today's tau, random-effects target | 72.38 | -0.2% | -0.19 to -0.05 | 6 of 6 | -0.5% | 0.96 | -0.07 |  |
+| Today's tau, plain-mean target | 72.35 | -0.2% | -0.25 to -0.05 | 4 of 6 | -0.6% | 0.96 | -0.04 |  |
+| Count groups shrunk separately, summed | 72.19 | -0.4% | -1.57 to +0.99 | 3 of 6 | -1.3% | 1.22 | +0.14 | 0.57 |
+| Choices and contact shrunk separately, summed | 70.79 | -2.4% | -4.43 to +0.94 | 4 of 6 | -6.9% | 0.80 | +1.85 | 0.69 |
+| Raw choices plus shrunk contact | 76.28 | +5.2% | +0.77 to +6.91 | 0 of 6 | +15.3% | 0.70 | +1.99 | 0.50 |
+| Count groups shrunk together | 71.34 | -1.6% | -2.11 to -0.25 | 5 of 6 | -4.7% | 0.94 | +0.38 | 0.84 |
 | Choices and contact shrunk together (two-part) | 65.34 | -9.9% | -9.22 to -5.17 | 6 of 6 | -29.0% | 0.94 | +0.21 | 0.92 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 66.18 | -8.7% | -8.59 to -4.17 | 6 of 6 | -25.6% | 0.94 | +1.02 | 0.92 |
-| Count x mechanism shrunk together (four parts) | 66.13 | -8.8% | -9.21 to -3.68 | 6 of 6 | -25.8% | 0.92 | +1.96 | 0.90 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 66.18 | -8.7% | -8.60 to -4.17 | 6 of 6 | -25.6% | 0.94 | +1.02 | 0.92 |
+| Count x mechanism shrunk together (four parts) | 66.14 | -8.8% | -9.22 to -3.68 | 6 of 6 | -25.8% | 0.92 | +1.96 | 0.90 |
 
 ### Fit on two thirds of the games, score the remaining third
 
-4782 hitter-folds, 571 hitters. Today's mean squared error 94.67, of which 72.19 is the scored games' own sampling noise.
+4782 hitter-folds, 571 hitters. Today's mean squared error 94.73, of which 72.18 is the scored games' own sampling noise.
 
 | Method | MSE | vs today's | 95% interval of the difference | Seasons better | Error with target noise out, vs today's | Slope | Mean miss | Held-out games side with this much of the move |
 |---|---|---|---|---|---|---|---|---|
-| Unshrunk | 109.56 | +15.7% | +12.76 to +16.98 | 0 of 6 | +66.2% | 0.60 | -0.03 | -0.06 |
-| Today's: one factor on the total | 94.67 |  |  |  |  | 0.96 | -0.28 |  |
-| Today's tau, random-effects target | 94.51 | -0.2% | -0.23 to -0.08 | 5 of 6 | -0.7% | 0.96 | -0.16 |  |
-| Today's tau, plain-mean target | 94.46 | -0.2% | -0.32 to -0.11 | 5 of 6 | -0.9% | 0.96 | -0.11 |  |
-| Count groups shrunk separately, summed | 94.38 | -0.3% | -1.36 to +0.76 | 3 of 6 | -1.3% | 1.20 | -0.11 | 0.56 |
-| Choices and contact shrunk separately, summed | 91.93 | -2.9% | -4.70 to -0.72 | 6 of 6 | -12.2% | 0.82 | +1.46 | 0.72 |
-| Raw choices plus shrunk contact | 95.38 | +0.7% | -1.51 to +3.03 | 2 of 6 | +3.1% | 0.74 | +1.56 | 0.55 |
-| Count groups shrunk together | 93.30 | -1.4% | -2.01 to -0.75 | 6 of 6 | -6.1% | 0.96 | +0.15 | 0.97 |
-| Choices and contact shrunk together (two-part) | 88.13 | -6.9% | -8.14 to -4.90 | 6 of 6 | -29.1% | 0.96 | +0.17 | 0.97 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 88.50 | -6.5% | -7.90 to -4.41 | 6 of 6 | -27.4% | 0.95 | +0.72 | 0.96 |
-| Count x mechanism shrunk together (four parts) | 87.25 | -7.8% | -9.49 to -5.35 | 6 of 6 | -33.0% | 0.95 | +1.45 | 0.94 |
+| Unshrunk | 109.63 | +15.7% | +12.77 to +17.00 | 0 of 6 | +66.1% | 0.60 | -0.03 | -0.06 |
+| Today's: one factor on the total | 94.73 |  |  |  |  | 0.96 | -0.28 |  |
+| Today's tau, random-effects target | 94.57 | -0.2% | -0.23 to -0.08 | 5 of 6 | -0.7% | 0.96 | -0.16 |  |
+| Today's tau, plain-mean target | 94.52 | -0.2% | -0.31 to -0.11 | 5 of 6 | -0.9% | 0.96 | -0.11 |  |
+| Count groups shrunk separately, summed | 94.43 | -0.3% | -1.37 to +0.76 | 3 of 6 | -1.3% | 1.20 | -0.11 | 0.56 |
+| Choices and contact shrunk separately, summed | 91.99 | -2.9% | -4.70 to -0.72 | 6 of 6 | -12.1% | 0.82 | +1.46 | 0.72 |
+| Raw choices plus shrunk contact | 95.44 | +0.7% | -1.51 to +3.04 | 2 of 6 | +3.1% | 0.74 | +1.56 | 0.55 |
+| Count groups shrunk together | 93.36 | -1.5% | -2.02 to -0.75 | 6 of 6 | -6.1% | 0.96 | +0.15 | 0.97 |
+| Choices and contact shrunk together (two-part) | 88.18 | -6.9% | -8.15 to -4.90 | 6 of 6 | -29.0% | 0.96 | +0.17 | 0.97 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 88.55 | -6.5% | -7.91 to -4.42 | 6 of 6 | -27.4% | 0.95 | +0.72 | 0.96 |
+| Count x mechanism shrunk together (four parts) | 87.30 | -7.8% | -9.50 to -5.35 | 6 of 6 | -32.9% | 0.95 | +1.45 | 0.95 |
 
 ### Fit on three quarters of the games, score the remaining quarter
 
-6376 hitter-folds, 571 hitters. Today's mean squared error 117.08, of which 97.04 is the scored games' own sampling noise.
+6376 hitter-folds, 571 hitters. Today's mean squared error 117.07, of which 97.03 is the scored games' own sampling noise.
 
 | Method | MSE | vs today's | 95% interval of the difference | Seasons better | Error with target noise out, vs today's | Slope | Mean miss | Held-out games side with this much of the move |
 |---|---|---|---|---|---|---|---|---|
-| Unshrunk | 128.93 | +10.1% | +10.23 to +13.65 | 0 of 6 | +59.1% | 0.63 | -0.05 | -0.04 |
-| Today's: one factor on the total | 117.08 |  |  |  |  | 0.97 | -0.33 |  |
-| Today's tau, random-effects target | 116.89 | -0.2% | -0.26 to -0.12 | 6 of 6 | -1.0% | 0.97 | -0.20 |  |
-| Today's tau, plain-mean target | 116.82 | -0.2% | -0.36 to -0.16 | 6 of 6 | -1.3% | 0.97 | -0.15 |  |
-| Count groups shrunk separately, summed | 117.13 | +0.0% | -0.92 to +1.00 | 2 of 6 | +0.2% | 1.19 | -0.21 | 0.47 |
-| Choices and contact shrunk separately, summed | 115.10 | -1.7% | -3.84 to -0.16 | 6 of 6 | -9.9% | 0.82 | +1.30 | 0.67 |
-| Raw choices plus shrunk contact | 118.15 | +0.9% | -1.01 to +3.11 | 1 of 6 | +5.3% | 0.75 | +1.39 | 0.52 |
-| Count groups shrunk together | 116.06 | -0.9% | -1.66 to -0.41 | 6 of 6 | -5.1% | 0.96 | +0.07 | 0.85 |
-| Choices and contact shrunk together (two-part) | 111.73 | -4.6% | -6.91 to -3.92 | 6 of 6 | -26.7% | 0.95 | +0.14 | 0.90 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 111.99 | -4.4% | -6.68 to -3.58 | 6 of 6 | -25.4% | 0.95 | +0.61 | 0.89 |
-| Count x mechanism shrunk together (four parts) | 110.54 | -5.6% | -8.55 to -4.68 | 6 of 6 | -32.6% | 0.94 | +1.27 | 0.91 |
+| Unshrunk | 128.92 | +10.1% | +10.23 to +13.64 | 0 of 6 | +59.1% | 0.63 | -0.05 | -0.04 |
+| Today's: one factor on the total | 117.07 |  |  |  |  | 0.97 | -0.33 |  |
+| Today's tau, random-effects target | 116.88 | -0.2% | -0.26 to -0.12 | 6 of 6 | -1.0% | 0.97 | -0.20 |  |
+| Today's tau, plain-mean target | 116.81 | -0.2% | -0.36 to -0.16 | 6 of 6 | -1.3% | 0.97 | -0.15 |  |
+| Count groups shrunk separately, summed | 117.12 | +0.0% | -0.92 to +1.00 | 2 of 6 | +0.2% | 1.19 | -0.21 | 0.47 |
+| Choices and contact shrunk separately, summed | 115.09 | -1.7% | -3.84 to -0.16 | 6 of 6 | -9.9% | 0.82 | +1.30 | 0.67 |
+| Raw choices plus shrunk contact | 118.14 | +0.9% | -1.01 to +3.10 | 1 of 6 | +5.3% | 0.75 | +1.39 | 0.52 |
+| Count groups shrunk together | 116.05 | -0.9% | -1.66 to -0.41 | 6 of 6 | -5.1% | 0.96 | +0.07 | 0.85 |
+| Choices and contact shrunk together (two-part) | 111.72 | -4.6% | -6.92 to -3.92 | 6 of 6 | -26.7% | 0.95 | +0.14 | 0.90 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 111.98 | -4.4% | -6.69 to -3.58 | 6 of 6 | -25.4% | 0.95 | +0.61 | 0.89 |
+| Count x mechanism shrunk together (four parts) | 110.55 | -5.6% | -8.55 to -4.67 | 6 of 6 | -32.6% | 0.94 | +1.27 | 0.91 |
 
 ### Halves by date (games up to the season's median game date against the later ones)
 
@@ -91,21 +91,21 @@ A1: lower mean squared error on split halves, the 95% interval excludes zero, be
 
 | Method | MSE | vs today's | 95% interval of the difference | Seasons better | Error with target noise out, vs today's | Slope | Mean miss | Held-out games side with this much of the move |
 |---|---|---|---|---|---|---|---|---|
-| Unshrunk | 123.53 | +37.8% | +29.54 to +38.65 | 0 of 6 | +88.9% | 0.46 | +0.00 | -0.18 |
+| Unshrunk | 123.52 | +37.8% | +29.54 to +38.65 | 0 of 6 | +88.9% | 0.46 | +0.00 | -0.18 |
 | Today's: one factor on the total | 89.67 |  |  |  |  | 0.84 | -0.21 |  |
-| Today's tau, random-effects target | 89.54 | -0.2% | -0.22 to -0.05 | 6 of 6 | -0.4% | 0.84 | -0.10 |  |
-| Today's tau, plain-mean target | 89.54 | -0.1% | -0.27 to +0.01 | 3 of 6 | -0.4% | 0.84 | -0.06 |  |
-| Count groups shrunk separately, summed | 88.21 | -1.6% | -2.85 to -0.17 | 6 of 6 | -3.8% | 1.08 | +0.08 | 0.80 |
-| Choices and contact shrunk separately, summed | 89.49 | -0.2% | -2.90 to +2.63 | 2 of 6 | -0.5% | 0.73 | +1.83 | 0.64 |
-| Raw choices plus shrunk contact | 96.96 | +8.1% | +4.07 to +10.75 | 0 of 6 | +19.1% | 0.63 | +1.98 | 0.42 |
-| Count groups shrunk together | 89.12 | -0.6% | -1.52 to +0.38 | 3 of 6 | -1.4% | 0.82 | +0.36 | 0.66 |
-| Choices and contact shrunk together (two-part) | 82.83 | -7.6% | -8.98 to -4.69 | 6 of 6 | -18.0% | 0.85 | +0.21 | 0.91 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 83.45 | -6.9% | -8.52 to -3.89 | 6 of 6 | -16.3% | 0.85 | +0.97 | 0.91 |
-| Count x mechanism shrunk together (four parts) | 84.05 | -6.3% | -8.66 to -2.70 | 6 of 6 | -14.8% | 0.84 | +1.93 | 0.85 |
+| Today's tau, random-effects target | 89.53 | -0.2% | -0.22 to -0.05 | 6 of 6 | -0.4% | 0.84 | -0.10 |  |
+| Today's tau, plain-mean target | 89.53 | -0.1% | -0.28 to +0.01 | 3 of 6 | -0.4% | 0.84 | -0.06 |  |
+| Count groups shrunk separately, summed | 88.20 | -1.6% | -2.85 to -0.17 | 6 of 6 | -3.9% | 1.08 | +0.08 | 0.80 |
+| Choices and contact shrunk separately, summed | 89.48 | -0.2% | -2.91 to +2.62 | 2 of 6 | -0.5% | 0.73 | +1.83 | 0.64 |
+| Raw choices plus shrunk contact | 96.95 | +8.1% | +4.07 to +10.75 | 0 of 6 | +19.1% | 0.63 | +1.98 | 0.42 |
+| Count groups shrunk together | 89.11 | -0.6% | -1.52 to +0.37 | 3 of 6 | -1.5% | 0.83 | +0.36 | 0.66 |
+| Choices and contact shrunk together (two-part) | 82.82 | -7.6% | -8.99 to -4.69 | 6 of 6 | -18.0% | 0.85 | +0.21 | 0.91 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 83.44 | -6.9% | -8.52 to -3.88 | 6 of 6 | -16.3% | 0.85 | +0.97 | 0.91 |
+| Count x mechanism shrunk together (four parts) | 84.04 | -6.3% | -8.67 to -2.70 | 6 of 6 | -14.8% | 0.84 | +1.93 | 0.85 |
 
 Slope is the scored games' raw value regressed on the prediction: 1 is calibrated, above 1 over-shrunk, below 1 under-shrunk. The percentage against today's depends on how noisy the scored sample is (a half, a third, a quarter of a season); the error with the target's own noise taken out does not, and is the figure to quote.
 
-The first three designs split a season's games at random (by game_pk, which does not follow the calendar). The fourth predicts the later part of a season from the earlier part and the reverse, so it also carries whatever changed in a hitter between the two: today's error with target noise out is 38.09 there against 24.69 on split halves.
+The first three designs split a season's games at random (by game_pk, which does not follow the calendar). The fourth predicts the later part of a season from the earlier part and the reverse, so it also carries whatever changed in a hitter between the two: today's error with target noise out is 38.09 there against 24.70 on split halves.
 
 **Error variance of the two-part number against today's, target noise out:** -29%, -29%, -27% on the three random splits and -18% on halves by date. The fitted model's own figure for a full season is -28% (posterior variance), and the median plus-or-minus goes from 10.7 to 9.1 points.
 
@@ -119,35 +119,35 @@ Mean of (held-out raw value minus prediction), runs per 600 PA, standard error i
 
 | Method | Its own top 15 | Its own bottom 15 | The most selective tenth | The heaviest-chasing tenth | Sum of squared misses |
 |---|---|---|---|---|---|
-| Unshrunk | -9.67 (0.87) | +10.21 (0.86) | -1.69 (0.37) | +1.30 (0.40) | 202.25 |
-| Today's: one factor on the total | +0.00 (0.72) | +2.05 (0.90) | +3.05 (0.39) | -3.95 (0.54) | 29.08 |
-| Today's tau, random-effects target | +0.08 (0.72) | +2.19 (0.90) | +3.12 (0.39) | -3.84 (0.54) | 29.29 |
-| Today's tau, plain-mean target | +0.11 (0.72) | +2.20 (0.90) | +3.15 (0.39) | -3.80 (0.54) | 29.23 |
-| Count groups shrunk separately, summed | +2.95 (0.63) | -0.32 (0.90) | +4.57 (0.42) | -4.60 (0.61) | 50.88 |
-| Choices and contact shrunk separately, summed | -0.91 (0.64) | +6.27 (0.85) | +0.88 (0.39) | +4.24 (0.55) | 58.95 |
-| Raw choices plus shrunk contact | -2.70 (0.62) | +8.46 (0.83) | -0.74 (0.40) | +6.37 (0.56) | 120.13 |
-| Count groups shrunk together | +0.58 (0.62) | +2.93 (0.88) | +2.94 (0.39) | -2.69 (0.54) | 24.78 |
-| Choices and contact shrunk together (two-part) | -0.53 (0.62) | +2.16 (0.88) | +0.90 (0.41) | +0.77 (0.56) | 6.34 |
-| Two-part, fitted prior means (saved until 2026-12-06) | +0.32 (0.61) | +2.99 (0.86) | +1.63 (0.41) | +1.67 (0.57) | 14.49 |
-| Count x mechanism shrunk together (four parts) | +1.09 (0.55) | +3.74 (0.84) | +1.95 (0.40) | +3.44 (0.52) | 30.76 |
+| Unshrunk | -9.67 (0.87) | +10.21 (0.86) | -1.69 (0.37) | +1.30 (0.40) | 202.30 |
+| Today's: one factor on the total | -0.04 (0.73) | +1.99 (0.91) | +3.05 (0.39) | -3.95 (0.54) | 28.87 |
+| Today's tau, random-effects target | +0.04 (0.73) | +2.13 (0.91) | +3.12 (0.39) | -3.84 (0.54) | 29.05 |
+| Today's tau, plain-mean target | +0.07 (0.73) | +2.15 (0.91) | +3.15 (0.39) | -3.80 (0.54) | 28.99 |
+| Count groups shrunk separately, summed | +2.95 (0.63) | -0.32 (0.90) | +4.57 (0.42) | -4.60 (0.61) | 50.91 |
+| Choices and contact shrunk separately, summed | -0.91 (0.64) | +6.27 (0.85) | +0.88 (0.39) | +4.24 (0.55) | 58.92 |
+| Raw choices plus shrunk contact | -2.70 (0.62) | +8.46 (0.83) | -0.75 (0.40) | +6.37 (0.56) | 120.10 |
+| Count groups shrunk together | +0.62 (0.61) | +2.93 (0.88) | +2.94 (0.39) | -2.69 (0.54) | 24.83 |
+| Choices and contact shrunk together (two-part) | -0.53 (0.62) | +2.15 (0.88) | +0.90 (0.41) | +0.78 (0.56) | 6.34 |
+| Two-part, fitted prior means (saved until 2026-12-06) | +0.31 (0.61) | +3.06 (0.87) | +1.63 (0.41) | +1.67 (0.57) | 14.89 |
+| Count x mechanism shrunk together (four parts) | +1.10 (0.55) | +3.69 (0.84) | +1.95 (0.40) | +3.44 (0.52) | 30.40 |
 
 ### Halves by date (games up to the season's median game date against the later ones)
 
 | Method | Its own top 15 | Its own bottom 15 | The most selective tenth | The heaviest-chasing tenth | Sum of squared misses |
 |---|---|---|---|---|---|
-| Unshrunk | -10.56 (1.04) | +12.97 (1.00) | -3.50 (0.46) | +2.60 (0.51) | 298.82 |
-| Today's: one factor on the total | -1.28 (0.79) | +3.49 (0.85) | +1.35 (0.47) | -2.89 (0.59) | 23.97 |
-| Today's tau, random-effects target | -1.19 (0.79) | +3.73 (0.85) | +1.44 (0.47) | -2.76 (0.59) | 24.97 |
-| Today's tau, plain-mean target | -1.00 (0.79) | +3.84 (0.85) | +1.48 (0.47) | -2.71 (0.59) | 25.23 |
+| Unshrunk | -10.57 (1.04) | +12.96 (1.00) | -3.50 (0.46) | +2.60 (0.51) | 298.65 |
+| Today's: one factor on the total | -1.28 (0.79) | +3.48 (0.85) | +1.35 (0.47) | -2.89 (0.59) | 23.94 |
+| Today's tau, random-effects target | -1.19 (0.79) | +3.72 (0.85) | +1.44 (0.47) | -2.76 (0.59) | 24.93 |
+| Today's tau, plain-mean target | -1.06 (0.79) | +3.83 (0.85) | +1.48 (0.47) | -2.71 (0.59) | 25.31 |
 | Count groups shrunk separately, summed | +1.84 (0.69) | +1.26 (0.88) | +2.98 (0.51) | -3.73 (0.66) | 27.76 |
-| Choices and contact shrunk separately, summed | -2.25 (0.76) | +6.98 (0.89) | -0.72 (0.46) | +5.12 (0.56) | 80.60 |
-| Raw choices plus shrunk contact | -4.35 (0.79) | +10.06 (0.89) | -2.45 (0.47) | +7.35 (0.56) | 180.12 |
-| Count groups shrunk together | -1.35 (0.72) | +4.05 (0.91) | +1.20 (0.50) | -1.71 (0.60) | 22.62 |
-| Choices and contact shrunk together (two-part) | -1.87 (0.75) | +2.83 (0.91) | -0.70 (0.47) | +1.70 (0.58) | 14.93 |
-| Two-part, fitted prior means (saved until 2026-12-06) | -1.15 (0.74) | +3.71 (0.91) | -0.02 (0.47) | +2.56 (0.58) | 21.64 |
-| Count x mechanism shrunk together (four parts) | -1.35 (0.73) | +5.23 (0.85) | +0.39 (0.50) | +4.22 (0.53) | 47.13 |
+| Choices and contact shrunk separately, summed | -2.25 (0.76) | +6.98 (0.89) | -0.72 (0.46) | +5.13 (0.56) | 80.58 |
+| Raw choices plus shrunk contact | -4.35 (0.79) | +10.06 (0.89) | -2.45 (0.47) | +7.35 (0.56) | 180.10 |
+| Count groups shrunk together | -1.35 (0.72) | +4.05 (0.91) | +1.20 (0.50) | -1.71 (0.60) | 22.60 |
+| Choices and contact shrunk together (two-part) | -1.87 (0.75) | +2.83 (0.91) | -0.70 (0.47) | +1.70 (0.58) | 14.92 |
+| Two-part, fitted prior means (saved until 2026-12-06) | -1.15 (0.74) | +3.71 (0.90) | -0.02 (0.47) | +2.56 (0.58) | 21.64 |
+| Count x mechanism shrunk together (four parts) | -1.35 (0.73) | +5.22 (0.85) | +0.39 (0.50) | +4.22 (0.53) | 47.12 |
 
-**Both numbers overstate how bad their own bottom 15 are, and the two-part number more on split halves.** On split halves today's bottom 15 did +2.05 runs (+5.7 points, SE 0.90 runs) better than it said, the two-part number's +2.16 (+5.9 points, SE 0.88). On halves by date: +3.49 (SE 0.85) and +2.83 (SE 0.91). The bottom of the board is where the coaching profiles and the biggest-losses list pick hitters.
+**Both numbers overstate how bad their own bottom 15 are, and the two-part number more on split halves.** On split halves today's bottom 15 did +1.99 runs (+5.6 points, SE 0.91 runs) better than it said, the two-part number's +2.15 (+5.9 points, SE 0.88). On halves by date: +3.48 (SE 0.85) and +2.83 (SE 0.91). The bottom of the board is where the coaching profiles and the biggest-losses list pick hitters.
 
 ## The limitation: one factor does not know chase rate
 
@@ -155,7 +155,7 @@ Hitters sorted by the fit sample's chase rate. Applied is how far today's shrink
 
 | Fit on | End | Applied, runs | Today's miss, runs (SE) | Today's miss, points (SE) | Share of the pull not backed | Two-part miss, runs (SE) | Share of today's miss removed |
 |---|---|---|---|---|---|---|---|
-| half a season | heaviest-chasing tenth | +5.25 | -3.95 (0.54) | -10.6 (1.4) | 0.75 | +0.77 (0.56) | 80% |
+| half a season | heaviest-chasing tenth | +5.25 | -3.95 (0.54) | -10.6 (1.4) | 0.75 | +0.78 (0.56) | 80% |
 | half a season | most selective tenth | -4.74 | +3.05 (0.39) | +8.2 (1.0) | 0.64 | +0.90 (0.41) | 70% |
 | two thirds | heaviest-chasing tenth | +4.50 | -3.91 (0.43) | -10.4 (1.2) | 0.87 | +0.43 (0.49) | 89% |
 | two thirds | most selective tenth | -3.80 | +2.58 (0.30) | +7.0 (0.8) | 0.68 | +0.89 (0.33) | 66% |
@@ -171,7 +171,7 @@ A full season cannot be scored against itself. Three readings of it, none a dire
 
 Reading (b) carries the share of the pull not backed at three quarters over to a full season unchanged. At the heaviest-chasing tenth it was 0.75 at half a season, 0.87 at two thirds and 0.83 at three quarters: it was higher at three quarters than at half a season, so (b) is more likely too small than too large there; at the most selective tenth it was 0.64 at half a season, 0.68 at two thirds and 0.68 at three quarters: it barely moved with the fit share.
 
-Sorted by the number itself: on split halves today's own top 15 miss by +0.00 runs (SE 0.72) and its own bottom 15 by +2.05 (SE 0.90). The bottom 15 miss is more than 2 standard errors from zero (0.0 at the top, 2.3 at the bottom), so the one factor is not right at its own extremes either, though the miss by chase rate is larger.
+Sorted by the number itself: on split halves today's own top 15 miss by -0.04 runs (SE 0.73) and its own bottom 15 by +1.99 (SE 0.91). The bottom 15 miss is more than 2 standard errors from zero (0.1 at the top, 2.2 at the bottom), so the one factor is not right at its own extremes either, though the miss by chase rate is larger.
 
 ## Next season
 
@@ -181,37 +181,37 @@ Sorted by the number itself: on split halves today's own top 15 miss by +0.00 ru
 
 | Method | MSE | vs today's | 95% interval of the difference | Pairs better | Slope | Next season sides with this much of the move |
 |---|---|---|---|---|---|---|
-| Unshrunk | 54.79 | +17.5% | +5.90 to +10.51 | 0 of 5 | 0.66 | -0.14 |
+| Unshrunk | 54.78 | +17.5% | +5.90 to +10.51 | 0 of 5 | 0.66 | -0.14 |
 | Today's: one factor on the total | 46.62 |  |  |  | 0.92 |  |
-| Today's tau, random-effects target | 46.46 | -0.4% | -0.28 to -0.05 | 5 of 5 | 0.92 |  |
-| Today's tau, plain-mean target | 46.41 | -0.5% | -0.38 to -0.06 | 5 of 5 | 0.92 |  |
+| Today's tau, random-effects target | 46.45 | -0.4% | -0.28 to -0.05 | 5 of 5 | 0.92 |  |
+| Today's tau, plain-mean target | 46.40 | -0.5% | -0.38 to -0.06 | 5 of 5 | 0.92 |  |
 | Count groups shrunk separately, summed | 46.38 | -0.5% | -1.29 to +0.83 | 3 of 5 | 1.09 | 0.57 |
 | Choices and contact shrunk separately, summed | 47.60 | +2.1% | -1.62 to +3.63 | 1 of 5 | 0.78 | 0.50 |
-| Raw choices plus shrunk contact | 50.13 | +7.5% | +0.53 to +6.55 | 1 of 5 | 0.73 | 0.39 |
-| Count groups shrunk together | 46.73 | +0.2% | -0.79 to +0.98 | 3 of 5 | 0.90 | 0.41 |
-| Choices and contact shrunk together (two-part) | 44.41 | -4.7% | -4.29 to -0.18 | 5 of 5 | 0.89 | 0.73 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 44.63 | -4.3% | -4.16 to +0.12 | 5 of 5 | 0.89 | 0.72 |
-| Count x mechanism shrunk together (four parts) | 44.09 | -5.4% | -5.16 to -0.03 | 4 of 5 | 0.87 | 0.73 |
+| Raw choices plus shrunk contact | 50.13 | +7.5% | +0.55 to +6.56 | 1 of 5 | 0.73 | 0.39 |
+| Count groups shrunk together | 46.73 | +0.2% | -0.79 to +0.98 | 3 of 5 | 0.90 | 0.40 |
+| Choices and contact shrunk together (two-part) | 44.41 | -4.7% | -4.28 to -0.17 | 5 of 5 | 0.89 | 0.73 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 44.63 | -4.3% | -4.15 to +0.13 | 5 of 5 | 0.89 | 0.72 |
+| Count x mechanism shrunk together (four parts) | 44.08 | -5.4% | -5.16 to -0.02 | 4 of 5 | 0.87 | 0.73 |
 
 ### Next season, second season open to 100 PA, weighted by its pitches
 
-1204 pairs, 464 hitters, 5 season pairs. Today's mean squared error 49.90.
+1204 pairs, 464 hitters, 5 season pairs. Today's mean squared error 49.94.
 
 | Method | MSE | vs today's | 95% interval of the difference | Pairs better | Slope | Next season sides with this much of the move |
 |---|---|---|---|---|---|---|
-| Unshrunk | 57.73 | +15.7% | +5.61 to +10.24 | 0 of 5 | 0.67 | -0.09 |
-| Today's: one factor on the total | 49.90 |  |  |  | 0.94 |  |
-| Today's tau, random-effects target | 49.68 | -0.4% | -0.33 to -0.10 | 5 of 5 | 0.94 |  |
-| Today's tau, plain-mean target | 49.62 | -0.6% | -0.44 to -0.13 | 5 of 5 | 0.94 |  |
-| Count groups shrunk separately, summed | 49.83 | -0.1% | -1.16 to +0.97 | 2 of 5 | 1.11 | 0.48 |
-| Choices and contact shrunk separately, summed | 50.04 | +0.3% | -2.19 to +2.65 | 1 of 5 | 0.80 | 0.52 |
-| Raw choices plus shrunk contact | 52.43 | +5.1% | -0.00 to +5.38 | 1 of 5 | 0.74 | 0.41 |
-| Count groups shrunk together | 49.58 | -0.6% | -1.13 to +0.50 | 2 of 5 | 0.92 | 0.55 |
-| Choices and contact shrunk together (two-part) | 47.34 | -5.1% | -4.47 to -0.57 | 5 of 5 | 0.91 | 0.73 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 47.43 | -5.0% | -4.48 to -0.35 | 4 of 5 | 0.90 | 0.73 |
-| Count x mechanism shrunk together (four parts) | 46.59 | -6.6% | -5.73 to -0.69 | 4 of 5 | 0.89 | 0.75 |
+| Unshrunk | 57.77 | +15.7% | +5.61 to +10.22 | 0 of 5 | 0.67 | -0.09 |
+| Today's: one factor on the total | 49.94 |  |  |  | 0.94 |  |
+| Today's tau, random-effects target | 49.72 | -0.4% | -0.33 to -0.10 | 5 of 5 | 0.94 |  |
+| Today's tau, plain-mean target | 49.65 | -0.6% | -0.44 to -0.13 | 5 of 5 | 0.94 |  |
+| Count groups shrunk separately, summed | 49.87 | -0.1% | -1.16 to +0.97 | 2 of 5 | 1.11 | 0.48 |
+| Choices and contact shrunk separately, summed | 50.07 | +0.3% | -2.19 to +2.65 | 1 of 5 | 0.80 | 0.52 |
+| Raw choices plus shrunk contact | 52.47 | +5.1% | -0.00 to +5.39 | 1 of 5 | 0.74 | 0.41 |
+| Count groups shrunk together | 49.62 | -0.6% | -1.13 to +0.51 | 2 of 5 | 0.92 | 0.55 |
+| Choices and contact shrunk together (two-part) | 47.37 | -5.1% | -4.47 to -0.56 | 5 of 5 | 0.91 | 0.73 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 47.47 | -4.9% | -4.47 to -0.34 | 4 of 5 | 0.90 | 0.73 |
+| Count x mechanism shrunk together (four parts) | 46.63 | -6.6% | -5.73 to -0.69 | 4 of 5 | 0.89 | 0.75 |
 
-A move away from today's number pays for itself next season only if next season sides with more than half of it (break-even 0.5). Within a season the held-out games side with 0.92 of the two-part move; next season with 0.73. Less of the move carries into next season than holds within one, but it stays past break-even and gate A2 holds (hitters qualified in both: -4.7% in mean squared error, interval of the difference -4.29 to -0.18, better in 5 of 5 season pairs; the 100 PA sample: -5.1% in mean squared error, interval of the difference -4.47 to -0.57, better in 5 of 5 season pairs).
+A move away from today's number pays for itself next season only if next season sides with more than half of it (break-even 0.5). Within a season the held-out games side with 0.92 of the two-part move; next season with 0.73. Less of the move carries into next season than holds within one, but it stays past break-even and gate A2 holds (hitters qualified in both: -4.7% in mean squared error, interval of the difference -4.28 to -0.17, better in 5 of 5 season pairs; the 100 PA sample: -5.1% in mean squared error, interval of the difference -4.47 to -0.56, better in 5 of 5 season pairs).
 
 ## The shrink target and the level
 
@@ -228,10 +228,10 @@ Chase+ points, full seasons:
 | Fitted-mean target (sum of the fitted prior means, saved until 2026-12-06) | 101.9 | 100.6 | 99.6 | 100.2 | 100.4 | 102.3 |
 | Mean of the headline | 104.3 | 103.1 | 101.8 | 102.0 | 102.3 | 104.0 |
 | Mean of the two-part number | 103.0 | 101.5 | 100.3 | 101.1 | 101.2 | 103.0 |
-| Headline minus the plain mean of raw | +0.76 | +1.25 | +1.09 | +0.41 | +0.60 | +0.64 |
+| Headline minus the plain mean of raw | +0.76 | +1.25 | +1.09 | +0.41 | +0.60 | +0.63 |
 | Two-part minus the plain mean of raw | -0.45 | -0.32 | -0.42 | -0.49 | -0.55 | -0.40 |
 | Mean of (two-part minus headline) | -1.21 | -1.57 | -1.51 | -0.90 | -1.15 | -1.04 |
-| r(standard error, raw value) | -0.13 | -0.29 | -0.26 | -0.10 | -0.16 | -0.18 |
+| r(standard error, raw value) | -0.13 | -0.29 | -0.26 | -0.10 | -0.16 | -0.17 |
 
 The two parts, runs per 600 PA, full seasons:
 
@@ -275,15 +275,15 @@ The same on games the fit did not see. Mean miss is the average of (held-out raw
 
 | Method | Split halves, mean miss (SE) | Folds with the number too low | Split halves, MSE vs today's | Sum of squared calibration misses | Next season, mean miss (SE) | Next season 100 PA, mean miss (SE) | Next season, MSE vs today's (qualified both / 100 PA) |
 |---|---|---|---|---|---|---|---|
-| Today's: one factor on the total | -0.17 (0.16) | 5 of 12 |  | 29.08 | -0.31 (0.20) | -0.51 (0.19) |  |
-| Today's tau, random-effects target | -0.07 (0.16) | 6 of 12 | -0.2% | 29.29 | -0.18 (0.20) | -0.38 (0.19) | -0.4% / -0.4% |
-| Today's tau, plain-mean target | -0.04 (0.16) | 5 of 12 | -0.2% | 29.23 | -0.13 (0.20) | -0.34 (0.19) | -0.5% / -0.6% |
+| Today's: one factor on the total | -0.17 (0.16) | 5 of 12 |  | 28.87 | -0.31 (0.20) | -0.51 (0.19) |  |
+| Today's tau, random-effects target | -0.07 (0.16) | 6 of 12 | -0.2% | 29.05 | -0.18 (0.20) | -0.38 (0.19) | -0.4% / -0.4% |
+| Today's tau, plain-mean target | -0.04 (0.16) | 5 of 12 | -0.2% | 28.99 | -0.13 (0.20) | -0.34 (0.19) | -0.5% / -0.6% |
 | Choices and contact shrunk together (two-part) | +0.21 (0.15) | 9 of 12 | -9.9% | 6.34 | +0.26 (0.21) | +0.06 (0.21) | -4.7% / -5.1% |
-| Two-part, fitted prior means (saved until 2026-12-06) | +1.02 (0.15) | 12 of 12 | -8.7% | 14.49 | +0.57 (0.21) | +0.37 (0.21) | -4.3% / -5.0% |
+| Two-part, fitted prior means (saved until 2026-12-06) | +1.02 (0.15) | 12 of 12 | -8.7% | 14.89 | +0.57 (0.21) | +0.37 (0.21) | -4.3% / -4.9% |
 
 On full seasons today's number sits 0.30 runs (0.8 points) above the plain mean of raw (SE 0.05 with every number refit on each hitter resample, 6.4 standard errors from zero; the same sign in 6 of 6 seasons); fit on half a season, 0.17 runs above it (SE 0.16, fits held fixed). Moving only its target to the random-effects mean brings the full-season level to -0.16 and the half-season one to -0.07; moving it to the plain mean, to -0.12 and -0.04. On split halves that changes the mean squared error by -0.2% and -0.2% (the random-effects target is better in 6 of 6 seasons).
 
-The two-part number as step 04 saves it, shrunk toward the plain means, sits 0.16 runs (0.4 points) below the plain mean of raw (SE 0.02 with every number refit on each hitter resample, 9.9 standard errors from zero; the same sign in 6 of 6 seasons). Fit on half a season it sits 0.21 runs below it (SE 0.15 with the fits held fixed, so no significance is read from it; too low in 9 of 12 folds), +0.20 at two thirds and +0.19 at three quarters. What is left of its level works part by part (the last rows of the parts table): each part's gap between the plain and the fitted mean, times the share of that part a hitter's number keeps, added up. The plain mean of contact sits above its fitted mean (+0.55 to +0.72 runs a season). That gap comes from sampling noise: the correlation between a hitter's contact sampling variance and his contact value is +0.54 to +0.70 a season, and that variance is larger the fewer games the fit sees. The gap in choices goes the other way (-0.16 to -0.11), and choices keep 0.78 to 0.86 of themselves against 0.40 to 0.50 for contact, so the choices term (-0.12 to -0.09) offsets the contact term (+0.22 to +0.31). On fewer games the level is about the same: the half-season figure is within its own SE of the full-season one. With the prior means at the fitted means, as step 04 saved it until 2026-12-06, the level is +0.48 (SE 0.03, every number refit) on full seasons and +1.02 (SE 0.15, fits held fixed) on half a season, the mean squared error on split halves -8.7% against today's (-9.9% as saved) and the four squared calibration misses add up to 14.49 (6.34 as saved, 29.08 today's). So the fitted prior means buy nothing over the plain ones: the gain is the two spreads, and the lower level that comes with the fitted means has no return. The plain means were chosen on 2026-12-06, after the fitted-mean version's level miss was seen on these six seasons, so these in-sample numbers describe the saved column and are not a test of it; the 2027 fold is the clean test.
+The two-part number as step 04 saves it, shrunk toward the plain means, sits 0.16 runs (0.4 points) below the plain mean of raw (SE 0.02 with every number refit on each hitter resample, 9.9 standard errors from zero; the same sign in 6 of 6 seasons). Fit on half a season it sits 0.21 runs below it (SE 0.15 with the fits held fixed, so no significance is read from it; too low in 9 of 12 folds), +0.20 at two thirds and +0.19 at three quarters. What is left of its level works part by part (the last rows of the parts table): each part's gap between the plain and the fitted mean, times the share of that part a hitter's number keeps, added up. The plain mean of contact sits above its fitted mean (+0.55 to +0.72 runs a season). That gap comes from sampling noise: the correlation between a hitter's contact sampling variance and his contact value is +0.54 to +0.70 a season, and that variance is larger the fewer games the fit sees. The gap in choices goes the other way (-0.16 to -0.11), and choices keep 0.78 to 0.86 of themselves against 0.40 to 0.50 for contact, so the choices term (-0.12 to -0.09) offsets the contact term (+0.22 to +0.31). On fewer games the level is about the same: the half-season figure is within its own SE of the full-season one. With the prior means at the fitted means, as step 04 saved it until 2026-12-06, the level is +0.48 (SE 0.03, every number refit) on full seasons and +1.02 (SE 0.15, fits held fixed) on half a season, the mean squared error on split halves -8.7% against today's (-9.9% as saved) and the four squared calibration misses add up to 14.89 (6.34 as saved, 28.87 today's). So the fitted prior means buy nothing over the plain ones: the gain is the two spreads, and the lower level that comes with the fitted means has no return. The plain means were chosen on 2026-12-06, after the fitted-mean version's level miss was seen on these six seasons, so these in-sample numbers describe the saved column and are not a test of it; the 2027 fold is the clean test.
 
 The mean of (two-part minus headline) above is both levels at once: on average over the seasons, +0.8 points of the headline against the plain mean of raw and -0.4 of the two-part number against it. Next season's raw value is a weaker test of a level, since the hitters who come back are not a random draw of those who qualified; it is shown for completeness.
 
@@ -296,8 +296,8 @@ A normal prior is symmetric. Skewness and excess kurtosis of (raw minus the rand
 | Skewness, total | +0.29 | -0.04 | +0.03 | +0.11 | +0.02 | -0.16 | +0.04 |
 | Skewness, choices | -0.16 | -0.12 | -0.05 | -0.13 | -0.28 | -0.09 | -0.14 |
 | Skewness, contact | +0.09 | -0.02 | +0.11 | +0.15 | -0.10 | +0.11 | +0.06 |
-| Excess kurtosis, total | +0.19 | -0.47 | -0.37 | -0.29 | -0.31 | +0.44 | -0.13 |
-| tau, heavier-chasing half (runs) | 3.68 | 4.28 | 5.61 | 4.66 | 4.83 | 6.02 | 4.85 |
+| Excess kurtosis, total | +0.19 | -0.47 | -0.37 | -0.29 | -0.31 | +0.43 | -0.13 |
+| tau, heavier-chasing half (runs) | 3.68 | 4.28 | 5.61 | 4.66 | 4.83 | 6.03 | 4.85 |
 | tau, lighter-chasing half (runs) | 5.88 | 5.51 | 6.66 | 5.27 | 5.58 | 5.41 | 5.72 |
 
 A positive skew is a shorter tail below the mean than above it. A normal prior would then believe a very low raw number too readily and the lowest hitters would come out too low, which is the direction of the bottom-15 miss; a negative skew works the other way. The total's skewness averages +0.04 over the seasons, the choices part -0.14 and the contact part +0.06. The largest single-season value of the three is +0.29, against a standard error of about 0.15, and no skewed prior was fitted here. The two tau rows fit the spread between hitters separately on the heavier- and the lighter-chasing half of each season (each is smaller than the whole season's, since the split removes the difference between the halves).
@@ -321,9 +321,9 @@ Runs per 600 PA. The spreads and the correlation are the EM's fit; the means are
 |---|---|---|---|---|---|---|
 | Spread between hitters, choices | 8.35 | 7.88 | 9.04 | 7.58 | 7.74 | 8.69 |
 | Spread between hitters, contact | 4.25 | 3.99 | 4.28 | 4.25 | 4.31 | 4.72 |
-| Correlation of the two | -0.52 | -0.43 | -0.31 | -0.41 | -0.31 | -0.46 |
+| Correlation of the two | -0.52 | -0.43 | -0.31 | -0.41 | -0.31 | -0.45 |
 | Median sampling SD, choices | 2.26 | 2.10 | 2.23 | 2.16 | 2.21 | 2.33 |
-| Median sampling SD, contact | 4.18 | 4.16 | 4.20 | 4.04 | 3.94 | 4.31 |
+| Median sampling SD, contact | 4.18 | 4.16 | 4.20 | 4.04 | 3.94 | 4.30 |
 | Reliability, choices | 0.93 | 0.93 | 0.94 | 0.93 | 0.92 | 0.93 |
 | Reliability, contact | 0.51 | 0.48 | 0.51 | 0.53 | 0.54 | 0.55 |
 | Reliability, total (today's tau) | 0.70 | 0.69 | 0.76 | 0.69 | 0.73 | 0.73 |
@@ -334,16 +334,16 @@ Chase+ points, mean of the seasons unless marked.
 
 | Method | Mean move | SD of the move | Largest move (any season) | Lowest Spearman | Moved 5+ points (a season) | Rank moved 10+ places | Heaviest-chasing tenth | Most selective tenth | Median plus-or-minus |
 |---|---|---|---|---|---|---|---|---|---|
-| Unshrunk | -0.79 | 7.10 | 42.2 | 0.997 | 118 | 17 | -9.7 | +7.4 | 12.6 |
+| Unshrunk | -0.79 | 7.09 | 42.2 | 0.997 | 118 | 17 | -9.7 | +7.4 | 12.6 |
 | Today's tau, random-effects target | -0.36 | 0.09 | 1.0 | 1.000 | 0 | 0 | -0.4 | -0.3 |  |
 | Today's tau, plain-mean target | -0.48 | 0.12 | 1.3 | 1.000 | 0 | 0 | -0.6 | -0.4 |  |
-| Count groups shrunk separately, summed | -0.05 | 3.13 | 13.6 | 0.987 | 30 | 44 | +2.9 | -3.2 |  |
+| Count groups shrunk separately, summed | -0.04 | 3.14 | 13.6 | 0.987 | 30 | 44 | +2.9 | -3.2 |  |
 | Choices and contact shrunk separately, summed | -3.65 | 7.58 | 42.8 | 0.911 | 108 | 172 | -16.7 | +4.6 |  |
 | Raw choices plus shrunk contact | -3.83 | 9.06 | 52.2 | 0.898 | 133 | 178 | -19.7 | +6.9 |  |
-| Count groups shrunk together | -0.79 | 2.59 | 19.7 | 0.982 | 20 | 74 | -1.8 | +0.3 | 10.4 |
+| Count groups shrunk together | -0.79 | 2.58 | 19.7 | 0.982 | 20 | 73 | -1.8 | +0.3 | 10.4 |
 | Choices and contact shrunk together (two-part) | -1.23 | 6.10 | 28.2 | 0.908 | 87 | 170 | -10.0 | +3.2 | 9.1 |
 | Two-part, fitted prior means (saved until 2026-12-06) | -2.07 | 6.18 | 29.3 | 0.906 | 88 | 171 | -11.0 | +2.5 | 9.1 |
-| Count x mechanism shrunk together (four parts) | -3.39 | 7.53 | 35.7 | 0.888 | 123 | 185 | -13.9 | +2.0 | 8.2 |
+| Count x mechanism shrunk together (four parts) | -3.39 | 7.53 | 35.7 | 0.888 | 123 | 186 | -13.9 | +2.0 | 8.2 |
 
 ## Repeatability, chase rate and offense (reported, not a gate)
 
@@ -352,16 +352,16 @@ Mean of the seasons. Offense is step 05's runs per 600 PA: the same season witho
 | Method | Year-to-year r | The part beyond chase rate, r | r with next season's raw | R squared with chase rate (range) | r with same-season offense | r with next season's offense |
 |---|---|---|---|---|---|---|
 | Unshrunk | 0.652 | 0.403 | 0.652 | 0.49-0.63 | 0.277 | 0.227 |
-| Today's: one factor on the total | 0.649 | 0.403 | 0.649 | 0.49-0.62 | 0.272 | 0.224 |
+| Today's: one factor on the total | 0.649 | 0.403 | 0.649 | 0.49-0.62 | 0.271 | 0.224 |
 | Today's tau, random-effects target | 0.651 | 0.405 | 0.650 | 0.49-0.62 | 0.272 | 0.224 |
-| Today's tau, plain-mean target | 0.651 | 0.405 | 0.651 | 0.49-0.62 | 0.273 | 0.224 |
+| Today's tau, plain-mean target | 0.651 | 0.405 | 0.651 | 0.49-0.62 | 0.272 | 0.224 |
 | Count groups shrunk separately, summed | 0.652 | 0.392 | 0.649 | 0.51-0.64 | 0.264 | 0.222 |
 | Choices and contact shrunk separately, summed | 0.774 | 0.379 | 0.673 | 0.76-0.85 | 0.252 | 0.211 |
 | Raw choices plus shrunk contact | 0.781 | 0.378 | 0.671 | 0.78-0.87 | 0.250 | 0.208 |
 | Count groups shrunk together | 0.657 | 0.383 | 0.648 | 0.52-0.65 | 0.264 | 0.223 |
 | Choices and contact shrunk together (two-part) | 0.769 | 0.375 | 0.672 | 0.76-0.85 | 0.249 | 0.209 |
-| Two-part, fitted prior means (saved until 2026-12-06) | 0.771 | 0.378 | 0.672 | 0.76-0.85 | 0.249 | 0.209 |
-| Count x mechanism shrunk together (four parts) | 0.812 | 0.523 | 0.688 | 0.77-0.86 | 0.228 | 0.195 |
+| Two-part, fitted prior means (saved until 2026-12-06) | 0.771 | 0.378 | 0.672 | 0.76-0.85 | 0.249 | 0.210 |
+| Count x mechanism shrunk together (four parts) | 0.811 | 0.522 | 0.688 | 0.77-0.86 | 0.228 | 0.195 |
 
 The unshrunk number has the highest correlation with offense in the table, so this column cannot tell a good shrinkage from a bad one. The contact part carries general hitting ability; an estimator that discounts its noise moves toward chase rate and away from offense. How far Chase+ should be allowed to move toward chase rate is a choice about what the stat is for, not something this check can settle.
 
@@ -381,7 +381,7 @@ What one pair has been able to say: the same next-season reading applied to each
 | 2022 | 240 | -14.6% | -14.53 to -3.57 | 1.00 | -14.9% | for |
 | 2023 | 254 | -2.0% | -5.04 to +3.31 | 0.64 | -1.6% | inconclusive |
 | 2024 | 240 | -0.4% | -3.49 to +3.09 | 0.54 | -1.5% | inconclusive |
-| 2025 | 242 | -2.6% | -5.23 to +2.10 | 0.80 | -2.2% | inconclusive |
+| 2025 | 242 | -2.6% | -5.20 to +2.12 | 0.80 | -2.2% | inconclusive |
 
 For 1, against 0, inconclusive 4 of 5.
 

@@ -194,14 +194,19 @@ tbody th { color: var(--ink); font-weight: 600; }
 
 <section class="finding" aria-labelledby="h-payoff">
   <div class="say">
-    <h2 id="h-payoff">Less chasing in a leak goes with slightly better offense</h2>
+    <h2 id="h-payoff">Chasing more in a leak goes with worse offense</h2>
     <p>A leak is one of the spots (a count, a pitch type and a side of the zone) where a hitter's chases cost the most runs. Leaks about
       halve on their own, from {{leak_first}} points over the league to {{leak_second}} the next season, so a cut only
       counts beyond that.</p>
-    <p>Season to season, most of the effect is hitters who chased more than predicted and hit worse than those who
-      chased as predicted ({{season_more}} runs). Those who cut more finished about even with them ({{season_cut}}).</p>
+    <p>Hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
+      next ({{season_more}} runs) and from the first half to the second ({{half_more}}). Cutting more went with better
+      offense within a season ({{half_cut}}) but not from one season to the next ({{season_cut}}). So season to
+      season, most of the effect behind the figure for each {{per_points}}-point cut is hitters who chased more, and what a card
+      can point to over a season is mostly runs not lost.</p>
     <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which prices
-      a ball in play by how it was hit, not how it turned out. By actual results (wOBA) the season figure is {{season_woba}} runs.</p>
+      a ball in play by how it was hit, not how it turned out. By actual results (wOBA) it is weaker: {{season_woba}} runs
+      for each {{per_points}}-point cut season to season, and of the four group figures only the half-to-half loss for chasing
+      more clears two standard errors ({{half_more_woba}}).</p>
   </div>
   <div class="figures">
   <figure>

@@ -233,7 +233,7 @@ XCHASE = PROJECT_DIR / "results" / "xchase"
 CARDS_DIR = XCHASE / "player_cards"
 NOTED_DIR = XCHASE / "noted_players"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-HOME_METHODS = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/METHODS.md"
+HOME_METHODS = "https://github.com/samuelosullivan6-rgb/ChasePlus#readme"   # the short version first; it links METHODS
 HOME_NOTED = "https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/noted_players/README.md"
 HOME_FINDINGS = "../../findings/index.html"   # from a season's page; the college copy sets its own
 
@@ -489,14 +489,18 @@ main_side = sides[["L", "R"]].idxmax(axis=1)
 
 # Each hitter's teams, from the raw files: the home team when he bats in
 # the bottom of the inning, else the away team, most plate appearances first.
+# Regular season only, like everything else on the card: the raw files also
+# hold spring training and the postseason, and a spring plate appearance
+# once made a hitter's primary team the wrong one (Moises Ballesteros 2026).
 raw_files = sorted(RAW.glob(f"statcast_{SEASON}-*.parquet"))
 if not raw_files:
     raise SystemExit(f"No raw Statcast files for {SEASON} in data/raw/ (run step 01); "
                      "the cards need them for each hitter's team.")
 raw = pd.concat([pd.read_parquet(f, columns=["batter", "game_pk", "at_bat_number", "home_team",
-                                             "away_team", "inning_topbot"]) for f in raw_files],
+                                             "away_team", "inning_topbot", "game_type"]) for f in raw_files],
                 ignore_index=True)
-raw = raw[raw["batter"].isin(board["batter"])].drop_duplicates(["game_pk", "at_bat_number", "batter"])
+raw = raw[(raw["game_type"] == "R") & raw["batter"].isin(board["batter"])]
+raw = raw.drop_duplicates(["game_pk", "at_bat_number", "batter"])
 raw["team"] = raw["home_team"].where(raw["inning_topbot"] == "Bot", raw["away_team"])
 by_team = raw.groupby(["batter", "team"]).size().rename("pa").reset_index()
 by_team = by_team.sort_values(["batter", "pa"], ascending=[True, False])
@@ -1421,6 +1425,12 @@ if TARGETS and SCORE_FILE.exists():
 
 TARGET_MIN_PTS = 2              # no target when the no-change forecast rounds to this or less
 TARGET_SCALE_NOTE_PTS = 3       # a number to beat this far from the leak rows' own gap says so
+# the two league rates, said where they differ: the target's is step 16's cell
+# (leak_rules.BACKTEST_LEAGUE_CELL), the leak list's is e_match below
+TARGET_RATE_WHAT = ("the league's chase rate for the same pitch group, count, side of the zone and band of "
+                    "distance off it, over both batter sides and pitcher hands")
+CARD_RATE_WHAT = ("the league's chase rate around each pitch's spot in its count, adjusted for batter side "
+                  "and pitcher hand, over all pitch types")
 
 
 def frozen_spots(cells):
@@ -1510,8 +1520,8 @@ def target_text(summary):
         # the forecast is on step 19's league rate; when the rows add up to something
         # else, say what the forecast starts from
         scale = ("" if spots or abs(x - xf) < TARGET_SCALE_NOTE_PTS else
-                 f" ({xf} on the simpler league rate the target uses)" if xf > 0 else
-                 " (at or under it on the simpler league rate the target uses)")
+                 f" ({xf} on the target's own league rate)" if xf > 0 else
+                 " (at or under it on the target's own league rate)")
         at = "at or under" if pred < -TARGET_MIN_PTS else "about at"
         line = (f"{head}: {lead}. There you were {where} in {season}, and " if spots else
                 f"{head}: {which.lower()} {verb} {where} in {season}{scale}, and ")
@@ -1529,8 +1539,7 @@ def target_text(summary):
     x = round(t["excess"] * 100)
     rows_x = x if spots else card_gap(leaks_all)
     scale = ("" if abs(rows_x - x) < TARGET_SCALE_NOTE_PTS else
-             f" ({rows_x} on the rows above; the target uses a simpler league rate, the one it is "
-             "scored on)")
+             f" ({rows_x} on the rows above; the target is scored on its own league rate)")
     now = (f"{lead}: you chased {points(x)} above the league's chase rate there in {season}."
            if spots else
            f"{which}: you chased {points(x)} above the league's chase rate in {season}{scale}.")
@@ -1617,7 +1626,8 @@ def target_parts(summary):
         else:
             plain += f"with no change should be {at} it in {nxt}."
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
-            notes.append(f"The forecast starts from a simpler league rate than the leak list's. On that one the "
+            notes.append(f"The forecast starts from the target's own league rate: {TARGET_RATE_WHAT}. The leak list's "
+                         f"is {CARD_RATE_WHAT}. On the target's rate the "
                          f"{season} number is {points(x) + ' above' if x > 0 else 'at or under'} the league"
                          + (f", not {points(rows_x)} above." if rows_x > 0 else "."))
     else:
@@ -1646,8 +1656,8 @@ def target_parts(summary):
                              f"{leak_numbers(video)} for video before they are takes, and their chases still "
                              "count in this number.")
         if abs(rows_x - x) >= TARGET_SCALE_NOTE_PTS:
-            notes.append(f"The leak list above adds up to {rows_x} points, not {x}. The target uses a simpler "
-                         "league rate, the one it is scored on.")
+            notes.append(f"The leak list above adds up to {rows_x} points, not {x}, which is on the target's own "
+                         f"league rate: {TARGET_RATE_WHAT}. The leak list's is {CARD_RATE_WHAT}.")
     if season >= ABS_FIRST_SEASON:
         notes.append(ABS_TARGET_NOTE)
     return {"headline": head, "plain": plain, "notes": notes}
@@ -3062,8 +3072,10 @@ def build_page():
         "strikeNote": (STRIKE_NOTE if STRIKE_NUMBERS else ""),
         "home": {
             "title": "xChase+",
-            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs, scaled so "
-                     "100 is average and higher is better."),
+            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs against what "
+                     "the league does in the same count at the same distance off the zone: 100 is the league, "
+                     "higher is better. The list starts with the runs each hitter would get back by chasing "
+                     "pitches 4 or more inches off the plate no more often than the league does."),
             "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
             "links": [{"text": "How it works", "href": HOME_METHODS},
                       {"text": "Findings", "href": HOME_FINDINGS},
