@@ -1,6 +1,6 @@
 # Does it matter where the pitch missed?
 
-Written by `scripts/31_check_location_baseline.py`. Stamp `b3c3cf6fbe0470a4+b93b85dede0d875e` (step 04's run fingerprint + a hash of the script). 1,594 qualified hitter-seasons, 2021-2026. A check beside the pipeline: xChase+ does not change, whatever the verdict, and no card or leaderboard reads these files.
+Written by `scripts/31_check_location_baseline.py`. Stamp `5207ed9dbb73bdfd+b93b85dede0d875e` (step 04's run fingerprint + a hash of the script). 1,594 qualified hitter-seasons, 2021-2026. A check beside the pipeline: xChase+ does not change, whatever the verdict, and no card or leaderboard reads these files.
 
 ## Verdict
 
