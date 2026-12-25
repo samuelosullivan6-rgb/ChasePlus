@@ -82,6 +82,7 @@ from sklearn.neighbors import KNeighborsRegressor
 
 import leak_rules as lr
 import chase_model as cm
+import fit_pool
 
 
 # --------------------------------------------------
@@ -337,6 +338,12 @@ def new_called_strike_model(knots, penalty=cm.CALLED_STRIKE_PENALTY):
     return cm.new_called_strike_model(knots=knots, penalty=penalty)
 
 
+# price() fits through fit_pool only while the factory above is this one;
+# called_strike_variants.no_called_strike_fit() swaps in a model that fits
+# nothing, and price() then calls the swapped-in factory as before.
+OWN_CALLED_STRIKE_FACTORY = new_called_strike_model
+
+
 def in_play_outcome(events):
     return pd.Series(np.where(events.isin(IN_PLAY_HIT_EVENTS), events, "out"), index=events.index)
 
@@ -436,11 +443,19 @@ def price(pitches, run_values, settings, expected_contact, swap=None):
     opp["called_strike_rate"] = np.nan
     models = {}
     rises = {}
-    for year in sorted(takes["game_year"].unique()):
-        year_takes = takes[takes["game_year"] == year]
-        model = new_called_strike_model(settings["called_strike_knots"],
-                                        settings.get("called_strike_penalty", cm.CALLED_STRIKE_PENALTY))
-        model.fit(called_strike_features(year_takes), year_takes["was_called_strike"])
+    # The seasons' fits run side by side (fit_pool.py: the same fits to
+    # the last bit, one worker process a season up to the core count).
+    years = sorted(takes["game_year"].unique())
+    knots = settings["called_strike_knots"]
+    penalty = settings.get("called_strike_penalty", cm.CALLED_STRIKE_PENALTY)
+    jobs = [(called_strike_features(takes[takes["game_year"] == year]),
+             takes.loc[takes["game_year"] == year, "was_called_strike"]) for year in years]
+    if new_called_strike_model is OWN_CALLED_STRIKE_FACTORY:
+        fitted = fit_pool.fit_all(jobs, knots=knots, penalty=penalty, cache=False)
+    else:
+        fitted = [new_called_strike_model(knots, penalty).fit(*job) for job in jobs]
+    del jobs
+    for year, model in zip(years, fitted):
         models[year] = model
         mask = (opp["game_year"] == year) & opp[inputs].notna().all(axis=1)
         opp.loc[mask, "called_strike_rate"] = model.predict_proba(

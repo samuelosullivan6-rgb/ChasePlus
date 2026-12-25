@@ -1,6 +1,6 @@
 # Strikes: what a hitter's swings and takes in the zone are worth
 
-From `scripts/28_build_strike_decisions.py`, seasons 2021-2026, step 04 run `b3c3cf6fbe0470a4`. xChase+ looks only at pitches outside the zone, so a hitter who rarely swings at anything looks good on it. This prices the other half: every strike, the league's swing value against its take value, times how much more or less often the hitter swung than the league did at the same kind of pitch. Runs per 600 plate appearances, plus is better, decisions only. Brackets are 95% intervals from resampling whole hitters.
+From `scripts/28_build_strike_decisions.py`, seasons 2021-2026, step 04 run `5207ed9dbb73bdfd`. xChase+ looks only at pitches outside the zone, so a hitter who rarely swings at anything looks good on it. This prices the other half: every strike, the league's swing value against its take value, times how much more or less often the hitter swung than the league did at the same kind of pitch. Runs per 600 plate appearances, plus is better, decisions only. Brackets are 95% intervals from resampling whole hitters.
 
 ## The finding
 

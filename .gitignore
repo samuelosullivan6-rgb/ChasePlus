@@ -83,3 +83,7 @@ results/xchase/evaluation/*/screenshots/
 # committed. The round trip's write-up on MLB data is in
 # results/trackman_roundtrip/ instead.
 college/
+
+# Fits of the called-strike model kept between runs (scripts/fit_pool.py).
+# Regenerable: deleting the folder only means the next run fits again.
+data/cache/
