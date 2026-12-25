@@ -139,7 +139,6 @@ from chase_model import (  # noqa: E402
     distance_only_features,
     estimate_between_hitter_variance,
     label_zone_side,
-    new_called_strike_model,
     new_no_side_model,
     no_side_features,
     pitch_group,
@@ -147,6 +146,7 @@ from chase_model import (  # noqa: E402
     split_choices_contact,
     two_part_prior,
 )
+from fit_pool import fit_all  # noqa: E402
 
 # chase_model.SHRINKAGE_METHOD records which shrinkage makes the headline.
 # It is not a switch: this script only knows the one below (DerSimonian-
@@ -858,15 +858,22 @@ MONOTONE_CHECK_DISTANCES = np.linspace(0, 10, 4001)
 
 called_strike_models = {}
 
-for year in sorted(takes["game_year"].dropna().unique()):
+# The seasons' fits run side by side, and a fit already made on the same
+# takes is read back (fit_pool.py; neither changes a bit of a fit).
+fit_years = sorted(takes["game_year"].dropna().unique())
+
+season_fits = fit_all([
+    (
+        called_strike_features(takes[takes["game_year"] == year]),
+        takes.loc[takes["game_year"] == year, "was_called_strike"]
+    )
+    for year in fit_years
+])
+
+for year, model in zip(fit_years, season_fits):
 
     year_takes = takes[takes["game_year"] == year]
 
-    model = new_called_strike_model()
-    model.fit(
-        called_strike_features(year_takes),
-        year_takes["was_called_strike"]
-    )
     called_strike_models[year] = model
 
     show_diagnostic()
@@ -1203,9 +1210,13 @@ if run_out_of_fold_check:
         "CALLED-STRIKE MODEL ON TAKES IT NEVER SAW (out of fold, by game)"
     )
 
+    # Every season's folds first, so all the used model's fold fits run
+    # side by side in one batch (fit_pool.py); the loop below reads them.
+    fold_splits = {}
+
     for year in sorted(called_strike_models):
 
-        year_takes = takes[takes["game_year"] == year].copy()
+        year_takes = takes[takes["game_year"] == year]
 
         folds = GroupKFold(
             n_splits=OUT_OF_FOLD_SPLITS,
@@ -1213,15 +1224,33 @@ if run_out_of_fold_check:
             random_state=OUT_OF_FOLD_SEED
         )
 
+        fold_splits[year] = list(folds.split(
+            year_takes,
+            year_takes["was_called_strike"],
+            groups=year_takes["game_pk"]
+        ))
+
+    fold_fits = iter(fit_all([
+        (
+            called_strike_features(
+                takes[takes["game_year"] == year].iloc[train_rows]
+            ),
+            takes[takes["game_year"] == year]
+            .iloc[train_rows]["was_called_strike"]
+        )
+        for year in sorted(called_strike_models)
+        for train_rows, _ in fold_splits[year]
+    ]))
+
+    for year in sorted(called_strike_models):
+
+        year_takes = takes[takes["game_year"] == year].copy()
+
         oof_full = np.full(len(year_takes), np.nan)
         oof_no_side = np.full(len(year_takes), np.nan)
         oof_distance_only = np.full(len(year_takes), np.nan)
 
-        for train_rows, test_rows in folds.split(
-            year_takes,
-            year_takes["was_called_strike"],
-            groups=year_takes["game_pk"]
-        ):
+        for train_rows, test_rows in fold_splits[year]:
 
             train = year_takes.iloc[train_rows]
             test = year_takes.iloc[test_rows]
@@ -1232,10 +1261,7 @@ if run_out_of_fold_check:
                     "A game landed in a training fold and its test fold."
                 )
 
-            full_model = new_called_strike_model().fit(
-                called_strike_features(train),
-                train["was_called_strike"]
-            )
+            full_model = next(fold_fits)
 
             oof_full[test_rows] = full_model.predict_proba(
                 called_strike_features(test)
