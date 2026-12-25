@@ -1,4 +1,4 @@
-# Chase Value (xChase+ and Chase+)
+# xChase+ and Chase+
 
 Chase rate counts how often a hitter swings outside the zone and treats
 every one of those swings as the same mistake. They aren't: a chase on
