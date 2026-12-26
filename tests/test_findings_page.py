@@ -17,8 +17,10 @@ Run with:  .venv/bin/python -m unittest tests.test_findings_page -v
 import ast
 import html
 import importlib.util
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -60,6 +62,25 @@ class TestTheCommittedPage(unittest.TestCase):
 
     def test_the_page_is_what_a_rebuild_gives(self):
         self.assertTrue(self.page == step.build(), "the findings page is stale: " + REBUILD)
+
+    def test_the_page_is_the_same_whichever_cpu_code_numpy_runs(self):
+        """numpy picks its code by CPU, and its sorts can put equal values in
+        either order. On Dec 25, 2026 a GitHub runner without AVX-512 drew two
+        2026 hitters with the same chase rate the other way round, and this
+        page looked stale there. Each level this CPU has must give the page."""
+        try:
+            from numpy._core._multiarray_umath import __cpu_features__ as features
+        except ImportError:
+            self.skipTest("this numpy does not say which CPU code it runs")
+        levels = [level for level in ("X86_V2", "X86_V3", "X86_V4") if features.get(level)]
+        if len(levels) < 2:
+            self.skipTest("numpy has one level of CPU code here")
+        env = {k: v for k, v in os.environ.items() if k != "NPY_DISABLE_CPU_FEATURES"}
+        for level in levels:
+            run = subprocess.run([sys.executable, str(PROJECT_DIR / "scripts" / "32_build_findings_page.py"), "--check"],
+                                 env={**env, "NPY_ENABLE_CPU_FEATURES": level}, capture_output=True, text=True,
+                                 timeout=300)
+            self.assertEqual(run.returncode, 0, f"numpy held to {level}: {(run.stdout + run.stderr)[-400:]}")
 
     def test_the_template_holds_no_number(self):
         words = visible(step.SLOT.sub(" ", self.template))

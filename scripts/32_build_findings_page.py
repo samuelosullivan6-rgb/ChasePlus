@@ -206,7 +206,10 @@ def read_misses(results, seasons):
     now["label"] = now["player"].fillna(now["batter"].astype(str))
     slope, intercept = np.polyfit(now["chase_rate"], now["xchase_plus"], 1)
     now["off_line"] = now["xchase_plus"] - intercept - slope * now["chase_rate"]
-    order = now.sort_values("off_line")
+    # Ties go by the hitter's id here and below: numpy's default sort picks
+    # its code by CPU (AVX-512, AVX2 or neither), and those codes can put
+    # equal values in either order, so the page would depend on the machine.
+    order = now.sort_values(["off_line", "batter"], kind="stable")
     below, above = order.head(NAMED), order.tail(NAMED).iloc[::-1]
 
     # The pair in the headline: the widest gap in xChase+ between two hitters
@@ -502,7 +505,7 @@ def draw_misses(found, season, average):
         parts.append(text(width - right, height - 5, "Chase rate", "small", "end"))
         ends = [np.clip(v, *xs) for v in sorted(((ys[1] - intercept) / slope, (ys[0] - intercept) / slope))]
         parts.append(line(px(ends[0]), py(intercept + slope * ends[0]), px(ends[1]), py(intercept + slope * ends[1]), "ref"))
-        order = [i for i in now.sort_values("chase_rate").index]
+        order = list(now.sort_values(["chase_rate", "batter"], kind="stable").index)
         for i in [i for i in order if i not in named] + [i for i in order if i in named]:
             r = now.loc[i]
             cls = colored.get(r["batter"], "plain")
