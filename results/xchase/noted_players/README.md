@@ -41,7 +41,7 @@ drill is different for each, so the card says where to point the camera. For
 what a normal card looks like, compare with
 [the average right-handed hitter's card](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/player_cards/2026/index.html#average-right-handed-hitter).
 
-**Does fixing a leak pay?** The data backs chasing less, not these exact spots. Hitters who cut their leak chasing 10 points more than their numbers predicted gained 1.5 to 2.1 runs per 600 PA (xwOBA). But they usually chased less everywhere, and with far-off chasing overall held level the leaks themselves brought no clear gain (step 34). From one season to the next most of the payoff was runs not lost: hitters who chased more than predicted lost 3.2 ± 1.1 runs, and those who cut more gained 0.0 ± 1.2. So the first promise to a hitter is fewer wasted counts, not a better slash line.
+**Does fixing a leak pay?** Past seasons speak to chasing overall, not to these exact spots. Hitters who cut their leak chasing 10 points more than their numbers predicted gained 1.5 to 2.1 runs per 600 PA (xwOBA). But they usually chased less everywhere, and with far-off chasing overall held level the leaks themselves brought no clear gain (step 34). From one season to the next most of the payoff was runs not lost: hitters who chased more than predicted lost 3.2 ± 1.1 runs, and those who cut more gained 0.0 ± 1.2. So the first promise to a hitter is fewer wasted counts, not a better slash line.
 (Step 16; the method is in [METHODS.md](../../../METHODS.md#checking-the-advice).)
 
 **What to expect next season.** Under each plan, how far above the league's chase rate, in points,
