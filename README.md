@@ -167,18 +167,22 @@ rewritten in TrackMan's format, never on a real college file
 
 ## Use of AI
 
-Claude helped write this project. The git log shows where.
-53 commits from October 3 to 22, 2026 name it as co-author. They cover
-the change to today's pricing (xChase+ 1.1 and Chase+ 2.0), the matchup
-boards, the coaching profiles, the leak backtest, the decision cards and
-their notes, the frozen 2027 predictions and their scorer, and the
-TrackMan path. Those commits first added 22 of the 55 scripts in
-`scripts/`. The first ten steps, from the download to the xChase+
-comparison, were added from September 22 to 26, before any of them.
-Commits after October 22 carry no such credit, so the log does not say
-how much AI help they had. In December 2026 Claude reviewed the project
-and rewrote much of the wording of the cards, the findings page and this
-README.
+The idea and design of xChase+ are mine: ranking hitters by the run value
+of their chases, mapping where each hitter chases, and breaking it down by
+pitch type, handedness and count. Claude helped me build it, and its
+reviews led to some later changes, like the error ranges.
+
+The git log shows where Claude helped. 53 commits from October 3 to 22,
+2026 name it as co-author. They cover the change to today's pricing
+(xChase+ 1.1 and Chase+ 2.0), the matchup boards, the coaching profiles,
+the leak backtest, the decision cards and their notes, the frozen 2027
+predictions and their scorer, and the TrackMan path. Those commits first
+added 22 of the 55 scripts in `scripts/`. The first ten steps, from the
+download to the xChase+ comparison, were added from September 22 to 26,
+before any of them. Commits after October 22 carry no such credit, so
+the log does not say how much AI help they had. In December 2026 Claude
+reviewed the project and rewrote much of the wording of the cards, the
+findings page and this README.
 
 The reviews in `results/xchase/evaluation/` that mention independent
 reviewers mean AI agents, not people.
