@@ -1,6 +1,6 @@
 """
 The numbered scripts: one script per number, a retired number stays
-retired, and every numbered script has a row in METHODS.md's table and a
+retired, and every numbered script has a row in METHODS_DETAIL.md's table and a
 line in its run order (both were in the README until 2026-12-21).
 
 Two scripts shared number 22 from 2026-11-12 until the pitch-mix check
@@ -9,7 +9,7 @@ rules here are general (they read whatever scripts/NN_*.py exist, not a
 fixed list), so the next numbered script is held to them too: it needs
 its own number, a table row and a run line in the same commit.
 
-No data/ needed: the tests read file names and METHODS.md. The same rules
+No data/ needed: the tests read file names and METHODS_DETAIL.md. The same rules
 are also run on throwaway folders that break each one, so a rule that
 stops catching its case fails here as well.
 
@@ -25,14 +25,14 @@ import unittest
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = PROJECT_DIR / "scripts"
-METHODS = PROJECT_DIR / "METHODS.md"
+METHODS = PROJECT_DIR / "METHODS_DETAIL.md"
 
 # Step 21 built the separate team page until it was folded into step 17's
 # roster view (a57e964, 2026-10-17). The dated evaluations still say
 # "step 21" and mean that script, so the number is not handed out again.
 RETIRED = {21}
 
-# Steps METHODS.md keeps out of the run order on purpose, and why. Each
+# Steps METHODS_DETAIL.md keeps out of the run order on purpose, and why. Each
 # still has a table row like every other script. A new step goes here
 # only if running it top to bottom with the rest would be wrong.
 NOT_IN_RUN_ORDER = {
@@ -188,7 +188,7 @@ class TestScriptNumbers(unittest.TestCase):
         self.assertEqual(
             table_disagreements(SCRIPTS, self.readme),
             {"no table row": [], "row without a script": [], "listed twice": []},
-            "METHODS.md's 'What each script does' table and scripts/ disagree: every "
+            "METHODS_DETAIL.md's 'What each script does' table and scripts/ disagree: every "
             "scripts/NN_*.py needs the row | NN | `scripts/NN_name.py` | ... |",
         )
 
@@ -196,7 +196,7 @@ class TestScriptNumbers(unittest.TestCase):
         self.assertEqual(
             run_order_disagreements(SCRIPTS, self.readme),
             {"no run line": [], "run line without a script": []},
-            "METHODS.md's run order and scripts/ disagree: every scripts/NN_*.py needs a "
+            "METHODS_DETAIL.md's run order and scripts/ disagree: every scripts/NN_*.py needs a "
             "`python scripts/NN_name.py` line in a code fence (or a place, with its reason, "
             "in NOT_IN_RUN_ORDER)",
         )
@@ -207,18 +207,20 @@ class TestScriptNumbers(unittest.TestCase):
 
 
 class TestSectionLinks(unittest.TestCase):
-    """README.md points into METHODS.md by heading; a renamed heading breaks the link silently."""
+    """The README and the two METHODS files point into each other by heading; a renamed heading breaks the link silently."""
 
     def test_every_section_link_has_its_heading(self):
-        methods = METHODS.read_text(encoding="utf-8")
+        names = ("README.md", "METHODS.md", "METHODS_DETAIL.md", "NEXT_VERSION.md")
+        texts = {n: (PROJECT_DIR / n).read_text(encoding="utf-8") for n in names}
         headings = {
-            re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
-            for h in re.findall(r"^#+ (.*)$", methods, re.M)
+            n: {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", t, re.M)}
+            for n, t in texts.items()
         }
-        readme = (PROJECT_DIR / "README.md").read_text(encoding="utf-8")
-        wanted = re.findall(r"\]\(METHODS\.md#([^)]+)\)", readme) + re.findall(r"\]\(#([^)]+)\)", methods)
-        self.assertGreater(len(wanted), 10)
-        self.assertEqual(sorted(set(wanted) - headings), [], "links to sections METHODS.md does not have")
+        wanted = {(target or n, anchor) for n, t in texts.items()
+                  for target, anchor in re.findall(r"\]\(((?:[A-Z_]+\.md)?)#([^)]+)\)", t)}
+        self.assertGreater(len(wanted), 20)
+        broken = sorted(f"{n}#{a}" for n, a in wanted if a not in headings[n])
+        self.assertEqual(broken, [], "links to sections that are not there")
 
 
 class TestTheRulesCatchTheirCases(unittest.TestCase):

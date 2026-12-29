@@ -529,14 +529,19 @@ def check_surface():
     script = (
         "const M = require(process.argv[1]); const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
         "const s = M.surface(d.x, d.z, d.y, d.e, d.xs, d.zs);"
-        "process.stdout.write(JSON.stringify({gap: Array.from(s.gap), evidence: Array.from(s.evidence)}));"
+        "process.stdout.write(JSON.stringify({gap: Array.from(s.gap), evidence: Array.from(s.evidence),"
+        " noise: Array.from(s.noise), shown: Array.from(M.shownGap(s.gap, s.noise)),"
+        " outline: Array.from(M.outlineGap(s.gap, s.noise))}));"
     )
     js_run = run([node, "-e", script, str(TEMPLATE_DIR / "card_surfaces.js")], json.dumps(inputs))
     need(js_run.returncode == 0, f"card_surfaces.js failed:\n{js_run.stderr[-800:]}")
     js = json.loads(js_run.stdout)
     py = cs.surface(inputs["x"], inputs["z"], inputs["y"], inputs["e"], xs, zs)
-    worst = max(np.abs(np.array(js["gap"]).reshape(py["gap"].shape) - py["gap"]).max(),
-                np.abs(np.array(js["evidence"]).reshape(py["evidence"].shape) - py["evidence"]).max())
+    py["shown"] = cs.shown_gap(py["gap"], py["noise"])
+    py["outline"] = cs.outline_gap(py["gap"], py["noise"])
+    # where no pitch reaches there is no noise to divide by, and neither side draws anything
+    worst = max(np.nanmax(np.abs(np.array(js[k], float).reshape(py[k].shape) - py[k]))
+                for k in ("gap", "evidence", "noise", "shown", "outline"))
     need(worst <= SURFACE_TOLERANCE, f"JavaScript and Python surfaces disagree by {worst:.2e}")
     return f"JavaScript matches Python on {n} made-up pitches (largest difference {worst:.1e})"
 
@@ -791,7 +796,8 @@ def check_imports():
 
 
 def check_readme_links():
-    """Every relative link and picture in README.md, METHODS.md and the write-ups under
+    """Every relative link and picture in README.md, the two METHODS files,
+    NEXT_VERSION.md and the write-ups under
     results/ (the dated reviews aside: they cite local screenshots by
     name) points at a file that is there and that git tracks. Fenced code
     blocks are left out: GitHub draws no link there.
@@ -813,7 +819,8 @@ def check_readme_links():
     notes = [p for p in notes if "evaluation" not in p.relative_to(PROJECT_DIR).parts and p.exists()]
     readme = PROJECT_DIR / "README.md"
     need(readme.exists(), "README.md is missing")
-    fronts = [readme] + [p for p in [PROJECT_DIR / "METHODS.md"] if p.exists()]
+    fronts = [readme] + [p for p in [PROJECT_DIR / "METHODS.md", PROJECT_DIR / "METHODS_DETAIL.md",
+                          PROJECT_DIR / "NEXT_VERSION.md"] if p.exists()]
     count, site_count, problems = 0, 0, []
     for doc in fronts + notes:
         text = without_fenced_code(read(doc))
@@ -834,7 +841,8 @@ def check_readme_links():
                     problems.append(f"{rel(doc)} links {season}/index.html#{fragment} on the site, "
                                     f"and no hitter on that page plays for {team}")
             elif fragment and fragment != "roster":
-                keys = {slug_key(p.get("slug") or "") for p in payload(season)["players"]}
+                data = payload(season)      # the average hitters' cards are in the references
+                keys = {slug_key(p.get("slug") or "") for p in data["players"] + (data.get("references") or [])}
                 if slug_key(fragment) not in keys:
                     problems.append(f"{rel(doc)} links {season}/index.html#{fragment} on the site, "
                                     f"and no hitter on that page has the slug {fragment}")

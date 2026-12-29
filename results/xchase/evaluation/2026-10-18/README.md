@@ -13,7 +13,7 @@ gets past it.
    For each card the script recorded the visible text in each view, the roster row, the Zone
    numbers panel, and where each leak's number is drawn on the pictures, with what the picture
    shows at that spot. `method/format_dossiers.py` turned this into one dossier per card.
-2. Sixteen reviewers worked independently from `method/BRIEF.md`:
+2. Sixteen AI agents acting as reviewers, not people, worked separately from `method/BRIEF.md`:
    - 13 read about 20 cards each, every view, as player, coach and analyst.
    - One swept all 261 cards with scripts.
    - One read the page and the roster.

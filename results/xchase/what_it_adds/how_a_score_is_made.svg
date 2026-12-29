@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 284" width="760" height="284" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="284" fill="#fcfcfb"/>
+<text x="16" y="28" font-size="17" font-weight="700" fill="#0b0b0b">How Salvador Pérez's 2026 score is made, in runs per 600 PA</text>
+<text x="16" y="272" font-size="13" fill="#52514e">100 is the league. ± is one standard deviation.</text>
+<line x1="445.0" x2="445.0" y1="52" y2="246" stroke="#898781"/>
+<text x="16" y="75" font-size="14" font-weight="600" fill="#0b0b0b">Choices</text>
+<text x="16" y="91" font-size="12" fill="#52514e">mostly chase rate</text>
+<rect x="265.4" y="66" width="179.6" height="16" fill="#e34948"/>
+<text x="455.0" y="79" font-size="14" font-weight="700" fill="#0b0b0b">−23.0</text>
+<text x="16" y="121" font-size="14" font-weight="600" fill="#0b0b0b">Contact</text>
+<text x="16" y="137" font-size="12" fill="#52514e">what the chases produced</text>
+<rect x="445.0" y="112" width="56.1" height="16" fill="#2a78d6"/>
+<text x="511.1" y="125" font-size="14" font-weight="700" fill="#0b0b0b">+7.2</text>
+<text x="16" y="167" font-size="14" font-weight="600" fill="#0b0b0b">Added up</text>
+<text x="16" y="183" font-size="12" fill="#52514e"></text>
+<rect x="321.8" y="158" width="123.2" height="16" fill="#e34948"/>
+<text x="455.0" y="171" font-size="14" font-weight="700" fill="#0b0b0b">−15.8</text>
+<text x="16" y="213" font-size="14" font-weight="600" fill="#0b0b0b">Pulled toward average</text>
+<text x="16" y="229" font-size="12" fill="#52514e">for sample size</text>
+<rect x="351.6" y="204" width="93.4" height="16" fill="#e34948"/>
+<text x="455.0" y="217" font-size="14" font-weight="700" fill="#0b0b0b">−12.0, an xChase+ of 72 ± 9</text>
+</svg>

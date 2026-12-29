@@ -1,0 +1,126 @@
+question,measure,season,value,se,n
+choices,share of Choices chase rate explains (R2),2021,0.9306,,251.0000
+choices,share of xChase+ chase rate explains (R2),2021,0.6571,,251.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2021,8.7017,,251.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2021,4.9031,,251.0000
+choices,share of Choices chase rate explains (R2),2022,0.9153,,267.0000
+choices,share of xChase+ chase rate explains (R2),2022,0.6350,,267.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2022,8.2268,,267.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2022,4.8970,,267.0000
+choices,share of Choices chase rate explains (R2),2023,0.9307,,280.0000
+choices,share of xChase+ chase rate explains (R2),2023,0.7060,,280.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2023,9.3519,,280.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2023,5.2564,,280.0000
+choices,share of Choices chase rate explains (R2),2024,0.9022,,269.0000
+choices,share of xChase+ chase rate explains (R2),2024,0.5747,,269.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2024,7.9321,,269.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2024,5.3538,,269.0000
+choices,share of Choices chase rate explains (R2),2025,0.9145,,266.0000
+choices,share of xChase+ chase rate explains (R2),2025,0.6246,,266.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2025,8.0827,,266.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2025,4.9250,,266.0000
+choices,share of Choices chase rate explains (R2),2026,0.9320,,261.0000
+choices,share of xChase+ chase rate explains (R2),2026,0.6093,,261.0000
+choices,"how much a hitter's Choices vary, runs per 600 PA (SD)",2026,9.0179,,261.0000
+choices,"how much a hitter's Contact varies, runs per 600 PA (SD)",2026,5.6503,,261.0000
+offense,Choices with the same season's xwOBA (r),all,0.2222,0.0382,1594.0000
+offense,chase rate (sign flipped) with the same season's xwOBA (r),all,0.2549,0.0368,1594.0000
+offense,Contact with the same season's xwOBA (r),all,0.2095,0.0312,1594.0000
+offense,xChase+ with the same season's xwOBA (r),all,0.3530,0.0330,1594.0000
+offense,Choices less chase rate (r),all,-0.0327,0.0096,1594.0000
+offense,"Choices less chase rate, 95% low",all,-0.0517,,
+offense,"Choices less chase rate, 95% high",all,-0.0158,,
+repeat,"what is left after chase rate and misses per chase, one season to the next (r)",all,0.2621,,941.0000
+repeat,"chase rate, one season to the next (r)",all,0.8474,,941.0000
+repeat,"xChase+, one season to the next (r)",all,0.7265,,941.0000
+repeat,"Choices, one season to the next (r)",all,0.8373,,941.0000
+repeat,"Contact, one season to the next (r)",all,0.6168,,941.0000
+repeat,"size of what is left (SD, points)",all,8.4031,,1594.0000
+repeat,"typical error of a season's xChase+ (posterior SD, points)",all,8.7292,,1594.0000
+payoff,"season to season: runs per 10-point leak cut, as step 16 measures it",all,1.4940,0.4697,754.0000
+payoff,"season to season: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.0886,0.5525,754.0000
+payoff,season to season: runs per 3-point cut in far-off chase rate overall,all,2.8689,0.4030,754.0000
+payoff,"first half to second: runs per 10-point leak cut, as step 16 measures it",all,2.0844,0.4112,1196.0000
+payoff,"first half to second: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.5157,0.4726,1196.0000
+payoff,first half to second: runs per 3-point cut in far-off chase rate overall,all,3.4107,0.3696,1196.0000
+payoff,"year-to-year change in far-off chase rate (SD, points)",all,3.4306,,941.0000
+payoff,largest one-year cut in far-off chase rate (points),all,9.7585,,941.0000
+payoff,about the same: change in far-off chase rate (points),all,0.2084,,575.0000
+payoff,about the same: change in xwOBA,all,-0.0031,,575.0000
+payoff,chased more: change in far-off chase rate (points),all,5.0342,,234.0000
+payoff,chased more: change in xwOBA,all,-0.0168,,234.0000
+payoff,cut far-off chases: change in far-off chase rate (points),all,-4.8345,,132.0000
+payoff,cut far-off chases: change in xwOBA,all,0.0081,,132.0000
+average hitter,real hitters with a leak listed,2021,0.8845,,251.0000
+average hitter,average hitters given a leak,2021,0.6145,,251.0000
+average hitter,real hitters with a leak clear of noise,2021,0.5498,,251.0000
+average hitter,average hitters given a leak clear of noise,2021,0.0793,,251.0000
+average hitter,real hitters with a leak listed,2022,0.8652,,267.0000
+average hitter,average hitters given a leak,2022,0.5854,,267.0000
+average hitter,real hitters with a leak clear of noise,2022,0.5206,,267.0000
+average hitter,average hitters given a leak clear of noise,2022,0.0682,,267.0000
+average hitter,real hitters with a leak listed,2023,0.8571,,280.0000
+average hitter,average hitters given a leak,2023,0.7014,,280.0000
+average hitter,real hitters with a leak clear of noise,2023,0.5536,,280.0000
+average hitter,average hitters given a leak clear of noise,2023,0.0764,,280.0000
+average hitter,real hitters with a leak listed,2024,0.8513,,269.0000
+average hitter,average hitters given a leak,2024,0.6216,,269.0000
+average hitter,real hitters with a leak clear of noise,2024,0.5874,,269.0000
+average hitter,average hitters given a leak clear of noise,2024,0.0691,,269.0000
+average hitter,real hitters with a leak listed,2025,0.8797,,266.0000
+average hitter,average hitters given a leak,2025,0.6836,,266.0000
+average hitter,real hitters with a leak clear of noise,2025,0.5714,,266.0000
+average hitter,average hitters given a leak clear of noise,2025,0.0799,,266.0000
+average hitter,real hitters with a leak listed,2026,0.8774,,261.0000
+average hitter,average hitters given a leak,2026,0.8408,,261.0000
+average hitter,real hitters with a leak clear of noise,2026,0.5517,,261.0000
+average hitter,average hitters given a leak clear of noise,2026,0.0889,,261.0000
+average hitter,"real hitters with an outline, 15 points alone",2021,0.8874,,222.0000
+average hitter,"average hitters given an outline, 15 points alone",2021,0.8919,,222.0000
+average hitter,real hitters with an outline,2021,0.4144,,222.0000
+average hitter,average hitters given an outline,2021,0.1036,,222.0000
+average hitter,"real hitters with an outline, 15 points alone",2022,0.9017,,234.0000
+average hitter,"average hitters given an outline, 15 points alone",2022,0.9487,,234.0000
+average hitter,real hitters with an outline,2022,0.4530,,234.0000
+average hitter,average hitters given an outline,2022,0.1154,,234.0000
+average hitter,"real hitters with an outline, 15 points alone",2023,0.8960,,250.0000
+average hitter,"average hitters given an outline, 15 points alone",2023,0.9200,,250.0000
+average hitter,real hitters with an outline,2023,0.4240,,250.0000
+average hitter,average hitters given an outline,2023,0.0760,,250.0000
+average hitter,"real hitters with an outline, 15 points alone",2024,0.9050,,242.0000
+average hitter,"average hitters given an outline, 15 points alone",2024,0.9421,,242.0000
+average hitter,real hitters with an outline,2024,0.4380,,242.0000
+average hitter,average hitters given an outline,2024,0.0868,,242.0000
+average hitter,"real hitters with an outline, 15 points alone",2025,0.9064,,235.0000
+average hitter,"average hitters given an outline, 15 points alone",2025,0.9277,,235.0000
+average hitter,real hitters with an outline,2025,0.3915,,235.0000
+average hitter,average hitters given an outline,2025,0.0936,,235.0000
+average hitter,"real hitters with an outline, 15 points alone",2026,0.8750,,232.0000
+average hitter,"average hitters given an outline, 15 points alone",2026,0.9052,,232.0000
+average hitter,real hitters with an outline,2026,0.3836,,232.0000
+average hitter,average hitters given an outline,2026,0.1121,,232.0000
+next season,hitters who landed under the number with nobody doing anything,2023,0.3836,,159.0000
+next season,"how far results land from the number (SD, points)",2023,8.7040,,159.0000
+next season,hitters who landed under the number with nobody doing anything,2024,0.3789,,161.0000
+next season,"how far results land from the number (SD, points)",2024,8.6649,,161.0000
+next season,hitters who landed under the number with nobody doing anything,2025,0.4562,,160.0000
+next season,"how far results land from the number (SD, points)",2025,8.9860,,160.0000
+next season,hitters who landed under the number with nobody doing anything,2026,0.5125,,160.0000
+next season,"how far results land from the number (SD, points)",2026,8.6014,,160.0000
+next season,hitters who landed under the number with nobody doing anything,all,0.4328,,640.0000
+next season,"how far results land from the number (SD, points)",all,8.8101,,640.0000
+2027 test,"the offense part's typical standard error, past seasons (runs)",all,1.1086,,4.0000
+2027 test,chance the offense part passes if leaks have nothing to do with offense,all,0.1587,,
+2027 test,chance the offense part passes if step 16's payoff is real,all,0.6359,,
+ranks,places in a hitter's 95% range of ranks (median),2021,134.0250,,251.0000
+ranks,"typical error of a score (posterior SD, points)",2021,9.0929,,251.0000
+ranks,places in a hitter's 95% range of ranks (median),2022,139.0000,,267.0000
+ranks,"typical error of a score (posterior SD, points)",2022,9.0429,,267.0000
+ranks,places in a hitter's 95% range of ranks (median),2023,137.0125,,280.0000
+ranks,"typical error of a score (posterior SD, points)",2023,9.0228,,280.0000
+ranks,places in a hitter's 95% range of ranks (median),2024,142.0000,,269.0000
+ranks,"typical error of a score (posterior SD, points)",2024,8.9694,,269.0000
+ranks,places in a hitter's 95% range of ranks (median),2025,136.0125,,266.0000
+ranks,"typical error of a score (posterior SD, points)",2025,8.5389,,266.0000
+ranks,places in a hitter's 95% range of ranks (median),2026,137.0250,,261.0000
+ranks,"typical error of a score (posterior SD, points)",2026,7.9878,,261.0000

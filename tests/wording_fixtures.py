@@ -415,7 +415,7 @@ SECOND = dict(pitch_group="offspeed", pitches=30, chases=18, league=0.42, choice
 
 def two_takes(**kw):
     """The plain card: two takes with two strikes, well above the league,
-    nothing left for later, a number to beat."""
+    nothing left for later, a number for next season."""
 
     return card([leak(), leak(**SECOND)], table(), goal=kw.pop("goal", target()), **kw)
 
@@ -426,7 +426,7 @@ def one_take(lk=None, **kw):
 
 
 def video_only():
-    """One leak under 4 inches off: a video item, no number to beat."""
+    """One leak under 4 inches off: a video item, no number for next season."""
     return one_take(leak(depth_in=2.0))
 
 
@@ -512,7 +512,7 @@ def early_small(order=None, note_start=None, pitches=15, first=-3.0, **second):
 
 
 def no_target(predicted=0.01, excess=0.19):
-    """The forecast rounds to 1 point: no number to beat."""
+    """The forecast rounds to 1 point: no number for next season."""
     return two_takes(goal=target(excess, predicted))
 
 
@@ -801,7 +801,7 @@ BOUNDARY_CARDS = {
     rate_gap: [(5, 4)],
     miss_gap: [(5, 4), (-5, -4)],
     early_take_on: [(20, 19)],
-    retrospective_at: [(0.09, 0.088)],
+    retrospective_at: [(0.179, 0.181)],
     no_target_forecast: [(-0.02, -0.03), (0.02, 0.03)],
     frozen_no_target_forecast: [(-0.02, -0.03)],
     no_target_scale: [(0.16, 0.17), (0.0, 0.01)],

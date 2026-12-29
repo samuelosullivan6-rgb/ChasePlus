@@ -32,7 +32,7 @@ and what is it costing me?" for one hitter-season:
     take line. Every sentence is written from the count table next to
     it, so a plan is empty only when that table agrees, and
     plan_checks.py stops the build when a sentence contradicts the lines
-    or numbers beside it. For the 17 noted hitters the coach's note
+    or numbers beside it. For the 17 noted hitters the analyst's note
     names the leak the plan must lead with, so the player and the staff
     start in the same place. The card has one plan: the vs RHP and vs LHP
     tabs show it unchanged, with each pitch line's pitches from that hand
@@ -43,7 +43,7 @@ and what is it costing me?" for one hitter-season:
     sentence.
 
 The leak rule, the labels and the choices / contact split come from
-leak_rules.py, which steps 15 and 16 share. The coach's notes for the 17
+leak_rules.py, which steps 15 and 16 share. The analyst's notes for the 17
 noted hitters are in coach_notes.py, each next to the facts it states;
 every fact is checked against the data before a card is drawn, and the
 run stops if one no longer holds.
@@ -117,22 +117,23 @@ OUTPUTS
   results/xchase/noted_players/
       README.md, a short write-up for the 17 hitters named in the step 12
       and 13 reports, each with a link to the hitter's card on the
-      season's page; one card, Salvador Pérez's (README_EXAMPLE), is
-      drawn into the README as the example, as cards/<slug>_{light,dark}.webp
-      (lossless WebP); for 2026 only, the season the coach's notes describe
+      season's page; for 2026 only, the season the analyst's notes describe.
+      With --draw-cards also cards/<slug>_{light,dark}.webp and print/<slug>.pdf,
+      which are not committed: drawn copies went stale beside the page
   results/xchase/player_cards/player_cards_<season>.csv
       one row per hitter: the team and the numbers behind the header
       and plan
   results/xchase/player_cards/team_view_<season>.csv
-      the roster's columns, one row per hitter, sorted by runs at stake
+      the roster's columns, one row per hitter, sorted by xChase+
 
 Each leak also says how far off the zone the chased pitches were (the
 median, in inches), so "let it go" is never read as "take borderline
 pitches". When step 19 has frozen this season's predictions, each card
 carries its target: how far above the league's chase rate, in points,
 the hitter chased in all his leaks together, and what the line expects
-next season with no change, since leaks shrink on their own. Beating
-that number is what counts as a fix. An earlier season's target was set
+next season with no change, since leaks shrink on their own. The
+number is an expectation and not a pass mark: 38 to 51% of hitters landed
+under theirs in past seasons with no plan (step 34). An earlier season's target was set
 afterward (step 22 freezes it retrospectively), so its card says so and
 shows how the next season came out (step 20's leak_scores file); a card
 whose leaks are all video items prints no number.
@@ -163,9 +164,9 @@ they keep the wording they were fitted with)
     run or more the other way, limits picked after looking at the 2021-2026
     cards: 57 of 1,594, 8 to 12 a season.
 
-The 17 noted hitters also get a printable card: the web card on a
+With --draw-cards the 17 noted hitters also get a printable card: the web card on a
 two-page letter-size PDF in noted_players/print/, for the player and the
-staff together. Page 1 has the plan, the target and the coach's note,
+staff together. Page 1 has the plan, the target and the analyst's note,
 the pictures the leaks are numbered on, the key and the leaks. Its
 picture rows are the web card's that carry a leak, so every number sits
 where the web puts it: a leak named for a pitcher hand on that hand's
@@ -186,13 +187,14 @@ PNG, which the layout harness reads), --print NAME
 [NAME ...] for printable PDFs, --data-only to
 write just the card data (card_players_<season>.json, the CSV) for an
 earlier season, so step 19 can freeze it retrospectively and step 20
-score it, and --any-font to draw the card images and PDF cards in a
+score it, --draw-cards to draw the reference cards, the example card and the noted
+hitters' PDF cards, and --any-font to draw the card images and PDF cards in a
 stand-in font: where Avenir Next is not installed the build otherwise
 writes the card data and the page but draws no card images or PDF cards
 (noted, reference, --static, --static-all and --print alike) and skips
 the noted report
 (noted_players/README.md and leak_pitches_<season>.csv), since another
-font would wrap the text differently. The coach's notes are for 2026
+font would wrap the text differently. The analyst's notes are for 2026
 only.
 
 Needs steps 04 (--expected-contact), 13, 15, 16 and 28 first, and the raw
@@ -246,6 +248,9 @@ parser.add_argument("--static-all", action="store_true",
                     help="draw a card for every qualified hitter, as PNG into <season>/static/")
 parser.add_argument("--print", nargs="*", default=[], dest="print_names",
                     help="also write printable two-page PDFs for these hitters (by name)")
+parser.add_argument("--draw-cards", action="store_true",
+                    help="also draw the reference cards, the example card and the noted hitters' PDF cards "
+                         "(not committed: the page is the one copy of a card)")
 parser.add_argument("--skip-png", action="store_true",
                     help="build the data and the HTML page only (no card images, PDFs, noted report "
                          "or leak-pitch list)")
@@ -258,7 +263,7 @@ parser.add_argument("--data-only", action="store_true",
 args = parser.parse_args()
 SEASON = args.season
 SEASON_DIR = CARDS_DIR / str(SEASON)    # this season's page, pitches and reference cards
-NOTED_SEASON = 2026             # the coach's notes describe the 2026 cards
+NOTED_SEASON = 2026             # the analyst's notes describe the 2026 cards
 NOTES = NOTED if SEASON == NOTED_SEASON else {}
 NO_NOTE = (None, None, None)
 STRIKE_NUMBERS = True           # step 28's strikes on the page; the college copy, which has no step 28, sets False
@@ -296,7 +301,7 @@ COUNT_DETAIL = {
 HANDS = ["all", "R", "L"]
 PITCH_GROUPS = ["fastball", "breaking", "offspeed"]
 
-# The 17 noted hitters and their coach's notes live in coach_notes.py,
+# The 17 noted hitters and their analyst's notes live in coach_notes.py,
 # next to the claims step 17 checks before drawing their cards.
 README_EXAMPLE = "Salvador Pérez"
 
@@ -682,7 +687,7 @@ CLEARLY_OFF_IN = 4              # a take rule needs the chased pitches typically
 # take before two strikes first (it costs nothing in strikeouts and the
 # league rate there is low) when it rests on enough pitches to repeat,
 # everything else by its runs, and a borderline pitch (a video item, not
-# a take) never ahead of a take. For a noted hitter the coach's note names
+# a take) never ahead of a take. For a noted hitter the analyst's note names
 # the leak to lead with. A pitch line quotes the hitter's chase rate
 # against the league's only when the two print well apart; otherwise it
 # says which counts the extra swings came in and what they cost. A line in
@@ -1064,7 +1069,7 @@ def far_off_zero(summary):
     return round(stored(summary["runs_at_stake"]), 1) == 0
 
 
-FAR_OFF_ZERO = "on far-off pitches as a whole they cost you nothing net (the 0.0 at the top)"
+FAR_OFF_ZERO = "on far-off pitches as a whole they cost you nothing net (the 0.0 under Where the runs go)"
 
 
 def framing_line(summary, chosen):
@@ -1156,7 +1161,7 @@ def next_line(leak_list, chosen, rows, costly, start=None):
                          f"strikeouts, so {who} first.")
         else:
             parts.append(f"{ref} costs more than {than} and comes next"
-                         + (", after the line your coaches start you with." if start else "."))
+                         + (", after the line the analyst's note starts with." if start else "."))
     out = [(n, lk) for n, lk in left_off(leak_list, chosen) if not big or n != big[0]]
     left = [g for g in costly if g not in covered]
     paid = [g for g in left if count_pays(rows[g])]
@@ -1315,80 +1320,110 @@ def hand_counts(p, cell, scale):
             "choices": float(s["choices"].sum() * scale)}
 
 
-def start_with(items, leak_list):
-    """The roster's one line: the first pitch line's instruction, with the
-    numbers that make the case: the two rates when they print well apart,
-    as on the plan line; otherwise what the swings cost."""
+# A leak is clear of noise when the hitter chased this many standard errors more
+# than the league on those pitches and it cost this many runs. The leak list itself
+# has no such test: a made-up hitter who chases at the league's rate gets a leak
+# most of the time, and a clear one about one time in fourteen (step 34).
+LEAK_CLEAR_SE = 2.0
+LEAK_CLEAR_RUNS = 1.0
+NOTHING_CLEAR = "No spot stands clear of noise"
 
-    first = next((it for it in items if it["kind"] == "pitch"), None)
-    if first is None:
+
+def is_clear(lk):
+    """Whether a leak stands clear of what one season's chance can do."""
+
+    n, league = lk["pitches"], stored(lk["league"])
+    return bool(lk["chases"] - league * n >= LEAK_CLEAR_SE * math.sqrt(league * (1 - league) * n)
+                and -page_runs(lk["choices"]) >= LEAK_CLEAR_RUNS)
+
+
+def start_with(items, leak_list):
+    """The roster's one line: the plan's first pitch line that stands clear
+    of noise, with what it rests on: the two rates when they print well
+    apart, how many pitches, and what the choices there cost. A plan whose
+    lines are all inside the noise says so instead of naming one."""
+
+    lines = [it for it in items if it["kind"] == "pitch"]
+    if not lines:
         return ""
+    first = next((it for it in lines if is_clear(leak_list[it["n"] - 1])), None)
+    if first is None:
+        return NOTHING_CLEAR
     lk = leak_list[first["n"] - 1]
     clause = first["text"].split(". ")[0].rstrip(".")
-    depth = (f"{page_whole(lk['depth_in'])} in off" if not is_video(lk)
-             else f"under {CLEARLY_OFF_IN} in off")
-    if small_sample(lk) and not is_video(lk):
-        depth += f", only {lk['pitches']} pitches"
-    if rate_gap(lk) >= RATE_GAP_MIN_PTS:
-        return f"{clause} ({page_pct(lk['rate'])}% vs {page_pct(lk['league'])}%, {depth})"
-    return (f"{clause} (about as often as other hitters, but costing "
-            f"{abs(page_runs(lk['choices'])):.1f} runs; {depth})")
+    rates = (f"{page_pct(lk['rate'])}% vs {page_pct(lk['league'])}%" if rate_gap(lk) >= RATE_GAP_MIN_PTS
+             else "about as often as other hitters")
+    return f"{clause} ({rates}, {lk['pitches']} pitches, {fmt_runs(lk['choices'])} runs)"
 
 
-# What step 16 found when hitters fixed their card's leaks, as a range
-# over its two kinds of pairs (season to season, first half to second).
-payoff = backtest[backtest["test"] == "per 10-pt cut beyond expected"].groupby("measure")["value"]
+def normal_below(z):
+    return 0.5 * (1 + math.erf(z / math.sqrt(2)))
 
 
-def span(measure, k=1.0):
-    lo, hi = sorted(abs(payoff.get_group(measure)) * k)
-    return f"{lo:.1f} to {hi:.1f}"
+def rank_range(scores, sds, i):
+    """The ranks hitter i's score is good for: the expected rank at each end
+    of his 95% range, counting every other hitter's own error."""
 
+    def rank_at(v):
+        return 1 + sum(normal_below((x - v) / sd) for j, (x, sd) in enumerate(zip(scores, sds)) if j != i)
 
-# ...and the two directions separately, season to season: most of the
-# payoff is runs not lost by hitters who chased more, not runs gained by
-# those who cut more. The card says so rather than promise a better line.
-groups = backtest[backtest["test"].str.startswith("group vs as expected")].set_index(
-    ["pair_kind", "measure", "test"])["value"]
-lost = -groups[("season", "offense_runs", "group vs as expected: chased more than expected")]
-gained = groups[("season", "offense_runs", "group vs as expected: cut more than expected")]
-gained_x = groups[("season", "xchase_plus", "group vs as expected: cut more than expected")]
-group_se = backtest[backtest["test"].str.startswith("group vs as expected")].set_index(
-    ["pair_kind", "measure", "test"])["se"]
-half_gained = groups[("half", "offense_runs", "group vs as expected: cut more than expected")]
-half_lost = -groups[("half", "offense_runs", "group vs as expected: chased more than expected")]
+    reach = 1.96 * sds[i]
+    return [round(rank_at(scores[i] + reach)), round(rank_at(scores[i] - reach))]
+
 
 EVIDENCE_QUESTION = "Does fixing a leak pay?"
 # The card's footer, in plain words a hitter can read last: what the
 # backtest found, without the arithmetic. The numbers behind it are in
 # EVIDENCE_DETAIL (the noted report) and the README, and the sentence is
 # checked here against the backtest so it cannot drift from them.
-_per10 = backtest[backtest["test"] == "per 10-pt cut beyond expected"].set_index(["pair_kind", "measure"])["value"]
-_group_se = {g: group_se[("season", "offense_runs", f"group vs as expected: {g} than expected")]
-             for g in ("cut more", "chased more")}
-if not (_per10[("season", "offense_runs")] > 0 and _per10[("half", "offense_runs")] > 0
-        and lost > 2 * _group_se["chased more"] and abs(gained) < _group_se["cut more"]):
+
+
+def backtest_finding(backtest):
+    """What step 16 found, as numbers: the payoff per 10 points cut (each of
+    its two kinds of pairs), and the two directions apart, season to season."""
+
+    def pick(kind, test, column="value"):
+        hit = backtest[(backtest["pair_kind"] == kind) & (backtest["measure"] == "offense_runs")
+                       & (backtest["test"] == test)][column]
+        return float(hit.iloc[0])
+
+    cut, more = (f"group vs as expected: {g} than expected" for g in ("cut more", "chased more"))
+    return {"season": pick("season", "per 10-pt cut beyond expected"),
+            "half": pick("half", "per 10-pt cut beyond expected"),
+            "gained": pick("season", cut), "gained_se": pick("season", cut, "se"),
+            "lost": -pick("season", more), "lost_se": pick("season", more, "se")}
+
+
+def evidence_detail(f):
+    """The noted write-up's paragraph on whether fixing a leak pays."""
+
+    lo, hi = sorted((f["season"], f["half"]))
+    return (
+        "The data backs chasing less, not these exact spots. Hitters who cut their leak chasing 10 points "
+        f"more than their numbers predicted gained {lo:.1f} to {hi:.1f} runs per 600 PA (xwOBA). But they "
+        "usually chased less everywhere, and with far-off chasing overall held level the leaks themselves "
+        "brought no clear gain (step 34). From one season to the next most of the payoff was runs not lost: "
+        f"hitters who chased more than predicted lost {f['lost']:.1f} ± {f['lost_se']:.1f} runs, and those who "
+        f"cut more gained {f['gained']:.1f} ± {f['gained_se']:.1f}. So the first promise to a hitter is fewer "
+        "wasted counts, not a better slash line.")
+
+
+FINDING = backtest_finding(backtest)
+if not (FINDING["season"] > 0 and FINDING["half"] > 0 and FINDING["lost"] > 2 * FINDING["lost_se"]
+        and abs(FINDING["gained"]) < FINDING["gained_se"]):
     raise SystemExit("The backtest no longer says what the card's footer says; rewrite EVIDENCE_LINE.")
+# ...and with the hitter's far-off chasing overall held fixed (step 34), the leaks add nothing clear.
+WHAT_IT_ADDS = XCHASE / "what_it_adds" / "what_it_adds.csv"
+if WHAT_IT_ADDS.exists():
+    _alone = pd.read_csv(WHAT_IT_ADDS)
+    _alone = _alone[_alone["measure"].str.endswith("far-off chasing overall held fixed")]
+    if _alone.empty or not (_alone["value"].abs() < 2 * _alone["se"]).all():
+        raise SystemExit("Step 34 no longer finds the leaks add nothing clear beyond chasing less; "
+                         "rewrite EVIDENCE_LINE.")
 EVIDENCE_LINE = (
-    f"{EVIDENCE_QUESTION} From one season to the next, hitters who chased more in their leaks than "
-    "expected lost offense, and those who cut more about broke even. So it is mostly runs not lost. "
-    "It is a pattern, not proof.")
-EVIDENCE_DETAIL = (
-    f"Hitters who cut their leak chasing 10 points more than their numbers predicted gained "
-    f"{span('offense_runs')} runs per 600 PA (xwOBA) and {span('xchase_plus')} xChase+ points, "
-    f"with only {span('zone_swing_rate', 100)} pts fewer swings at strikes. It paid about the "
-    "same whether or not they hit well in those counts. Two cautions before promising a "
-    "player anything. Season to season, most of the payoff came from the other direction: "
-    f"hitters who chased more than predicted lost {lost:.1f} ± "
-    f"{group_se[('season', 'offense_runs', 'group vs as expected: chased more than expected')]:.1f} "
-    f"runs of offense, while those who cut more gained {gained_x:.1f} xChase+ points but only "
-    f"{gained:.1f} ± "
-    f"{group_se[('season', 'offense_runs', 'group vs as expected: cut more than expected')]:.1f} "
-    f"runs (half to half, both sides show it: +{half_gained:.1f} and −{half_lost:.1f}). So the "
-    "first promise to a hitter is fewer wasted counts, not a better slash line. And leaks "
-    "shrink on their own: how far above the league a hitter chases in his leaks halves the "
-    "next season with nobody doing anything, so the target under each plan is the number "
-    "to beat, not the hitter's current rate.")
+    "Past seasons back chasing less overall, not fixing these exact spots: with overall chasing held level, "
+    "cutting them brought no clear gain. A pattern, not proof.")
+EVIDENCE_DETAIL = evidence_detail(FINDING)
 if len(textwrap.wrap(EVIDENCE_LINE, 118)) > 2:
     raise SystemExit("The card's footer line no longer fits in two lines; shorten EVIDENCE_LINE.")
 
@@ -1423,7 +1458,11 @@ if TARGETS and SCORE_FILE.exists():
         if int(r.batter) in TARGETS:
             TARGETS[int(r.batter)]["actual"] = float(getattr(r, f"actual_excess_{SEASON + 1}"))
 
-TARGET_MIN_PTS = 2              # no target when the no-change forecast rounds to this or less
+TARGET_MIN_PTS = 2              # no number when the no-change forecast rounds to this or less
+# How far next season's result lands from the forecast (one standard deviation), and how many
+# hitters landed under it with no plan at all, over the four seasons step 20 has scored (step 34).
+TARGET_MISS_PTS = 9
+TARGET_UNDER_SHARE = "38 to 51%"
 TARGET_SCALE_NOTE_PTS = 3       # a number to beat this far from the leak rows' own gap says so
 # the two league rates, said where they differ: the target's is step 16's cell
 # (leak_rules.BACKTEST_LEAGUE_CELL), the leak list's is e_match below
@@ -1502,16 +1541,16 @@ def target_text(summary):
     lead = (f"Frozen on {t['freeze_date']} for spots the re-ranked leaks above no longer all cover "
             f"({frozen_spots(spots)})" if spots else "")
     if not spots and all(is_video(lk) for lk in leaks_all):
-        return (f"No number to beat: the one leak on this card was {VIDEO_DEPTH}, one for video, "
-                "not a take rule." if len(leaks_all) == 1 else
-                f"No number to beat: every leak on this card was {VIDEO_DEPTH}: video items, not "
-                "take rules.")
+        return (f"No number for {t['next_season']}: the one leak on this card was {VIDEO_DEPTH}, one for "
+                "video, not a take rule." if len(leaks_all) == 1 else
+                f"No number for {t['next_season']}: every leak on this card was {VIDEO_DEPTH}: video items, "
+                "not take rules.")
     which = leaks_named(len(leaks_all))
     season, nxt = t["season"], t["next_season"]
     pred = round(t["predicted"] * 100)
     retro = t["out_of_sample"] == "no"
     if pred <= TARGET_MIN_PTS:
-        head = "No chase target" if summary["contact_led"] else "No target"
+        head = f"Nothing to expect above the league in {nxt}"
         verb = "was" if len(leaks_all) == 1 else "were"
         xf = round(t["excess"] * 100)
         x = xf if spots else card_gap(leaks_all)
@@ -1545,32 +1584,39 @@ def target_text(summary):
            f"{which}: you chased {points(x)} above the league's chase rate in {season}{scale}.")
     if not retro:
         return (f"{now} Those spots get better on their own, so with no change you'd be about "
-                f"{points(pred)} above it in {nxt}. Under {pred} is a fix."
+                f"{points(pred)} above it in {nxt}, give or take {TARGET_MISS_PTS}. Landing under {pred} is "
+                f"not proof of a fix: {TARGET_UNDER_SHARE} of hitters did in past seasons with no plan."
                 + (f" {ABS_TARGET_NOTE}" if season >= ABS_FIRST_SEASON else ""))
     line = (f"{now} Set afterward from seasons through {season}, the line put {nxt} at about "
             f"{points(pred)} above it with no change.")
     a = t["actual"]
     if a is None:
         return line + f" Not scored in {nxt}: too few of these pitches, or not qualified."
-    under = a < t["predicted"]
-    if round(a * 100) != pred:
-        return line + f" You were at {minus(f'{a * 100:.0f}')}: " + ("under it, a fix." if under else "not under it.")
-    return (line + f" You were at {minus(f'{a * 100:.1f}')} against its {minus(f'{t['predicted'] * 100:.1f}')}: "
-            + ("just under, a fix." if under else "not under it."))
+    return line + f" You were at {minus(f'{a * 100:.0f}')}, {target_miss(a, t['predicted'])}."
+
+
+def target_miss(actual, predicted):
+    """How a result sits against the forecast: inside the usual miss, or
+    outside it on one side. One hitter's result is never called a fix."""
+
+    off = (actual - predicted) * 100
+    if abs(off) <= TARGET_MISS_PTS:
+        return f"inside the usual miss of about {TARGET_MISS_PTS}"
+    return f"{'over' if off > 0 else 'under'} it by more than the usual miss of about {TARGET_MISS_PTS}"
 
 
 def target_beat(summary):
-    """The roster's Target column: the number to get under and this season's
-    beside it, or why there is none."""
+    """The roster's Expected column: the number to expect with no change and
+    this season's beside it, or why there is none."""
 
     t = summary["target"]
     if not t:
         return ""
     if not t["frozen_cells"] and all(is_video(lk) for lk in summary["leaks"]["all"]):
-        return "none: video only"
+        return "video only"
     if round(t["predicted"] * 100) <= TARGET_MIN_PTS:
-        return "no target"
-    return f"under {round(t['predicted'] * 100)} (was {round(t['excess'] * 100)})"
+        return "about average"
+    return f"about {round(t['predicted'] * 100)} (was {round(t['excess'] * 100)})"
 
 
 def leak_numbers(numbers):
@@ -1593,7 +1639,7 @@ def target_parts(summary):
     leaks_all = summary["leaks"]["all"]
     spots = t.get("frozen_cells")
     if not spots and all(is_video(lk) for lk in leaks_all):
-        return {"headline": "No number to beat.",
+        return {"headline": f"No number for {t['next_season']}.",
                 "plain": (f"The one leak on this card was {VIDEO_DEPTH}: one for video, not a take rule."
                           if len(leaks_all) == 1 else
                           f"Every leak on this card was {VIDEO_DEPTH}: video items, not take rules."),
@@ -1611,8 +1657,8 @@ def target_parts(summary):
                      + ("The leaks above were re-ranked after that and no longer cover all of it." if leaks_all else
                         "The leaks were re-ranked after that, and this card lists none."))
     if pred <= TARGET_MIN_PTS:
-        head = f"No chase target for {nxt}: the number to move is contact." if summary["contact_led"] \
-            else f"No target for {nxt}."
+        head = "Expected with no change: about average. The number to move is contact." \
+            if summary["contact_led"] else "Expected with no change: about average."
         where = f"{points(rows_x)} above the league's chase rate" if rows_x > 0 else "about at the league's chase rate"
         at = "at or under" if pred < -TARGET_MIN_PTS else "about at"
         plain = f"{which[0].upper()}{which[1:]} {'was' if n == 1 else 'were'} {where} in {season}, and "
@@ -1636,19 +1682,17 @@ def target_parts(summary):
             plain = now + (f"a line fit afterward on seasons through {season} put {nxt} at about {pred} with "
                            "no change.")
             if a is None:
-                head = f"The number to beat in {nxt} was {pred}. Not scored."
+                head = f"Expected in {nxt} with no change: about {pred}. Not scored."
                 notes.append(f"Not scored in {nxt}: too few of these pitches, or not qualified.")
             else:
-                beat, got = f"{pred}", f"{round(a * 100)}"
-                if round(a * 100) == pred:              # the same whole number: a decimal tells them apart
-                    beat, got = f"{t['predicted'] * 100:.1f}", f"{a * 100:.1f}"
-                head = (f"The number to beat in {nxt} was {beat}. You were at {minus(got)}: "
-                        + ("a fix." if a < t["predicted"] else "not a fix."))
+                head = (f"Expected in {nxt} with no change: about {pred}. You were at "
+                        f"{minus(str(round(a * 100)))}, {target_miss(a, t['predicted'])}.")
         else:
-            head = f"Get under {pred}."
-            plain = now + f"with no change you'd be at about {pred} in {nxt}."
-            notes.append(f"Chasing in a hitter's leaks comes down on its own the next season, so reaching {pred} is "
-                         "not a fix. Under it is.")
+            head = f"Expected with no change: about {pred}, give or take {TARGET_MISS_PTS}."
+            plain = now + (f"with no change you'd be at about {pred} in {nxt}. Landing under it is not proof of a "
+                           f"fix: {TARGET_UNDER_SHARE} of hitters did in past seasons with no plan.")
+            notes.append("Chasing in a hitter's leaks comes down on its own the next season. The miss is one "
+                         "standard deviation: about a third of hitters land farther off than that.")
             video = [] if spots else [i for i, lk in enumerate(leaks_all, start=1) if is_video(lk)]
             if video:
                 notes.append(f"{leak_numbers(video)} for video before it is a take, and its chases still count "
@@ -1767,6 +1811,10 @@ def strike_caution(summary):
 df["league_cell_chase"] = df.groupby(["balls", "strikes", "distance_bucket"])["is_chase"].transform("mean")
 
 print("Building hitter summaries...")
+RUNS_SAVED = pd.read_csv(XCHASE / f"chase_cost_leaderboard_{SEASON}.csv",
+                         usecols=["batter", "runs_saved_shrunk"]).set_index("batter")["runs_saved_shrunk"]
+SCORES, SCORE_SDS = list(board["xchase_plus"]), list(board["xchase_plus_posterior_sd"])
+PLACE = {int(b): i for i, b in enumerate(board["batter"])}
 players = []
 for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
     bid = int(row["batter"])
@@ -1779,6 +1827,11 @@ for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
         "bats": "S" if bid in switch else main_side.get(bid, "R"),
         "rank": int(row["xchase_plus_rank"]), "of": n_qualified,
         "pa": int(row["plate_appearances"]), "xchase_plus": float(row["xchase_plus"]),
+        # how sure the score is: one standard deviation, the ranks it is good for, and the
+        # runs it is made of after the pull toward the league
+        "sd": float(row["xchase_plus_posterior_sd"]),
+        "rank_range": rank_range(SCORES, SCORE_SDS, PLACE[bid]),
+        "runs_saved": float(RUNS_SAVED[bid]),
         "chase": float(p["is_chase"].mean()), "chase_league": float(p["e_match"].mean()),
         "whiff": float(ch["whiff"].mean()), "whiff_league": float(ch["w_match"].mean()),
         "choices": float(p["choices"].sum() * scale), "contact": float(p["contact"].sum() * scale),
@@ -1798,6 +1851,7 @@ for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
     for h in HANDS:
         for lk in summary["leaks"][h]:
             lk["phrase"] = leak_phrase(lk)
+            lk["clear"] = is_clear(lk)
             # a hand tab's leak carries the card's number for the same pitch (the
             # one on the pictures and the plan), or none when the leak shows up
             # against that hand only
@@ -1855,7 +1909,7 @@ print(f"  checked {n_plans} plans, their pitcher-hand notes and the hand tabs' l
       "the lines and numbers beside them: no contradictions")
 if NOTES:
     n_claims, n_noted = coach_notes.check(players)
-    print(f"  checked {n_claims} claims in the coach's notes for {n_noted} hitters: all hold")
+    print(f"  checked {n_claims} claims in the analyst's notes for {n_noted} hitters: all hold")
 
 # --------------------------------------------------
 # SURFACES FOR ONE HITTER
@@ -1935,7 +1989,7 @@ def pct(v):
 
 
 def outline_paths(gap, evidence, mask):
-    """The +15 outline, without the specks: closed loops smaller than
+    """The +15 outline, on the gap from cs.outline_gap and without the specks: closed loops smaller than
     OUTLINE_MIN_AREA square feet and open lines shorter than
     OUTLINE_MIN_LENGTH feet are dropped (they are a few pitches, not a
     pattern)."""
@@ -2118,7 +2172,7 @@ def draw_key(card, x, y, whiff=False):
     draw_legend(card, x, y, "gap")
     words = ("Blue: takes more than the average hitter at that spot and count. Red: chases more. "
              f"{KEY_WORDS[card.theme_name]['avg']}: about average. "
-             f"{KEY_WORDS[card.theme_name]['none']}: too few pitches to say. Outline: 15 points or more over.")
+             f"{KEY_WORDS[card.theme_name]['none']}: too few pitches to say. Outline: 15 points or more over, and more than chance usually gives.")
     if whiff:
         words += " Misses row: purple, more misses than the average hitter on the same chases; green, fewer."
     card.wrapped(x + 330, y + 10, words, KEY_CHARS, size=12, line=15, color="ink2")
@@ -2358,12 +2412,13 @@ def spec_cell(p, spec, g, t, mask):
     if hand != "all":
         frame = frame[frame["p_throws"] == hand]
     s = player_surface(frame, metric)
-    return compose(diverging(s["gap"], t, metric), s["evidence"], t, mask), s["gap"], s["evidence"]
+    return (compose(diverging(cs.shown_gap(s["gap"], s["noise"]), t, metric), s["evidence"], t, mask),
+            cs.outline_gap(s["gap"], s["noise"]), s["evidence"])
 
 
 LEAK_NAME_CHARS = 64             # a leak's name in the card's list fits in this many characters at size 15
 # The PNG plan's size, line, gap under a line and wrap, then the wraps of a line
-# with no leak tag, of the keep line and of the coach's note (both 13 px), each
+# with no leak tag, of the keep line and of the analyst's note (both 13 px), each
 # wrap the most characters whose widest line over six seasons' cards stays inside
 # the column (a tagged line stops short of its leak tag). One or two lines take
 # the first set; three or more the second, set tighter so the column keeps its
@@ -2388,13 +2443,13 @@ PNG_TARGET_SETS = ((470, 360, 13, 17, 56),
 
 def plan_column(card, summary, plan_set):
     """The right column above the trend: the plan, each line tagged with its
-    leak's number, the coach's note, the leaks and the By count table. card
+    leak's number, the analyst's note, the leaks and the By count table. card
     may be a Measure, to find where the table would end before anything is
     drawn. Returns the table's last line."""
 
     t = card.t
     y = 214
-    card.text(RIGHT_X, y, "What to work on", size=22, weight="bold")
+    card.text(RIGHT_X, y, "Where to start", size=22, weight="bold")
     y += 32
     size, lead, gap, chars, untagged_chars, keep_chars, note_chars = plan_set
     for it in summary["plan_items"]:
@@ -2407,7 +2462,7 @@ def plan_column(card, summary, plan_set):
                          size=size, line=lead) + gap
     if summary["coach_note"]:
         y += 4
-        card.text(RIGHT_X, y, "COACH'S NOTE, FOR THE STAFF", size=12, color="muted", weight="bold")
+        card.text(RIGHT_X, y, "ANALYST'S NOTE, FOR THE STAFF", size=12, color="muted", weight="bold")
         y = card.wrapped(RIGHT_X, y + 19, summary["coach_note"], note_chars, size=13, line=17,
                          color="ink2")
     y += 16
@@ -2528,7 +2583,7 @@ def player_card(summary, theme_name, out_path):
 # --------------------------------------------------
 # THE PRINTABLE CARD: the web card on two letter-size pages
 # --------------------------------------------------
-# Page 1 is the card: the plan, with the target and the coach's note for a
+# Page 1 is the card: the plan, with the target and the analyst's note for a
 # noted hitter beside it, the pictures the leaks are numbered on, the key
 # and the leaks.
 # Page 2 is the guide in the player's words, the average hitter's
@@ -2542,7 +2597,7 @@ PRINT_GAP = 14                     # px between pictures
 PRINT_HEAD = 50                    # the count names over the first row
 PRINT_MIN_W = 96                   # a picture narrower than this is a layout to fix, not to print
 PRINT_PLAN_W = 740                 # page 1's plan column, from the margin; the target and the
-PRINT_COL_GAP = 30                 # coach's note stand beside it, this far right, to the margin
+PRINT_COL_GAP = 30                 # analyst's note stand beside it, this far right, to the margin
 PRINT_PLAN_SETS = ((18, 26, 76),   # the plan's size, line and wrap; the tighter second set, as
                    (16, 23, 86))   # wide, only when the first leaves the pictures under PRINT_MIN_W
 PRINT_KEEP_CHARS = 100             # the keep line, 15 px, runs to the plan column's edge
@@ -2569,14 +2624,13 @@ PLAYER_GUIDE = [
     "for the pitch that is clearly a ball; each line says how far off the plate the ones you "
     "swung at were, and a pitch that was mostly borderline is one to go over on video with "
     "your coaches, not a take. Keep swinging at strikes.",
-    "The target covers every leak on the card, together, in points above the league's chase "
+    "The number for next season covers every leak on the card, together, in points above the league's chase "
     "rate. Everyone's worst spots look better the next season by themselves, and that is the "
-    "numbers settling, not you improving. The second number is where you would land doing "
-    "nothing. Under it is a fix. Matching it is not.",
+    "numbers settling, not you improving. The second number is about where you would land doing "
+    "nothing, give or take 9. Landing under it once is not proof you fixed anything.",
     "The cost of far-off chases is what your choices on pitches at least 4 inches off the "
-    "plate cost over 600 plate appearances, compared with an average hitter. Hitters who cut "
-    "their leak chasing mostly stopped losing runs; the walks come first, the hits come "
-    "later if they come.",
+    "plate cost over 600 plate appearances, compared with an average hitter. What past seasons "
+    "back is chasing less overall, not fixing one exact spot.",
 ]
 GUIDE_ROWS = {"S": "batting left or batting right",
               None: "a leak against right-handers is on the vs RHP row"}
@@ -2600,7 +2654,7 @@ def print_row_specs(summary):
 
 def print_key(specs):
     words = ("Red: you chase more than the average hitter at that spot and count. Blue: you take "
-             "more. Gray: about average. White: too few pitches to say. Outline: 15 points or more over.")
+             "more. Gray: about average. White: too few pitches to say. Outline: 15 points or more over, and more than chance usually gives.")
     if any(sp[4] == "whiff" for sp in specs):
         words += " Misses row: purple, more misses than the average hitter on the same chases; green, fewer."
     return words
@@ -2668,11 +2722,11 @@ def print_grid(card, p, summary, specs, markers, top, w, marker_r):
 
 
 def print_notes(card, x, y, summary):
-    """The target and the coach's note, one under the other in page 1's
+    """The target and the analyst's note, one under the other in page 1's
     right column, beside the plan. Returns the y under them."""
 
-    notes = [(label, text) for label, text in (("TARGET", summary["target_text"]),
-                                               ("COACH'S NOTE, FOR THE STAFF", summary["coach_note"]))
+    notes = [(label, text) for label, text in (("WHAT TO EXPECT", summary["target_text"]),
+                                               ("ANALYST'S NOTE, FOR THE STAFF", summary["coach_note"]))
              if text]
     for k, (label, text) in enumerate(notes):
         if k:
@@ -2731,7 +2785,7 @@ def print_pages(summary, out_pdf, theme_name="light"):
         card = Card(theme_name, PRINT_W, PRINT_H)
         t = header(card, 1)
         y = 252
-        card.text(x0, y, "What to work on", size=24, weight="bold")
+        card.text(x0, y, "Where to start", size=24, weight="bold")
         y += 38
 
         def plan_block(c, y, plan_set):
@@ -2842,8 +2896,8 @@ def print_pages(summary, out_pdf, theme_name="light"):
         mine = p[(p["count_group"] == "two") & (p["stand"] == side)]
         srf = player_surface(mine, "chase")
         a = card.panel(x0 + w + 40, gy + 40, w, h)
-        card.zone(a, compose(diverging(srf["gap"], t), srf["evidence"], t, mask), summary["zone"],
-                  mask, srf["gap"], srf["evidence"], markers.get((you_row, "two"), []))
+        card.zone(a, compose(diverging(cs.shown_gap(srf["gap"], srf["noise"]), t), srf["evidence"], t, mask),
+                  summary["zone"], mask, cs.outline_gap(srf["gap"], srf["noise"]), srf["evidence"], markers.get((you_row, "two"), []))
         card.text(x0 + w + 40 + w / 2, gy + 20, "You: more (red) or less (blue) than that",
                   size=14, weight="bold", ha="center")
         lx = x0 + 2 * w + 80
@@ -2885,9 +2939,11 @@ GUIDE = [
     "strike zone, set from their height, and the line at the bottom is home plate. A "
     "left-handed batter stands on the right, so their inside is on the right.",
     "On a player card, red is where the player swings more than this average at the same "
-    "spot, count and matchup, and blue is where they take more. {avg} is about average.",
+    "spot, count and matchup, and blue is where they take more. {avg} is about average, and a "
+    "faint color is a gap that one season's chance can explain.",
     "{none} means too few pitches there to say. An outline marks spots where the player "
-    "chases 15 points or more above average.",
+    "chases 15 points or more above average, by more than chance usually gives. About one "
+    "average hitter in ten would still get one.",
     "Numbers on the pictures match the leaks list, ranked by what the swing choices cost per "
     "600 plate appearances. The plan's lines are numbered in the order to work on them, a take "
     "before two strikes first on 20+ pitches (a noted hitter's plan starts where the coach's "
@@ -3004,6 +3060,34 @@ def model_run():
     return prints.pop() if len(prints) == 1 and "" not in prints else None
 
 
+def page_words(season, hitters, has_strikes):
+    """The page's own words, apart from any card's: the guide, the notes
+    under the tables, the front page and the footer."""
+
+    return {
+        "guide": GUIDE, "evidence": EVIDENCE_LINE,
+        "countNote": (GLOSSARY + " Every plate appearance starts at 0-0, so the First pitch "
+                      "xwOBA is the whole season's. With a pitcher-hand tab, both sides face that hand."),
+        "strikeNote": (STRIKE_NOTE if has_strikes else ""),
+        "home": {
+            "title": "xChase+",
+            "lede": ("Chase rate, plus what a hitter's chases produced, in runs. 100 is the league and higher is "
+                     "better. Most of it is chase rate: in MLB that alone explains 90 to 93% of the "
+                     "decision half (Choices). The other half (Contact) is what came of the chases. It covers pitches outside "
+                     "the zone only, so a hitter who takes everything can score well."),
+            "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
+            "links": [{"text": "How it works", "href": HOME_METHODS},
+                      {"text": "Findings", "href": HOME_FINDINGS},
+                      {"text": "Noted hitters", "href": HOME_NOTED}],
+        },
+        "footer": (f"xChase+ 1.1 · Statcast {season} · {hitters} qualified hitters. "
+                   "xChase+ is what a hitter's chase decisions saved or cost in runs, counting what "
+                   "the chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
+                   "same spot and count; “Same side and hand” also matches batter side and "
+                   "pitcher hand. Runs are per 600 plate appearances."),
+    }
+
+
 def build_page():
     order = [p["id"] for p in players]
     qualified = df[df["batter"].isin(order)].copy()
@@ -3066,26 +3150,7 @@ def build_page():
         "leagueTrend": [[int(y), float(r)] for y, r in league_trend.items()],
         "trendNote": ABS_TREND_NOTE if league_trend.index.max() >= ABS_FIRST_SEASON else "",
         "players": page_players, "references": references,
-        "defaultSlug": slug(default), "guide": GUIDE, "evidence": EVIDENCE_LINE,
-        "countNote": (GLOSSARY + " Every plate appearance starts at 0-0, so the First pitch "
-                      "xwOBA is the whole season's. With a pitcher-hand tab, both sides face that hand."),
-        "strikeNote": (STRIKE_NOTE if STRIKE_NUMBERS else ""),
-        "home": {
-            "title": "xChase+",
-            "lede": ("Chase rate treats every chase the same. xChase+ prices each one in runs against what "
-                     "the league does in the same count at the same distance off the zone: 100 is the league, "
-                     "higher is better. The list starts with the runs each hitter would get back by chasing "
-                     "pitches 4 or more inches off the plate no more often than the league does."),
-            "by": {"name": "Samuel Sullivan", "href": "https://www.linkedin.com/in/SamuelOttoSullivan"},
-            "links": [{"text": "How it works", "href": HOME_METHODS},
-                      {"text": "Findings", "href": HOME_FINDINGS},
-                      {"text": "Printable cards", "href": HOME_NOTED}],
-        },
-        "footer": (f"xChase+ 1.1 · Statcast {SEASON} · {len(players)} qualified hitters. "
-                   "xChase+ is what a hitter's chase decisions saved or cost in runs, counting what "
-                   "the chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
-                   "same spot and count; “Same side and hand” also matches batter side and "
-                   "pitcher hand. Runs are per 600 plate appearances."),
+        "defaultSlug": slug(default), **page_words(SEASON, len(players), bool(STRIKE_NUMBERS)),
     }
     template = (TEMPLATE_DIR / "player_cards.html").read_text()
     math_js = (TEMPLATE_DIR / "card_surfaces.js").read_text()
@@ -3133,14 +3198,14 @@ def check_javascript(qualified):
     script = (
         "const M = require(process.argv[1]); const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
         "const s = M.surface(d.x, d.z, d.y, d.e, d.xs, d.zs);"
-        "process.stdout.write(JSON.stringify({gap: Array.from(s.gap), evidence: Array.from(s.evidence)}));"
+        "process.stdout.write(JSON.stringify({gap: Array.from(s.gap), evidence: Array.from(s.evidence),"
+        " noise: Array.from(s.noise)}));"
     )
     run = subprocess.run([node, "-e", script, str(TEMPLATE_DIR / "card_surfaces.js")],
                          input=json.dumps(inputs), capture_output=True, text=True, check=True)
     js = json.loads(run.stdout)
     py = cs.surface(inputs["x"], inputs["z"], inputs["y"], inputs["e"], XS, ZS)
-    worst = max(np.abs(np.array(js["gap"]).reshape(py["gap"].shape) - py["gap"]).max(),
-                np.abs(np.array(js["evidence"]).reshape(py["evidence"].shape) - py["evidence"]).max())
+    worst = max(np.abs(np.array(js[k]).reshape(py[k].shape) - py[k]).max() for k in ("gap", "evidence", "noise"))
     if worst > 1e-9:
         raise SystemExit(f"JavaScript and Python surfaces disagree by {worst:.2e}")
     print(f"  the page's scripts parse; JavaScript matches Python on {hitter['name']}'s two-strike surface "
@@ -3151,11 +3216,6 @@ def check_javascript(qualified):
 # THE NOTED-PLAYERS REPORT
 # --------------------------------------------------
 
-def picture(rel_light, rel_dark, alt, width=900):
-    return (f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{rel_dark}">\n'
-            f'  <img alt="{alt}" src="{rel_light}" width="{width}">\n</picture>')
-
-
 def card_link(season, name):
     """The address of a hitter's card on the season's page. It names the
     season's own page, not the player_cards/ redirect, which moves to the
@@ -3164,10 +3224,9 @@ def card_link(season, name):
 
 
 def noted_links(season, name):
-    """The line under a noted hitter's numbers: his card on the site and
-    his printable card."""
-    return (f"[Card on the site]({card_link(season, name)}) · "
-            f"[Printable card, two pages (PDF)](print/{slug(name)}.pdf)")
+    """The line under a noted hitter's numbers: his card on the site, the
+    one copy of it."""
+    return f"[Card on the site]({card_link(season, name)}) (it prints from the browser)"
 
 
 STATUS_WORDS = {"struggling": "struggling", "average": "about average",
@@ -3228,8 +3287,6 @@ def write_noted_report():
     by_name = {p["name"]: p for p in players}
     page = f"{card_site.SITE_URL}results/xchase/player_cards/{SEASON}/index.html"
     host = card_site.SITE_URL.removeprefix("https://").rstrip("/")
-    example = ([f"{README_EXAMPLE}'s card is also drawn in that section, as the example."]
-               if any(p["noted"] and p["name"] == README_EXAMPLE for p in players) else [])
     lines = [
         f"# Noted hitters, {SEASON}",
         "",
@@ -3244,12 +3301,8 @@ def write_noted_report():
         "with a switcher to every other season), and each hitter below links to that",
         "hitter's own card there. The leak numbers in each plan are the ones on that card,",
         "which lists the leaks and draws them on its pictures.",
-        *example,
-        "Each hitter also has a printable",
-        "two-page card in `print/`: the plan, the target, the coach's note, the pictures the",
-        "leaks are numbered on (a leak named for a pitcher hand on that hand's row, as on the",
-        "web card) and the leaks, then a guide to the card in the player's own words and the",
-        "season chart. Every chased pitch in these hitters'",
+        "The analyst's notes were written for this project from the numbers. No club, coach or",
+        "player had a hand in them. Every chased pitch in these hitters'",
         "leaks, with the date, the pitcher, the count, the pitch and how far off it was, is in",
         f"[`leak_pitches_{SEASON}.csv`](leak_pitches_{SEASON}.csv), for the video room. A leak",
         "named for a pitcher hand (\"mostly vs RHP\": that hand threw most of its pitches and",
@@ -3271,30 +3324,27 @@ def write_noted_report():
         "the list, which is ranked by runs; the order can put a smaller leak on the plan ahead of",
         "a bigger one, and a line under the plan then names the bigger one and why it comes",
         "later, as it does a count costing a run or more that no line covers. The",
-        "coach's note underneath is for the staff, and names the leak the plan leads with. A",
+        "analyst's note underneath is for the staff, and names the leak the plan leads with. A",
         "card says where a hitter chases, not why:",
         "the same leak can be pitch recognition, timing or a two-strike approach, and the",
         "drill is different for each, so the card says where to point the camera. For",
-        "what a normal card looks like, compare with the average hitter:",
-        "",
-        picture(f"../player_cards/{SEASON}/reference/average_rhb_light.webp",
-                f"../player_cards/{SEASON}/reference/average_rhb_dark.webp",
-                "The average right-handed hitter's chase rate by location and count, with a guide to reading the cards"),
+        "what a normal card looks like, compare with",
+        f"[the average right-handed hitter's card]({page}#average-right-handed-hitter).",
         "",
         f"**{EVIDENCE_QUESTION}** " + EVIDENCE_DETAIL,
         "(Step 16; the method is in [METHODS.md](../../../METHODS.md#checking-the-advice).)",
         "",
-        "**The target.** Under each plan, how far above the league's chase rate, in points,",
+        "**What to expect next season.** Under each plan, how far above the league's chase rate, in points,",
         f"the hitter chased in all of his card's leaks together in {SEASON} (on the backtest's",
         f"scale, so it need not match any one leak's rates), and what the season-to-season line",
         f"predicts for {SEASON + 1} if he changes nothing (step 19, frozen before the season).",
         "Leaks are a hitter's worst-looking spots, so about half of the excess goes away by",
-        "itself. A fix is a number under the prediction, not under this season's rate; that is",
-        "also how step 20 will score the card. A hitter whose prediction for next season is",
-        "about at the league's rate gets no target, and one whose leaks are all video items",
-        "gets no number."
+        f"itself. The number is an expectation, not a pass mark: {TARGET_UNDER_SHARE} of hitters landed",
+        f"under theirs in past seasons with no plan at all, and results land about {TARGET_MISS_PTS} points",
+        "from it. A hitter whose prediction for next season is about at the league's rate gets",
+        "no number, and neither does one whose leaks are all video items."
         + (f" {SEASON} rates are measured against the ABS box set from the hitter's height, about "
-           "3 inches shorter than the zones before, so the trend's last point and the target "
+           "3 inches shorter than the zones before, so the trend's last point and this number "
            "are not on the same box as the earlier seasons." if SEASON >= ABS_FIRST_SEASON else ""),
         "",
         "**The count check.** Under each plan, how the hitter does once the count",
@@ -3309,7 +3359,7 @@ def write_noted_report():
     sections = [("easiest", "Easiest to improve",
                  "Their chases turn out about as well as an average hitter's or better, and the "
                  "pattern repeats across seasons, so a take rule is most of the adjustment; where "
-                 "contact may be part of it, the coach's note says so."),
+                 "contact may be part of it, the analyst's note says so."),
                 ("biggest", "Biggest losses",
                  "The rest of the bottom 10 by xChase+. Larger losses, but spread wider, and for "
                  "two of them the problem is contact as much as choice.")]
@@ -3321,24 +3371,24 @@ def write_noted_report():
             lines += [
                 f"### {p['name']}",
                 "",
-                f"xChase+ {p['xchase_plus']:.0f} ({p['rank']} of {p['of']}). "
-                f"Far-off chases cost {p['runs_at_stake']:.1f} runs per 600 PA. "
+                f"xChase+ {p['xchase_plus']:.0f} ± {p['sd']:.0f} ({p['rank']} of {p['of']}, somewhere from "
+                f"{p['rank_range'][0]} to {p['rank_range'][1]}). "
+                f"Far-off chases above the league's rate cost {p['runs_at_stake']:.1f} runs per 600 PA at league prices. "
                 f"Choices {fmt_runs(p['choices'])}, contact {fmt_runs(p['contact'])}.",
                 "",
             ]
-            if p["name"] == README_EXAMPLE:
-                # the one card drawn into the README; the rest are linked
-                lines += [picture(f"cards/{sl}_light.webp", f"cards/{sl}_dark.webp",
-                                  f"{p['name']} decision card"), ""]
             lines += [
                 noted_links(SEASON, p["name"]),
                 "",
-                "**What to work on**",
+                "**Where to start**",
                 "",
             ]
             for it in p["plan_items"]:
-                lines.append(f"{it['step']}. {it['text']} (leak {CIRCLED[it['n'] - 1]})"
-                             if it["kind"] == "pitch" else f"- {it['text']}")
+                if it["kind"] != "pitch":
+                    lines.append(f"- {it['text']}")
+                    continue
+                noise = "" if is_clear(p["leaks"]["all"][it["n"] - 1]) else ", could be noise"
+                lines.append(f"{it['step']}. {it['text']} (leak {CIRCLED[it['n'] - 1]}{noise})")
             check = count_check_line(p)
             if check:
                 lines += ["", f"**Count check.** {check}"]
@@ -3347,8 +3397,8 @@ def write_noted_report():
                 # the write-up those rows are on the card the section links to.
                 target = p["target_text"].replace(
                     " on the rows above;", " on the leak rows of the card linked above;")
-                lines += ["", f"**Target.** {target}"]
-            lines += ["", f"**Coach's note, for the staff.** {p['coach_note']}", ""]
+                lines += ["", f"**What to expect in {SEASON + 1}.** {target}"]
+            lines += ["", f"**Analyst's note, for the staff.** {p['coach_note']}", ""]
     (NOTED_DIR / "README.md").write_text("\n".join(lines))
     print(f"  wrote noted_players/README.md ({sum(1 for p in players if p['noted'])} hitters)")
 
@@ -3383,7 +3433,8 @@ for p in players:
     summary_rows.append({
         "player": p["name"], "batter": p["id"], "team": p["team"], "teams": ", ".join(p["teams"]),
         "bats": p["bats"], "xchase_plus_rank": p["rank"],
-        "xchase_plus": round(p["xchase_plus"], 1), "plate_appearances": p["pa"],
+        "xchase_plus": round(p["xchase_plus"], 1), "xchase_plus_sd": round(p["sd"], 1),
+        "rank_low": p["rank_range"][0], "rank_high": p["rank_range"][1], "plate_appearances": p["pa"],
         "archetype": p["archetype"], "noted": p["noted"] or "",
         "chase_rate": round(p["chase"], 4), "league_chase_rate_same_pitches": round(p["chase_league"], 4),
         "whiff_per_chase": round(p["whiff"], 4), "league_whiff_per_chase_same_pitches": round(p["whiff_league"], 4),
@@ -3395,6 +3446,7 @@ for p in players:
         "league_two_strike_chase_rate_same_pitches": round(t["two"]["chase_league"], 4),
         "top_leak": top["phrase"] if top else "",
         "top_leak_runs": round(top["choices"], 2) if top else None,
+        "leaks_clear_of_noise": sum(lk["clear"] for lk in p["leaks"]["all"]),
         "top_leak_count_xwoba": round(top["count_xwoba"], 4) if top else None,
         "top_leak_count_league_xwoba": round(top["count_xwoba_league"], 4) if top else None,
         "top_leak_count_xwoba_shrunk": round(top["count_xwoba_shrunk"], 4) if top else None,
@@ -3409,13 +3461,13 @@ for p in players:
 cards_csv = pd.DataFrame(summary_rows)
 cards_csv.to_csv(CARDS_DIR / f"player_cards_{SEASON}.csv", index=False)
 # the roster's columns, sorted the way the roster view opens
-roster_csv = cards_csv.assign(slug=cards_csv["player"].map(slug)).sort_values("runs_at_stake_far_off", ascending=False)
-roster_csv = roster_csv[["team", "teams", "player", "batter", "slug", "bats", "xchase_plus", "xchase_plus_rank",
-                         "plate_appearances", "runs_at_stake_far_off", "choices_runs_per_600",
+roster_csv = cards_csv.assign(slug=cards_csv["player"].map(slug)).sort_values("xchase_plus_rank", kind="stable")
+roster_csv = roster_csv[["team", "teams", "player", "batter", "slug", "bats", "xchase_plus", "xchase_plus_sd",
+                         "xchase_plus_rank", "rank_low", "rank_high", "plate_appearances", "runs_at_stake_far_off", "choices_runs_per_600",
                          "contact_runs_per_600", *(["strike_choices_runs_per_600", "takes_too_many_strikes"]
                                                    if STRIKE_NUMBERS else []), "archetype", "noted", "chase_rate",
                          "league_chase_rate_same_pitches", "top_leak", "top_leak_runs",
-                         "top_leak_count_status", "top_leak_chase_depth_in", "leak_excess_vs_league",
+                         "leaks_clear_of_noise", "top_leak_count_status", "top_leak_chase_depth_in", "leak_excess_vs_league",
                          "leak_excess_predicted_next", "target_text", "start_with", "plan"]]
 roster_csv.to_csv(CARDS_DIR / f"team_view_{SEASON}.csv", index=False)
 print(f"  wrote player_cards/player_cards_{SEASON}.csv and team_view_{SEASON}.csv "
@@ -3423,47 +3475,44 @@ print(f"  wrote player_cards/player_cards_{SEASON}.csv and team_view_{SEASON}.cs
 
 if args.data_only:
     print("  --data-only: no page, card images or noted report")
-elif not args.skip_png and not args.any_font and font_missing(FONT[0]):
-    # like --skip-png: another font would wrap the text differently and
-    # rewrite every committed card image and PDF card with a different look
-    print("  " + no_font_line(FONT[0], "no card images or PDF cards and no noted report, "
-                              "--static, --static-all and --print included"))
 elif not args.skip_png:
-    by_name = {p["name"]: p for p in players}
-    for stand, word in (("R", "rhb"), ("L", "lhb")):
-        for theme in THEMES:
-            league_card(stand, theme, SEASON_DIR / "reference" / f"average_{word}_{theme}.webp")
-    noted = [p for p in players if p["noted"]]
-    # only the noted README's example is drawn; the README links the other
-    # noted hitters to their cards on the page
-    drawn = [p for p in noted if p["name"] == README_EXAMPLE]
-    for p in drawn:
-        for theme in THEMES:
-            player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.webp")
-    print(f"  drew {len(drawn)} of {len(noted)} noted cards"
-          + (f" ({README_EXAMPLE}, the noted README's example; the rest are linked to the page)"
-             if drawn else "")
-          + f" and 2 reference cards, light and dark ({png_tally()})")
-    for p in noted:
-        print_pages(p, NOTED_DIR / "print" / f"{slug(p['name'])}.pdf")
-    print(f"  wrote {len(noted)} printable cards into noted_players/print/")
-    for name in args.print_names:
-        if name in by_name:
-            print_pages(by_name[name], SEASON_DIR / "print" / f"{slug(name)}.pdf")
-        else:
-            print(f"  not found, no printable card: {name}")
-    extra = players if args.static_all else [by_name[n] for n in args.static if n in by_name]
-    unknown = [n for n in args.static if n not in by_name]
-    if unknown:
-        print(f"  not found, skipped: {unknown}")
-    for p in extra:
-        for theme in THEMES:
-            player_card(p, theme, SEASON_DIR / "static" / f"{slug(p['name'])}_{theme}.png")
-    if extra:
-        print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/ "
-          f"({png_tally()})")
+    # The page is the one committed copy of a card. Drawn copies (WebP, PDF)
+    # are made only when asked for: committed ones fell behind the page.
+    drawing = args.draw_cards or args.static or args.static_all or args.print_names
+    if drawing and not args.any_font and font_missing(FONT[0]):
+        # another font would wrap the text differently and could run off the card
+        print("  " + no_font_line(FONT[0], "no card images or PDF cards, --static, --static-all and "
+                                  "--print included"))
+    elif drawing:
+        by_name = {p["name"]: p for p in players}
+        if args.draw_cards:
+            for stand, word in (("R", "rhb"), ("L", "lhb")):
+                for theme in THEMES:
+                    league_card(stand, theme, SEASON_DIR / "reference" / f"average_{word}_{theme}.webp")
+            noted = [p for p in players if p["noted"]]
+            for p in (p for p in noted if p["name"] == README_EXAMPLE):
+                for theme in THEMES:
+                    player_card(p, theme, NOTED_DIR / "cards" / f"{slug(p['name'])}_{theme}.webp")
+            for p in noted:
+                print_pages(p, NOTED_DIR / "print" / f"{slug(p['name'])}.pdf")
+            print(f"  drew the reference cards, the example and {len(noted)} printable cards ({png_tally()})")
+        for name in args.print_names:
+            if name in by_name:
+                print_pages(by_name[name], SEASON_DIR / "print" / f"{slug(name)}.pdf")
+            else:
+                print(f"  not found, no printable card: {name}")
+        extra = players if args.static_all else [by_name[n] for n in args.static if n in by_name]
+        unknown = [n for n in args.static if n not in by_name]
+        if unknown:
+            print(f"  not found, skipped: {unknown}")
+        for p in extra:
+            for theme in THEMES:
+                player_card(p, theme, SEASON_DIR / "static" / f"{slug(p['name'])}_{theme}.png")
+        if extra:
+            print(f"  drew {len(extra)} more cards into player_cards/{SEASON}/static/ "
+                  f"({png_tally()})")
     if NOTES:
         write_leak_pitches()
         write_noted_report()
     else:
-        print(f"  no noted report: the coach's notes are for {NOTED_SEASON}")
+        print(f"  no noted report: the analyst's notes are for {NOTED_SEASON}")

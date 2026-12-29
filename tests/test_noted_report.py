@@ -1,14 +1,14 @@
 """
 Tests for the noted hitters' write-up step 17 writes
 (results/xchase/noted_players/README.md): each hitter links to that hitter's card
-on the season's page, only README_EXAMPLE's card is drawn into it, and
-the pictures it shows are the WebP files.
+on the season's page, and no drawn copy of a card is in it: committed
+copies fell behind the page.
 
 Step 17's functions are loaded without running step 17
 (wording_fixtures.step17), and write_noted_report is run on the
-committed 2026 page's player data into a temporary folder. The one
-input the page does not carry, the backtest paragraph EVIDENCE_DETAIL,
-is read back from the committed write-up. No data/ is read.
+committed 2026 page's player data into a temporary folder, with the
+backtest paragraph written from step 16's committed summary. No data/
+is read.
 
 Run with:  .venv/bin/python -m unittest tests.test_noted_report -v
 """
@@ -20,6 +20,8 @@ import types
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import pandas as pd
 
 TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parent
@@ -33,6 +35,7 @@ import wording_fixtures  # noqa: E402
 SEASON = 2026
 PAGE = REPO / "results" / "xchase" / "player_cards" / str(SEASON) / "index.html"
 NOTED_README = REPO / "results" / "xchase" / "noted_players" / "README.md"
+BACKTEST = REPO / "results" / "xchase" / "coaching" / "leak_backtest_summary.csv"
 PICTURE = re.compile(r"<picture>.*?</picture>", re.S)
 
 
@@ -56,10 +59,10 @@ class TestLinks(unittest.TestCase):
         self.assertIn("/player_cards/2026/index.html#", self.w.card_link(2026, "Zach Neto"))
         self.assertIn("/player_cards/2027/index.html#", self.w.card_link(2027, "Zach Neto"))
 
-    def test_the_line_has_the_card_and_the_printable_card(self):
+    def test_the_line_has_the_card_and_says_it_prints(self):
         line = self.w.noted_links(2026, "Andrés Giménez")
-        self.assertEqual(line, f"[Card on the site]({self.w.card_link(2026, 'Andrés Giménez')}) · "
-                               "[Printable card, two pages (PDF)](print/andres_gimenez.pdf)")
+        self.assertEqual(line, f"[Card on the site]({self.w.card_link(2026, 'Andrés Giménez')}) "
+                               "(it prints from the browser)")
 
 
 @unittest.skipUnless(PAGE.exists() and NOTED_README.exists(), "no committed 2026 page or noted write-up")
@@ -69,11 +72,9 @@ class TestTheWriteUp(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.committed = NOTED_README.read_text(encoding="utf-8")
-        evidence = re.search(r"^\*\*Does fixing a leak pay\?\*\* (.*)$", cls.committed, re.M)
-        assert evidence, "the committed write-up has no evidence paragraph"
-        cls.evidence = evidence.group(1)
         cls.players = ci_checks.payload(SEASON)["players"]
         cls.w = wording_fixtures.step17()
+        cls.evidence = cls.w.evidence_detail(cls.w.backtest_finding(pd.read_csv(BACKTEST)))
         cls.text = cls.write_up(card_site)
         cls.noted = [p for p in cls.players if p["noted"]]
 
@@ -90,32 +91,23 @@ class TestTheWriteUp(unittest.TestCase):
 
     def test_every_noted_hitter_links_to_their_card(self):
         self.assertEqual(len(self.noted), 17)
-        links = re.findall(r"^\[Card on the site\]\((\S+)\) · \[Printable card, two pages \(PDF\)\]"
-                           r"\(print/(\w+)\.pdf\)$", self.text, re.M)
-        self.assertEqual(len(links), len(self.noted))
-        on_page = {p["slug"] for p in self.players}
-        for url, pdf in links:
-            self.assertEqual(url, card_site.SITE_URL + f"results/xchase/player_cards/{SEASON}/index.html#{pdf}")
-            self.assertIn(pdf, on_page)
-        self.assertEqual(sorted(pdf for _, pdf in links), sorted(p["slug"] for p in self.noted))
+        links = re.findall(r"^\[Card on the site\]\((\S+)\) \(it prints from the browser\)$", self.text, re.M)
+        page = card_site.SITE_URL + f"results/xchase/player_cards/{SEASON}/index.html#"
+        self.assertEqual(sorted(links), sorted(page + p["slug"] for p in self.noted))
 
     def test_the_readme_check_accepts_every_link(self):
         found = ci_checks.site_card_links(self.text)
-        self.assertEqual(len(found), len(self.noted) + 1)          # and the page itself, in the intro
+        self.assertEqual(len(found), len(self.noted) + 2)          # and the page and the average card, in the intro
         self.assertEqual({season for season, _ in found}, {SEASON})
 
-    def test_only_the_example_and_the_average_hitter_are_pictures(self):
-        pictures = PICTURE.findall(self.text)
-        self.assertEqual(len(pictures), 2)
-        self.assertIn("../player_cards/2026/reference/average_rhb_light.webp", pictures[0])
-        self.assertIn("../player_cards/2026/reference/average_rhb_dark.webp", pictures[0])
-        example = self.w.slug(self.w.README_EXAMPLE)
-        self.assertEqual(example, "salvador_perez")
-        self.assertIn(f'srcset="cards/{example}_dark.webp"', pictures[1])
-        self.assertIn(f'src="cards/{example}_light.webp"', pictures[1])
-        self.assertNotIn(".png", self.text)
-        section = self.text.split(f"### {self.w.README_EXAMPLE}\n", 1)[1].split("\n### ", 1)[0]
-        self.assertIn(pictures[1], section)
+    def test_no_drawn_copy_of_a_card(self):
+        self.assertEqual(PICTURE.findall(self.text), [])
+        for kind in (".png", ".webp", ".pdf"):
+            self.assertNotIn(kind, self.text)
+
+    def test_the_notes_say_who_wrote_them(self):
+        self.assertNotIn("oach's note", self.text)
+        self.assertIn("No club, coach or\nplayer had a hand in them.", self.text)
 
     def test_the_site_address_comes_from_card_site(self):
         # another address in card_site: the intro and every link line follow
@@ -136,7 +128,7 @@ class TestTheWriteUp(unittest.TestCase):
     def test_the_targets_point_at_the_card_not_rows_above(self):
         # the card's target says "on the rows above"; in the write-up most
         # sections have no card picture above, so it names the linked card
-        targets = re.findall(r"^\*\*Target\.\*\* .*$", self.text, re.M)
+        targets = re.findall(r"^\*\*What to expect in 2027\.\*\* .*$", self.text, re.M)
         self.assertTrue(targets)
         self.assertFalse([t for t in targets if "on the rows above" in t])
         self.assertTrue(any("on the leak rows of the card linked above;" in t for t in targets))

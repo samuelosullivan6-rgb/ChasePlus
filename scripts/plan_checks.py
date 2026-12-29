@@ -95,6 +95,9 @@ RULES = {
     "PRICE_REASON_SHARE": 0.25,     # the count or the distance is named as a reason from this share of the price part
     "DISAGREE_MIN_PTS": 1,          # two rates this far apart as printed...
     "DISAGREE_MIN_RUNS": 1.0,       # ...and runs this far the other way get a line saying why
+    "LEAK_CLEAR_SE": 2.0,           # a leak clears the noise from this many standard errors over the league...
+    "LEAK_CLEAR_RUNS": 1.0,         # ...when its choices also cost this much, as printed
+    "TARGET_MISS_PTS": 9,           # how far results land from the number for next season (one SD, step 34)
     "ABS_FIRST_SEASON": 2026,       # a target from here on says it is measured against the ABS box
 }
 
@@ -135,11 +138,14 @@ KINDS = {
     "retrospective target as a forecast": "a target set after the season reads as a forecast, or does "
                                           "not say how the next season came out",
     "number on a video-only card": "a card whose every leak is a video item prints a number to beat",
+    "target result called a fix": "one hitter's result, or landing under his number, is called a fix",
     "target result misquoted": "the next season's number on a retrospective card is not step 20's",
     "frozen spots misnamed": "a target names its frozen spots when they are the card's leaks, or a target "
                              "whose frozen spots are not the card's leaks does not name each of them and "
                              "its freeze date",
     # Labels a staff can trust (evaluation items 5 and 7)
+    "start line off the clear leak": "the roster's start line is not the plan's first line that stands clear of "
+                                     "noise, or says nothing is clear when a line is",
     "start line quotes near-identical rates": "the roster's start line quotes two rates under 5 points apart",
     "hand overstated": "a line or leak name gives one pitcher hand for pitches the other hand threw too",
     # One plan on every tab (the 2026-10-18 audit)
@@ -586,8 +592,12 @@ def all_video(player):
 def target_problems(player):
     text = player.get("target_text") or ""
     out = []
-    if ("No target" in text or "No chase target" in text) and "already" in text:
+    if "Nothing to expect" in text and "already" in text:
         out.append(("no target says already", text[:60]))
+    parts = player.get("target_parts") or {}
+    said = " ".join([text, parts.get("headline", ""), parts.get("plain", ""), *parts.get("notes", [])])
+    if re.search(r"\bfix\b", re.sub(r"not proof of a fix", "", said)):
+        out.append(("target result called a fix", text[-70:]))
     t = player.get("target")
     if not t or not text:
         return out
@@ -603,7 +613,7 @@ def target_problems(player):
     elif "re-ranked leaks" in text:
         out.append(("frozen spots misnamed", text[:70]))
     if not spots and all_video(player):
-        if "Under" in text:
+        if "about" in text:
             out.append(("number on a video-only card", text[:60]))
         return out
     if (not any(w in text for w in ("points above the league's chase rate", "point above the league's chase rate",
@@ -612,14 +622,14 @@ def target_problems(player):
         out.append(("target without unit or leaks", text[:60]))
     if spots:
         # its points are step 19's, on the frozen spots: nothing on the card to hold them to
-        if text.startswith(("No target", "No chase target")):
+        if text.startswith("Nothing to expect"):
             low = round(t["predicted"] * 100) < -RULES["TARGET_MIN_PTS"]
             if low != (" at or under " in text):
                 out.append(("no target 'about at' a forecast below",
                             f"forecast {t['predicted'] * 100:+.1f}: {text[-60:]}"))
-        elif not re.search(r"about \d+ points? above it", text):
+        elif not re.search(r"about \d+ points? above it", text) or miss_unsaid(text):
             out.append(("target scale or unit unsaid", text[:70]))
-    if not spots and text.startswith(("No target", "No chase target")):
+    if not spots and text.startswith("Nothing to expect"):
         x = card_gap(player["leaks"]["all"])
         says = re.search(r"(?:were|was) (\d+) points? above the league's chase rate", text)
         quoted = int(says.group(1)) if says else 0 if "about at the league's chase rate" in text else None
@@ -629,15 +639,16 @@ def target_problems(player):
         if low != (" at or under " in text):
             out.append(("no target 'about at' a forecast below",
                         f"forecast {t['predicted'] * 100:+.1f}: {text[-60:]}"))
-    if not spots and text.startswith(("No target", "No chase target")):
+    if not spots and text.startswith("Nothing to expect"):
         xf = round(t["excess"] * 100)
         if (min(abs(r - xf) for r in card_gap(player["leaks"]["all"])) >= RULES["TARGET_SCALE_NOTE_PTS"]
                 and "target's own league rate" not in text):
             out.append(("target scale or unit unsaid", text[:70]))
-    if not spots and not text.startswith(("No target", "No chase target", "No number")):
+    if not spots and not text.startswith(("Nothing to expect", "No number")):
         x = round(t["excess"] * 100)
         far = min(abs(r - x) for r in card_gap(player["leaks"]["all"])) >= RULES["TARGET_SCALE_NOTE_PTS"]
-        if (far and "on the rows above" not in text) or not re.search(r"about \d+ points? above it", text):
+        if ((far and "on the rows above" not in text) or not re.search(r"about \d+ points? above it", text)
+                or miss_unsaid(text)):
             out.append(("target scale or unit unsaid", text[:70]))
     if t.get("out_of_sample") == "no":
         if "you'd be" in text or "afterward" not in text or ("You were at" not in text
@@ -645,10 +656,33 @@ def target_problems(player):
                                                              and t.get("actual", 0) is not None):
             out.append(("retrospective target as a forecast", text[:60]))
         a = t.get("actual")
-        said = [f"You were at {a * 100:{w}}".replace("-", "−") for w in (".0f", ".1f")] if a is not None else []
-        if a is not None and not any(s in text for s in said):
+        if a is not None and (f"You were at {a * 100:.0f}".replace("-", "−") not in text
+                              or ("usual miss" in text and miss_words(a, t["predicted"]) not in text)):
             out.append(("target result misquoted", f"actual {a * 100:.1f}: {text[-50:]}"))
     return out
+
+
+def miss_unsaid(text):
+    """A number for next season that does not say how far off results land."""
+
+    return (f"give or take {RULES['TARGET_MISS_PTS']}" not in text
+            and f"usual miss of about {RULES['TARGET_MISS_PTS']}" not in text and "Not scored" not in text)
+
+
+def miss_words(actual, predicted):
+    """The words a result gets for where it landed against its number."""
+
+    off = (actual - predicted) * 100
+    return ("inside the usual miss" if abs(off) <= RULES["TARGET_MISS_PTS"]
+            else f"{'over' if off > 0 else 'under'} it by more than the usual miss")
+
+
+def is_clear(lk):
+    """Step 17's test of the same name, from the leak as the page stores it."""
+
+    n, league = lk["pitches"], lk["league"]
+    return (lk["chases"] - league * n >= RULES["LEAK_CLEAR_SE"] * math.sqrt(league * (1 - league) * n)
+            and -shown(lk["choices"]) >= RULES["LEAK_CLEAR_RUNS"])
 
 
 def parts_problems(player):
@@ -664,7 +698,7 @@ def parts_problems(player):
     leaks, spots = player["leaks"]["all"], t.get("frozen_cells")
     bad = lambda why: [("target parts off the target", f"{why}: {head} {plain}"[:150])]  # noqa: E731
     if not spots and all_video(player):
-        ok = head == "No number to beat." and f"under {CLEARLY_OFF_IN} inches" in plain and not notes
+        ok = head == f"No number for {t['next_season']}." and f"under {CLEARLY_OFF_IN} inches" in plain and not notes
         return [] if ok else bad("video items only")
     season, nxt = t["season"], t["next_season"]
     x, pred, actual = round(t["excess"] * 100), round(t["predicted"] * 100), t.get("actual")
@@ -678,7 +712,7 @@ def parts_problems(player):
         return bad("a target set afterward, or a forecast, worded as the other")
     if pred <= RULES["TARGET_MIN_PTS"]:
         wants_contact = bool(player.get("contact_led"))
-        if not head.startswith(("No target for", "No chase target for")) or str(nxt) not in head:
+        if not head.startswith("Expected with no change: about average."):
             return bad("no target")
         if wants_contact != ("contact" in head):
             return bad("contact")
@@ -698,19 +732,19 @@ def parts_problems(player):
                 or str(nxt) not in plain:
             return bad(f"{x} and {pred}")
         if not retro:
-            if head != f"Get under {pred}.":
+            if head != f"Expected with no change: about {pred}, give or take {RULES['TARGET_MISS_PTS']}." \
+                    or "Landing under it is not proof of a fix" not in plain:
                 return bad(f"{pred}")
         else:
-            m = re.fullmatch(r"The number to beat in (\d+) was ([\d.]+)\. (?:You were at (−?[\d.]+): (a fix|not a fix)"
-                             r"|Not scored)\.", head)
-            if not m or int(m.group(1)) != nxt or abs(float(m.group(2)) - t["predicted"] * 100) > 0.5001:
+            m = re.fullmatch(r"Expected in (\d+) with no change: about (\d+)\. (?:You were at (−?\d+), (.+)|Not scored)\.",
+                             head)
+            if not m or int(m.group(1)) != nxt or int(m.group(2)) != pred:
                 return bad(f"{pred}")
             if (actual is None) != (m.group(3) is None):
                 return bad("scored or not")
-            if actual is not None:
-                got = float(m.group(3).replace("−", "-"))
-                if abs(got - actual * 100) > 0.5001 or (m.group(4) == "a fix") != (actual < t["predicted"]):
-                    return bad("the next season")
+            if actual is not None and (int(m.group(3).replace("−", "-")) != round(actual * 100)
+                                       or not m.group(4).startswith(miss_words(actual, t["predicted"]))):
+                return bad("the next season")
     if spots and not (all(spot_name(c) in notes for c in spots) and str(t.get("freeze_date")) in notes):
         return bad("the frozen spots")
     far = min(abs(r - x) for r in rows_x) >= RULES["TARGET_SCALE_NOTE_PTS"]
@@ -795,7 +829,18 @@ def label_problems(player):
     """The roster's start line and the hand in the leak names."""
 
     out = []
-    m = re.search(r"\((\d+)% vs (\d+)%", player.get("start_with") or "")
+    lines = [it for it in player["plan_items"] if it["kind"] == "pitch"]
+    first = next((it for it in lines if is_clear(player["leaks"]["all"][it["n"] - 1])), None)
+    start = player.get("start_with") or ""
+    if first is None:
+        ok = start == ("No spot stands clear of noise" if lines else "")
+    else:
+        lk = player["leaks"]["all"][first["n"] - 1]
+        ok = (start.startswith(first["text"].split(". ")[0].rstrip("."))
+              and f"{lk['pitches']} pitches, {fmt_runs(lk['choices'])} runs)" in start)
+    if not ok:
+        out.append(("start line off the clear leak", start[:90] or "nothing said"))
+    m = re.search(r"\((\d+)% vs (\d+)%", start)
     if m and abs(int(m.group(1)) - int(m.group(2))) < 5:
         out.append(("start line quotes near-identical rates", m.group(0)))
     for lk in player["leaks"]["all"]:

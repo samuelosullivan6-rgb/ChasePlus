@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>xChase+: the findings</title>
-<meta name="description" content="A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}. What pricing chases in runs shows, what repeats, and what it does not do.">
+<meta name="description" content="xChase+ is chase rate, plus what a hitter's chases produced, in runs. How much of it is chase rate, what repeats, and what it does not do.">
 <style>
 /* The findings page: four findings, one card each, the text beside its chart.
    Colors and type are the card page's tokens (templates/player_cards.html); the
@@ -123,10 +123,10 @@ tbody th { color: var(--ink); font-weight: 600; }
 <div class="wrap">
 <header class="top">
   <p class="eyebrow">xChase+ · Statcast {{first_season}} to {{newest_season}}</p>
-  <h1>What a chase costs, in runs</h1>
-  <p class="lede">Chase rate counts swings at pitches outside the zone and treats every one as the same mistake.
-    xChase+ prices each one in runs against what the league does in the same count at the same distance outside the zone.
-    {{average}} is league average and higher is better.</p>
+  <h1>Chase rate, plus what the chases produced</h1>
+  <p class="lede">xChase+ puts a hitter's swings at pitches outside the zone in runs, against what the league does in the same
+    count at the same distance outside the zone. {{average}} is league average and higher is better. It has two halves: Choices,
+    which pitches were swung at, and Contact, what those swings produced.</p>
   <nav class="links" aria-label="The rest of the project">
     <a href="{{roster_href}}">Every hitter's card, {{newest_season}}</a>
     <a href="{{readme_href}}">The full method</a>
@@ -135,32 +135,17 @@ tbody th { color: var(--ink); font-weight: 600; }
 </header>
 <main class="wrap">
 
-<section class="finding" aria-labelledby="h-cost">
-  <div class="say">
-    <h2 id="h-cost">A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}</h2>
-    <p>The average chase on {{dear_count}} gives away {{dear_cost}} runs. On {{cheap_count}} it gives away {{cheap_cost}}.
-      Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
-    <p>The gap holds in every season since {{first_season}}, from {{ratio_low}} to {{ratio_high}} times.</p>
-    <p class="caveat"><strong>Limit.</strong> These are averages over the pitches hitters actually chased in each count.
-      They say what a chase costs in that count, and nothing about any one hitter.</p>
-  </div>
-  <figure>
-    <figcaption><strong>Runs lost per chase, by count.</strong> All hitters, {{first_season}} to {{newest_season}},
-      {{all_chases}} chases.</figcaption>
-    {{chart_cost}}
-    {{table_cost}}
-  </figure>
-</section>
-
 <section class="finding" aria-labelledby="h-misses">
   <div class="say">
-    <h2 id="h-misses">Two hitters with nearly the same chase rate finished {{pair_gap}} points apart</h2>
-    <p>{{pair_high}} chased {{pair_high_rate}} of the time in {{newest_season}} and {{pair_low}} {{pair_low_rate}}.
+    <h2 id="h-misses">Most of it is chase rate. The rest is mostly what the chases produced</h2>
+    <p>Chase rate alone explains {{choices_low}} to {{choices_high}} of Choices in every season since {{first_season}}. Pricing chases by count
+      and distance puts them in runs. It does not find a different skill, and Choices does not go with offense any better than
+      chase rate does.</p>
+    <p>Two hitters with nearly the same chase rate can still finish {{pair_gap}} points apart. {{pair_high}} chased {{pair_high_rate}} of the time in {{newest_season}} and {{pair_low}} {{pair_low_rate}}.
       Their xChase+ is {{pair_high_x}} and {{pair_low_x}}. Nearly all of that gap is what came of the swings, not
       which pitches they chased.</p>
     <p>Most hitters sit much closer to the line. Chase rate alone explains {{share_low}} to {{share_high}} of the
-      differences in xChase+ within a season ({{share_newest}} in {{newest_season}}). Pricing adds the
-      smaller part, and most of that part is what came of the chases: the misses and the contact.</p>
+      differences in the full score within a season ({{share_newest}} in {{newest_season}}).</p>
     <p class="caveat"><strong>Limit.</strong> The hitters in color were picked because they stand farthest from the line,
       so part of their distance is one season's noise. Each score is known to about ± {{typical_sd}} points
       (one standard deviation).</p>
@@ -177,8 +162,8 @@ tbody th { color: var(--ink); font-weight: 600; }
   <div class="say">
     <h2 id="h-repeats">Chase rate and xChase+ repeat from year to year. Luck does not</h2>
     <p>Chase rate correlates {{r_chase_rate}} with itself a season later and xChase+ {{r_xchase}}. The part of xChase+
-      that chase rate does not explain repeats at {{r_beyond}}, so some of what pricing adds
-      is more than one season's noise.</p>
+      that chase rate does not explain repeats at {{r_beyond}}. Take out misses per chase too and what is left repeats
+      at {{r_left}}, so what is new in the score is small and noisy.</p>
     <p>Chase+ prices a ball in play by its result, where xChase+ uses how it was hit. It repeats at {{r_chase_plus}}.
       The gap between the two scores, called luck here, repeats at {{r_luck}}.</p>
     <p class="caveat"><strong>Limit.</strong> These hitters qualified in both seasons. {{drop_share}} of a season's
@@ -194,15 +179,18 @@ tbody th { color: var(--ink); font-weight: 600; }
 
 <section class="finding" aria-labelledby="h-payoff">
   <div class="say">
-    <h2 id="h-payoff">Chasing more in a leak goes with worse offense</h2>
+    <h2 id="h-payoff">The data backs chasing less, not fixing one exact spot</h2>
     <p>A leak is one of the spots (a count, a pitch type and a side of the zone) where a hitter's chases cost the most runs. Leaks about
       halve on their own, from {{leak_first}} points over the league to {{leak_second}} the next season, so a cut only
       counts beyond that.</p>
+    <p>A {{per_points}}-point cut beyond that went with {{season_plain}} runs of offense from one season to the next. But hitters who cut their
+      leaks usually chased less everywhere. With far-off chasing overall held fixed, the leaks themselves went with {{alone_season}} runs
+      ({{alone_half}} from the first half to the second). A {{cut_points}}-point cut in far-off chasing overall, about what a hitter's rate
+      changes by from year to year, went with {{overall_season}}.</p>
     <p>Hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
       next ({{season_more}} runs) and from the first half to the second ({{half_more}}). Cutting more went with better
       offense within a season ({{half_cut}}) but not from one season to the next ({{season_cut}}). So season to
-      season, most of the effect behind the figure for each {{per_points}}-point cut is hitters who chased more, and what a card
-      can point to over a season is mostly runs not lost.</p>
+      season it is mostly runs not lost.</p>
     <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which prices
       a ball in play by how it was hit, not how it turned out. By actual results (wOBA) it is weaker: {{season_woba}} runs
       for each {{per_points}}-point cut season to season, and of the four group figures only the half-to-half loss for chasing
@@ -213,8 +201,10 @@ tbody th { color: var(--ink); font-weight: 600; }
     <figcaption><strong>Runs of offense per {{per_pa}} plate appearances for each {{per_points}}-point cut in leak chasing
       beyond the prediction.</strong> ± is one standard error, here and below.</figcaption>
     <div class="stats">
-      <div><p class="big">{{season_payoff}}</p><p class="what">one season to the next</p></div>
-      <div><p class="big">{{half_payoff}}</p><p class="what">first half to second half</p></div>
+      <div><p class="big">{{season_payoff}}</p><p class="what">one season to the next, as measured</p></div>
+      <div><p class="big">{{half_payoff}}</p><p class="what">first half to second half, as measured</p></div>
+      <div><p class="big">{{alone_season_big}}</p><p class="what">one season to the next, with overall chasing held level</p></div>
+      <div><p class="big">{{alone_half_big}}</p><p class="what">first half to second half, with overall chasing held level</p></div>
     </div>
   </figure>
   <figure>
@@ -226,6 +216,23 @@ tbody th { color: var(--ink); font-weight: 600; }
   </div>
 </section>
 
+<section class="finding" aria-labelledby="h-cost">
+  <div class="say">
+    <h2 id="h-cost">A chase on {{dear_count}} costs {{cost_ratio}} times one on {{cheap_count}}</h2>
+    <p>The average chase on {{dear_count}} gives away {{dear_cost}} runs. On {{cheap_count}} it gives away {{cheap_cost}}.
+      Outside the zone with three balls, a take is usually a walk. Early in the count it is only a ball.</p>
+    <p>This is why the score counts a chase in runs and not as one swing. The gap holds in every season since {{first_season}}, from {{ratio_low}} to {{ratio_high}} times.</p>
+    <p class="caveat"><strong>Limit.</strong> These are averages over the pitches hitters actually chased in each count.
+      They say what a chase costs in that count, and nothing about any one hitter.</p>
+  </div>
+  <figure>
+    <figcaption><strong>Runs lost per chase, by count.</strong> All hitters, {{first_season}} to {{newest_season}},
+      {{all_chases}} chases.</figcaption>
+    {{chart_cost}}
+    {{table_cost}}
+  </figure>
+</section>
+
 <section class="limits" aria-labelledby="h-limits">
   <h2 id="h-limits">What it does not do</h2>
   <ul>
@@ -235,10 +242,15 @@ tbody th { color: var(--ink); font-weight: 600; }
       it here.{{strikes_taken}}</li>
     <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
       adding xChase+ moves the share of next season's xwOBA explained from {{next_without}} to {{next_with}}.</li>
-    <li><strong>Its targets have not been tested on a new season yet.</strong> The {{frozen_season}} predictions for
+    <li><strong>Its forecasts have not been tested on a new season yet, and the test can only show so much.</strong> The {{frozen_season}} predictions for
       the {{frozen_hitters}} hitters with a leak were <a href="{{frozen_href}}">frozen on {{frozen_date}}</a> and will be scored after
       {{scored_season}}, by a rule written before that season began. Tried on
-      {{retro_seasons}} earlier seasons after the fact, the predictions met that rule in {{retro_passed}}.</li>
+      {{retro_seasons}} earlier seasons after the fact, the predictions met that rule in {{retro_passed}}. A hitter who chases less everywhere would help the predictions pass, so a pass
+      would not show that the leaks are the right spots.</li>
+    <li><strong>One season says little about ranks.</strong> The middle hitter's {{interval}} range covers {{rank_places}} of
+      {{qualified}} places in {{newest_season}}.</li>
+    <li><strong>It is not the first of its kind.</strong> Other public work prices swing decisions, and
+      <a href="{{related_href}}">the README says how this differs</a>.</li>
   </ul>
 </section>
 </main>

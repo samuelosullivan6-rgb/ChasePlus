@@ -78,13 +78,11 @@ NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "check
 # step 16 needs the same hitters in back-to-back seasons, so a college card
 # says whose finding it is.
 MLB_EVIDENCE = '''\
-    f"{EVIDENCE_QUESTION} From one season to the next, hitters who chased more in their leaks than "
-    "expected lost offense, and those who cut more about broke even. So it is mostly runs not lost. "
-    "It is a pattern, not proof.")'''
+    "Past seasons back chasing less overall, not fixing these exact spots: with overall chasing held level, "
+    "cutting them brought no clear gain. A pattern, not proof.")'''
 COLLEGE_EVIDENCE = '''\
-    f"{EVIDENCE_QUESTION} In MLB, hitters who chased more in their leaks than expected lost offense "
-    "the next season, and those who cut more about broke even. Testing it on these hitters takes a "
-    "second season.")'''
+    "In MLB, past seasons back chasing less overall, not fixing these exact spots. Testing it on these "
+    "hitters takes a second season.")'''
 
 
 # --------------------------------------------------
@@ -240,8 +238,8 @@ def build(name, trackman, heights, season=None, sign="auto"):
             # no step 28 here, so no strikes on the page; the findings are the MLB site's
             "settings": {"NOTED_SEASON": None, "ABS_TOP_SHARE": ta.ZONE_TOP_SHARE, "STRIKE_NUMBERS": False,
                          "HOME_FINDINGS": MLB_FINDINGS},
-            "replace": [('f"xChase+ 1.1 · Statcast {SEASON} · ',
-                         'f"xChase+ 1.1, college path · TrackMan {SEASON} · '),
+            "replace": [('f"xChase+ 1.1 · Statcast {season} · ',
+                         'f"xChase+ 1.1, college path · TrackMan {season} · '),
                         (MLB_EVIDENCE, COLLEGE_EVIDENCE)],
         },
     }
