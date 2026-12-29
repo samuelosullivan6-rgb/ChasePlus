@@ -353,14 +353,18 @@ with a link from each hitter to that hitter's card on the site.
 
 ## Checking the advice
 
-**In short.** The data backs chasing less. It does not show that a card's
+**In short.** The tests speak to chasing overall. They do not show that a card's
 exact spots are the ones to fix. Step 16's payoff per 10-point leak cut
 is +1.5 ± 0.5 runs from season to season. With the change in the hitter's
 far-off chase rate overall held fixed it is +0.1 ± 0.6, and +0.5 ± 0.5
 from the first half to the second (from +2.1 ± 0.4). A 3-point cut
 in far-off chasing overall, about one standard deviation of what hitters
-change by from year to year, went with +2.9 ± 0.4 runs (step 34,
-[what_it_adds.md](results/xchase/what_it_adds/what_it_adds.md)).
+change by from year to year, went with +2.9 ± 0.4 runs. Split by
+direction, a 3-point rise went with -4.2 ± 0.6 and a 3-point cut with
++1.0 ± 0.8, so from one season to the next most of it is hitters who
+chased more and lost runs (first half to second: -3.8 ± 0.6 and +2.9 ±
+0.8). All from step 34
+([what_it_adds.md](results/xchase/what_it_adds/what_it_adds.md)).
 
 **Does taking more pay?** Across 941 back-to-back season pairs (369
 hitters, each qualified in both seasons), holding each hitter's

@@ -179,14 +179,15 @@ tbody th { color: var(--ink); font-weight: 600; }
 
 <section class="finding" aria-labelledby="h-payoff">
   <div class="say">
-    <h2 id="h-payoff">The data backs chasing less, not fixing one exact spot</h2>
+    <h2 id="h-payoff">What the test shows is about chasing overall, not one exact spot</h2>
     <p>A leak is one of the spots (a count, a pitch type and a side of the zone) where a hitter's chases cost the most runs. Leaks about
       halve on their own, from {{leak_first}} points over the league to {{leak_second}} the next season, so a cut only
       counts beyond that.</p>
     <p>A {{per_points}}-point cut beyond that went with {{season_plain}} runs of offense from one season to the next. But hitters who cut their
       leaks usually chased less everywhere. With far-off chasing overall held fixed, the leaks themselves went with {{alone_season}} runs
       ({{alone_half}} from the first half to the second). A {{cut_points}}-point cut in far-off chasing overall, about what a hitter's rate
-      changes by from year to year, went with {{overall_season}}.</p>
+      changes by from year to year, went with {{overall_season}}. Most of that is hitters who chased more: a {{cut_points}}-point rise went with
+      {{rise_season}} runs and a {{cut_points}}-point cut with {{less_season}}, not clearly above zero.</p>
     <p>Hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
       next ({{season_more}} runs) and from the first half to the second ({{half_more}}). Cutting more went with better
       offense within a season ({{half_cut}}) but not from one season to the next ({{season_cut}}). So season to

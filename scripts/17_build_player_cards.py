@@ -1399,7 +1399,7 @@ def evidence_detail(f):
 
     lo, hi = sorted((f["season"], f["half"]))
     return (
-        "The data backs chasing less, not these exact spots. Hitters who cut their leak chasing 10 points "
+        "Past seasons speak to chasing overall, not to these exact spots. Hitters who cut their leak chasing 10 points "
         f"more than their numbers predicted gained {lo:.1f} to {hi:.1f} runs per 600 PA (xwOBA). But they "
         "usually chased less everywhere, and with far-off chasing overall held level the leaks themselves "
         "brought no clear gain (step 34). From one season to the next most of the payoff was runs not lost: "
@@ -1421,8 +1421,8 @@ if WHAT_IT_ADDS.exists():
         raise SystemExit("Step 34 no longer finds the leaks add nothing clear beyond chasing less; "
                          "rewrite EVIDENCE_LINE.")
 EVIDENCE_LINE = (
-    "Past seasons back chasing less overall, not fixing these exact spots: with overall chasing held level, "
-    "cutting them brought no clear gain. A pattern, not proof.")
+    "In past seasons, hitters who started chasing more overall hit worse. Cutting these exact spots showed no "
+    "clear gain beyond chasing less overall. A pattern, not proof.")
 EVIDENCE_DETAIL = evidence_detail(FINDING)
 if len(textwrap.wrap(EVIDENCE_LINE, 118)) > 2:
     raise SystemExit("The card's footer line no longer fits in two lines; shorten EVIDENCE_LINE.")

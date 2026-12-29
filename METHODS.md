@@ -71,6 +71,14 @@ in each place when every score is redrawn from its error. The middle
 hitter's range covers 137 of 261 places. The two ends are firmer: Taylor
 Ward is 1st to 5th and Mickey Moniak 254th to 261st.
 
+The ± leaves out one known lean. Every hitter is pulled toward the same
+average, which leaves the heaviest-chasing tenth about 5.5 to 6 points
+too high over a full season. A second column, `xchase_plus_two_part`,
+removes most of that: Salvador Pérez is 65 on it, not 72, and Luis Arráez
+121, not 130. It is no better at forecasting the next season, so it has
+stayed beside the headline until the 2027 test
+([why](METHODS_DETAIL.md#limitations)).
+
 Compare scores within a season, not across seasons. The scale is the
 season's own: a point is about 0.37 runs in 2021 to 2025 and 0.43 in
 2026. For hitters in different seasons use `runs_saved_vs_anchor_shrunk`,
@@ -117,24 +125,32 @@ diagnosis.
 Two tests look at past seasons. Both are about hitters who happened to
 change, not hitters who were told to, so neither shows cause.
 
-- **Chasing less went with better hitting.** A 3-point cut in the chase
-  rate on pitches well off the zone, about one
-  standard deviation of a year's change, went with +2.9 ± 0.4 runs of offense per 600 PA.
-- **Fixing the exact leaks did not go with anything more.** A 10-point
-  cut in a hitter's leaks went with +1.5 ± 0.5 runs the next season. With
-  the overall chase rate held level it was +0.1 ± 0.6. From a season's
-  first half to its second, +2.1 ± 0.4 becomes +0.5 ± 0.5.
+Each compares a hitter's change in chasing with the change in that hitter's offense
+over the same two seasons, so the same plate appearances sit on both
+sides.
 
-So a card is a map of where one hitter's extra chases are, for someone who
-has already decided to chase less.
+- **Chasing more went with worse hitting. Chasing less is less clear.**
+  Per 3 points of chase rate on pitches well off the zone, about one
+  standard deviation of a year's change, the overall slope is 2.9 ± 0.4
+  runs of offense per 600 PA. Split by direction, a rise went with -4.2 ±
+  0.6 and a cut with +1.0 ± 0.8. From a season's first half to its second
+  the two are -3.8 ± 0.6 and +2.9 ± 0.8.
+- **Fixing the exact leaks showed no clear gain beyond that.** A 10-point
+  cut in a hitter's leaks went with +1.5 ± 0.5 runs from one season to the
+  next. With the overall chase rate held level it was +0.1 ± 0.6, so a
+  gain of a run is still possible. From a season's first half to its
+  second, +2.1 ± 0.4 becomes +0.5 ± 0.5.
+
+So a card is a map of where one hitter's extra chases are. It is not a
+list of repairs with a known payoff.
 ([Both tests in full](METHODS_DETAIL.md#checking-the-advice).)
 
 ## The 2027 test
 
-The 2026 cards' expected chase rates for 2027 were frozen in October 2026
-with the rule that will score them
-([the file](results/xchase/coaching/leak_predictions_2026.csv)). Neither
-has changed since. The rule asks for three things: the average result
+The 2026 cards' expected chase rates for 2027 were frozen on October 14,
+2026 ([the file](results/xchase/coaching/leak_predictions_2026.csv)). The
+rule for a pass was written on November 12, 2026, before any 2027 pitch.
+Neither has changed since. The rule asks for three things: the average result
 close to the average expectation, the right slope, and an offense payoff
 one standard error above zero.
 

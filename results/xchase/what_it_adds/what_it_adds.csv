@@ -40,9 +40,13 @@ repeat,"typical error of a season's xChase+ (posterior SD, points)",all,8.7292,,
 payoff,"season to season: runs per 10-point leak cut, as step 16 measures it",all,1.4940,0.4697,754.0000
 payoff,"season to season: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.0886,0.5525,754.0000
 payoff,season to season: runs per 3-point cut in far-off chase rate overall,all,2.8689,0.4030,754.0000
+payoff,"season to season: runs per 3-point cut, hitters who chased less",all,1.0459,0.8119,333.0000
+payoff,"season to season: runs per 3-point rise, hitters who chased more",all,-4.2209,0.6310,421.0000
 payoff,"first half to second: runs per 10-point leak cut, as step 16 measures it",all,2.0844,0.4112,1196.0000
 payoff,"first half to second: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.5157,0.4726,1196.0000
 payoff,first half to second: runs per 3-point cut in far-off chase rate overall,all,3.4107,0.3696,1196.0000
+payoff,"first half to second: runs per 3-point cut, hitters who chased less",all,2.9147,0.8072,567.0000
+payoff,"first half to second: runs per 3-point rise, hitters who chased more",all,-3.7950,0.5988,628.0000
 payoff,"year-to-year change in far-off chase rate (SD, points)",all,3.4306,,941.0000
 payoff,largest one-year cut in far-off chase rate (points),all,9.7585,,941.0000
 payoff,about the same: change in far-off chase rate (points),all,0.2084,,575.0000

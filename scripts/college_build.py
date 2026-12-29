@@ -78,10 +78,10 @@ NOT_COPIED = ("college_*.py", "trackman_*.py", "statcast_to_trackman.py", "check
 # step 16 needs the same hitters in back-to-back seasons, so a college card
 # says whose finding it is.
 MLB_EVIDENCE = '''\
-    "Past seasons back chasing less overall, not fixing these exact spots: with overall chasing held level, "
-    "cutting them brought no clear gain. A pattern, not proof.")'''
+    "In past seasons, hitters who started chasing more overall hit worse. Cutting these exact spots showed no "
+    "clear gain beyond chasing less overall. A pattern, not proof.")'''
 COLLEGE_EVIDENCE = '''\
-    "In MLB, past seasons back chasing less overall, not fixing these exact spots. Testing it on these "
+    "In MLB, hitters who started chasing more overall hit worse the same season. Testing it on these "
     "hitters takes a second season.")'''
 
 

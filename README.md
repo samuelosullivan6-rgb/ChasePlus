@@ -67,11 +67,13 @@ means more runs in 2026.
 Each hitter has a card: where that hitter chases more than average, the
 spots that cost the most (**leaks**), and where to start.
 
-**What the data backs is chasing less, not fixing one exact spot.** A
-10-point cut in a hitter's leaks went with +1.5 ± 0.5 runs of offense the
-next season. But hitters who cut their leaks usually chased less
-everywhere. With overall chasing held level, the leaks were worth +0.1 ±
-0.6.
+**What past seasons show is about chasing overall, not one exact spot.**
+From one season to the next, a 10-point cut in a hitter's leaks went with
++1.5 ± 0.5 runs of offense. But hitters who cut their leaks usually
+chased less everywhere. With overall chasing held level, the leaks were
+worth +0.1 ± 0.6. And overall, the clear result is for hitters who got
+worse: 3 points more chasing well off the plate went with -4.2 ± 0.6
+runs, and 3 points less with +1.0 ± 0.8.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/xchase/what_it_adds/leaks_or_chasing_less_dark.svg">
@@ -79,9 +81,9 @@ everywhere. With overall chasing held level, the leaks were worth +0.1 ±
 </picture>
 
 - **A leak can be noise.** A made-up hitter who chases exactly as often as
-  the league still gets one 59 to 84% of the time. So a card marks the
-  leaks that could be chance. Only 7 to 9% of average hitters get one past
-  that mark.
+  the league still gets one 59 to 84% of the time (84% in 2026). So a card
+  marks the leaks that could be chance: 295 of the 544 listed in 2026.
+  Only 7 to 9% of average hitters get one past that mark.
 - **The number for next season is an expectation, not a goal.** Leaks
   shrink on their own. In past seasons 38 to 51% of hitters landed under
   their number with no plan at all.
@@ -121,7 +123,7 @@ The others have not been run against xChase+ yet:
 They cover strikes as well as balls, and Clemens and Pitcher List keep
 what the swing produced apart from the decision. xChase+ is narrower:
 only chases, with their results counted in. What it offers is the two halves
-side by side, the error on every number, and a card for each hitter.
+side by side, the error on every score, and a card for each hitter.
 
 ## Limits
 
@@ -129,6 +131,10 @@ side by side, the error on every number, and a card for each hitter.
 
 - **It is mostly chase rate**, as above.
 - **It sees only pitches outside the zone.**
+- **It is too kind to the heaviest chasers**, by about 5.5 to 6 points in a
+  full season, because every hitter is pulled toward the same average. A
+  version that corrects for it (`xchase_plus_two_part`) has Pérez at 65,
+  not 72, and Arráez at 121, not 130. The ± does not include this.
 - **It is a season's result, not a talent estimate.** A
   [multi-season version](results/xchase/multiseason/multiseason_estimate.md)
   predicts next season's chase runs with about 9% less squared error.
@@ -137,8 +143,8 @@ side by side, the error on every number, and a card for each hitter.
   shown few and many breaking and offspeed pitches.
 - **Every year-to-year test is on hitters who kept their jobs.**
 - **Most choices were made with 2021 to 2026 in view.** The 2026 cards'
-  predictions are frozen and will be scored on 2027 by a rule written
-  before that season. A pass would be weak support: chasing less
+  predictions were frozen in October 2026 and will be scored on 2027 by
+  a rule added that November, before any 2027 pitch. A pass would be weak support: chasing less
   everywhere would help the predictions pass too
   ([what the test can show](METHODS.md#the-2027-test)).
 
@@ -167,8 +173,9 @@ co-author. They cover the change to today's pricing (xChase+ 1.1 and
 Chase+ 2.0), the matchup boards, the coaching profiles, the leak
 backtest, the decision cards and their notes, the frozen 2027 predictions
 and their scorer, and the TrackMan path. Those commits first added 22 of
-the 53 scripts in `scripts/`. The first ten steps, from the download to
-the xChase+ comparison, were added on September 26, before any of them.
+the 55 scripts in `scripts/`. The first ten steps, from the download to
+the xChase+ comparison, were added from September 22 to 26, before any of
+them.
 Commits after October 22 carry no such credit, so the log does not say
 how much AI help they had. In December 2026 Claude reviewed the project
 and rewrote much of the wording of the cards, the findings page and this

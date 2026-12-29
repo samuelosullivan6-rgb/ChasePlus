@@ -20,7 +20,7 @@ size of one season's error in the score (9 points). It repeats from one
 season to the next at r = 0.26. Chase rate repeats at 0.85 and
 Contact at 0.62.
 
-**4. The backtest supports chasing less, not these exact spots.** A 10-point
+**4. The backtest is about chasing overall, not these exact spots.** A 10-point
 cut in a hitter's leaks went with +1.5 ± 0.5 runs per 600 PA from one season
 to the next. Hitters who cut their leaks usually chased less everywhere,
 though. With the change in the overall far-off chase rate held fixed, the
@@ -28,6 +28,10 @@ leaks themselves are worth +0.1 ± 0.6 runs (first half to second:
 +2.1 ± 0.4, then +0.5 ± 0.5). A 3-point cut in far-off chasing overall, about one
 standard deviation of what hitters change by from year to year, went with
 +2.9 ± 0.4 runs. The largest cut by any hitter was 9.8 points.
+Most of that comes from the other direction. Split in two, a 3-point rise went
+with −4.2 ± 0.6 runs and a 3-point cut with +1.0 ± 0.8, which is not
+clearly above zero. From the first half to the second both show:
+−3.8 ± 0.6 and +2.9 ± 0.8.
 
 **5. The leak finder lists something for almost anyone.** A made-up hitter who
 sees a real hitter's pitches and chases each one with the league's own

@@ -672,8 +672,11 @@ def read_adds(results, newest):
                    for kind in ("season to season", "first half to second"))
     overall = pair("season to season: runs per 3-point cut in far-off chase rate overall")
     claim(plain[0] > 2 * plain[1] and abs(alone[0]) < 2 * alone[1] and abs(half[0]) < 2 * half[1],
-          "The data backs chasing less, not fixing one exact spot", f"{plain}, {alone}, {half}")
+          "What the test shows is about chasing overall, not one exact spot", f"{plain}, {alone}, {half}")
     claim(overall[0] > 2 * overall[1], "cut in far-off chasing overall, about what", f"{overall}")
+    rise, less = (pair(f"season to season: runs per 3-point {way}") for way in
+                  ("rise, hitters who chased more", "cut, hitters who chased less"))
+    claim(rise[0] < -2 * rise[1] and 0 < less[0] < 2 * less[1], "Most of that is hitters who chased more", f"{rise}, {less}")
     moves = everywhere("year-to-year change in far-off chase rate (SD, points)")
     claim(2.5 <= moves < 3.5, "about what a hitter's rate changes by from year to year", f"{moves:.1f}")
     words = lambda p: f"{signed(p[0])} \u00b1 {p[1]:.1f}"  # noqa: E731
@@ -681,7 +684,7 @@ def read_adds(results, newest):
         "choices_low": percent(alike.min()), "choices_high": percent(alike.max()),
         "r_left": minus(everywhere("what is left after chase rate and misses per chase, one season to the next (r)")),
         "season_plain": words(plain), "alone_season": words(alone), "alone_half": words(half),
-        "overall_season": words(overall), "cut_points": 3, "alone_season_big": big(alone), "alone_half_big": big(half),
+        "overall_season": words(overall), "rise_season": words(rise), "less_season": words(less), "cut_points": 3, "alone_season_big": big(alone), "alone_half_big": big(half),
         "interval": "95%",
         "rank_places": f"{one(data, 'value', name, measure='places in a hitter\'s 95% range of ranks (median)', season=str(newest)):.0f}",
     }

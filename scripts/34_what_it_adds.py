@@ -178,6 +178,12 @@ for kind, name in (("season", "season to season"), ("half", "first half to secon
     b, se = partial_effect(q, ["change_far_off_chase_rate", "far_off_chase_rate_1", "offense_runs_1"])
     # per 3 points: about one standard deviation of what hitters' far-off rates really change by
     record("payoff", f"{name}: runs per 3-point cut in far-off chase rate overall", 0.3 * b[0], 0.3 * se[0], len(q))
+    # the same, letting hitters who cut and hitters who chased more have their own slope
+    move = q["change_far_off_chase_rate"]
+    q["came_down"], q["went_up"] = move.clip(upper=0), move.clip(lower=0)
+    b, se = partial_effect(q, ["came_down", "went_up", "far_off_chase_rate_1", "offense_runs_1"])
+    record("payoff", f"{name}: runs per 3-point cut, hitters who chased less", 0.3 * b[0], 0.3 * se[0], int((move < 0).sum()))
+    record("payoff", f"{name}: runs per 3-point rise, hitters who chased more", -0.3 * b[1], 0.3 * se[1], int((move > 0).sum()))
 advice = pd.read_csv(XCHASE / "coaching" / "take_advice_backtest.csv")
 change = advice["change_far_off_chase_rate"].dropna() * 100
 record("payoff", "year-to-year change in far-off chase rate (SD, points)", change.std(), n=len(change))
@@ -373,7 +379,7 @@ size of one season's error in the score ({get('typical error of a season\'s xCha
 season to the next at r = {get('what is left after chase rate and misses per chase, one season to the next (r)'):.2f}. Chase rate repeats at {get('chase rate, one season to the next (r)'):.2f} and
 Contact at {get('Contact, one season to the next (r)'):.2f}.
 
-**4. The backtest supports chasing less, not these exact spots.** A 10-point
+**4. The backtest is about chasing overall, not these exact spots.** A 10-point
 cut in a hitter's leaks went with {pm('season to season: runs per 10-point leak cut, as step 16 measures it')} runs per 600 PA from one season
 to the next. Hitters who cut their leaks usually chased less everywhere,
 though. With the change in the overall far-off chase rate held fixed, the
@@ -381,6 +387,10 @@ leaks themselves are worth {pm('season to season: runs per 10-point leak cut, fa
 {pm('first half to second: runs per 10-point leak cut, as step 16 measures it')}, then {pm('first half to second: runs per 10-point leak cut, far-off chasing overall held fixed')}). A 3-point cut in far-off chasing overall, about one
 standard deviation of what hitters change by from year to year, went with
 {pm('season to season: runs per 3-point cut in far-off chase rate overall')} runs. The largest cut by any hitter was {get('largest one-year cut in far-off chase rate (points)'):.1f} points.
+Most of that comes from the other direction. Split in two, a 3-point rise went
+with {pm('season to season: runs per 3-point rise, hitters who chased more')} runs and a 3-point cut with {pm('season to season: runs per 3-point cut, hitters who chased less')}, which is not
+clearly above zero. From the first half to the second both show:
+{pm('first half to second: runs per 3-point rise, hitters who chased more')} and {pm('first half to second: runs per 3-point cut, hitters who chased less')}.
 
 **5. The leak finder lists something for almost anyone.** A made-up hitter who
 sees a real hitter's pitches and chases each one with the league's own
