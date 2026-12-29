@@ -227,9 +227,8 @@ xChase+ 85 ± 9 (226 of 261, somewhere from 133 to 255). Far-off chases above th
 **Where to start**
 
 1. When you're ahead in the count, let fastballs above the zone go. You swung at 79% of them; hitters on average swing at 21%. The ones you swung at were typically 5 inches off the zone. Only 14 of these pitches so far, a small sample: go over them on video with your coaches before you make it a rule. (leak ①)
-2. When you're ahead, mostly against right-handers, let breaking balls below the zone go. You swung at 43% of them; hitters on average swing at 33%. The ones you swung at were typically 5 inches off the zone. (leak ③, could be noise)
-- Your chase choices cost 15 runs a season, across every count; the two pitches above are two of the pieces, the ones to work on first.
-- Keep swinging at strikes. The changes to start with are the pitches above.
+- Your chase choices cost 15 runs a season, across every count; the pitch above is its biggest single piece, and the rest is spread thin.
+- Keep swinging at strikes. The change to start with is the pitch above.
 
 **Count check.** Ahead in the count: .369 xwOBA once there, league .358; allowing for noise, hitting well (.377). Two strikes: .285 xwOBA once there, league .234; allowing for noise, hitting well (.269).
 
@@ -364,16 +363,16 @@ xChase+ 67 ± 7 (258 of 261, somewhere from 234 to 260). Far-off chases above th
 
 **Where to start**
 
-1. With two strikes, mostly against right-handers, let breaking balls below the zone go. You swung at 52% of them; hitters on average swing at 41%. The ones you swung at were typically 8 inches off the zone. You miss on 60% of your chases, against 47% for other hitters on the same pitches: contact is your bigger cost, so this one is a take even when you could reach it. (leak ①, could be noise)
-2. With two strikes, mostly against right-handers, let fastballs above the zone go. You swung at 53% of them; hitters on average swing at 47%. The ones you swung at were typically 4 inches off the zone. (leak ②, could be noise)
-- Your choices also cost about 3 runs a season when you're ahead in the count, where leak 3 is next after these, and about 2 at 0-1 or 1-1, spread over many pitches rather than one take.
-- Keep swinging at strikes. The changes to start with are the pitches above.
+1. When you're ahead, mostly against right-handers, let breaking balls below the zone go. You swung at 69% of them; hitters on average swing at 33%. The ones you swung at were typically 6 inches off the zone. Only 13 of these pitches so far, a small sample: go over them on video with your coaches before you make it a rule. You miss on 60% of your chases, against 47% for other hitters on the same pitches: contact is your bigger cost. (leak ③)
+- Leak 1 (two strikes, mostly vs RHP, breaking balls below the zone) costs more than line 1, but one season's chance could explain it, so it is one to watch.
+- Your chase choices cost 7 runs a season, a run or more each when you're ahead in the count, at 0-1 or 1-1 and with two strikes; the pitch above is one of the pieces, the one to work on first.
+- Keep swinging at strikes. The change to start with is the pitch above.
 
 **Count check.** Two strikes: .204 xwOBA once there, league .234; allowing for noise, struggling (.215). Ahead in the count: .360 xwOBA once there, league .358; allowing for noise, about average (.353).
 
 **What to expect in 2027.** Nothing to expect above the league in 2027: leaks 1 to 3 together were 11 points above the league's chase rate in 2026 (7 on the target's own league rate), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
-**Analyst's note, for the staff.** With two strikes, mostly against right-handers, breaking balls below the zone: the plan's first line, a take even when he could reach it, since six chases in ten are misses. A contact problem, so his two-strike take line should be stricter than league norms.
+**Analyst's note, for the staff.** When he is ahead in the count, mostly against right-handers, breaking balls below the zone: the plan's first line, on 13 pitches so far. With two strikes the same pitch costs him more, but one season's chance could explain that one. Six chases in ten are misses, so contact is the bigger problem.
 
 ### Colson Montgomery
 
@@ -384,12 +383,11 @@ xChase+ 68 ± 7 (257 of 261, somewhere from 233 to 260). Far-off chases above th
 **Where to start**
 
 1. When you're ahead, mostly against right-handers, let breaking balls below the zone go. You swung at 57% of them; hitters on average swing at 25%. The ones you swung at were typically 9 inches off the zone. You miss on 68% of your chases, against 45% for other hitters on the same pitches: contact is your bigger cost, so this one is a take even when you could reach it. (leak ②)
-2. With two strikes, mostly against right-handers, let breaking balls below the zone go. You swung at these about as often as other hitters do, but more of yours came at 0-2 and 3-2, and over a season they cost you 1.9 runs. The ones you swung at were typically 4 inches off the zone. In this count your choices are a plus overall (+1.6 runs in the count table); this pitch is where they give some back. (leak ①, could be noise)
-- Your choices also cost about 2 runs a season on the first pitch and 1 at 0-1 or 1-1, spread over many pitches rather than one take.
-- Keep swinging at strikes; your fastball decisions are a strength. The changes to start with are the pitches above.
+- Leak 1 (two strikes, mostly vs RHP, breaking balls below the zone) costs more than line 1, but one season's chance could explain it, so it is one to watch. Your choices also cost about 2 runs a season on the first pitch and 1 at 0-1 or 1-1, spread over many pitches rather than one take.
+- Keep swinging at strikes; your fastball decisions are a strength. The change to start with is the pitch above.
 
 **Count check.** Two strikes: .191 xwOBA once there, league .234; allowing for noise, struggling (.205). Ahead in the count: .304 xwOBA once there, league .358; allowing for noise, struggling (.340).
 
 **What to expect in 2027.** Nothing to expect above the league in 2027: leaks 1 and 2 together were 10 points above the league's chase rate in 2026 (4 on the target's own league rate), and with no change should be about at it in 2027. The number to move is contact on chases. These rates are measured against the ABS box set from your height, not the zone of the seasons before.
 
-**Analyst's note, for the staff.** When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes, the same pitch, mostly from right-handers, is the plan's second line.
+**Analyst's note, for the staff.** When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes he swings at the same pitch about as often as other hitters do, so it is not on the plan.

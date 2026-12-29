@@ -209,12 +209,15 @@ tbody th { color: var(--ink); font-weight: 600; }
     <p>A 10-point cut beyond that went with +1.5 ± 0.5 runs of offense from one season to the next. But hitters who cut their
       leaks usually chased less everywhere. With far-off chasing overall held fixed, the leaks themselves went with +0.1 ± 0.6 runs
       (+0.5 ± 0.5 from the first half to the second). A 3-point cut in far-off chasing overall, about what a hitter's rate
-      changes by from year to year, went with +2.9 ± 0.4. Most of that is hitters who chased more: a 3-point rise went with
-      −4.2 ± 0.6 runs and a 3-point cut with +1.0 ± 0.8, not clearly above zero.</p>
-    <p>Hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
+      changes by from year to year, went with +2.9 ± 0.4. Chasing more is the clear part: a 3-point rise went with about
+      −4 runs of expected offense in all five versions. A 3-point cut went with +0.8 to +2.4 runs
+      from one season to the next and about +3 from the first half to the second
+      (<a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/what_it_adds/what_it_adds.md">all five</a>). The smallest of those are not clearly above zero, so the size of that gain is not settled.
+      By actual results both are smaller: −2.4 to −3.7 runs for a rise and +0.1 to +2.3 for a cut.</p>
+    <p>In the leaks, hitters who chased more than predicted hit worse than those who chased as predicted, from one season to the
       next (−3.2 ± 1.1 runs) and from the first half to the second (−3.1 ± 1.1). Cutting more went with better
-      offense within a season (+3.5 ± 1.2) but not from one season to the next (0.0 ± 1.2). So season to
-      season it is mostly runs not lost.</p>
+      offense within a season (+3.5 ± 1.2) but not from one season to the next (0.0 ± 1.2). So in the
+      leaks, season to season, it is mostly runs not lost.</p>
     <p class="caveat"><strong>Limit.</strong> This is an association, not an experiment. Offense here is xwOBA, which prices
       a ball in play by how it was hit, not how it turned out. By actual results (wOBA) it is weaker: +0.9 ± 0.6 runs
       for each 10-point cut season to season, and of the four group figures only the half-to-half loss for chasing
@@ -290,8 +293,7 @@ tbody th { color: var(--ink); font-weight: 600; }
 <section class="limits" aria-labelledby="h-limits">
   <h2 id="h-limits">What it does not do</h2>
   <ul>
-    <li><strong>It is mostly chase rate.</strong> Chase rate explains 57% to 71% of xChase+. A staff
-      that only wants to know who chases can use chase rate.</li>
+    <li><strong>It is not needed to find out who chases.</strong> Chase rate does that.</li>
     <li><strong>It does not price strikes taken.</strong> A hitter who lets good pitches go by is not marked down for
       it here. <a href="https://github.com/samuelosullivan6-rgb/ChasePlus/blob/main/results/xchase/strike_decisions/strike_decisions.md">A separate report</a> prices those.</li>
     <li><strong>It does not improve a forecast of next season's offense.</strong> Once this season's xwOBA and chase rate are known,
