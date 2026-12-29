@@ -3081,8 +3081,8 @@ def page_words(season, hitters, has_strikes):
                       {"text": "Noted hitters", "href": HOME_NOTED}],
         },
         "footer": (f"xChase+ 1.1 · Statcast {season} · {hitters} qualified hitters. "
-                   "xChase+ is what a hitter's chase decisions saved or cost in runs, counting what "
-                   "the chases produced: 100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
+                   "xChase+ is chase rate, plus what a hitter's chases produced, in runs: "
+                   "100 is league average, higher is better. Every picture compares a hitter with the average hitter on pitches at the "
                    "same spot and count; “Same side and hand” also matches batter side and "
                    "pitcher hand. Runs are per 600 plate appearances."),
     }
