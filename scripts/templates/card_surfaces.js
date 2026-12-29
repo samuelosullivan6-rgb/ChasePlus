@@ -15,6 +15,8 @@
     GAP_LIMIT: 0.30,
     CONTOUR_GAP: 0.15,
     CONTOUR_MIN_EVIDENCE: 0.5,
+    OUTLINE_NOISE: 3.3,
+    COLOR_NOISE: 2.0,
     OUTLINE_MIN_AREA: 0.35,
     OUTLINE_MIN_LENGTH: 1.6,
   };
@@ -33,7 +35,8 @@
     return { k: out, lo, hi };
   }
 
-  // gap, evidence, weight, player rate, league rate on the grid.
+  // gap, evidence, weight, player rate, league rate on the grid, and noise:
+  // the standard error of the gap for a hitter who chases at the league's rate.
   // Arrays are row-major with rows = z (bottom to top), columns = x.
   function surface(x, z, y, e, xs, zs) {
     const nx = xs.length, nz = zs.length, size = nx * nz;
@@ -41,11 +44,12 @@
     const extra = new Float64Array(size);
     const observed = new Float64Array(size);
     const expected = new Float64Array(size);
+    const spread = new Float64Array(size);
     for (let i = 0; i < x.length; i++) {
       const kx = kernelRow(x[i], xs);
       const kz = kernelRow(z[i], zs);
       if (kx.lo < 0 || kz.lo < 0) continue;
-      const r = y[i] - e[i];
+      const r = y[i] - e[i], v = e[i] * (1 - e[i]);
       for (let b = kz.lo; b <= kz.hi; b++) {
         const wb = kz.k[b];
         const row = b * nx;
@@ -55,6 +59,7 @@
           extra[row + a] += w * r;
           observed[row + a] += w * y[i];
           expected[row + a] += w * e[i];
+          spread[row + a] += w * w * v;
         }
       }
     }
@@ -62,13 +67,27 @@
     const evidence = new Float64Array(size);
     const playerRate = new Float64Array(size);
     const leagueRate = new Float64Array(size);
+    const noise = new Float64Array(size);
     for (let j = 0; j < size; j++) {
       gap[j] = extra[j] / (weight[j] + C.PRIOR_PITCHES);
       evidence[j] = weight[j] / (weight[j] + C.EVIDENCE_PITCHES);
+      noise[j] = Math.sqrt(spread[j]) / (weight[j] + C.PRIOR_PITCHES);
       playerRate[j] = weight[j] > 1e-6 ? observed[j] / weight[j] : NaN;
       leagueRate[j] = weight[j] > 1e-6 ? expected[j] / weight[j] : NaN;
     }
-    return { gap, evidence, weight, playerRate, leagueRate };
+    return { gap, evidence, weight, playerRate, leagueRate, noise };
+  }
+
+  // The gap a picture colors: the measured gap where it clears COLOR_NOISE
+  // standard errors, and less of it the further it falls short, so a gap
+  // that one season's chance can explain stays near gray.
+  function shownGap(gap, noise) {
+    const out = new Float64Array(gap.length);
+    for (let j = 0; j < gap.length; j++) {
+      const need = C.COLOR_NOISE * noise[j], size = Math.abs(gap[j]);
+      out[j] = size >= need ? gap[j] : gap[j] * (size / need);
+    }
+    return out;
   }
 
   // True inside the hitter's own zone (bottom and top in feet).
@@ -81,11 +100,24 @@
     return m;
   }
 
-  // The +15 outline: marching squares on the gap, skipping any cell that
-  // touches the zone or thin evidence, then joining segments into lines
-  // and dropping specks (same thresholds as the Python version).
-  function outlines(gap, evidence, mask, xs, zs) {
+  // The gap the outline is drawn on: at 15 points only where the measured gap
+  // is also OUTLINE_NOISE standard errors.
+  function outlineGap(gap, noise) {
+    const out = new Float64Array(gap.length);
+    for (let j = 0; j < gap.length; j++)
+      out[j] = noise[j] > 0 ? Math.min(gap[j], gap[j] * C.CONTOUR_GAP / (C.OUTLINE_NOISE * noise[j])) : gap[j];
+    return out;
+  }
+
+  // The +15 outline: marching squares where the gap is at least 15 points
+  // and also OUTLINE_NOISE standard errors, skipping any cell that touches
+  // the zone or thin evidence, then joining segments into lines and
+  // dropping specks (same thresholds as the Python version). With both
+  // tests an average hitter's card gets an outline about one time in ten
+  // (step 34); with the 15 points alone it got one nine times in ten.
+  function outlines(raw, noise, evidence, mask, xs, zs) {
     const nx = xs.length, nz = zs.length, L = C.CONTOUR_GAP;
+    const gap = outlineGap(raw, noise);
     const ok = (j) => !mask[j] && evidence[j] >= C.CONTOUR_MIN_EVIDENCE;
     const segs = [];
     const lerp = (p, q, vp, vq) => p + ((L - vp) / (vq - vp)) * (q - p);
@@ -199,7 +231,7 @@
     };
   }
 
-  const api = { C, surface, zoneMask, outlines, divergingScale, sequentialScale, hexRgb };
+  const api = { C, surface, shownGap, outlineGap, zoneMask, outlines, divergingScale, sequentialScale, hexRgb };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CardMath = api;
 })(typeof window !== "undefined" ? window : globalThis);

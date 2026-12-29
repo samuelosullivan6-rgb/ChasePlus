@@ -40,6 +40,16 @@ THE PLAYER SURFACE
 
   sets the color's opacity, so where the hitter saw few pitches the picture
   fades to the background instead of claiming anything.
+
+NOISE
+      noise(g) = sqrt(sum K_i^2 e_i (1 - e_i)) / (sum K_i + PRIOR_PITCHES)
+
+  is the standard error of gap(g) for a hitter who chases at the
+  league's rate. A gap under COLOR_NOISE of these is drawn fainter the
+  further it falls short, and the +15 outline also needs OUTLINE_NOISE
+  of them. Without the second test, a made-up hitter who chases at
+  exactly the league's rate got an outline on nine cards in ten; with
+  it, on about one in ten (step 34 measures both).
 """
 
 import numpy as np
@@ -61,6 +71,8 @@ EVIDENCE_PITCHES = 1.5          # opacity half-point, in kernel-weighted pitches
 GAP_LIMIT = 0.30                # color scale runs from -30 to +30 points
 CONTOUR_GAP = 0.15              # outline where the hitter chases 15+ points more
 CONTOUR_MIN_EVIDENCE = 0.5      # ...but only where the evidence is solid
+OUTLINE_NOISE = 3.3             # ...and the gap is this many standard errors
+COLOR_NOISE = 2.0               # a gap under this many is faded toward gray
 
 
 def grid():
@@ -77,7 +89,7 @@ def in_zone_mask(xs, zs, bottom, top):
 
 
 def surface(x, z, y, e, xs, zs):
-    """gap, evidence, weight, player rate and league rate on the grid.
+    """gap, evidence, weight, player rate, league rate and noise on the grid.
 
     Arrays come back with rows = z (bottom to top) and columns = x.
     The Gaussian is separable, so the weight of pitch i at grid point
@@ -102,6 +114,7 @@ def surface(x, z, y, e, xs, zs):
     extra = kz.T @ (kx * (y - e)[:, None])
     observed = kz.T @ (kx * y[:, None])
     expected = kz.T @ (kx * e[:, None])
+    spread = (kz ** 2).T @ (kx ** 2 * (e * (1 - e))[:, None])
 
     gap = extra / (weight + PRIOR_PITCHES)
     evidence = weight / (weight + EVIDENCE_PITCHES)
@@ -111,7 +124,27 @@ def surface(x, z, y, e, xs, zs):
     return {
         "gap": gap, "evidence": evidence, "weight": weight,
         "player_rate": player_rate, "league_rate": league_rate,
+        "noise": np.sqrt(spread) / (weight + PRIOR_PITCHES),
     }
+
+
+def shown_gap(gap, noise):
+    """The gap a picture colors: the measured gap where it clears
+    COLOR_NOISE standard errors, and less of it the further it falls
+    short, so a gap one season's chance can explain stays near gray."""
+
+    need = COLOR_NOISE * noise
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(np.abs(gap) >= need, gap, gap * np.abs(gap) / need)
+
+
+def outline_gap(gap, noise):
+    """The gap the +15 outline is drawn on: at 15 points only where the
+    measured gap is also OUTLINE_NOISE standard errors."""
+
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gated = gap * CONTOUR_GAP / (OUTLINE_NOISE * noise)
+    return np.where(noise > 0, np.minimum(gap, gated), gap)
 
 
 def zone_region(x, z, zone_height):

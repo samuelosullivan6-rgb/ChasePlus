@@ -2,7 +2,7 @@
 
 The branch `improve-2026-12-23` starts from `rebuild-2026-12-23` and holds
 what a pass over the [review](README.md)'s "Left for later" list kept. It is
-not published. Each change was checked by a reviewer who had not made it,
+not published. Each change was checked by a reviewer (an AI agent, not a person) that had not made it,
 and kept only once its findings were answered. No method changed, and no
 score, rank, plan, target or table moved; the 2027 files were not touched.
 The six season pages are built from one commit (the stamp in

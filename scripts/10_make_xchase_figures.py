@@ -35,6 +35,7 @@ the last lines say how many were (stable_png.py).
 """
 
 import argparse
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -163,6 +164,9 @@ def add_titles(figure, title, subtitle, theme, subtitle_y=0.955):
 
     figure.text(0.01, 0.985, title, ha="left", va="top",
                 fontsize=14, fontweight="bold", color=theme["ink"])
+    # wrapped to the figure's width: a line at 9.5 pt runs about 15 characters to the inch
+    width = int(figure.get_figwidth() * 15)
+    subtitle = "\n".join(textwrap.fill(line, width) for line in subtitle.split("\n"))
     figure.text(0.01, subtitle_y, subtitle, ha="left", va="top",
                 fontsize=9.5, color=theme["ink_secondary"])
 
@@ -245,7 +249,7 @@ for mode, theme in THEMES.items():
     apply_style(theme)
 
     figure, axis = plt.subplots(figsize=(7.6, 8.4))
-    figure.subplots_adjust(left=0.11, right=0.97, top=0.83, bottom=0.07)
+    figure.subplots_adjust(left=0.11, right=0.97, top=0.82, bottom=0.07)
 
     axis.grid(zorder=0)
 
@@ -339,7 +343,7 @@ for mode, theme in THEMES.items():
                    label="Chase+ = xChase+"),
     ]
     figure.legend(handles=handles, loc="upper left", ncol=3,
-                  bbox_to_anchor=(0.005, 0.895), fontsize=8.5,
+                  bbox_to_anchor=(0.005, 0.878), fontsize=8.5,
                   handlelength=1.6, columnspacing=1.4)
 
     written.append(save(figure, "chase_plus_vs_xchase_plus", mode))

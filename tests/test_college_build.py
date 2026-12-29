@@ -21,7 +21,7 @@ SOURCE = (SCRIPTS / "17_build_player_cards.py").read_text(encoding="utf-8")
 
 class TestStep17IsStillWhatTheCollegeBuildSwaps(unittest.TestCase):
     def test_each_swapped_text_is_there_once(self):
-        for text in (cb.MLB_EVIDENCE, 'f"xChase+ 1.1 · Statcast {SEASON} · '):
+        for text in (cb.MLB_EVIDENCE, 'f"xChase+ 1.1 · Statcast {season} · '):
             self.assertEqual(SOURCE.count(text), 1, text)
 
     def test_each_setting_is_assigned_once(self):

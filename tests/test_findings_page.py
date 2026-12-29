@@ -39,6 +39,7 @@ INPUTS = [
     "xchase/chase_cost_by_count.csv", "xchase/chase_plus_league_scale.csv",
     "xchase/chase_cost_leaderboard_by_season.csv", "xchase/xchase_reliability.csv",
     "xchase/chase_value_reliability.csv", "xchase/survivorship.csv", "xchase/offense_next_season.csv",
+    "xchase/what_it_adds/what_it_adds.csv",
     "xchase/coaching/leak_backtest_summary.csv", "xchase/coaching/leak_backtest_pairs.csv",
 ]
 REBUILD = "run scripts/32_build_findings_page.py and commit results/xchase/findings/index.html"
@@ -197,12 +198,12 @@ class TestOnACopy(unittest.TestCase):
         half = {"pair_kind": "half", "measure": "offense_runs"}
         season_woba = {"pair_kind": "season", "measure": "woba_runs"}
         cases = [   # each sentence, and changes that leave every claim before it standing
-            ("Chasing more in a leak goes with worse offense", [(-0.4, None, {**season, "test": more})]),
-            ("Chasing more in a leak goes with worse offense", [(-0.4, None, {**half, "test": more})]),
+            ("Hitters who chased more than predicted hit worse", [(-0.4, None, {**season, "test": more})]),
+            ("Hitters who chased more than predicted hit worse", [(-0.4, None, {**half, "test": more})]),
             ("Cutting more went with better offense within a season", [(0.5, None, {**half, "test": cut})]),
             ("but not from one season to the next", [(1.45, None, {**season, "test": cut})]),
-            ("the figure for each 10-point cut", [(0.6, None, {**season, "test": slope})]),
-            ("most of the effect behind the figure for each 10-point cut is hitters who chased more",
+            ("runs of offense from one season to the next", [(0.6, None, {**season, "test": slope})]),
+            ("season to season it is mostly runs not lost",
              [(2.0, 3.0, {**season, "test": cut})]),
             ("By actual results (wOBA) it is weaker", [(2.0, None, {**season_woba, "test": slope})]),
             ("only the half-to-half loss for chasing more clears two standard errors",
@@ -237,7 +238,7 @@ class TestOnACopy(unittest.TestCase):
     def test_scored_targets_stop(self):
         scores = self.results / "xchase" / "coaching"
         shutil.copy(scores / f"leak_scores_{self.waiting}.csv", scores / f"leak_scores_{self.waiting + 1}.csv")
-        self.stops("Its targets have not been tested on a new season yet")
+        self.stops("Its forecasts have not been tested on a new season yet")
 
     def test_the_frozen_count_is_the_hitters_with_a_prediction(self):
         name = f"xchase/coaching/leak_predictions_{self.waiting}.csv"
@@ -270,7 +271,7 @@ class TestOnACopy(unittest.TestCase):
     def test_a_season_scored_out_of_sample_stops(self):
         path = self.results / "xchase" / "coaching" / f"leak_scores_summary_{self.waiting}.csv"
         pd.read_csv(path).assign(out_of_sample="yes").to_csv(path, index=False)
-        self.stops("Its targets have not been tested on a new season yet")
+        self.stops("Its forecasts have not been tested on a new season yet")
 
     def test_what_pricing_adds_coming_from_elsewhere_stops(self):
         self.change("xchase/chase_cost_leaderboard_by_season.csv",

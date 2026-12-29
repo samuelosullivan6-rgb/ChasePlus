@@ -7,8 +7,8 @@ consistency, helpfulness, and how likely each document is to get a hitter to cha
 figure was re-checked against the data.
 
 Method. A sample of 12 hitters drawn first ([sample.md](sample.md)), my own read of the
-generators and all 261 plans ([own_read.md](own_read.md)), then four independent reviewers
-who never saw each other, my read or the previous review, each given only what its reader
+generators and all 261 plans ([own_read.md](own_read.md)), then four AI agents acting as
+reviewers, not people, who never saw each other, my read or the previous review, each given only what its reader
 would have ([panel/](panel/), briefs in [panel/briefs.md](panel/briefs.md)). Every panel
 claim used below was checked against the data, the code or the images; the ones that did
 not hold are listed near the end. Screenshots are in screenshots/ (about 50 MB, kept

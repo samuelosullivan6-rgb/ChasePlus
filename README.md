@@ -1,212 +1,152 @@
-# xChase+ and Chase+
+# xChase+
 
-Chase rate counts how often a hitter swings outside the zone and treats
-every one of those swings as the same mistake. They aren't: a chase on
-3-2 costs about 5.6 times as many runs as one on 0-1. This project prices
-every swing and take on a pitch outside the zone in runs, against what
-the league does in the same count at the same distance off the zone, from
-Statcast's regular seasons 2021-2026. It turns the prices into a score
-and a one-page plan for every qualified hitter, and tests whether any of
-it holds up.
+**Chase rate, plus what a hitter's chases produced, in runs.** Every
+qualified MLB hitter from 2021 to 2026, from Statcast's regular seasons.
+100 is the league and higher is better.
 
-- **[The roster and the decision cards](https://samuelosullivan6-rgb.github.io/ChasePlus/)**: every qualified hitter since 2021, by team
-- **[The findings in four charts](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/findings/index.html)**: the two-minute version of this page
-- **[METHODS.md](METHODS.md)**: the method, every test, the full limitations, how to run it
-
-**The short version.** xChase+ is the runs a hitter's swings and takes
-outside the zone saved or cost per 600 PA, against the league in the same
-count and distance, pulled toward average for sample size; 100 is the
-league and higher is better.
-
-It is mostly chase rate: within a season,
-chase rate explains 57-71% of it. The part that pricing adds is smaller,
-but it is real and it repeats from year to year (r = 0.49). One season
-measures that part with reliability 0.54, so most of what keeps the 0.49
-low is one season's noise, not change. Most of that
-part is what came of the chases, the misses and the contact, and not
-which pitches were chased. xChase+ goes with offense in the same season a
-little better than chase rate does (r = 0.30 to 0.34 with xwOBA, against
--0.23 to -0.30), though a good part of any such link is the same plate
-appearances counted on both sides. It does not improve a forecast of next
-season's offense once this season's xwOBA and chase rate are known. Use
-it to see where a hitter's chases cost runs, not to project a hitter.
-The cards' targets for 2027 were frozen before the season, with the rule
-that will score them.
-
-**Beside what you already use.** Chase rate here is Statcast's (zones
-11-14). Savant's swing/take run values price the same kind of decisions
-by what each pitch produced; on its chase and waste regions they
-correlate with xChase+ at r = 0.77 to 0.82 within a season, and xChase+
-repeats from year to year a little better (0.73 against 0.68 on the same
-hitters), because it prices a ball in play by its xwOBA. Chase rate plus
-misses per chase (one minus O-Contact%) explain 75-82% of xChase+. What
-xChase+ adds is the comparison with the league in the same count and
-distance, and the cards
-([details](METHODS.md#beside-the-public-measures)).
-
-## The two scores
-
-**xChase+** (the main number, version 1.1) prices a chase put in play by
-how it was hit, using Savant's xwOBA. **Chase+** (version 2.0) prices it
-by what actually happened. Takes, whiffs and fouls are priced the same in
-both, and Chase+ minus xChase+ is **luck**. On both, 100 is the league
-and higher is better. 130 means saving runs worth 30% of what the
-league's chases cost per 600 PA, and is about the top 7% of the 250-280
-hitters who qualify in a season (300 PA and 600 pitches outside the
-zone). The league includes part-timers, who chase worse, so qualified
-hitters average a little above 100.
-
-In the charts, a solid mark is an estimate, a pale band or ± is its
-uncertainty, and the thin gray line is the league (100).
-
-## Results
-
-### A chase costs more with every ball in the count
+- **[The roster and the decision cards](https://samuelosullivan6-rgb.github.io/ChasePlus/)**: every hitter, by team and season
+- **[The findings in four charts](https://samuelosullivan6-rgb.github.io/ChasePlus/results/xchase/findings/index.html)**: a two-minute read
+- **[METHODS.md](METHODS.md)**: how it works and how sure it is, with the full record in [METHODS_DETAIL.md](METHODS_DETAIL.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/figures/chase_cost_by_count_dark.png">
-  <img alt="Average runs lost per chase in each count, from 0.061 at 0-1 to 0.338 at 3-2" src="results/xchase/figures/chase_cost_by_count.png" width="560">
+  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/what_it_adds/how_a_score_is_made_dark.svg">
+  <img alt="Salvador Pérez, 2026: Choices of -23.0 runs and Contact of +7.2 add up to -15.8, pulled toward average to -12.0, an xChase+ of 72 plus or minus 9" src="results/xchase/what_it_adds/how_a_score_is_made.svg" width="700">
 </picture>
 
-### Leaders and trailers, 2026
+The score has two halves, in runs per 600 plate appearances against the
+league in the same count at the same distance off the zone.
 
-| Rank | Player | PA | Chase% | Runs saved / 600 PA | xChase+ ± 1 SD | Chase+ | Luck |
-|---:|---|---:|---:|---:|---|---:|---:|
-| 1 | Taylor Ward | 606 | 15.0% | +23.3 | **154** ± 6 | 148 | -6 |
-| 2 | Geraldo Perdomo | 681 | 20.6% | +21.1 | **149** ± 6 | 143 | -6 |
-| 3 | Steven Kwan | 637 | 19.4% | +20.6 | **148** ± 6 | 147 | -1 |
-| 4 | Gleyber Torres | 419 | 18.9% | +19.2 | **144** ± 8 | 137 | -7 |
-| 5 | Miguel Vargas | 696 | 20.9% | +18.6 | **143** ± 7 | 140 | -3 |
-| | ... | | | | | | |
-| 257 | Colson Montgomery | 633 | 32.7% | -13.8 | **68** ± 7 | 67 | -1 |
-| 258 | Jarren Duran | 607 | 34.5% | -14.1 | **67** ± 7 | 66 | -1 |
-| 259 | Andrés Giménez | 503 | 44.1% | -14.2 | **67** ± 7 | 81 | +14 |
-| 260 | Ezequiel Tovar | 508 | 43.7% | -14.9 | **66** ± 8 | 60 | -5 |
-| 261 | Mickey Moniak | 435 | 44.1% | -20.1 | **54** ± 8 | 48 | -5 |
+- **Choices** is which pitches a hitter chased. It is chase rate in runs:
+  chase rate alone explains 90 to 93% of it in every season.
+- **Contact** is what the chases produced. It is a result, not a
+  decision. Luis Arráez scores 130 in 2026 because his chases turned out
+  well (+19.0). His choices cost 4.3 runs.
 
-Runs saved is the total behind xChase+, after it is pulled toward
-average. A card's Choices and Contact are the same runs before that pull
-(Ward's add up to +25.9).
+## What it adds to chase rate
 
-Every season is in
-[`xchase_leaderboard_<season>.csv`](results/xchase/xchase_leaderboard_2026.csv),
-and the top and bottom five of each are in
-[METHODS.md](METHODS.md#leaders-and-trailers-season-by-season).
+Not much, and it is worth knowing how much
+([step 34](results/xchase/what_it_adds/what_it_adds.md)).
 
-### What chase rate misses
+| Question | Answer |
+|---|---|
+| Does pricing find a different skill? | No. It puts chase rate in runs. With the same season's xwOBA, Choices correlates at 0.22 and chase rate at 0.25. |
+| Is anything left after chase rate and misses per chase? | A little: about 8 points, the size of one season's error. It repeats from year to year at 0.26. Chase rate repeats at 0.85. |
+| Does it forecast offense? | No. Once this season's xwOBA and chase rate are known, it adds nothing to next season's. |
+| Is one season's rank reliable? | Only roughly. The middle hitter's 95% range covers 137 of 261 places. |
+
+Use it to see in runs what a hitter's chases cost and whether the cost
+came from the swings or from their results. To find out who chases,
+chase rate is enough.
+
+## Leaders and trailers, 2026
+
+| Rank | Player | PA | Chase% | xChase+ ± 1 SD | Likely rank | Choices | Contact | Strikes |
+|---:|---|---:|---:|---|---|---:|---:|---:|
+| 1 | Taylor Ward | 606 | 15.0% | **154** ± 6 | 1-5 | +26.8 | -0.9 | -6.9* |
+| 2 | Geraldo Perdomo | 681 | 20.6% | **149** ± 6 | 1-9 | +15.5 | +8.0 | -2.2 |
+| 3 | Steven Kwan | 637 | 19.4% | **148** ± 6 | 1-10 | +17.4 | +5.2 | -5.2* |
+| 4 | Gleyber Torres | 419 | 18.9% | **144** ± 8 | 1-21 | +21.7 | +0.7 | +0.1 |
+| 5 | Miguel Vargas | 696 | 20.9% | **143** ± 7 | 2-22 | +15.3 | +6.2 | +1.9 |
+| | ... | | | | | | | |
+| 257 | Colson Montgomery | 633 | 32.7% | **68** ± 7 | 233-260 | -3.5 | -12.7 | -2.5 |
+| 258 | Jarren Duran | 607 | 34.5% | **67** ± 7 | 234-260 | -6.7 | -10.1 | +2.1 |
+| 259 | Andrés Giménez | 503 | 44.1% | **67** ± 7 | 233-260 | -14.6 | -2.5 | +5.8 |
+| 260 | Ezequiel Tovar | 508 | 43.7% | **66** ± 8 | 232-261 | -18.1 | -0.9 | +9.1 |
+| 261 | Mickey Moniak | 435 | 44.1% | **54** ± 8 | 254-261 | -18.4 | -7.2 | +3.5 |
+
+**Strikes is not in the score.** xChase+ sees only pitches outside the
+zone, so a hitter who takes everything does well on it. A star marks
+hitters who also take too many strikes: eight of the top 20.
+
+Compare scores within a season. A point was worth about 0.37 runs in 2021
+to 2025 and 0.43 in 2026, when Statcast's zone changed, so the same score
+means more runs in 2026.
+
+## The cards
+
+Each hitter has a card: where that hitter chases more than average, the
+spots that cost the most (**leaks**), and where to start.
+
+**What past seasons show is about chasing overall, not one exact spot.**
+From one season to the next, a 10-point cut in a hitter's leaks went with
++1.5 ± 0.5 runs of offense. But hitters who cut their leaks usually
+chased less everywhere. With overall chasing held level, the leaks were
+worth +0.1 ± 0.6. And overall, the clear result is for hitters who got
+worse: 3 points more chasing well off the plate went with -4.2 ± 0.6
+runs, and 3 points less with +1.0 ± 0.8.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/figures/chase_plus_vs_chase_rate_dark.png">
-  <img alt="xChase+ against chase rate for 2026, highlighting the ten hitters whose two rankings disagree most" src="results/xchase/figures/chase_plus_vs_chase_rate.png" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/what_it_adds/leaks_or_chasing_less_dark.svg">
+  <img alt="Runs of offense for a 10-point cut in leaks: +1.5 ± 0.5 as measured and +0.1 ± 0.6 with overall chasing held level from one season to the next, +2.1 ± 0.4 and +0.5 ± 0.5 from the first half to the second" src="results/xchase/what_it_adds/leaks_or_chasing_less.svg" width="700">
 </picture>
 
-Some hitters chase often but cheaply; some rarely chase but pay when they
-do. The highlighted hitters are where the two rankings disagree most.
-Each card splits the difference in two: **Choices**, what chasing those
-pitches instead of taking them was worth, and **Contact**, what the
-chases produced.
+- **A leak can be noise.** A made-up hitter who chases exactly as often as
+  the league still gets one 59 to 84% of the time (84% in 2026). So a card
+  marks the leaks that could be chance: 295 of the 544 listed in 2026.
+  Only 7 to 9% of average hitters get one past that mark.
+- **The number for next season is an expectation, not a goal.** Leaks
+  shrink on their own. In past seasons 38 to 51% of hitters landed under
+  their number with no plan at all.
+- **It is always the far-off pitch.** A two-strike take of a borderline
+  pitch is a called third strike.
 
-### What repeats
+[How to read a card](METHODS.md#the-decision-cards) ·
+[the plans for 17 hitters, with an analyst's notes](results/xchase/noted_players/README.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/figures/reliability_chase_vs_xchase_dark.png">
-  <img alt="Year-to-year correlations averaged over five pairs of seasons: chase rate 0.85, xChase+ 0.73, the part of xChase+ chase rate doesn't explain 0.49, Chase+ 0.65, luck 0.03" src="results/xchase/figures/reliability_chase_vs_xchase.png" width="720">
-</picture>
+## What others have done
 
-Luck does not repeat, which is why xChase+ is the main number and not
-Chase+. These are hitters who qualified in both seasons; putting back
-those who still batted 100 times the next year moves the figures by at
-most 0.014
-([details](METHODS.md#does-it-repeat)).
+Pricing swing decisions in runs is not new. Savant's swing/take run
+values do it for every pitch. On the same hitters and the pitches farther
+off the plate
+([step 33](results/xchase/public_measures/public_measures.md)) the two correlate at 0.77 to 0.82, and xChase+
+repeats a little better from year to year, 0.73 against 0.68 (95%
+interval on the gap 0.004 to 0.082). Chase rate repeats at 0.85.
 
-### Does chasing less pay?
+The others have not been run against xChase+ yet:
 
-Hitters who cut their far-off chase rate (pitches 4 or more inches off
-the zone) by 10 points from one season to the next gained about .021 of xwOBA (standard error .003) and gave back
-2.7 points of swings at strikes. A card's leaks, the spots where a
-hitter's chases cost the most, are a harder test, because about half of a
-leak goes away on its own. A leak is also small (the median hitter's
-leaks saw 77 pitches the next season), so 10 points there is far fewer
-chases than 10 points of far-off chase rate. Measured against that, each 10
-points cut beyond the prediction came with +1.5 ± 0.5 runs per 600 PA
-from season to season. Most of that is hitters who chased *more* than
-predicted losing offense; those who cut more about broke even. This is
-association, not an experiment
-([details](METHODS.md#checking-the-advice)).
+- [Ben Clemens, FanGraphs](https://blogs.fangraphs.com/who-makes-the-best-swing-decisions-in-baseball/)
+  gives every swing and take in each part of the zone its league-average
+  value, so it leaves out what a hitter's own swings produce.
+- [SEAGER, Robert Orr, Baseball Prospectus](https://www.baseballprospectus.com/news/article/86572/the-crooked-inning-corey-seager-rangers/)
+  prices swings and takes by count and location and asks whether a hitter
+  takes bad pitches without also taking hittable ones.
+- [Decision Value, Pitcher List](https://pitcherlist.com/plv-weekly-analyzing-swing-decisions-with-plv)
+  grades decisions inside and outside the zone apart, and keeps contact
+  as a separate grade.
+- SwRV, Drew Haugen, combines the expected run values of swings and takes
+  (as [Adam Salorio describes it](https://adamsalorio.substack.com/p/a-closer-look-at-swing-decision-metrics)
+  in a comparison of these measures).
+- [Yee and Deshpande (2023)](https://arxiv.org/abs/2305.05752) model called
+  strikes, contact and expected runs pitch by pitch, with the uncertainty
+  carried through.
 
-## The decision cards
+They cover strikes as well as balls, and Clemens and Pitcher List keep
+what the swing produced apart from the decision. xChase+ is narrower:
+only chases, with their results counted in. What it offers is the two halves
+side by side, the error on every score, and a card for each hitter.
 
-xChase+ says how many runs a hitter loses; a card says where, and what to
-do about it. Red is where the hitter swings more than the average hitter
-on that side of the plate, blue is where the hitter takes more. Salvador
-Pérez, 255th of 261 in 2026:
+## Limits
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/xchase/noted_players/cards/salvador_perez_dark.webp">
-  <img alt="Salvador Pérez's 2026 decision card: red below and away from the zone in every count, with a plan, leaks, a count table and a season trend" src="results/xchase/noted_players/cards/salvador_perez_light.webp" width="900">
-</picture>
-
-The **leaks** are the spots that cost the most runs, the **plan** turns
-them into one line per pitch, and the **target** is the number to get
-under next season: how far above the league's chase rate on those leaks
-the hitter is expected to be with no change at all, since leak chasing
-comes down on its own. Three rules for using one:
-
-- Promise fewer wasted counts, not a better slash line.
-- Measure against the target, not this season's rate. A leak at 15 points
-  over the league falls to about 7 on its own.
-- It is always the far-off pitch. A two-strike take of a borderline pitch
-  is a called third strike.
-
-[How to read every part of a card](METHODS.md#the-decision-cards) ·
-[the 17 noted hitters' plans and printable cards](results/xchase/noted_players/README.md)
-
-**The test that is still to come.** The targets of the 229 hitters with a
-leak in 2026 are
-[frozen](results/xchase/coaching/leak_predictions_2026.csv) and will be
-scored on 2027 by a rule written before any 2027 pitch. Tried after the
-fact on four earlier seasons, the same rule was met in one: the slope
-held in all four, the level missed in the two earliest, and the offense
-payoff was positive in all four but clear of zero by one standard error
-in two. A
-[second set of targets](results/xchase/coaching/leak_challenger.md) that
-leans less on small samples is frozen beside it, with its own rule for
-whether it takes over.
-
-## Three numbers beside the headline
-
-None of these changes xChase+, the rankings or the plans. Each answers a
-question the headline leaves open.
-
-| Question | Answer | Where |
-|---|---|---|
-| What about strikes? | xChase+ does not see them. Choices on strikes are a separate habit (it repeats at r = 0.75) that runs against xChase+ (r = -0.40): hitters who leave balls alone also tend to let strikes go. When a plan tells a hitter to take a pitch and that hitter already takes too many strikes, the card says so. It is a caution and not a grade: on its own the number does not go with offense, in 2026 adding it to xChase+ lowered the fit, and the cost of a taken strike is probably overstated. | [Step 28](results/xchase/strike_decisions/strike_decisions.md) |
-| What is a hitter's level, over several seasons? | A multi-season estimate predicts next season's chase runs (not offense) with about 9% less squared error than one season does (31.0 against 34.1). Simple 5/4/3 weights on three seasons do about as well: the gain is from using the earlier seasons. | [Step 30](results/xchase/multiseason/multiseason_estimate.md) |
-| Does it matter where the pitch missed? | Somewhat. A baseline that knows the side of the zone moves hitters by 2 points as a rule and 8 at most. It sits closer to xwOBA, but the part beyond chase rate repeats less, so it stays beside the headline. | [Step 31](results/xchase/location_baseline/location_baseline.md) |
-
-## Limitations
-
-The full list, with the numbers behind each, is in
-[METHODS.md](METHODS.md#limitations).
+[METHODS.md](METHODS.md#limitations) has these with their numbers.
 
 - **It is mostly chase rate**, as above.
-- **It sees only pitches outside the zone.** A hitter who rarely swings
-  at anything looks good on it.
-- **Every year-to-year test is on survivors**, hitters who kept enough
-  playing time to be measured twice.
-- **It is too kind to the heaviest chasers**, by about 6 points for the
-  heaviest-chasing tenth, and 1 to 3 points too harsh on the most
-  selective tenth, because one shrink factor covers both.
-- **The league baseline knows the count and the distance**, not the pitch
-  type or the side of the zone. Hitters shown more breaking and offspeed
-  pitches off the zone score lower (16 points between the 10th and 90th
-  percentile), and about 5 of those points are the pitches they were
-  shown.
-- **2026 is measured on a shorter zone.** Rankings within 2026 are
-  unaffected, but a 2026 point on a trend sits on a different box.
-- **Most choices were made with 2021-2026 in view**, the rules for the
-  2027 tests included. 2027 is the first season they will be scored on
-  that nobody had seen.
+- **It sees only pitches outside the zone.**
+- **It is too kind to the heaviest chasers**, by about 5.5 to 6 points in a
+  full season, because every hitter is pulled toward the same average. A
+  version that corrects for it (`xchase_plus_two_part`) has Pérez at 65,
+  not 72, and Arráez at 121, not 130. The ± does not include this.
+- **It is a season's result, not a talent estimate.** A
+  [multi-season version](results/xchase/multiseason/multiseason_estimate.md)
+  predicts next season's chase runs with about 9% less squared error.
+- **The league comparison knows the count and the distance**, not the
+  pitch type or the side of the zone. About 5 points separate hitters
+  shown few and many breaking and offspeed pitches.
+- **Every year-to-year test is on hitters who kept their jobs.**
+- **Most choices were made with 2021 to 2026 in view.** The 2026 cards'
+  predictions were frozen in October 2026 and will be scored on 2027 by
+  a rule added that November, before any 2027 pitch. A pass would be weak support: chasing less
+  everywhere would help the predictions pass too
+  ([what the test can show](METHODS.md#the-2027-test)).
 
 ## Running it
 
@@ -216,22 +156,32 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-[METHODS.md](METHODS.md#running-it) has the run order, what each script
-does and the checks. `data/` is not committed; `results/` is. Every plan
-on a card and every sentence on the findings page is checked against its
-numbers when the page is built.
+[METHODS_DETAIL.md](METHODS_DETAIL.md#running-it) has the run order, what
+each script does and the checks. `data/` is not committed; `results/` is.
+Every plan on a card and every sentence on the findings page is checked
+against its numbers when the page is built.
 
-The method also runs on a team's own TrackMan files, for a college or
-minor-league season ([how](METHODS.md#trackman-files-the-college-path)).
-On every MLB team's first 60 games of 2026 that path landed 6.1 xChase+
-points (RMSE) from the MLB build, with the same top leak for 92% of
-hitters.
+There is also a build for TrackMan files. It has run only on MLB games
+rewritten in TrackMan's format, never on a real college file
+([details](METHODS_DETAIL.md#trackman-files-the-college-path)).
 
 ## Use of AI
 
-AI tools (Claude) were used for code cleanup, refactoring, review and the
-chart script, checked against the invariant tests and by comparing
-outputs before and after on the same data.
+Claude helped write this project. The git log shows where.
+53 commits from October 3 to 22, 2026 name it as co-author. They cover
+the change to today's pricing (xChase+ 1.1 and Chase+ 2.0), the matchup
+boards, the coaching profiles, the leak backtest, the decision cards and
+their notes, the frozen 2027 predictions and their scorer, and the
+TrackMan path. Those commits first added 22 of the 55 scripts in
+`scripts/`. The first ten steps, from the download to the xChase+
+comparison, were added from September 22 to 26, before any of them.
+Commits after October 22 carry no such credit, so the log does not say
+how much AI help they had. In December 2026 Claude reviewed the project
+and rewrote much of the wording of the cards, the findings page and this
+README.
+
+The reviews in `results/xchase/evaluation/` that mention independent
+reviewers mean AI agents, not people.
 
 ## License
 

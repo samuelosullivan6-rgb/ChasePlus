@@ -366,7 +366,7 @@ class TestOtherLines(unittest.TestCase):
         self.assertEqual([it["n"] for it in pitch_items(noted)], [3, 1])
         self.assertEqual(item(noted, "next")["text"],
                          "Leak 2 (two strikes, changeups / splitters below the zone) costs more than line 1 "
-                         "and comes next, after the line your coaches start you with.")
+                         "and comes next, after the line the analyst's note starts with.")
 
     def test_next_line_when_one_line_of_the_two_is_the_reason(self):
         big = "Leak 1 (two strikes, breaking balls below the zone) costs more than both lines above, but "
@@ -416,8 +416,8 @@ class TestOtherLines(unittest.TestCase):
     def test_framing_line_for_a_zero_header(self):
         self.assertEqual(item(wf.zero_header(), "frame")["text"],
                          "Overall your chase choices cost you 7 runs a season, but on far-off pitches as a "
-                         "whole they cost you nothing net (the 0.0 at the top): the pitches above are among "
-                         "the spots that cost the most.")
+                         "whole they cost you nothing net (the 0.0 under Where the runs go): the pitches above are "
+                         "among the spots that cost the most.")
 
     def test_spread_line_when_the_plan_covers_under_a_quarter(self):
         p = one_take(leak(choices=-1.0, contact=-0.1),
@@ -438,7 +438,7 @@ class TestOtherLines(unittest.TestCase):
         p = one_take(leak(choices=-0.75, contact=-0.1), rows=thin, runs_at_stake=0.0)
         self.assertTrue(item(p, "frame")["text"].endswith(
             "and the rest is spread thin. On far-off pitches as a whole they cost you nothing net (the 0.0 "
-            "at the top)."))
+            "under Where the runs go)."))
         self.assertEqual(pc.problems(p), [])
 
     def test_no_leak_and_a_spread_loss(self):
@@ -519,16 +519,21 @@ class TestOtherLines(unittest.TestCase):
 
     def test_start_line(self):
         self.assertEqual(wf.two_takes()["start_with"],
-                         "With two strikes, let breaking balls below the zone go (60% vs 40%, 7 in off)")
-        self.assertEqual(wf.small_sample()["start_with"],
-                         "With two strikes, let breaking balls below the zone go (60% vs 40%, 7 in off, only "
-                         "15 pitches)")
-        self.assertEqual(one_take(leak(chases=17, choices=-4.0))["start_with"],
+                         "With two strikes, let breaking balls below the zone go (60% vs 40%, 40 pitches, "
+                         f"{MINUS}3.0 runs)")
+        # 9 of 15 against 40%, and 17 of 40 against 40%: chance does that, so no spot is named
+        self.assertEqual(wf.small_sample()["start_with"], w.NOTHING_CLEAR)
+        self.assertEqual(one_take(leak(chases=17, choices=-4.0))["start_with"], w.NOTHING_CLEAR)
+        self.assertEqual(one_take(leak(pitches=4000, chases=1760, choices=-4.0))["start_with"],
                          "With two strikes, let breaking balls below the zone go (about as often as other "
-                         "hitters, but costing 4.0 runs; 7 in off)")
+                         f"hitters, 4000 pitches, {MINUS}4.0 runs)")
         self.assertEqual(wf.video_only()["start_with"],
                          "With two strikes, breaking balls below the zone are one to go over on video with "
-                         "your coaches, not a take rule (60% vs 40%, under 4 in off)")
+                         f"your coaches, not a take rule (60% vs 40%, 40 pitches, {MINUS}3.0 runs)")
+        # the first line inside the noise is passed over for one that is not
+        p = wf.card([leak(), leak("even", "offspeed", "down", 25, 13, 0.40, -2.0, -0.2)], table(even=(-2.5, 0)))
+        self.assertEqual([it["n"] for it in pitch_items(p)], [2, 1])
+        self.assertTrue(p["start_with"].startswith("With two strikes, let breaking balls"))
         self.assertEqual(wf.nothing_to_change()["start_with"], "")
 
 
@@ -593,11 +598,11 @@ class TestThresholds(unittest.TestCase):
     def test_under_a_zero_header_a_loss_is_a_cost_from_a_run(self):
         self.assertEqual(self.frame(wf.zero_header_overall(-1.0)),
                          "Overall your chase choices cost you 1 run a season, but on far-off pitches as a "
-                         "whole they cost you nothing net (the 0.0 at the top): the pitches above are among "
-                         "the spots that cost the most.")
+                         "whole they cost you nothing net (the 0.0 under Where the runs go): the pitches above are "
+                         "among the spots that cost the most.")
         self.assertEqual(self.frame(wf.zero_header_overall(-0.9)),
                          f"Overall your chase choices are about average ({MINUS}0.9 runs a season), and on "
-                         "far-off pitches as a whole they cost you nothing net (the 0.0 at the top): the "
+                         "far-off pitches as a whole they cost you nothing net (the 0.0 under Where the runs go): the "
                          "pitch above is one spot to tighten, not a new approach.")
 
     def test_fallback_levels_with_no_costly_count(self):
@@ -732,22 +737,33 @@ class TestThresholds(unittest.TestCase):
         p = wf.depth(4.0)
         self.assertIn("let breaking balls below the zone go.", pitch_items(p)[0]["text"])
         self.assertIn("typically 4 inches off the zone.", pitch_items(p)[0]["text"])
-        self.assertEqual(p["target_beat"], "under 10 (was 20)")
-        self.assertTrue(p["start_with"].endswith("(60% vs 40%, 4 in off)"))
+        self.assertEqual(p["target_beat"], "about 10 (was 20)")
+        self.assertTrue(p["start_with"].endswith("(60% vs 40%, 40 pitches, \u22123.0 runs)"))
         p = wf.depth(3.99)
         self.assertTrue(pitch_items(p)[0]["video"])
-        self.assertEqual(p["target_beat"], "none: video only")
-        self.assertTrue(p["start_with"].endswith("(60% vs 40%, under 4 in off)"))
+        self.assertEqual(p["target_beat"], "video only")
+        self.assertTrue(p["start_with"].endswith("(60% vs 40%, 40 pitches, \u22123.0 runs)"))
 
     def test_a_printed_gap_of_five_is_a_real_gap(self):
         p = wf.rate_gap(5)
         self.assertEqual([it["n"] for it in pitch_items(p)], [1, 2])     # both real gaps: by their runs
         self.assertIn("You swung at 45% of them; hitters on average swing at 40%.", pitch_items(p)[0]["text"])
-        self.assertEqual(p["start_with"], "With two strikes, let breaking balls below the zone go (45% vs 40%, "
-                                          "7 in off)")
         p = wf.rate_gap(4)
         self.assertEqual([it["n"] for it in pitch_items(p)], [2, 1])     # the real gap first
         self.assertIn("You swung at these about as often as other hitters do", pitch_items(p)[1]["text"])
+
+    def test_a_leak_is_clear_from_two_standard_errors_and_one_run(self):
+        # 100 pitches at the league's 50%: a standard error is 5 chases
+        self.assertTrue(w.is_clear(leak(pitches=100, chases=60, league=0.5, choices=-1.0)))
+        self.assertFalse(w.is_clear(leak(pitches=100, chases=59, league=0.5, choices=-1.0)))
+        self.assertTrue(w.is_clear(leak(pitches=100, chases=60, league=0.5, choices=-0.96)))    # prints 1.0
+        self.assertFalse(w.is_clear(leak(pitches=100, chases=60, league=0.5, choices=-0.94)))
+
+    def test_the_rank_range_counts_every_hitters_error(self):
+        self.assertEqual(w.rank_range([140, 120, 100, 80, 60], [0.01] * 5, 2), [3, 3])
+        low, high = w.rank_range([140, 120, 100, 80, 60], [15.0] * 5, 2)
+        self.assertEqual((low, high), (2, 4))
+        self.assertEqual(low + high, 6)                      # the middle hitter's range is symmetric
 
     def test_the_miss_rate_is_quoted_from_five_points_either_way(self):
         def clause(points):
@@ -770,18 +786,18 @@ class TestThresholds(unittest.TestCase):
         self.assertEqual([it["n"] for it in pitch_items(p)], [1, 2])
         self.assertIn("Only 19 of these pitches so far, a small sample", pitch_items(p)[1]["text"])
 
-    def test_a_result_equal_to_the_forecast_is_not_under_it(self):
-        self.assertTrue(wf.retrospective_at(0.09)["target_text"].endswith(
-            "You were at 9.0 against its 9.0: not under it."))
-        self.assertTrue(wf.retrospective_at(0.088)["target_text"].endswith(
-            "You were at 8.8 against its 9.0: just under, a fix."))
+    def test_a_result_is_outside_the_usual_miss_past_nine_points(self):
+        self.assertTrue(wf.retrospective_at(0.179)["target_text"].endswith(
+            "You were at 18, inside the usual miss of about 9."))
+        self.assertTrue(wf.retrospective_at(0.181)["target_text"].endswith(
+            "You were at 18, over it by more than the usual miss of about 9."))
 
     def test_a_forecast_of_exactly_two_points_either_side_of_the_league(self):
         self.assertIn("with no change should be about at it in 2027.", wf.no_target_forecast(-0.02)["target_text"])
         self.assertIn("with no change should be at or under it in 2027.",
                       wf.no_target_forecast(-0.03)["target_text"])
-        self.assertEqual(wf.no_target_forecast(0.02)["target_beat"], "no target")
-        self.assertEqual(wf.no_target_forecast(0.03)["target_beat"], "under 3 (was 19)")
+        self.assertEqual(wf.no_target_forecast(0.02)["target_beat"], "about average")
+        self.assertEqual(wf.no_target_forecast(0.03)["target_beat"], "about 3 (was 19)")
         self.assertIn("should be about at it in 2027.", wf.frozen_no_target_forecast(-0.02)["target_text"])
         self.assertIn("should be at or under it in 2027.", wf.frozen_no_target_forecast(-0.03)["target_text"])
 
@@ -802,9 +818,9 @@ class TestThresholds(unittest.TestCase):
 
     def test_a_leak_printing_the_leagues_rate_is_about_at_it(self):
         self.assertTrue(wf.no_target_at_the_league(0)["target_text"].startswith(
-            "No target: leak 1 was about at the league's chase rate in 2026, and"))
+            "Nothing to expect above the league in 2027: leak 1 was about at the league's chase rate in 2026, and"))
         self.assertTrue(wf.no_target_at_the_league(1)["target_text"].startswith(
-            "No target: leak 1 was 1 point above the league's chase rate in 2026, and"))
+            "Nothing to expect above the league in 2027: leak 1 was 1 point above the league's chase rate in 2026, and"))
 
 
 class TestTarget(unittest.TestCase):
@@ -815,18 +831,19 @@ class TestTarget(unittest.TestCase):
         self.assertEqual(p["target_text"],
                          "Leaks 1 and 2 together: you chased 19 points above the league's chase rate in 2026. "
                          "Those spots get better on their own, so with no change you'd be about 9 points "
-                         "above it in 2027. Under 9 is a fix." + self.ABS)
-        self.assertEqual(p["target_beat"], "under 9 (was 19)")
+                         "above it in 2027, give or take 9. Landing under 9 is not proof "
+                         "of a fix: 38 to 51% of hitters did in past seasons with no plan." + self.ABS)
+        self.assertEqual(p["target_beat"], "about 9 (was 19)")
 
     def test_the_abs_note_starts_in_2026(self):
-        self.assertTrue(wf.two_takes(goal=target(season=2025))["target_text"].endswith("Under 9 is a fix."))
+        self.assertTrue(wf.two_takes(goal=target(season=2025))["target_text"].endswith("with no plan."))
 
     def test_no_target_from_a_forecast_of_two_points_or_less(self):
         p = wf.two_takes(goal=target(0.19, 0.024))
         self.assertEqual(p["target_text"],
-                         "No target: leaks 1 and 2 together were 19 points above the league's chase rate in "
-                         "2026, and with no change should be about at it in 2027." + self.ABS)
-        self.assertEqual(p["target_beat"], "no target")
+                         "Nothing to expect above the league in 2027: leaks 1 and 2 together were 19 points "
+                         "above the league's chase rate in 2026, and with no change should be about at it in 2027." + self.ABS)
+        self.assertEqual(p["target_beat"], "about average")
         self.assertTrue(wf.two_takes(goal=target(0.19, 0.026))["target_text"].startswith("Leaks 1 and 2"))
         self.assertIn("should be at or under it in 2027", wf.two_takes(goal=target(0.19, -0.03))["target_text"])
 
@@ -837,26 +854,24 @@ class TestTarget(unittest.TestCase):
 
     def test_a_contact_card_with_no_target(self):
         p = wf.contact_card(goal=target(0.20, 0.01))
-        self.assertTrue(p["target_text"].startswith("No chase target: leak 1 was 20 points above"))
+        self.assertTrue(p["target_text"].startswith("Nothing to expect above the league in 2027: leak 1 was 20 points above"))
         self.assertIn("The number to move is contact on chases.", p["target_text"])
 
     def test_a_video_only_card_prints_no_number(self):
         p = wf.video_only()
-        self.assertEqual(p["target_text"], "No number to beat: the one leak on this card was typically under 4 "
+        self.assertEqual(p["target_text"], "No number for 2027: the one leak on this card was typically under 4 "
                                            "inches off the zone, one for video, not a take rule.")
-        self.assertEqual(p["target_beat"], "none: video only")
+        self.assertEqual(p["target_beat"], "video only")
 
     def test_set_afterward_says_so_and_how_it_came_out(self):
         head = ("Leaks 1 and 2 together: you chased 19 points above the league's chase rate in 2024. Set "
                 "afterward from seasons through 2024, the line put 2025 at about 9 points above it with no "
                 "change.")
         goal = lambda actual: target(0.19, 0.09, season=2024, out_of_sample="no", actual=actual)  # noqa: E731
-        self.assertEqual(wf.two_takes(goal=goal(0.05))["target_text"], head + " You were at 5: under it, a fix.")
-        self.assertEqual(wf.two_takes(goal=goal(0.13))["target_text"], head + " You were at 13: not under it.")
-        self.assertEqual(wf.two_takes(goal=goal(-0.02))["target_text"],
-                         head + f" You were at {MINUS}2: under it, a fix.")
-        self.assertEqual(wf.two_takes(goal=goal(0.088))["target_text"],
-                         head + " You were at 8.8 against its 9.0: just under, a fix.")
+        for actual, said in ((0.05, "5, inside the usual miss of about 9."), (0.13, "13, inside the usual miss of about 9."),
+                             (-0.02, f"{MINUS}2, under it by more than the usual miss of about 9."),
+                             (0.20, "20, over it by more than the usual miss of about 9.")):
+            self.assertEqual(wf.two_takes(goal=goal(actual))["target_text"], head + " You were at " + said)
         self.assertEqual(wf.two_takes(goal=goal(None))["target_text"],
                          head + " Not scored in 2025: too few of these pitches, or not qualified.")
 
@@ -876,7 +891,8 @@ class TestTargetParts(unittest.TestCase):
     """The web card's target: one bold line, one sentence, and notes folded under them."""
 
     ABS = "These rates are measured against the ABS box set from your height, not the zone of the seasons before."
-    OWN = "Chasing in a hitter's leaks comes down on its own the next season, so reaching 9 is not a fix. Under it is."
+    OWN = ("Chasing in a hitter's leaks comes down on its own the next season. The miss is one standard deviation: "
+           "about a third of hitters land farther off than that.")
 
     def parts(self, p):
         self.assertEqual(wf.plan_checks.problems(p), [])
@@ -885,13 +901,14 @@ class TestTargetParts(unittest.TestCase):
 
     def test_a_forecast(self):
         self.assertEqual(self.parts(wf.two_takes()), (
-            "Get under 9.",
+            "Expected with no change: about 9, give or take 9.",
             "That is points above the league's chase rate on leaks 1 and 2 together: you were at 19 in 2026, and "
-            "with no change you'd be at about 9 in 2027.", [self.OWN, self.ABS]))
+            "with no change you'd be at about 9 in 2027. Landing under it is not proof of a fix: 38 to 51% of hitters did "
+            "in past seasons with no plan.", [self.OWN, self.ABS]))
 
     def test_one_leak(self):
         head, plain, _ = self.parts(wf.one_take())
-        self.assertEqual(head, "Get under 10.")
+        self.assertEqual(head, "Expected with no change: about 10, give or take 9.")
         self.assertIn("chase rate on leak 1: you were at 20 in 2026", plain)
 
     def test_the_other_scale_is_a_note(self):
@@ -905,7 +922,7 @@ class TestTargetParts(unittest.TestCase):
 
     def test_no_target(self):
         self.assertEqual(self.parts(wf.no_target()), (
-            "No target for 2027.",
+            "Expected with no change: about average.",
             "Leaks 1 and 2 together were 19 points above the league's chase rate in 2026, and with no change should "
             "be about at it in 2027.", [self.ABS]))
         _, _, notes = self.parts(wf.no_target(excess=0.12))
@@ -925,26 +942,27 @@ class TestTargetParts(unittest.TestCase):
 
     def test_no_target_for_a_contact_hitter(self):
         head, _, _ = self.parts(wf.contact_card(goal=target(0.20, 0.01)))
-        self.assertEqual(head, "No chase target for 2027: the number to move is contact.")
+        self.assertEqual(head, "Expected with no change: about average. The number to move is contact.")
 
     def test_video_only(self):
         self.assertEqual(self.parts(wf.video_only()), (
-            "No number to beat.",
+            "No number for 2027.",
             "The one leak on this card was typically under 4 inches off the zone: one for video, not a take rule.",
             []))
 
     def test_set_afterward_with_its_outcome(self):
         head, plain, notes = self.parts(wf.retrospective())
-        self.assertEqual(head, "The number to beat in 2025 was 9. You were at 5: a fix.")
+        self.assertEqual(head, "Expected in 2025 with no change: about 9. You were at 5, inside the usual miss of about 9.")
         self.assertEqual(plain, "That is points above the league's chase rate on leaks 1 and 2 together: you were at "
                                 "19 in 2024, and a line fit afterward on seasons through 2024 put 2025 at about 9 "
                                 "with no change.")
         self.assertEqual(notes, [])
-        for actual, said in ((0.13, "was 9. You were at 13: not a fix."), (0.088, "was 9.0. You were at 8.8: a fix."),
-                             (0.09, "was 9.0. You were at 9.0: not a fix."), (-0.002, "was 9. You were at 0: a fix."),
-                             (-0.02, f"was 9. You were at {MINUS}2: a fix."), (None, "was 9. Not scored.")):
+        for actual, said in ((0.13, "You were at 13, inside the usual miss of about 9."),
+                             (-0.02, f"You were at {MINUS}2, under it by more than the usual miss of about 9."),
+                             (0.20, "You were at 20, over it by more than the usual miss of about 9."),
+                             (None, "Not scored.")):
             head, _, notes = self.parts(wf.retrospective(actual=actual))
-            self.assertEqual(head, "The number to beat in 2025 " + said)
+            self.assertEqual(head, "Expected in 2025 with no change: about 9. " + said)
             self.assertEqual(len(notes), actual is None)
 
     def test_no_target_set_afterward(self):

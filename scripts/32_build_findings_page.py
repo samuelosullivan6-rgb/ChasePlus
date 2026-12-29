@@ -7,8 +7,8 @@ The findings page: what the project found, for a reader with two minutes.
 
 Writes results/xchase/findings/index.html, which the hosted site serves.
 Four findings, each a headline, one chart, a few sentences and a limit:
-what a chase costs in each count, what chase rate misses, what repeats
-from year to year, and how chasing in a leak goes with offense.
+how much of the score is chase rate, what repeats from year to year, how
+chasing in a leak goes with offense, and what a chase costs in each count.
 Then what the stat does not do, and links to the roster and the README.
 
 WHERE THE NUMBERS COME FROM
@@ -23,6 +23,7 @@ WHERE THE NUMBERS COME FROM
   xchase/survivorship.csv                         step 24  who does not qualify again
   xchase/coaching/leak_backtest_summary.csv       step 16  the payoff
   xchase/coaching/leak_backtest_pairs.csv         step 16  the groups' cutoff
+  xchase/what_it_adds/what_it_adds.csv            step 34  Choices and chase rate, the leaks alone, the ranks
   xchase/offense_next_season.csv                  step 09  next season's offense
   xchase/coaching/leak_predictions_<season>.csv   step 19  the frozen targets
   xchase/coaching/leak_scores_summary_<season>.csv  step 20  the same rule on earlier seasons
@@ -200,7 +201,7 @@ def read_misses(results, seasons):
     if sorted(board["game_year"].unique()) != seasons:
         stop(f"{name} covers {sorted(board['game_year'].unique())}, not {seasons}")
     shares = {int(y): g["chase_rate"].corr(g["xchase_plus"]) ** 2 for y, g in board.groupby("game_year")}
-    claim(min(shares.values()) > 0.5, "Pricing adds the smaller part", f"smallest share {min(shares.values()):.2f}")
+    claim(min(shares.values()) > 0.5, "Most of it is chase rate", f"smallest share {min(shares.values()):.2f}")
 
     now = board[board["game_year"] == seasons[-1]].reset_index(drop=True)
     now["label"] = now["player"].fillna(now["batter"].astype(str))
@@ -230,7 +231,7 @@ def read_misses(results, seasons):
         a, b = np.polyfit(group["chase_rate"], group["xchase_plus"], 1)
         left = group["xchase_plus"] - b - a * group["chase_rate"]
         from_contact[int(season)] = float(np.corrcoef(left, group["contact_per_600_pa"])[0, 1] ** 2)
-    claim(min(from_contact.values()) > 0.6, "Most of that part is what came of the chases", from_contact)
+    claim(min(from_contact.values()) > 0.6, "The rest is mostly what the chases produced", from_contact)
     named = set(above["batter"]) | set(below["batter"])
     claim({high["batter"], low["batter"]} <= named, "In color: the two farthest above it and the two farthest below",
           f"the headline's pair, {high['label']} and {low['label']}, should be among them")
@@ -260,7 +261,7 @@ def read_repeats(results, seasons):
     claim(means["Chase rate"] > 0.5 and means["xChase+"] > 0.5 and abs(means["Luck"]) < 0.15,
           "Chase rate and xChase+ repeat from year to year. Luck does not", means)
     claim(means["What pricing adds"] > 0.3 and both["xchase_plus_beyond_chase_rate_r"].min() > 0.2,
-          "some of what pricing adds is more than one season's noise", means)
+          "what is left repeats", means)
 
     leaving = table(results, "xchase/survivorship.csv", ["section", "measure", "sample", "statistic", "value", "first_season"])
     leaving = leaving[(leaving["section"] == "B attrition") & (leaving["sample"] == "all")
@@ -299,14 +300,14 @@ def read_payoff(results):
         claim(0.4 <= second / first <= 0.6, "Leaks about halve on their own", f"{kind}: {first:.3f} to {second:.3f}")
     year, half = found["season"], found["half"]
     claim(all(f["more"][0] < -2 * f["more"][1] for f in (year, half)),
-          "Chasing more in a leak goes with worse offense",
+          "Hitters who chased more than predicted hit worse",
           f"chased more: season {year['more']}, half {half['more']}")
     claim(half["cut"][0] > 2 * half["cut"][1], "Cutting more went with better offense within a season", half["cut"])
     claim(abs(year["cut"][0]) < year["cut"][1], "but not from one season to the next", year["cut"])
-    claim(all(2 * f["payoff"][1] < f["payoff"][0] < 5 for f in (year, half)), "the figure for each 10-point cut",
+    claim(all(2 * f["payoff"][1] < f["payoff"][0] < 5 for f in (year, half)), "runs of offense from one season to the next",
           f"season {year['payoff']}, half {half['payoff']}")
     claim(-year["more"][0] > 2 * year["cut"][0],      # a cut-more group that did worse only adds to it
-          "most of the effect behind the figure for each 10-point cut is hitters who chased more",
+          "season to season it is mostly runs not lost",
           f"chased more {year['more']}, cut more {year['cut']}")
     claim(year["woba"][0] < year["payoff"][0], "By actual results (wOBA) it is weaker",
           f"wOBA {year['woba']}, xwOBA {year['payoff']}")
@@ -341,7 +342,7 @@ def read_limits(results):
     tested = [p.name for p in sorted(coaching.glob("leak_scores_summary_[0-9][0-9][0-9][0-9].csv"))
               if (pd.read_csv(p)["out_of_sample"] == "yes").any()]
     claim(len(waiting) == 1 and waiting[0] == seasons[-1] and not tested,
-          "Its targets have not been tested on a new season yet",
+          "Its forecasts have not been tested on a new season yet",
           f"frozen seasons not scored: {waiting}; scored out of sample: {tested}")
     frozen_name = f"xchase/coaching/leak_predictions_{waiting[0]}.csv"
     frozen = table(results, frozen_name, ["row", "batter", "freeze_date"])
@@ -651,6 +652,44 @@ def newest_card_season(results):
     return seasons[-1]
 
 
+def read_adds(results, newest):
+    """Step 34's numbers: how much of the score is chase rate, what is left,
+    the leaks with overall chasing held fixed, and how loose the ranks are."""
+
+    name = "xchase/what_it_adds/what_it_adds.csv"
+    data = table(results, name, ["measure", "season", "value"])
+    data["season"] = data["season"].astype(str)
+    everywhere = lambda measure, column="value": one(data, column, name, measure=measure, season="all")  # noqa: E731
+    alike = data[data["measure"] == "share of Choices chase rate explains (R2)"]["value"]
+    if alike.empty:
+        stop(f"{name} does not say how much of Choices chase rate explains: run step 34")
+    claim(alike.min() > 0.8, "Most of it is chase rate", f"{alike.min():.2f} at the lowest")
+    behind = everywhere("Choices less chase rate, 95% low"), everywhere("Choices less chase rate, 95% high")
+    claim(behind[1] < 0.02, "Choices does not go with offense any better than chase rate does", f"up to {behind[1]:+.3f}")
+    pair = lambda measure: (everywhere(measure), everywhere(measure, "se"))  # noqa: E731
+    plain = pair("season to season: runs per 10-point leak cut, as step 16 measures it")
+    alone, half = (pair(f"{kind}: runs per 10-point leak cut, far-off chasing overall held fixed")
+                   for kind in ("season to season", "first half to second"))
+    overall = pair("season to season: runs per 3-point cut in far-off chase rate overall")
+    claim(plain[0] > 2 * plain[1] and abs(alone[0]) < 2 * alone[1] and abs(half[0]) < 2 * half[1],
+          "What the test shows is about chasing overall, not one exact spot", f"{plain}, {alone}, {half}")
+    claim(overall[0] > 2 * overall[1], "cut in far-off chasing overall, about what", f"{overall}")
+    rise, less = (pair(f"season to season: runs per 3-point {way}") for way in
+                  ("rise, hitters who chased more", "cut, hitters who chased less"))
+    claim(rise[0] < -2 * rise[1] and 0 < less[0] < 2 * less[1], "Most of that is hitters who chased more", f"{rise}, {less}")
+    moves = everywhere("year-to-year change in far-off chase rate (SD, points)")
+    claim(2.5 <= moves < 3.5, "about what a hitter's rate changes by from year to year", f"{moves:.1f}")
+    words = lambda p: f"{signed(p[0])} \u00b1 {p[1]:.1f}"  # noqa: E731
+    return {
+        "choices_low": percent(alike.min()), "choices_high": percent(alike.max()),
+        "r_left": minus(everywhere("what is left after chase rate and misses per chase, one season to the next (r)")),
+        "season_plain": words(plain), "alone_season": words(alone), "alone_half": words(half),
+        "overall_season": words(overall), "rise_season": words(rise), "less_season": words(less), "cut_points": 3, "alone_season_big": big(alone), "alone_half_big": big(half),
+        "interval": "95%",
+        "rank_places": f"{one(data, 'value', name, measure='places in a hitter\'s 95% range of ranks (median)', season=str(newest)):.0f}",
+    }
+
+
 def values(results=RESULTS_DIR):
     """{slot: what goes in it}."""
 
@@ -665,6 +704,7 @@ def values(results=RESULTS_DIR):
 
     costs, misses = read_costs(results, seasons), read_misses(results, seasons)
     repeats, payoff, limits = read_repeats(results, seasons), read_payoff(results), read_limits(results)
+    adds = read_adds(results, newest)
     chart_cost, table_cost = draw_costs(costs)
     chart_misses, table_misses = draw_misses(misses, newest, round(average))
     chart_repeats, table_repeats = draw_repeats(repeats)
@@ -708,6 +748,7 @@ def values(results=RESULTS_DIR):
         "season_woba": plus_minus(year["woba"]),
         "half_more": plus_minus(half["more"]), "half_cut": plus_minus(half["cut"]),
         "half_more_woba": plus_minus(half["more_woba"]),
+        **adds, "related_href": f"{REPO}#what-others-have-done",
         "season_payoff": big(year["payoff"]), "half_payoff": big(half["payoff"]),
         "chart_payoff": chart_payoff, "table_payoff": table_payoff,
         # what it does not do

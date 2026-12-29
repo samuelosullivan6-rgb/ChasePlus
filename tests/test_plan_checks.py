@@ -280,7 +280,7 @@ class TestQuotedNumbers(Fires):
     """A sentence that quotes a number quotes the one beside it."""
 
     KINDS = ("rates misquoted", "inches misquoted", "hand overstated", "video item off the 4-inch rule",
-             "small sample unflagged", "start line quotes near-identical rates")
+             "small sample unflagged", "start line off the clear leak", "start line quotes near-identical rates")
 
     def test_rate_off_the_leak_row(self):
         p = wf.two_takes()
@@ -317,7 +317,7 @@ class TestQuotedNumbers(Fires):
     def test_hand_without_mostly_in_the_line_and_in_the_leak_name(self):
         p = wf.hand_named()
         sub(pitch_items(p)[0], ", mostly against right-handers", " against right-handers")
-        self.assertFires(p, "hand overstated")
+        self.assertFires(p, "hand overstated", also=["start line off the clear leak"])
         p = wf.hand_named()
         p["leaks"]["all"][0]["phrase"] = "Two strikes vs RHP, breaking balls below the zone"
         self.assertFires(p, "hand overstated")
@@ -334,8 +334,16 @@ class TestQuotedNumbers(Fires):
 
     def test_start_line_with_rates_a_point_apart(self):
         p = wf.two_takes()
-        p["start_with"] = "With two strikes, let breaking balls below the zone go (41% vs 40%, 7 in off)"
+        p["start_with"] = p["start_with"].replace("60%", "41%")
         self.assertFires(p, "start line quotes near-identical rates")
+
+    def test_start_line_off_the_clear_leak(self):
+        p = wf.two_takes()
+        p["start_with"] = "No spot stands clear of noise"
+        self.assertFires(p, "start line off the clear leak")
+        p = wf.small_sample()
+        p["start_with"] = "With two strikes, let breaking balls below the zone go (60% vs 40%, 15 pitches, \u22123.0 runs)"
+        self.assertFires(p, "start line off the clear leak")
 
 
 class TestOrder(Fires):
@@ -487,7 +495,7 @@ class TestTarget(Fires):
     """The target sentence (target_problems)."""
 
     KINDS = ("no target says already", "target without unit or leaks", "retrospective target as a forecast",
-             "number on a video-only card", "target result misquoted", "frozen spots misnamed",
+             "number on a video-only card", "target result called a fix", "target result misquoted", "frozen spots misnamed",
              "no target off the card's rows", "no target 'about at' a forecast below",
              "target scale or unit unsaid")
 
@@ -519,13 +527,19 @@ class TestTarget(Fires):
 
     def test_number_on_a_video_only_card(self):
         p = wf.video_only()
-        self.assertTrue(p["target_text"].startswith("No number to beat"))
+        self.assertTrue(p["target_text"].startswith("No number for 2027"))
         p["target_text"] = wf.two_takes()["target_text"]
         self.assertFires(p, "number on a video-only card")
 
+    def test_a_result_called_a_fix(self):
+        for words in ("Under 9 is a fix.", "You were at 5: a fix."):
+            p = wf.two_takes()
+            p["target_text"] += " " + words
+            self.assertFires(p, "target result called a fix")
+
     def test_next_seasons_number_off_step_20s(self):
         p = wf.retrospective()
-        self.assertIn("You were at 5: under it, a fix.", p["target_text"])
+        self.assertIn("You were at 5, inside the usual miss of about 9.", p["target_text"])
         p["target"]["actual"] = 0.08
         self.assertFires(p, "target result misquoted")
 
@@ -567,7 +581,7 @@ class TestTarget(Fires):
 
     def test_frozen_spots_with_no_target(self):
         p = wf.frozen_spots(predicted=0.01)
-        self.assertTrue(p["target_text"].startswith("No target: Frozen on 2026-10-23 for spots"))
+        self.assertTrue(p["target_text"].startswith("Nothing to expect above the league in 2027: Frozen on 2026-10-23 for spots"))
         self.assertEqual(kinds(p), [])
         p["target"]["predicted"] = -0.05
         self.assertFires(p, "no target 'about at' a forecast below")
@@ -653,14 +667,14 @@ class TestWebCardLines(Fires):
                 (wf.two_takes, "plain", "at 19 in 2026", "at 9 in 2026"),
                 (wf.two_takes, "plain", "about 9 in 2027", "about 10 in 2027"),
                 (wf.two_takes, "plain", "leaks 1 and 2", "leak 1"),
-                (wf.no_target, "headline", "No target for 2027.", "Get under 1."),
+                (wf.no_target, "headline", "about average", "about 1"),
                 (wf.no_target, "plain", "19 points", "12 points"),
                 (wf.no_target, "plain", "about at it", "at or under it"),
-                (wf.retrospective, "headline", "was 9", "was 11"),
+                (wf.retrospective, "headline", "about 9. You", "about 11. You"),
                 (wf.retrospective, "headline", "at 5", "at 7"),
-                (wf.retrospective, "headline", "a fix", "not a fix"),
+                (wf.retrospective, "headline", "inside the usual miss", "under it by more than the usual miss"),
                 (wf.retrospective, "plain", "a line fit afterward on seasons through 2024", "the line"),
-                (wf.video_only, "headline", "No number to beat.", "Get under 3.")):
+                (wf.video_only, "headline", "No number for 2027.", "About 3.")):
             with self.subTest(card=build.__name__, part=part, new=new):
                 p = build()
                 self.assertIn(old, p["target_parts"][part])
