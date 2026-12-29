@@ -40,13 +40,39 @@ repeat,"typical error of a season's xChase+ (posterior SD, points)",all,8.7292,,
 payoff,"season to season: runs per 10-point leak cut, as step 16 measures it",all,1.4940,0.4697,754.0000
 payoff,"season to season: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.0886,0.5525,754.0000
 payoff,season to season: runs per 3-point cut in far-off chase rate overall,all,2.8689,0.4030,754.0000
+payoff,season to season: the average hitter's change in far-off chase rate (points),2022,1.5137,,143.0000
+payoff,season to season: the average hitter's change in far-off chase rate (points),2023,0.0297,,149.0000
+payoff,season to season: the average hitter's change in far-off chase rate (points),2024,-0.6018,,154.0000
+payoff,season to season: the average hitter's change in far-off chase rate (points),2025,-0.5619,,155.0000
+payoff,season to season: the average hitter's change in far-off chase rate (points),2026,2.3599,,153.0000
 payoff,"season to season: runs per 3-point cut, hitters who chased less",all,1.0459,0.8119,333.0000
 payoff,"season to season: runs per 3-point rise, hitters who chased more",all,-4.2209,0.6310,421.0000
+payoff,"season to season: by results (wOBA), a 3-point rise",all,-3.5883,0.7495,421.0000
+payoff,"season to season: by results (wOBA), a 3-point cut",all,0.0529,1.1063,333.0000
+payoff,season to season: how much more a 3-point rise costs than a 3-point cut gains,all,3.1750,1.2035,754.0000
+payoff,"season to season: runs per 3-point cut, hitters who chased less, against that season's average change",all,2.4302,0.7701,380.0000
+payoff,"season to season: runs per 3-point rise, hitters who chased more, against that season's average change",all,-3.7848,0.7403,374.0000
+payoff,"season to season: by results (wOBA), a 3-point rise, against that season's average change",all,-3.1386,0.8723,374.0000
+payoff,"season to season: by results (wOBA), a 3-point cut, against that season's average change",all,1.2829,1.0115,380.0000
+payoff,"season to season: how much more a 3-point rise costs than a 3-point cut gains, against that season's average change",all,1.3546,1.2545,754.0000
+payoff,"season to season: runs per 3-point cut, hitters who chased less, seasons the league held steady",all,0.8182,0.9474,253.0000
+payoff,"season to season: runs per 3-point rise, hitters who chased more, seasons the league held steady",all,-4.5012,0.9924,205.0000
+payoff,"season to season: by results (wOBA), a 3-point rise, seasons the league held steady",all,-3.6635,1.1836,205.0000
+payoff,"season to season: by results (wOBA), a 3-point cut, seasons the league held steady",all,0.1262,1.2688,253.0000
+payoff,"season to season: how much more a 3-point rise costs than a 3-point cut gains, seasons the league held steady",all,3.6830,1.6170,458.0000
 payoff,"first half to second: runs per 10-point leak cut, as step 16 measures it",all,2.0844,0.4112,1196.0000
 payoff,"first half to second: runs per 10-point leak cut, far-off chasing overall held fixed",all,0.5157,0.4726,1196.0000
 payoff,first half to second: runs per 3-point cut in far-off chase rate overall,all,3.4107,0.3696,1196.0000
 payoff,"first half to second: runs per 3-point cut, hitters who chased less",all,2.9147,0.8072,567.0000
 payoff,"first half to second: runs per 3-point rise, hitters who chased more",all,-3.7950,0.5988,628.0000
+payoff,"first half to second: by results (wOBA), a 3-point rise",all,-2.5009,0.7740,628.0000
+payoff,"first half to second: by results (wOBA), a 3-point cut",all,2.2133,0.9653,567.0000
+payoff,first half to second: how much more a 3-point rise costs than a 3-point cut gains,all,0.8803,1.1937,1196.0000
+payoff,"first half to second: runs per 3-point cut, hitters who chased less, against that season's average change",all,2.9723,0.7647,604.0000
+payoff,"first half to second: runs per 3-point rise, hitters who chased more, against that season's average change",all,-3.8088,0.6218,592.0000
+payoff,"first half to second: by results (wOBA), a 3-point rise, against that season's average change",all,-2.4413,0.8141,592.0000
+payoff,"first half to second: by results (wOBA), a 3-point cut, against that season's average change",all,2.3087,0.9219,604.0000
+payoff,"first half to second: how much more a 3-point rise costs than a 3-point cut gains, against that season's average change",all,0.8364,1.1762,1196.0000
 payoff,"year-to-year change in far-off chase rate (SD, points)",all,3.4306,,941.0000
 payoff,largest one-year cut in far-off chase rate (points),all,9.7585,,941.0000
 payoff,about the same: change in far-off chase rate (points),all,0.2084,,575.0000

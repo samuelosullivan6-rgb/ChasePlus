@@ -284,13 +284,22 @@ class TestOrder(unittest.TestCase):
                                        leak("two", "fastball", "up", choices=-1)]), [1, 2])
 
     def test_a_take_before_two_strikes_goes_first_on_20_pitches(self):
-        early = leak("ahead", pitches=20, chases=12, choices=-1.0)
+        early = leak("ahead", pitches=20, chases=13, choices=-1.0)
         self.assertEqual(self.numbers([leak(choices=-3), early]), [2, 1])
-        early = leak("ahead", pitches=19, chases=12, choices=-1.0)
+        early = leak("ahead", pitches=19, chases=13, choices=-1.0)
         self.assertEqual(self.numbers([leak(choices=-3), early]), [1, 2])
 
     def test_a_real_gap_goes_ahead_of_the_leagues_rate(self):
-        self.assertEqual(self.numbers([leak(chases=17, choices=-4), leak("two", "offspeed", choices=-2)]), [2, 1])
+        self.assertEqual(self.numbers([leak(**wf.AT_RATE, choices=-4), leak("two", "offspeed", choices=-2)]), [2, 1])
+
+    def test_only_a_leak_clear_of_noise_is_on_the_plan(self):
+        noise = leak("even", chases=17, choices=-4)                 # 43% against 40% on 40 pitches
+        self.assertEqual(self.numbers([noise, leak(choices=-2)]), [2])
+        self.assertEqual(self.numbers([noise]), [])
+        self.assertEqual(self.numbers([noise], start=("even", "breaking", "down")), [])
+        self.assertEqual(self.numbers([noise, leak(depth_in=2, choices=-2)]), [2])     # a clear video item leads
+        self.assertEqual(self.numbers([leak(choices=-0.94)]), [])                       # under a run
+        self.assertEqual(self.numbers([leak(choices=-0.96)]), [1])
 
     def test_a_video_item_never_leads_a_take(self):
         self.assertEqual(self.numbers([leak(depth_in=2, choices=-5), leak("two", "offspeed", choices=-1)]), [2, 1])
@@ -351,7 +360,7 @@ class TestOtherLines(unittest.TestCase):
 
     def test_next_line_league_rate_and_video_and_plain(self):
         third = leak("two", "fastball", "up", choices=-1.5)
-        at_rate = wf.card([leak(chases=17, choices=-4.0), leak(**wf.SECOND), third], table())
+        at_rate = wf.card([leak(**wf.AT_RATE, choices=-4.0), leak(**wf.SECOND), third], table())
         self.assertEqual(item(at_rate, "next")["text"],
                          "Leak 1 (two strikes, breaking balls below the zone) costs more than both lines "
                          "above, but you swing at those about as often as other hitters do, and the lines "
@@ -371,18 +380,63 @@ class TestOtherLines(unittest.TestCase):
     def test_next_line_when_one_line_of_the_two_is_the_reason(self):
         big = "Leak 1 (two strikes, breaking balls below the zone) costs more than both lines above, but "
         # line 1 is the real gap; line 2, an early take, is chased at the league's rate like leak 1
-        p = wf.card([leak(chases=17, choices=-4.0), leak("ahead", chases=17, choices=-3.0),
+        p = wf.card([leak(**wf.AT_RATE, choices=-4.0), leak("ahead", **wf.AT_RATE, choices=-3.0),
                      leak("two", "offspeed", choices=-1.0)], table())
         self.assertEqual([it["n"] for it in pitch_items(p)], [3, 2])
         self.assertEqual(item(p, "next")["text"],
                          big + "you swing at those about as often as other hitters do, and line 1 is where "
                                "you chase more than they do.")
         # line 2 is the take before two strikes; line 1 is a real gap with two strikes
-        p = wf.card([leak(chases=17, choices=-4.0), leak("two", "offspeed", choices=-2.0),
-                     leak("ahead", chases=17, choices=-1.5)], table())
+        p = wf.card([leak(**wf.AT_RATE, choices=-4.0), leak("two", "offspeed", choices=-2.0),
+                     leak("ahead", **wf.AT_RATE, choices=-1.5)], table())
         self.assertEqual([it["n"] for it in pitch_items(p)], [2, 3])
         self.assertEqual(item(p, "next")["text"],
                          big + "a take before two strikes costs you no strikeouts, so line 2 goes first.")
+
+    def test_next_line_names_the_bigger_leaks_that_could_be_noise(self):
+        p = wf.one_clear()
+        self.assertEqual([it["n"] for it in pitch_items(p)], [3])
+        self.assertEqual(item(p, "next")["text"],
+                         "Leak 1 (two strikes, breaking balls below the zone) costs more than line 1, but one "
+                         "season's chance could explain it, so it is one to watch. Leak 2 (ahead in the count, "
+                         "breaking balls below the zone) costs more too, and chance could explain it as well.")
+        # a costly count that holds only a smaller leak inside the noise
+        p = wf.card([leak(), leak("even", chases=17, choices=-1.2)], table(even=(-1.5, 0)))
+        self.assertEqual(item(p, "next")["text"],
+                         "Your choices also cost about 2 runs a season at 0-1 or 1-1, where leak 2 could be noise.")
+
+    def test_a_card_whose_every_leak_could_be_noise(self):
+        p = wf.all_noise()
+        self.assertEqual(self.kinds_of(p), ["noise", "frame"])
+        self.assertEqual(p["plan"],
+                         ["No spot stands clear of noise on this card. One season's chance could explain each of "
+                          "the 2 leaks listed below, so they are ones to watch, not changes to make.",
+                          "Your chase choices cost 5 runs a season, the most with two strikes; the count table "
+                          "shows where."])
+        self.assertEqual(p["start_with"], w.NOTHING_CLEAR)
+        one = wf.all_noise(leak(chases=17), rows=table(first=(1.0, 0), ahead=(0.5, 0), even=(0.2, 0), two=(0.3, 0)))
+        self.assertEqual(one["plan"],
+                         ["No spot stands clear of noise on this card. One season's chance could explain the leak "
+                          "listed below, so it is one to watch, not a change to make.",
+                          "Your chase choices are better than average (+2.0 runs a season), and no count costs "
+                          "you a full run."])
+        # a leak past chance that cost under a run is called small, not noise
+        small = leak(choices=-0.8)
+        self.assertEqual([w.leak_tag(lk) for lk in (small, leak(), leak(chases=17))], ["under a run", "", "could be noise"])
+        for leaks_, says in (([small], "On the leak listed below you do chase more than chance usually explains, but it "
+                              "costs you under a run a season, so it is one to watch, not the place to start."),
+                             ([leak(chases=17), leak("even", choices=-0.8)], "On leak 2 you do chase more than chance "
+                              "usually explains, but it costs you under a run a season. One season's chance could "
+                              "explain the other. They are ones to watch, not changes to make."),
+                             ([small, leak("even", choices=-0.8)], "On leaks 1 and 2 you do chase more than chance "
+                              "usually explains, but each costs you under a run a season. They are ones to watch, "
+                              "not changes to make.")):
+            q = wf.all_noise(*leaks_)
+            self.assertEqual(q["plan"][0], f"{w.NOTHING_BIG} on this card. {says}")
+            self.assertEqual(q["start_with"], w.NOTHING_BIG)
+            self.assertEqual(pc.problems(q), [])
+        contact = wf.all_noise(contact_led=True, whiff=0.50, rows=table(two=(-3.5, -4.0), total=(-4.5, -5.0)))
+        self.assertEqual(self.kinds_of(contact)[:2], ["noise", "contact"])
 
     def test_next_line_with_a_second_leak_left_off(self):
         # four leaks (the leak rule lists three; the function takes any number): leak 1 is
@@ -428,14 +482,14 @@ class TestOtherLines(unittest.TestCase):
         self.assertEqual(self.kinds_of(p), ["pitch", "frame", "keep"])       # the spread line names the counts
 
     def test_spread_line_forms_no_built_page_carries(self):
-        # under a run in every count, three in all; and a spread loss under a 0.0 header
-        thin = table(first=(-0.8, 0), ahead=(-0.8, 0), even=(-0.8, 0), two=(-0.8, 0))
-        p = one_take(leak(choices=-0.75, contact=-0.1), rows=thin)
+        # under a run in every count, over four in all; and a spread loss under a 0.0 header
+        thin = table(first=(-0.94, 0), ahead=(-0.94, 0), even=(-0.94, 0), two=(-0.94, 0), total=(-4.0, 0))
+        p = one_take(leak(choices=-0.96, contact=-0.1), rows=thin)
         self.assertEqual(item(p, "frame")["text"],
-                         "Your chase choices cost 3 runs a season, spread thin across the counts; the pitch "
+                         "Your chase choices cost 4 runs a season, spread thin across the counts; the pitch "
                          "above is its biggest single piece, and the rest is spread thin.")
         self.assertEqual(pc.problems(p), [])
-        p = one_take(leak(choices=-0.75, contact=-0.1), rows=thin, runs_at_stake=0.0)
+        p = one_take(leak(choices=-0.96, contact=-0.1), rows=thin, runs_at_stake=0.0)
         self.assertTrue(item(p, "frame")["text"].endswith(
             "and the rest is spread thin. On far-off pitches as a whole they cost you nothing net (the 0.0 "
             "under Where the runs go)."))
@@ -522,7 +576,7 @@ class TestOtherLines(unittest.TestCase):
                          "With two strikes, let breaking balls below the zone go (60% vs 40%, 40 pitches, "
                          f"{MINUS}3.0 runs)")
         # 9 of 15 against 40%, and 17 of 40 against 40%: chance does that, so no spot is named
-        self.assertEqual(wf.small_sample()["start_with"], w.NOTHING_CLEAR)
+        self.assertEqual(one_take(leak(pitches=15, chases=9))["start_with"], w.NOTHING_CLEAR)
         self.assertEqual(one_take(leak(chases=17, choices=-4.0))["start_with"], w.NOTHING_CLEAR)
         self.assertEqual(one_take(leak(pitches=4000, chases=1760, choices=-4.0))["start_with"],
                          "With two strikes, let breaking balls below the zone go (about as often as other "
@@ -530,9 +584,9 @@ class TestOtherLines(unittest.TestCase):
         self.assertEqual(wf.video_only()["start_with"],
                          "With two strikes, breaking balls below the zone are one to go over on video with "
                          f"your coaches, not a take rule (60% vs 40%, 40 pitches, {MINUS}3.0 runs)")
-        # the first line inside the noise is passed over for one that is not
+        # a leak inside the noise is passed over for one that is not
         p = wf.card([leak(), leak("even", "offspeed", "down", 25, 13, 0.40, -2.0, -0.2)], table(even=(-2.5, 0)))
-        self.assertEqual([it["n"] for it in pitch_items(p)], [2, 1])
+        self.assertEqual([it["n"] for it in pitch_items(p)], [1])
         self.assertTrue(p["start_with"].startswith("With two strikes, let breaking balls"))
         self.assertEqual(wf.nothing_to_change()["start_with"], "")
 
@@ -1167,7 +1221,7 @@ class TestBuiltPages(unittest.TestCase):
     def test_every_form_of_sentence_is_on_some_page(self):
         """The pages cover the cases: a form that no card carries is tested only on synthetic cards."""
         kinds = {it["kind"] for _, p in self.cards() for it in p["plan_items"]}
-        self.assertEqual(kinds, {"pitch", "next", "frame", "contact", "keep", "fallback"})
+        self.assertEqual(kinds, {"pitch", "next", "frame", "contact", "keep", "fallback", "noise"})
 
 
 if __name__ == "__main__":

@@ -60,6 +60,7 @@ LEAK_MIN_PITCHES = 12
 LEAK_MIN_RUNS = 0.75
 CLEAR_SE = plan_checks.RULES["LEAK_CLEAR_SE"]
 CLEAR_RUNS = plan_checks.RULES["LEAK_CLEAR_RUNS"]
+LEAGUE_STEADY_PTS = 1.0                 # a season whose average hitter moved less than this from the last one
 DISTANCE_EDGES = [0.15, 0.35, 0.70]     # ft, step 04's distance bands
 
 rows = []
@@ -92,10 +93,10 @@ def ols_clustered(y, columns, cluster):
     return beta, np.sqrt(np.diag(cov))
 
 
-def partial_effect(q, controls):
+def partial_effect(q, controls, outcome="change_offense_runs"):
     """Offense runs gained per 10-point cut of the first control, others held fixed."""
 
-    beta, se = ols_clustered(q["change_offense_runs"].to_numpy(), [q[c].to_numpy() for c in controls],
+    beta, se = ols_clustered(q[outcome].to_numpy(), [q[c].to_numpy() for c in controls],
                              q["batter"].to_numpy())
     return -0.1 * beta[1:], 0.1 * se[1:]
 
@@ -179,11 +180,33 @@ for kind, name in (("season", "season to season"), ("half", "first half to secon
     # per 3 points: about one standard deviation of what hitters' far-off rates really change by
     record("payoff", f"{name}: runs per 3-point cut in far-off chase rate overall", 0.3 * b[0], 0.3 * se[0], len(q))
     # the same, letting hitters who cut and hitters who chased more have their own slope
-    move = q["change_far_off_chase_rate"]
-    q["came_down"], q["went_up"] = move.clip(upper=0), move.clip(lower=0)
-    b, se = partial_effect(q, ["came_down", "went_up", "far_off_chase_rate_1", "offense_runs_1"])
-    record("payoff", f"{name}: runs per 3-point cut, hitters who chased less", 0.3 * b[0], 0.3 * se[0], int((move < 0).sum()))
-    record("payoff", f"{name}: runs per 3-point rise, hitters who chased more", -0.3 * b[1], 0.3 * se[1], int((move > 0).sum()))
+    # and again against that season's average change, because the whole league's rate moves (the zone
+    # changed in 2026), so a hitter can chase more with everyone else; and on the seasons it held steady
+    average = q.groupby("season_1")["change_far_off_chase_rate"].transform("mean")
+    ways = [("", q["change_far_off_chase_rate"], slice(None)),
+            (", against that season's average change", q["change_far_off_chase_rate"] - average, slice(None))]
+    if kind == "season":
+        shift = q.groupby("season_1")["change_far_off_chase_rate"].mean() * 100
+        for y, points in shift.items():
+            record("payoff", f"{name}: the average hitter's change in far-off chase rate (points)", points,
+                   n=int((q["season_1"] == y).sum()), season=y + 1)
+        steady = q["season_1"].isin(shift.index[shift.abs() < LEAGUE_STEADY_PTS])
+        ways.append((", seasons the league held steady", q["change_far_off_chase_rate"], steady))
+    for how, move, only in ways:
+        s, m = q.loc[only].copy(), move.loc[only]
+        s["came_down"], s["went_up"], s["move"] = m.clip(upper=0), m.clip(lower=0), m
+        b, se = partial_effect(s, ["came_down", "went_up", "far_off_chase_rate_1", "offense_runs_1"])
+        record("payoff", f"{name}: runs per 3-point cut, hitters who chased less{how}", 0.3 * b[0], 0.3 * se[0], int((m < 0).sum()))
+        record("payoff", f"{name}: runs per 3-point rise, hitters who chased more{how}", -0.3 * b[1], 0.3 * se[1], int((m > 0).sum()))
+        # the same split on what really happened (wOBA), which carries the luck of batted balls that xwOBA takes out
+        r = s.dropna(subset=["change_woba_runs", "woba_runs_1"])
+        b_results, se_results = partial_effect(r, ["came_down", "went_up", "far_off_chase_rate_1", "woba_runs_1"],
+                                               outcome="change_woba_runs")
+        record("payoff", f"{name}: by results (wOBA), a 3-point rise{how}", -0.3 * b_results[1], 0.3 * se_results[1], int((r["move"] > 0).sum()))
+        record("payoff", f"{name}: by results (wOBA), a 3-point cut{how}", 0.3 * b_results[0], 0.3 * se_results[0], int((r["move"] < 0).sum()))
+        # the slope's change at zero is how much bigger the loss is than the gain
+        b, se = partial_effect(s, ["move", "went_up", "far_off_chase_rate_1", "offense_runs_1"])
+        record("payoff", f"{name}: how much more a 3-point rise costs than a 3-point cut gains{how}", 0.3 * b[1], 0.3 * se[1], len(s))
 advice = pd.read_csv(XCHASE / "coaching" / "take_advice_backtest.csv")
 change = advice["change_far_off_chase_rate"].dropna() * 100
 record("payoff", "year-to-year change in far-off chase rate (SD, points)", change.std(), n=len(change))
@@ -357,6 +380,31 @@ def pm(measure, digits=1):
 
 
 newest = seasons[-1]
+AVERAGE_MOVE = "season to season: the average hitter's change in far-off chase rate (points)"
+split_rows = []
+for label, kind, how in (("One season to the next, as measured", "season to season", ""),
+                         ("...against that season's average change", "season to season", ", against that season's average change"),
+                         ("...only seasons the league held steady (to 2023, 2024 and 2025)", "season to season",
+                          ", seasons the league held steady"),
+                         ("First half to second, as measured", "first half to second", ""),
+                         ("...against that season's average change", "first half to second", ", against that season's average change")):
+    more, less, gap = (pm(f"{kind}: {what}{how}") for what in (
+        "runs per 3-point rise, hitters who chased more", "runs per 3-point cut, hitters who chased less",
+        "how much more a 3-point rise costs than a 3-point cut gains"))
+    split_rows.append(f"| {label} | {more} | {less} | {gap} |")
+def results(way):
+    """The lowest and highest of a split by actual results, over the same five versions."""
+
+    v = [r["value"] for r in rows if f": by results (wOBA), a 3-point {way}" in r["measure"]]
+    low, high = sorted(v, key=abs)[0], sorted(v, key=abs)[-1]
+    return f"{low:+.1f} to {high:+.1f}".replace("-", "−")
+
+
+loss = [-r["value"] for r in rows if ": runs per 3-point rise, hitters who chased more" in r["measure"]]
+gain = [r["value"] for r in rows if ": runs per 3-point cut, hitters who chased less" in r["measure"]]
+held = [r["season"] for r in rows if r["measure"] == AVERAGE_MOVE and abs(r["value"]) < LEAGUE_STEADY_PTS]
+if not (all(3.5 <= v < 4.6 for v in loss) and 0.5 <= min(gain) < 1.5 and 2.5 <= max(gain) < 3.5 and held == [2023, 2024, 2025]):
+    raise SystemExit("The split by direction no longer says what the text under it says; rewrite it.")
 text = f"""# What xChase+ adds to chase rate, and how sure a card can be
 
 Written by `scripts/34_what_it_adds.py` from committed files only. The
@@ -387,10 +435,25 @@ leaks themselves are worth {pm('season to season: runs per 10-point leak cut, fa
 {pm('first half to second: runs per 10-point leak cut, as step 16 measures it')}, then {pm('first half to second: runs per 10-point leak cut, far-off chasing overall held fixed')}). A 3-point cut in far-off chasing overall, about one
 standard deviation of what hitters change by from year to year, went with
 {pm('season to season: runs per 3-point cut in far-off chase rate overall')} runs. The largest cut by any hitter was {get('largest one-year cut in far-off chase rate (points)'):.1f} points.
-Most of that comes from the other direction. Split in two, a 3-point rise went
-with {pm('season to season: runs per 3-point rise, hitters who chased more')} runs and a 3-point cut with {pm('season to season: runs per 3-point cut, hitters who chased less')}, which is not
-clearly above zero. From the first half to the second both show:
-{pm('first half to second: runs per 3-point rise, hitters who chased more')} and {pm('first half to second: runs per 3-point cut, hitters who chased less')}.
+
+Split by direction, chasing more is clear and chasing less depends on how it
+is measured (runs per 600 PA for 3 points, ± one standard error):
+
+| | Chased 3 points more | Chased 3 points less | How much bigger the loss is |
+|---|---:|---:|---:|
+{chr(10).join(split_rows)}
+
+The league's own rate moves too: the average hitter here chased {get(AVERAGE_MOVE, 2022):.1f} points
+more in 2022 than the year before and {get(AVERAGE_MOVE, 2026):.1f} more in 2026, when the zone changed. So
+the second row asks whether a hitter chased more or less than the rest of
+the league did, and the third leaves those two seasons out. The loss is about 4 runs
+in all five. The gain runs from about 1 run to about 3, and the two smallest are not
+clearly above zero, so its size is not settled, and neither is whether it is smaller
+than the loss.
+
+Those are runs of expected offense (xwOBA). By actual results (wOBA), which keep the
+luck of batted balls, both are smaller: a rise went with {results('rise')} runs and a cut
+with {results('cut')}.
 
 **5. The leak finder lists something for almost anyone.** A made-up hitter who
 sees a real hitter's pitches and chases each one with the league's own
@@ -465,7 +528,7 @@ example = next(p for p in pages[newest] if p["name"] == "Salvador P\u00e9rez")
 total = round(example["choices"], 1) + round(example["contact"], 1)
 bars("how_a_score_is_made", f"How {example['name']}'s {newest} score is made, in runs per 600 PA",
      "100 is the league. \u00b1 is one standard deviation.",
-     [("Choices", "mostly chase rate", example["choices"], None, say(example["choices"])),
+     [("Choices", "which pitches were chased", example["choices"], None, say(example["choices"])),
       ("Contact", "what the chases produced", example["contact"], None, say(example["contact"])),
       ("Added up", "", total, None, say(total)),
       ("Pulled toward average", "for sample size", example["runs_saved"], None,

@@ -307,7 +307,7 @@ def read_payoff(results):
     claim(all(2 * f["payoff"][1] < f["payoff"][0] < 5 for f in (year, half)), "runs of offense from one season to the next",
           f"season {year['payoff']}, half {half['payoff']}")
     claim(-year["more"][0] > 2 * year["cut"][0],      # a cut-more group that did worse only adds to it
-          "season to season it is mostly runs not lost",
+          "season to season, it is mostly runs not lost",
           f"chased more {year['more']}, cut more {year['cut']}")
     claim(year["woba"][0] < year["payoff"][0], "By actual results (wOBA) it is weaker",
           f"wOBA {year['woba']}, xwOBA {year['payoff']}")
@@ -674,9 +674,21 @@ def read_adds(results, newest):
     claim(plain[0] > 2 * plain[1] and abs(alone[0]) < 2 * alone[1] and abs(half[0]) < 2 * half[1],
           "What the test shows is about chasing overall, not one exact spot", f"{plain}, {alone}, {half}")
     claim(overall[0] > 2 * overall[1], "cut in far-off chasing overall, about what", f"{overall}")
-    rise, less = (pair(f"season to season: runs per 3-point {way}") for way in
-                  ("rise, hitters who chased more", "cut, hitters who chased less"))
-    claim(rise[0] < -2 * rise[1] and 0 < less[0] < 2 * less[1], "Most of that is hitters who chased more", f"{rise}, {less}")
+    # every way step 34 splits it by direction: as measured, against the league's own change, steady seasons, half to half
+    ways = lambda way: data[data["measure"].str.contains(f"runs per 3-point {way}", regex=False)]  # noqa: E731
+    rise, less = ways("rise, hitters who chased more"), ways("cut, hitters who chased less")
+    claim(len(rise) == len(less) == 5 and (rise["value"] < -2 * rise["se"]).all() and rise["value"].between(-4.6, -3.5).all(),
+          "rise went with about \u22124 runs of expected offense in all five versions", f"{list(rise['value'])}")
+    claim(less["value"].min() > 0.5 and less["value"].max() < 3.5 and less["value"].max() - less["value"].min() > 1,
+          "so the size of that gain is not settled", f"{list(less['value'])}")
+    claim((less["value"] < 2 * less["se"]).sum() == 2, "The smallest of those are not clearly above zero", f"{list(less['se'])}")
+    by_season = less[less["measure"].str.startswith("season")]["value"]
+    by_half = less[less["measure"].str.startswith("first half")]["value"]
+    claim((by_half.round() == by_half.round().iloc[0]).all(), "from the first half to the second", f"{list(by_half)}")
+    results = {way: data[data["measure"].str.contains(f"by results (wOBA), a 3-point {way}", regex=False)]["value"]
+               for way in ("rise", "cut")}
+    claim(len(results["rise"]) == len(results["cut"]) == 5 and results["rise"].abs().max() < rise["value"].abs().max()
+          and results["cut"].max() < less["value"].max(), "By actual results both are smaller", f"{results}")
     moves = everywhere("year-to-year change in far-off chase rate (SD, points)")
     claim(2.5 <= moves < 3.5, "about what a hitter's rate changes by from year to year", f"{moves:.1f}")
     words = lambda p: f"{signed(p[0])} \u00b1 {p[1]:.1f}"  # noqa: E731
@@ -684,7 +696,11 @@ def read_adds(results, newest):
         "choices_low": percent(alike.min()), "choices_high": percent(alike.max()),
         "r_left": minus(everywhere("what is left after chase rate and misses per chase, one season to the next (r)")),
         "season_plain": words(plain), "alone_season": words(alone), "alone_half": words(half),
-        "overall_season": words(overall), "rise_season": words(rise), "less_season": words(less), "cut_points": 3, "alone_season_big": big(alone), "alone_half_big": big(half),
+        "overall_season": words(overall), "cut_points": 3,
+        "rise_about": f"\u2212{abs(round(rise['value'].mean())):.0f}", "gain_low": f"+{less['value'].min():.1f}",
+        "gain_season_high": f"+{by_season.max():.1f}", "gain_half": f"+{by_half.mean():.0f}",
+        "rise_results": f"{signed(results['rise'].max())} to {signed(results['rise'].min())}",
+        "cut_results": f"{signed(results['cut'].min())} to {signed(results['cut'].max())}", "alone_season_big": big(alone), "alone_half_big": big(half),
         "interval": "95%",
         "rank_places": f"{one(data, 'value', name, measure='places in a hitter\'s 95% range of ranks (median)', season=str(newest)):.0f}",
     }
@@ -749,6 +765,7 @@ def values(results=RESULTS_DIR):
         "half_more": plus_minus(half["more"]), "half_cut": plus_minus(half["cut"]),
         "half_more_woba": plus_minus(half["more_woba"]),
         **adds, "related_href": f"{REPO}#what-others-have-done",
+        "split_href": f"{REPO}/blob/main/results/xchase/what_it_adds/what_it_adds.md",
         "season_payoff": big(year["payoff"]), "half_payoff": big(half["payoff"]),
         "chart_payoff": chart_payoff, "table_payoff": table_payoff,
         # what it does not do

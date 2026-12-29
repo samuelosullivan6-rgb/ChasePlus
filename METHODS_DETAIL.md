@@ -296,8 +296,8 @@ baseline, red where the hitter swings more than average and blue where the hitte
 Top to bottom: the **header** gives the score with its error and the ranks
 it could be (72 ± 9, 95% range 207th to 260th); **where to start** has one
 line per pitch, each saying how many pitches it rests on and what it cost,
-and marked "could be noise" when one season's chance can do it; the
-**pictures** show where, around the hitter's own strike zone from the
+and names only leaks that stand clear of noise and cost a run (a card with
+none says so); the **pictures** show where, around the hitter's own strike zone from the
 catcher's view, with the pitches behind each; the **leaks** are ranked by
 runs (Pérez's worst: two-strike breaking balls below the zone, chased 78%
 against 49%); the **analyst's note** (17 hitters) says where to point the
@@ -314,11 +314,15 @@ is: a made-up hitter who chases with the league's own chance gets one 59
 to 84% of the time (85 to 88% of real hitters do). A leak is marked clear
 when the hitter chased two standard errors more than the league and it
 cost 1.0 run or more. That passes 7 to 9% of average hitters and 52 to 59%
-of real ones. The roster's "Clearest spot" is the plan's first line that
-clears it. On the pictures a gap under two standard errors is drawn
-fainter, and an outline needs 15 points and 3.3 standard errors: 8 to 12%
+of real ones. The rest carry one of two marks: "could be noise", or "under
+a run" when the hitter did chase past two standard errors and only the cost
+is small. Since December 29, 2026 the plan names only clear leaks: 144
+hitters in 2026 have one, and the other 85 are told there is none (71 where
+every leak could be chance, 14 where at least one is real but small). The roster's
+"Where to start" is the plan's first line. On the pictures a gap under two
+standard errors is drawn fainter, and an outline needs 15 points and 3.3 standard errors: 8 to 12%
 of average hitters get one, against 89 to 95% under the 15 points alone.
-These are display rules. The leaks, the plan's order and the frozen 2027
+These are display rules. The leaks, their ranks and the frozen 2027
 predictions are unchanged.
 
 The list opens on the score, its two halves, the strikes and the clearest
@@ -329,7 +333,7 @@ marked "Not part of xChase+", which prices pitches outside the zone only. When s
 marks a hitter as taking too many strikes and the plan tells them to let
 a pitch go, a caution
 sits under the plan with the two swing rates, and the plan drops its
-"Keep swinging at strikes"; that is 119 of 1,594 cards, 18 of them in 2026. On 57 of 1,594
+"Keep swinging at strikes"; that is 53 of 1,594 cards, 4 of them in 2026. On 57 of 1,594
 cards the hitter chases less than average at the same spots but the
 choices cost runs, or the reverse, and the card
 says which of two reasons is larger: where the chases came (naming the
@@ -361,9 +365,14 @@ from the first half to the second (from +2.1 ± 0.4). A 3-point cut
 in far-off chasing overall, about one standard deviation of what hitters
 change by from year to year, went with +2.9 ± 0.4 runs. Split by
 direction, a 3-point rise went with -4.2 ± 0.6 and a 3-point cut with
-+1.0 ± 0.8, so from one season to the next most of it is hitters who
-chased more and lost runs (first half to second: -3.8 ± 0.6 and +2.9 ±
-0.8). All from step 34
++1.0 ± 0.8. The loss holds in the other four versions (-3.8 to -4.5). The
+gain does not settle: +2.4 ± 0.8 against that season's average change, +0.8 ± 0.9 in
+pairs that end in 2023 to 2025, when the league's rate held steady, and
++2.9 ± 0.8 from the first half to the second. The loss is bigger than the
+gain by 3.2 ± 1.2 runs as measured and by 1.4 ± 1.3 against the average
+change, so whether the two differ is open too. These are runs of expected
+offense (xwOBA). By actual results (wOBA) both are smaller: -2.4 to -3.7
+for a rise and +0.1 to +2.3 for a cut. All from step 34
 ([what_it_adds.md](results/xchase/what_it_adds/what_it_adds.md)).
 
 **Does taking more pay?** Across 941 back-to-back season pairs (369

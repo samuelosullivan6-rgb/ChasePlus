@@ -66,6 +66,12 @@ why, with the reason that holds on that card; and a hitter step 28 marks
 as taking too many strikes gets a caution under a plan with a take on
 it, never without one.
 
+A plan names only leaks that stand clear of noise (2026-12-29). Until
+then 112 of the 223 plans for 2026 that opened with a pitch opened with one
+the card itself marked "could be noise", 32 of them on a card that listed
+a clear one. A card whose every leak could be chance now says so first and
+names no place to start.
+
 Run on a built page it counts each kind without stopping, which is how
 the before and after counts were taken:
 
@@ -102,6 +108,12 @@ RULES = {
 }
 
 KINDS = {
+    # Only a leak that stands clear of noise is a place to start (2026-12-29)
+    "plan line could be noise": "a plan line names a leak that one season's chance could explain",
+    "noise, then a start": "a card with no clear leak says so and then names a place to start",
+    "chance blamed for a real leak": "the plan puts a leak down to chance that the hitter chased past what chance explains",
+    "noise unsaid": "a card whose every leak could be noise does not open by saying so, or one with a clear leak "
+                    "says it",
     # The first printed line is the first thing to do (finding 1)
     "contact first": "a plan with a take line opens with the contact line",
     "frame first": "a plan with a take line opens with a framing line",
@@ -144,8 +156,8 @@ KINDS = {
                              "whose frozen spots are not the card's leaks does not name each of them and "
                              "its freeze date",
     # Labels a staff can trust (evaluation items 5 and 7)
-    "start line off the clear leak": "the roster's start line is not the plan's first line that stands clear of "
-                                     "noise, or says nothing is clear when a line is",
+    "start line off the clear leak": "the roster's start line is not the plan's first line, or does not say that "
+                                     "nothing stands clear of noise when the card lists leaks and none does",
     "start line quotes near-identical rates": "the roster's start line quotes two rates under 5 points apart",
     "hand overstated": "a line or leak name gives one pitcher hand for pitches the other hand threw too",
     # One plan on every tab (the 2026-10-18 audit)
@@ -260,6 +272,20 @@ def plan_problems(items, leaks, rows, player):
     pitches = [it for it in items if it["kind"] == "pitch"]
     takes = [it for it in pitches if not is_video(it)]
     texts = " ".join(it["text"] for it in items)
+    for it in pitches:
+        if not is_clear(leaks[it["n"] - 1]):
+            out.append(("plan line could be noise", f"leak {it['n']}: {leaks[it['n'] - 1]['phrase']}"))
+    all_noise = bool(leaks) and not any(is_clear(lk) for lk in leaks)
+    says = [it for it in items if it["kind"] == "noise"]
+    if all_noise != bool(says) or (says and (items[0] is not says[0] or len(says) > 1
+                                            or not says[0]["text"].startswith(nothing_clear(leaks)))):
+        out.append(("noise unsaid", items[0]["text"][:60]))
+    if says and "place to start" not in says[0]["text"] and re.search(r"\bStart (?:with|at|on|when)\b", texts):
+        out.append(("noise, then a start", texts[-60:]))
+    # a leak past chance is never put down to chance, wherever the plan names it by its number
+    for n, lk in enumerate(leaks, start=1):
+        if past_chance(lk) and re.search(rf"\bleak {n} (?:\([^)]*\) )?(?:could be noise|costs more[^.]*chance could)", texts, re.I):
+            out.append(("chance blamed for a real leak", f"leak {n}: {lk['phrase']}"))
     if not pitches:
         return out
     first = items[0]
@@ -443,7 +469,7 @@ def order_problems(items, leaks, rows, player):
     if (not leak_video(first) and first["count_group"] != "two"
             and first["pitches"] < RULES["PLAN_LEAD_MIN_PITCHES"] and cell(first) != start
             and any(not leak_video(lk) and (real_gap(lk) or at_league_rate(first))
-                    and lk["choices"] < first["choices"] for lk in leaks if lk is not first)):
+                    and lk["choices"] < first["choices"] for lk in leaks if lk is not first and is_clear(lk))):
         out.append(("small take leads", f"{first['pitches']} pitches: {first['phrase']}"))
 
     takes = [lk for lk in plan if not leak_video(lk)]
@@ -677,12 +703,24 @@ def miss_words(actual, predicted):
             else f"{'over' if off > 0 else 'under'} it by more than the usual miss")
 
 
-def is_clear(lk):
+def nothing_clear(leaks):
+    """How a card with no clear leak must open: it names chance only when chance could explain every leak."""
+
+    return ("No spot is both clear of noise and worth a run" if any(past_chance(lk) for lk in leaks)
+            else "No spot stands clear of noise")
+
+
+def past_chance(lk):
     """Step 17's test of the same name, from the leak as the page stores it."""
 
     n, league = lk["pitches"], lk["league"]
-    return (lk["chases"] - league * n >= RULES["LEAK_CLEAR_SE"] * math.sqrt(league * (1 - league) * n)
-            and -shown(lk["choices"]) >= RULES["LEAK_CLEAR_RUNS"])
+    return lk["chases"] - league * n >= RULES["LEAK_CLEAR_SE"] * math.sqrt(league * (1 - league) * n)
+
+
+def is_clear(lk):
+    """Step 17's test of the same name, from the leak as the page stores it."""
+
+    return past_chance(lk) and -shown(lk["choices"]) >= RULES["LEAK_CLEAR_RUNS"]
 
 
 def parts_problems(player):
@@ -829,11 +867,10 @@ def label_problems(player):
     """The roster's start line and the hand in the leak names."""
 
     out = []
-    lines = [it for it in player["plan_items"] if it["kind"] == "pitch"]
-    first = next((it for it in lines if is_clear(player["leaks"]["all"][it["n"] - 1])), None)
+    first = next((it for it in player["plan_items"] if it["kind"] == "pitch"), None)
     start = player.get("start_with") or ""
     if first is None:
-        ok = start == ("No spot stands clear of noise" if lines else "")
+        ok = start == (nothing_clear(player["leaks"]["all"]) if player["leaks"]["all"] else "")
     else:
         lk = player["leaks"]["all"][first["n"] - 1]
         ok = (start.startswith(first["text"].split(". ")[0].rstrip("."))

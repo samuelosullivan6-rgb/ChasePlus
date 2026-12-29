@@ -102,7 +102,44 @@ class TestFirstLine(Fires):
     """The first printed line is the first thing to do (plan_problems)."""
 
     KINDS = ("contact first", "frame first", "numbers backwards", "numbers skip",
-             "video only, nobody named", "biggest, but not")
+             "video only, nobody named", "biggest, but not", "plan line could be noise", "noise unsaid",
+             "noise, then a start", "chance blamed for a real leak")
+
+    def test_a_plan_line_on_a_leak_that_could_be_noise(self):
+        # leak 2 is clear and leak 1, 17 of 40 against 40%, is not
+        p = wf.card([leak(chases=17), leak(**wf.SECOND)], wf.table(), order=[1, 2], goal=wf.target(0.10, 0.05))
+        self.assertFires(p, "plan line could be noise", also=["league rate ahead of a real gap"])
+
+    def test_a_card_of_noise_that_does_not_open_by_saying_so(self):
+        p = wf.all_noise()
+        self.assertEqual(p["plan_items"][0]["kind"], "noise")
+        p["plan_items"].append(p["plan_items"].pop(0))
+        self.assertFires(p, "noise unsaid")
+        p["plan_items"].pop()
+        self.assertFires(p, "noise unsaid")
+
+    def test_no_clear_leak_and_then_a_place_to_start(self):
+        p = wf.all_noise()
+        p["plan_items"][-1]["text"] += " Start with two strikes, where it costs the most."
+        self.assertFires(p, "noise, then a start")
+
+    def test_a_real_leak_put_down_to_chance(self):
+        p = wf.card([leak(), leak("even", choices=-0.8)], wf.table(even=(-1.5, 0)))
+        text = wf.item(p, "next")
+        self.assertIn("where leak 2 is more than chance but costs under a run", text["text"])
+        text["text"] = text["text"].replace("is more than chance but costs under a run", "could be noise")
+        self.assertFires(p, "chance blamed for a real leak")
+        # a card that lists it alone must not open on chance either
+        p = wf.all_noise(leak(choices=-0.8))
+        self.assertTrue(p["plan_items"][0]["text"].startswith("No spot is both clear of noise and worth a run"))
+        p["plan_items"][0]["text"] = "No spot stands clear of noise on this card."
+        self.assertFires(p, "noise unsaid")
+
+    def test_noise_said_of_a_card_with_a_clear_leak(self):
+        p = wf.two_takes()
+        p["plan_items"].insert(0, {"kind": "noise", "n": None, "cell": None,
+                                   "text": "No spot stands clear of noise on this card."})
+        self.assertFires(p, "noise unsaid")
 
     def test_contact_line_ahead_of_a_take(self):
         p = wf.two_takes()
@@ -341,7 +378,7 @@ class TestQuotedNumbers(Fires):
         p = wf.two_takes()
         p["start_with"] = "No spot stands clear of noise"
         self.assertFires(p, "start line off the clear leak")
-        p = wf.small_sample()
+        p = one_take(leak(pitches=15, chases=9))                # could be noise: no spot to name
         p["start_with"] = "With two strikes, let breaking balls below the zone go (60% vs 40%, 15 pitches, \u22123.0 runs)"
         self.assertFires(p, "start line off the clear leak")
 
@@ -377,7 +414,7 @@ class TestOrder(Fires):
         self.assertFires(wf.league_rate_leak(order=[1, 2]), "league rate ahead of a real gap")
 
     def test_league_rate_take_ahead_of_a_gap_of_exactly_five_points(self):
-        five = dict(pitches=100, chases=47)                     # 47% against 42%
+        five = dict(pitches=500, chases=235)                    # 47% against 42%
         self.assertEqual([it["n"] for it in pitch_items(wf.league_rate_leak(**five))], [2, 1])
         self.assertFires(wf.league_rate_leak(order=[1, 2], **five), "league rate ahead of a real gap")
 

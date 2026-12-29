@@ -28,10 +28,29 @@ leaks themselves are worth +0.1 ± 0.6 runs (first half to second:
 +2.1 ± 0.4, then +0.5 ± 0.5). A 3-point cut in far-off chasing overall, about one
 standard deviation of what hitters change by from year to year, went with
 +2.9 ± 0.4 runs. The largest cut by any hitter was 9.8 points.
-Most of that comes from the other direction. Split in two, a 3-point rise went
-with −4.2 ± 0.6 runs and a 3-point cut with +1.0 ± 0.8, which is not
-clearly above zero. From the first half to the second both show:
-−3.8 ± 0.6 and +2.9 ± 0.8.
+
+Split by direction, chasing more is clear and chasing less depends on how it
+is measured (runs per 600 PA for 3 points, ± one standard error):
+
+| | Chased 3 points more | Chased 3 points less | How much bigger the loss is |
+|---|---:|---:|---:|
+| One season to the next, as measured | −4.2 ± 0.6 | +1.0 ± 0.8 | +3.2 ± 1.2 |
+| ...against that season's average change | −3.8 ± 0.7 | +2.4 ± 0.8 | +1.4 ± 1.3 |
+| ...only seasons the league held steady (to 2023, 2024 and 2025) | −4.5 ± 1.0 | +0.8 ± 0.9 | +3.7 ± 1.6 |
+| First half to second, as measured | −3.8 ± 0.6 | +2.9 ± 0.8 | +0.9 ± 1.2 |
+| ...against that season's average change | −3.8 ± 0.6 | +3.0 ± 0.8 | +0.8 ± 1.2 |
+
+The league's own rate moves too: the average hitter here chased 1.5 points
+more in 2022 than the year before and 2.4 more in 2026, when the zone changed. So
+the second row asks whether a hitter chased more or less than the rest of
+the league did, and the third leaves those two seasons out. The loss is about 4 runs
+in all five. The gain runs from about 1 run to about 3, and the two smallest are not
+clearly above zero, so its size is not settled, and neither is whether it is smaller
+than the loss.
+
+Those are runs of expected offense (xwOBA). By actual results (wOBA), which keep the
+luck of batted balls, both are smaller: a rise went with −2.4 to −3.7 runs and a cut
+with +0.1 to +2.3.
 
 **5. The leak finder lists something for almost anyone.** A made-up hitter who
 sees a real hitter's pitches and chases each one with the league's own

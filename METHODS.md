@@ -44,9 +44,9 @@ From [step 34](results/xchase/what_it_adds/what_it_adds.md), on 1,594
 hitter-seasons:
 
 - **Choices is chase rate in runs.** Chase rate alone explains 90 to 93%
-  of it. Against the same season's xwOBA, Choices correlates at 0.22 and
-  chase rate at 0.25, a small but real difference (95% interval 0.016 to
-  0.052).
+  of it and 57 to 71% of the full score. Against the same season's xwOBA,
+  Choices correlates at 0.22 and chase rate at 0.25, a small but real
+  difference (95% interval 0.016 to 0.052).
 - **Contact is what separates the full score from chase rate**, and it is
   a result. It says a hitter does damage, or avoids it, on the pitches
   that hitter chases. It does not say chasing them was a good idea. It
@@ -107,7 +107,14 @@ always has something to look at, and it means a leak alone proves little:
 
 A leak is clear when the hitter chased two standard errors more than the
 league and it cost at least one run. The others are marked "could be
-noise".
+noise" or, when the extra chasing is past two standard errors and only the
+cost is small, "under a run".
+
+**The plan** names up to two leaks to start with, and only clear ones: a
+take before two strikes first, since it costs nothing in strikeouts, then
+the costliest. A card with no clear leak says so and names none: 85 of the
+229 cards with a leak in 2026. On 71 of them every leak could be chance;
+on 14 at least one is more than chance but cost under a run.
 
 **The number for next season** is where past hitters with that leak
 landed, which is closer to the league. It is what to expect if nothing
@@ -132,9 +139,16 @@ sides.
 - **Chasing more went with worse hitting. Chasing less is less clear.**
   Per 3 points of chase rate on pitches well off the zone, about one
   standard deviation of a year's change, the overall slope is 2.9 ± 0.4
-  runs of offense per 600 PA. Split by direction, a rise went with -4.2 ±
-  0.6 and a cut with +1.0 ± 0.8. From a season's first half to its second
-  the two are -3.8 ± 0.6 and +2.9 ± 0.8.
+  runs of offense per 600 PA. Split by direction, a rise went with -3.8
+  to -4.5 runs of expected offense (xwOBA) in all five versions. A cut
+  went with +1.0 ± 0.8 from one season to the next, +2.4 ± 0.8 against
+  that season's average change (the league's own rate jumps in some
+  seasons), +0.8 ± 0.9 in the seasons the league held steady, and about
+  +3 ± 0.8 from a season's first half to its second. Two of those are not
+  clearly above zero, so the size of the gain is not settled, and neither
+  is whether it is smaller than the loss. By actual results (wOBA) both
+  come out smaller: -2.4 to -3.7 for a rise, +0.1 to +2.3 for a cut
+  ([every version](results/xchase/what_it_adds/what_it_adds.md)).
 - **Fixing the exact leaks showed no clear gain beyond that.** A 10-point
   cut in a hitter's leaks went with +1.5 ± 0.5 runs from one season to the
   next. With the overall chase rate held level it was +0.1 ± 0.6, so a
@@ -172,8 +186,6 @@ version of the test could use them.
 
 ## Limitations
 
-- **Mostly chase rate.** It explains 57 to 71% of the full score and 90
-  to 93% of Choices.
 - **Only pitches outside the zone.** Passive hitters do well. Read the
   Strikes column beside it.
 - **Contact is counted as part of the score**, so a hitter with a high

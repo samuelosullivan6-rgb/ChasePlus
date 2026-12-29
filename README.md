@@ -29,7 +29,7 @@ Not much, and it is worth knowing how much
 
 | Question | Answer |
 |---|---|
-| Does pricing find a different skill? | No. It puts chase rate in runs. With the same season's xwOBA, Choices correlates at 0.22 and chase rate at 0.25. |
+| Does pricing find a different skill? | No. With the same season's xwOBA, Choices correlates at 0.22 and chase rate at 0.25. |
 | Is anything left after chase rate and misses per chase? | A little: about 8 points, the size of one season's error. It repeats from year to year at 0.26. Chase rate repeats at 0.85. |
 | Does it forecast offense? | No. Once this season's xwOBA and chase rate are known, it adds nothing to next season's. |
 | Is one season's rank reliable? | Only roughly. The middle hitter's 95% range covers 137 of 261 places. |
@@ -71,9 +71,14 @@ spots that cost the most (**leaks**), and where to start.
 From one season to the next, a 10-point cut in a hitter's leaks went with
 +1.5 ± 0.5 runs of offense. But hitters who cut their leaks usually
 chased less everywhere. With overall chasing held level, the leaks were
-worth +0.1 ± 0.6. And overall, the clear result is for hitters who got
-worse: 3 points more chasing well off the plate went with -4.2 ± 0.6
-runs, and 3 points less with +1.0 ± 0.8.
+worth +0.1 ± 0.6. Overall, chasing more is the clear part: 3 points more
+well off the plate went with about 4 fewer runs of expected offense
+(xwOBA) in all five versions. Chasing 3 points less went with +0.8
+to +2.4 from one season to the next, and about +3 from a season's first
+half to its second ([all five](results/xchase/what_it_adds/what_it_adds.md)).
+The smallest of those are not clearly above zero, so the size of that gain
+is not settled. By actual results (wOBA) both come out smaller: 2.4 to 3.7
+fewer runs, and +0.1 to +2.3.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/xchase/what_it_adds/leaks_or_chasing_less_dark.svg">
@@ -82,8 +87,13 @@ runs, and 3 points less with +1.0 ± 0.8.
 
 - **A leak can be noise.** A made-up hitter who chases exactly as often as
   the league still gets one 59 to 84% of the time (84% in 2026). So a card
-  marks the leaks that could be chance: 295 of the 544 listed in 2026.
+  marks the leaks that could be chance or cost under a run: 295 of the
+  544 listed in 2026.
   Only 7 to 9% of average hitters get one past that mark.
+- **The plan names only leaks past that mark.** In 2026 that gives
+  144 hitters a place to start. The other 85 cards with a leak say there
+  is no clear one: on 71 of them every leak could be chance, and on 14 at
+  least one is more than chance but cost under a run.
 - **The number for next season is an expectation, not a goal.** Leaks
   shrink on their own. In past seasons 38 to 51% of hitters landed under
   their number with no plan at all.
@@ -129,7 +139,6 @@ side by side, the error on every score, and a card for each hitter.
 
 [METHODS.md](METHODS.md#limitations) has these with their numbers.
 
-- **It is mostly chase rate**, as above.
 - **It sees only pitches outside the zone.**
 - **It is too kind to the heaviest chasers**, by about 5.5 to 6 points in a
   full season, because every hitter is pulled toward the same average. A

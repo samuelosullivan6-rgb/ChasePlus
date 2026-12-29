@@ -16,11 +16,15 @@ same job from what the pages already store:
   - the pages, the two CSVs per season, the noted write-up, the site's
     front door and the build stamp are written again
 
-No stored number changes: the run stops if one would. pitches.bin is not
-opened. Usage:
+No stored number changes: the run stops if one would. pitches.bin is
+only read. Usage:
 
     python scripts/refresh_pages.py           # every season
     python scripts/refresh_pages.py --check   # say what would change, write nothing
+
+A pitch that joins a plan needs its split by the pitcher's hand, which
+step 17 takes from the raw pitches. hand_split works it out from the
+page's own numbers and pitches.bin, and stops where they don't settle it.
 """
 
 import argparse
@@ -29,9 +33,12 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import card_site
+import card_surfaces
+import coach_notes
 import plan_checks
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
@@ -44,7 +51,7 @@ TEMPLATES = PROJECT_DIR / "scripts" / "templates"
 PAYLOAD = re.compile(r'<script type="application/json" id="card-data">(.*?)</script>', re.S)
 # what this script may write on a card; anything else that differs stops the run
 WORDS = {"plan_items", "plan", "start_with", "target_text", "target_beat", "target_parts", "chase_note",
-         "strike_caution", "sd", "rank_range", "runs_saved"}
+         "strike_caution", "sd", "rank_range", "runs_saved", "coach_note", "note_start"}
 
 parser = argparse.ArgumentParser(description="Rewrite the card pages' words from the committed pages.")
 parser.add_argument("--check", action="store_true", help="say what would change and write nothing")
@@ -56,20 +63,83 @@ def numbers(card):
     """A card without its words: what a refresh must leave alone."""
 
     kept = {k: v for k, v in card.items() if k not in WORDS}
-    kept["leaks"] = {h: [{k: v for k, v in lk.items() if k not in ("phrase", "clear")} for lk in view]
+    kept["leaks"] = {h: [{k: v for k, v in lk.items() if k not in ("phrase", "clear", "tag")} for lk in view]
                      for h, view in card["leaks"].items()}
     if kept.get("strikes"):
         kept["strikes"] = {k: v for k, v in kept["strikes"].items() if k != "line"}
     return kept
 
 
-def refreshed(card, sure):
+RECORD = np.dtype([("x", "<i2"), ("z", "<i2"), ("flags", "u1"), ("e_all", "u1"),      # step 17's
+                   ("e_match", "u1"), ("w_all", "u1"), ("w_match", "u1")])
+UNSURE = 0.4                    # an estimated count this far from a whole number is not settled
+
+
+def hand_split(card, lk, pitches):
+    """A leak's pitches from right- and left-handers, as step 17's hand_counts gives them.
+
+    The leak stores what share of its pitches, extra chases and cost came
+    from right-handers, which leaves one unknown: how many of its chases did.
+    That is on the hand's own leak list, or counted in pitches.bin (whose
+    locations are rounded to a hundredth of a foot, so it is used only when
+    its totals are the leak's), or the extra chases plus the league's rate on
+    those pitches, rounded to a whole chase. Of the 2,486 plan lines step 17 split
+    from the raw pitches (2021 to 2026), it gives the same chases on 2,484
+    and stops on the other two."""
+
+    n, chases = lk["pitches"], lk["chases"]
+    right = round(lk["share_rhp"] * n)
+    left = n - right
+    extra = lk["extra_rhp"] * lk["extra_chases"]
+    cell = (lk["count_group"], lk["pitch_group"], lk["region"])
+    listed = {h: next((q["chases"] for q in card["leaks"][h] or [] if w.leak_cell(q) == cell), None) for h in "RL"}
+    if right == 0 or left == 0:
+        from_right = chases if right else 0
+    elif listed["R"] is not None:
+        from_right = listed["R"]
+    elif listed["L"] is not None:
+        from_right = chases - listed["L"]
+    else:
+        own = pitches[card["off"]:card["off"] + card["n"]]
+        flags, (low, high) = own["flags"], card["zone"]
+        x = np.where(flags >> 7 & 1, -own["x"], own["x"]) / 100
+        here = ((flags >> 3 & 3 == w.COUNT_GROUPS.index(cell[0])) & (flags >> 5 & 3 == w.PITCH_GROUPS.index(cell[1]))
+                & (card_surfaces.zone_region(x, own["z"] / 100 - low, high - low) == cell[2]))
+        swung, rhp, league = flags & 1 == 1, flags >> 2 & 1 == 1, own["e_match"] / 255
+        if ((here & rhp).sum(), (here & ~rhp).sum(), (here & swung).sum()) == (right, left, chases):
+            from_right = int((here & rhp & swung).sum())
+        else:
+            mean = lambda side: league[here & side].mean() if (here & side).any() else league[here].mean()  # noqa: E731
+            guess = (extra + right * mean(rhp) if right <= left
+                     else chases - (lk["extra_chases"] - extra) - left * mean(~rhp))
+            from_right = round(guess)
+            if abs(guess - from_right) > UNSURE:
+                raise SystemExit(f"{card['name']}: the page doesn't settle how many chases of {lk['phrase']} came "
+                                 "against right-handers; run step 22 instead.")
+
+    def side(count, hit, more, cost):
+        return {"pitches": count, "chases": hit, "rate": hit / count if count else None,
+                "league": min(max((hit - more) / count, 0.0), 1.0) if count else None, "choices": cost}
+
+    cost = lk["cost_rhp"] * lk["choices"]
+    return {"R": side(right, from_right, extra, cost),
+            "L": side(left, chases - from_right, lk["extra_chases"] - extra, lk["choices"] - cost)}
+
+
+def refreshed(card, sure, pitches):
     """One card, written again, its keys in step 17's order."""
 
+    if card["noted"]:
+        _, note, start = coach_notes.NOTED[card["name"]]
+        card = {**card, "coach_note": note, "note_start": list(start)}
     new = wording_fixtures.regenerate(card)
+    old = {tuple(it["cell"]) for it in card["plan_items"] if it["kind"] == "pitch"}
+    for it in new["plan_items"]:
+        if it["kind"] == "pitch" and tuple(it["cell"]) not in old:
+            it["by_hand"] = hand_split(card, card["leaks"]["all"][it["n"] - 1], pitches)
     for view in new["leaks"].values():
         for lk in view:
-            lk["clear"] = w.is_clear(lk)
+            lk["clear"], lk["tag"] = w.is_clear(lk), w.leak_tag(lk)
     for key in ("sd", "rank_range", "runs_saved"):
         new.pop(key, None)
     out = {}
@@ -128,13 +198,14 @@ for season in seasons:
     saved = pd.read_csv(XCHASE / f"chase_cost_leaderboard_{season}.csv").set_index("batter")["runs_saved_shrunk"]
     scores, sds = list(board["xchase_plus"]), list(board["xchase_plus_posterior_sd"])
     place = {int(b): i for i, b in enumerate(board["batter"])}
+    pitches = np.fromfile(page.parent / data["pitchFile"], dtype=RECORD)
     players = []
     for card in data["players"]:
         i = place[card["id"]]
         if abs(scores[i] - card["xchase_plus"]) > 6e-5:
             raise SystemExit(f"{card['name']}, {season}: the page and the leaderboard have different scores.")
         new = refreshed(card, {"sd": sds[i], "rank_range": w.rank_range(scores, sds, i),
-                               "runs_saved": float(saved[card["id"]])})
+                               "runs_saved": float(saved[card["id"]])}, pitches)
         if numbers(new) != numbers(card):
             raise SystemExit(f"{card['name']}, {season}: a stored number would change; run step 22 instead.")
         players.append(new)

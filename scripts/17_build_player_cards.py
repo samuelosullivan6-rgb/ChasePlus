@@ -849,13 +849,15 @@ def plan_order(lk):
 
 
 def plan_pitch_items(leak_list, start=None):
-    """Which leaks make the plan, in the order to work on them. The order
-    also chooses: a take before two strikes can put a smaller leak on the
-    plan ahead of a bigger two-strike one, and a real gap a smaller leak
-    ahead of a bigger one at the league's rate. The note's lead stays first
-    among the takes."""
+    """Which leaks make the plan, in the order to work on them. Only a leak
+    that stands clear of noise (is_clear) can: one season's chance could
+    explain the others, so they stay in the list of leaks, marked, and off
+    the plan. The order also chooses: a take before two strikes can put a
+    smaller leak on the plan ahead of a bigger two-strike one, and a real
+    gap a smaller leak ahead of a bigger one at the league's rate. The
+    note's lead stays first among the takes."""
 
-    items = list(enumerate(leak_list, start=1))
+    items = [(n, lk) for n, lk in enumerate(leak_list, start=1) if is_clear(lk)]
     lead = [it for it in items if start and leak_cell(it[1]) == tuple(start)]
     rest = sorted((it for it in items if it not in lead), key=lambda it: plan_order(it[1]))
     ordered = sorted(lead + rest, key=lambda it: is_video(it[1]))
@@ -914,7 +916,7 @@ def spread_line(rows, loss, contact, costly, n_pitches, biggest=False):
     elif not neg:
         where = "spread thin across the counts"
     else:
-        where = "the most " + join_words([COUNT_PHRASES[g] for g in neg])
+        where = ("the most " if len(neg) < 3 else "a run or more each ") + join_words([COUNT_PHRASES[g] for g in neg])
     cost = f"Your chase choices cost {runs_phrase(loss)} a season, {where}"
     if n_pitches > 1:
         return (f"{cost}; the two pitches above are its biggest single pieces, and the rest is spread "
@@ -985,10 +987,13 @@ def contact_line(summary):
             "you could reach it.")
 
 
-def contact_clause(summary):
+def contact_clause(summary, small=False):
+    """small: the line has just said not to make it a rule yet, so the
+    clause gives the reason and no rule."""
+
     why = contact_why(summary)
-    return (f"{why[0].upper()}{why[1:]}: contact is your bigger cost, so this one is a take even "
-            "when you could reach it.")
+    return (f"{why[0].upper()}{why[1:]}: contact is your bigger cost"
+            + ("." if small else ", so this one is a take even when you could reach it."))
 
 
 PLUS_COUNT_MIN_RUNS = 1.0       # a count at or over this is "a plus overall"; under it,
@@ -1103,13 +1108,12 @@ def left_off(leak_list, chosen):
 
 
 def bigger_left_off(leak_list, chosen):
-    """A leak the order left off the plan that costs NEXT_MIN_RATIO times
-    a plan line or more, on enough pitches to repeat (the costliest when
-    there are two), or None."""
+    """The leaks off the plan that cost NEXT_MIN_RATIO times a plan line
+    or more, on enough pitches to repeat, the costliest first."""
 
-    return next(((n, lk) for n, lk in left_off(leak_list, chosen)
-                 if lk["pitches"] >= PLAN_LEAD_MIN_PITCHES
-                 and any(-lk["choices"] >= NEXT_MIN_RATIO * -c["choices"] for _, c in chosen)), None)
+    return [(n, lk) for n, lk in left_off(leak_list, chosen)
+            if lk["pitches"] >= PLAN_LEAD_MIN_PITCHES
+            and any(-lk["choices"] >= NEXT_MIN_RATIO * -c["choices"] for _, c in chosen)]
 
 
 def uncovered_counts(chosen, costly):
@@ -1136,7 +1140,8 @@ def next_line(leak_list, chosen, rows, costly, start=None):
     steps = {n: step for step, (n, _) in enumerate(chosen, start=1)}
     parts = []
     covered = {lk["count_group"] for _, lk in chosen}
-    big = bigger_left_off(leak_list, chosen)
+    bigger = bigger_left_off(leak_list, chosen)
+    big = bigger[0] if bigger else None
     if big:
         n, lk = big
         covered.add(lk["count_group"])
@@ -1146,7 +1151,10 @@ def next_line(leak_list, chosen, rows, costly, start=None):
         # the plan line it out-costs most, and the rule that put that one
         # ahead of it; only when no rule does is it the note's lead
         small = max((c for _, c in chosen), key=lambda c: c["choices"])
-        if is_video(lk):
+        if not is_clear(lk):
+            parts.append(f"{ref} costs more than {than}, but one season's chance could explain it, so it is one "
+                         "to watch.")
+        elif is_video(lk):
             parts.append(f"{ref} costs more than {than}, but the ones you swung at were {VIDEO_DEPTH}: "
                          "one to go over on video with your coaches.")
         elif at_league_rate(lk) and not at_league_rate(small):
@@ -1162,7 +1170,12 @@ def next_line(leak_list, chosen, rows, costly, start=None):
         else:
             parts.append(f"{ref} costs more than {than} and comes next"
                          + (", after the line the analyst's note starts with." if start else "."))
-    out = [(n, lk) for n, lk in left_off(leak_list, chosen) if not big or n != big[0]]
+    # a second one is only ever left off because it could be noise: the card lists three leaks at most
+    for n, lk in bigger[1:]:
+        covered.add(lk["count_group"])
+        name = leak_phrase(lk)
+        parts.append(f"Leak {n} ({name[0].lower()}{name[1:]}) costs more too, and chance could explain it as well.")
+    out = [(n, lk) for n, lk in left_off(leak_list, chosen) if n not in {m for m, _ in bigger}]
     left = [g for g in costly if g not in covered]
     paid = [g for g in left if count_pays(rows[g])]
     # one sentence for the counts that cost: those holding a leak left off
@@ -1177,8 +1190,10 @@ def next_line(leak_list, chosen, rows, costly, start=None):
         amount = f"{runs_phrase(cost)} a season" if not pieces else f"{whole_runs(cost)}"
         pieces.append(f"{amount} {COUNT_PHRASES[g]}")
         if inside:
-            pieces[-1] += (f", where leak {inside[0]} is "
-                           + ("one for video with your coaches" if is_video(inside[1]) else "next after these"))
+            pieces[-1] += (f", where leak {inside[0]} "
+                           + ({"could be noise": "could be noise", "under a run": "is more than chance but costs "
+                               "under a run"}[leak_tag(inside[1])] if not is_clear(inside[1]) else
+                              "is one for video with your coaches" if is_video(inside[1]) else "is next after these"))
     if pieces:
         held_part = pieces[:len(held)]
         spread_part = [join_words(pieces[len(held):]) + ", spread over many pitches rather than one take"] \
@@ -1236,9 +1251,54 @@ def keep_line(summary, chosen, left_out=False):
     return f"Keep swinging at strikes. {only}"
 
 
+def noise_line(leak_list):
+    """What the plan opens with when the card lists leaks and none stands
+    clear of noise: no spot is put forward as the place to start. A leak
+    the hitter chased past what chance explains, but that cost under a run,
+    is called that and not noise."""
+
+    real = [n for n, lk in enumerate(leak_list, start=1) if past_chance(lk)]
+    if real and len(leak_list) == 1:
+        return (f"{NOTHING_BIG} on this card. On the leak listed below you do chase more than chance usually "
+                "explains, but it costs you under a run a season, so it is one to watch, not the place to start.")
+    if real:
+        some = len(real) > 1
+        others = len(leak_list) - len(real)
+        line = (f"{NOTHING_BIG} on this card. On {'leaks' if some else 'leak'} {join_words([str(n) for n in real])} you "
+                f"do chase more than chance usually explains, but {'each' if some else 'it'} costs you under a run a season.")
+        if others:
+            line += f" One season's chance could explain the other{'s' if others > 1 else ''}."
+        return line + " They are ones to watch, not changes to make."
+    if len(leak_list) == 1:
+        return (f"{NOTHING_CLEAR} on this card. One season's chance could explain the leak listed below, so it is "
+                "one to watch, not a change to make.")
+    return (f"{NOTHING_CLEAR} on this card. One season's chance could explain each of the {len(leak_list)} leaks "
+            "listed below, so they are ones to watch, not changes to make.")
+
+
+def nothing_clear(leak_list):
+    """The opening of noise_line, which the roster prints alone."""
+
+    return NOTHING_BIG if any(past_chance(lk) for lk in leak_list) else NOTHING_CLEAR
+
+
+def after_noise(text):
+    """A no-pitch line under the noise line, without the opening that would
+    say the same thing again, and without a place to start: the noise line
+    has just said there is none."""
+
+    text = re.sub(r" Start [^.]*, where it costs the most\.$", "", text)
+    for opening in ("No single pitch stands out. ", "No single pitch here is a clear take. ",
+                    "Nothing stands out: ", "Nothing stands out. "):
+        if text.startswith(opening):
+            text = text[len(opening):]
+            return text[0].upper() + text[1:]
+    return text
+
+
 def plan_items(leak_list, summary, table, start=None):
     """The card's one plan, from the all-pitchers leaks and table, as a
-    list of items: kind (pitch / next / frame / contact / keep / fallback),
+    list of items: kind (pitch / next / frame / contact / keep / fallback / noise),
     and for a pitch line its step in the order to work on them (printed as
     1, 2), the leak's number on the list and the pictures (n, printed as a
     small tag), its cell, whether it is a video item, and the text. The
@@ -1250,7 +1310,9 @@ def plan_items(leak_list, summary, table, start=None):
     first, then what they leave for later (next_line), the framing line
     after them, and a contact hitter's reason is folded into his first
     take line. Only a plan with no take line opens on something else (the
-    contact line, or a video item)."""
+    contact line, or a video item). A card whose every leak could be noise
+    has no pitch line: it says so first (noise_line), then where the
+    choices or the contact cost runs."""
 
     rows = {r["group"]: r for r in table}
     loss = -rows["total"]["choices"]
@@ -1262,7 +1324,8 @@ def plan_items(leak_list, summary, table, start=None):
     takes = [it for it in items if not it["video"]]
     contact_led = summary["contact_led"]
     if contact_led and takes:
-        takes[0]["text"] += " " + contact_clause(summary)
+        lead = next(lk for n, lk in chosen if n == takes[0]["n"])
+        takes[0]["text"] += " " + contact_clause(summary, small_sample(lead))
     # each line in a count the table shows as a plus or 0.0 says why, once a count;
     # each line in a count whose choices print a loss but whose chases pay
     # for themselves says so, the count's runs on the first line in it
@@ -1295,6 +1358,10 @@ def plan_items(leak_list, summary, table, start=None):
         items.insert(0, {"kind": "contact", "n": None, "cell": None, "text": contact_line(summary)})
     if not items:
         items.append({"kind": "fallback", "n": None, "cell": None, "text": fallback_line(rows, costly)})
+    if leak_list and not chosen:
+        for it in items:
+            it["text"] = after_noise(it["text"])
+        items.insert(0, {"kind": "noise", "n": None, "cell": None, "text": noise_line(leak_list)})
     if chosen:
         left_out = bool(left_off(leak_list, chosen) or uncovered_counts(chosen, costly))
         items.append({"kind": "keep", "n": None, "cell": None,
@@ -1327,28 +1394,39 @@ def hand_counts(p, cell, scale):
 LEAK_CLEAR_SE = 2.0
 LEAK_CLEAR_RUNS = 1.0
 NOTHING_CLEAR = "No spot stands clear of noise"
+NOTHING_BIG = "No spot is both clear of noise and worth a run"
+
+
+def past_chance(lk):
+    """Whether the hitter chased more on a leak than one season's chance
+    usually explains, whatever it cost."""
+
+    n, league = lk["pitches"], stored(lk["league"])
+    return bool(lk["chases"] - league * n >= LEAK_CLEAR_SE * math.sqrt(league * (1 - league) * n))
 
 
 def is_clear(lk):
-    """Whether a leak stands clear of what one season's chance can do."""
+    """Whether a leak can lead a plan: more than chance, and worth a run."""
 
-    n, league = lk["pitches"], stored(lk["league"])
-    return bool(lk["chases"] - league * n >= LEAK_CLEAR_SE * math.sqrt(league * (1 - league) * n)
-                and -page_runs(lk["choices"]) >= LEAK_CLEAR_RUNS)
+    return past_chance(lk) and bool(-page_runs(lk["choices"]) >= LEAK_CLEAR_RUNS)
+
+
+def leak_tag(lk):
+    """The mark on a leak that is not clear, by which half of the rule it
+    misses: chance could explain it, or it is real but small."""
+
+    return "" if is_clear(lk) else "under a run" if past_chance(lk) else "could be noise"
 
 
 def start_with(items, leak_list):
-    """The roster's one line: the plan's first pitch line that stands clear
-    of noise, with what it rests on: the two rates when they print well
-    apart, how many pitches, and what the choices there cost. A plan whose
-    lines are all inside the noise says so instead of naming one."""
+    """The roster's one line: the plan's first pitch line, with what it
+    rests on: the two rates when they print well apart, how many pitches,
+    and what the choices there cost. A card whose leaks are all inside the
+    noise says so instead of naming one."""
 
-    lines = [it for it in items if it["kind"] == "pitch"]
-    if not lines:
-        return ""
-    first = next((it for it in lines if is_clear(leak_list[it["n"] - 1])), None)
+    first = next((it for it in items if it["kind"] == "pitch"), None)
     if first is None:
-        return NOTHING_CLEAR
+        return nothing_clear(leak_list) if leak_list else ""
     lk = leak_list[first["n"] - 1]
     clause = first["text"].split(". ")[0].rstrip(".")
     rates = (f"{page_pct(lk['rate'])}% vs {page_pct(lk['league'])}%" if rate_gap(lk) >= RATE_GAP_MIN_PTS
@@ -1851,7 +1929,7 @@ for _, row in board.sort_values("xchase_plus", ascending=False).iterrows():
     for h in HANDS:
         for lk in summary["leaks"][h]:
             lk["phrase"] = leak_phrase(lk)
-            lk["clear"] = is_clear(lk)
+            lk["clear"], lk["tag"] = is_clear(lk), leak_tag(lk)
             # a hand tab's leak carries the card's number for the same pitch (the
             # one on the pictures and the plan), or none when the leak shows up
             # against that hand only
@@ -2616,9 +2694,9 @@ PLAYER_GUIDE = [
     "The numbers on the pictures are your biggest leaks, ranked by what your swing choices "
     "cost over a full season, each on the row of pictures its pitches are in ({rows}). Each "
     "plan line is tagged with its leak's number.",
-    "The plan is one pitch per line, numbered 1 and 2 in the order to work on them: a take "
-    "before two strikes comes first, because it costs nothing in strikeouts, when you have "
-    "seen enough of those pitches to trust the number, unless your coaches picked where to "
+    "The plan names only leaks that one season's chance is unlikely to explain, one pitch per "
+    "line, numbered 1 and 2 in the order to work on them: a take before two strikes comes "
+    "first, because it costs nothing in strikeouts, when you have seen enough of those pitches to trust the number, unless your coaches picked where to "
     "start. A line under them names a bigger leak "
     "or a costly count that comes later. A take rule is "
     "for the pitch that is clearly a ball; each line says how far off the plate the ones you "
@@ -2945,8 +3023,8 @@ GUIDE = [
     "chases 15 points or more above average, by more than chance usually gives. About one "
     "average hitter in ten would still get one.",
     "Numbers on the pictures match the leaks list, ranked by what the swing choices cost per "
-    "600 plate appearances. The plan's lines are numbered in the order to work on them, a take "
-    "before two strikes first on 20+ pitches (a noted hitter's plan starts where the coach's "
+    "600 plate appearances. The plan names only leaks that stand clear of noise, numbered in the order to "
+    "work on them, a take before two strikes first on 20+ pitches (a noted hitter's plan starts where the coach's "
     "note says), each tagged with its leak's number.",
     "Choices is what the swing decisions cost. Contact is what the chases produced compared "
     "with an average hitter's chases. A contact problem needs a different fix.",
@@ -3387,8 +3465,7 @@ def write_noted_report():
                 if it["kind"] != "pitch":
                     lines.append(f"- {it['text']}")
                     continue
-                noise = "" if is_clear(p["leaks"]["all"][it["n"] - 1]) else ", could be noise"
-                lines.append(f"{it['step']}. {it['text']} (leak {CIRCLED[it['n'] - 1]}{noise})")
+                lines.append(f"{it['step']}. {it['text']} (leak {CIRCLED[it['n'] - 1]})")
             check = count_check_line(p)
             if check:
                 lines += ["", f"**Count check.** {check}"]

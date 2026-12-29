@@ -409,7 +409,8 @@ def card(leaks_all, rows, *, name="Test Hitter", bats="R", runs_at_stake=2.5, wh
 # The cards the tests start from. Every one is clean (test_plan_checks
 # asserts it), and each exists for the checks named beside it.
 
-SECOND = dict(pitch_group="offspeed", pitches=30, chases=18, league=0.42, choices=-2.0, contact=-0.2,
+# Every leak here stands clear of noise unless its card is about one that doesn't: a plan names no other.
+SECOND = dict(pitch_group="offspeed", pitches=40, chases=24, league=0.42, choices=-2.0, contact=-0.2,
               depth_in=6.0)
 
 
@@ -446,7 +447,7 @@ def fastball_line():
 
 
 def small_sample():
-    return one_take(leak(pitches=15, chases=9))
+    return one_take(leak(pitches=15, chases=10))
 
 
 def hand_named():
@@ -494,7 +495,21 @@ def paying_count():
                 table(two=(-9.2, 11.3)), goal=target())
 
 
-LEAGUE_RATE = [dict(chases=17, choices=-4.0), SECOND]      # leak 1 at 43% against 40%
+# leak 1 at 43% against 40%, on so many pitches that chance doesn't explain it
+AT_RATE = dict(pitches=1200, chases=516)
+LEAGUE_RATE = [dict(AT_RATE, choices=-4.0), SECOND]
+
+
+def all_noise(*leaks, **kw):
+    """Every leak could be noise (17 of 40 against 40%): the card names no place to start."""
+    return card(list(leaks) or [leak(chases=17), leak("even", "offspeed", chases=17, choices=-1.0)],
+                kw.pop("rows", table(two=(-3.5, -0.5))), goal=kw.pop("goal", target(0.03, 0.01)), **kw)
+
+
+def one_clear():
+    """Leaks 1 and 2 cost more than leak 3 and could be noise; only leak 3 is clear."""
+    return card([leak(chases=17, choices=-4.0), leak("ahead", chases=17, choices=-3.0),
+                 leak("two", "fastball", "up", choices=-1.0)], table(ahead=(-3.2, 0)), goal=target(0.10, 0.05))
 
 
 def league_rate_leak(order=None, **second):
@@ -666,7 +681,7 @@ def left_off(pitches=20, runs=-2.5):
     Leak 2 costs exactly what leak 1 does, so leak 1 'costs more than'
     line 2 only."""
 
-    return card([leak(pitches=pitches, chases=round(0.6 * pitches), choices=runs),
+    return card([leak(pitches=pitches, chases=round(0.65 * pitches), choices=runs),
                  leak("ahead", "breaking", "down", 30, 15, 0.30, -2.5, -0.2),
                  leak("even", "offspeed", "down", 30, 15, 0.30, -2.0, -0.2)],
                 table(first=(-0.2, 0), ahead=(-3.0, -0.2), even=(-2.5, -0.2), two=(-3.0, -0.5)),
@@ -713,10 +728,10 @@ def depth(inches):
 
 def rate_gap(points):
     """Leak 1 costs more and is chased `points` over the league's 40%
-    (of 100 pitches); leak 2 is a real gap. From RATE_GAP_MIN_PTS leak 1
+    (of 2,000 pitches, so chance doesn't explain it); leak 2 is a real gap. From RATE_GAP_MIN_PTS leak 1
     is a real gap too and leads on its runs."""
 
-    return card([leak(pitches=100, chases=40 + points, choices=-4.0), leak(**SECOND)], table(),
+    return card([leak(pitches=2000, chases=800 + 20 * points, choices=-4.0), leak(**SECOND)], table(),
                 goal=target(0.08, 0.04))
 
 
@@ -824,7 +839,7 @@ CLEAN_CARDS = [two_takes, one_take, video_only, good_chooser, zero_header, fastb
                hand_named, contact_card, contact_no_take, nothing_to_change, fallback_average,
                three_leaks, costly_count_left, paying_count, league_rate_leak, early_small, no_target,
                retrospective, frozen_spots, switch_hitter, hand_tabs, rates_against_runs,
-               takes_strikes, takes_strikes_one_pitch, takes_strikes_video_only, swings_where_it_pays]
+               all_noise, one_clear, takes_strikes, takes_strikes_one_pitch, takes_strikes_video_only, swings_where_it_pays]
 CLEAN_CARDS += [_at(build, value) for build, edges in BOUNDARY_CARDS.items() for pair in edges for value in pair]
 
 

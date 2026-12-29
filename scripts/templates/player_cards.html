@@ -967,7 +967,7 @@ summary { cursor: pointer; font-weight: 600; }
       bars([["Choices", p.choices], ["Contact", p.contact]]));
     const sum = r1(r1(p.choices) + r1(p.contact));
     sec.append(el("p", { class: "runsnote", text: `${runs(p.choices)} and ${runs(p.contact)} make ${runs(sum)}. Pulled toward average for sample size, that is ${runs(p.runs_saved)} runs, an xChase+ of ${Math.round(p.xchase_plus)}.` }));
-    sec.append(el("p", { class: "runsnote" }, el("b", { text: "Choices" }), " is mostly chase rate in runs. ", el("b", { text: "Contact" }), " is what the chases produced, good or bad, and is not a decision."));
+    sec.append(el("p", { class: "runsnote" }, el("b", { text: "Choices" }), " is which pitches the hitter chased, in runs, and it is mostly chase rate. ", el("b", { text: "Contact" }), " is what the chases produced, good or bad, and is not a decision."));
     const lk = p.leaks.all || [], inLeaks = r1(lk.reduce((t, l) => t + r1(l.choices), 0));
     if (lk.length && p.choices <= -1) sec.append(el("p", { class: "runsnote", text: inLeaks > p.choices
       ? `The ${lk.length === 1 ? "leak" : lk.length + " leaks"} listed ${lk.length === 1 ? "is" : "are"} ${Math.abs(inLeaks).toFixed(1)} of the ${Math.abs(r1(p.choices)).toFixed(1)} runs the choices cost. The rest is spread over other pitches.`
@@ -1390,20 +1390,21 @@ summary { cursor: pointer; font-weight: 600; }
     // the instruction (a line's first sentence) in bold, then the evidence, its leak's number and its own picture
     const phone = isPhone(), lead = el("section", { class: "s-lead", "aria-label": "The plan's pictures" });
     const lone = !p.plan_items.some((it) => it.kind === "pitch");   // nothing to number: the words stand alone
+    const noise = p.plan_items.some((it) => it.kind === "noise");    // every leak could be chance: that line leads, the rest is context
     p.plan_items.forEach((it) => {
-      if (it.kind !== "pitch") { plan.append(el("li", {}, el("span", { class: lone || it.kind === "contact" ? "lead" : "side", text: it.text }))); return; }
+      if (it.kind !== "pitch") { plan.append(el("li", {}, el("span", { class: (noise ? it.kind === "noise" : lone || it.kind === "contact") ? "lead" : "side", text: it.text }))); return; }
       const cut = it.text.indexOf(". ") + 1 || it.text.length, pic = linePicture(p, it);
       const body = el("div", {}, el("span", { class: "do", text: it.text.slice(0, cut) }));
       if (it.text.length > cut) body.append(el("span", { class: "ev", text: it.text.slice(cut).trim() }));
       const lk = p.leaks.all[it.n - 1];
-      body.append(el("span", { class: "ev", text: `It rests on ${lk.pitches} pitches and ${runs(lk.choices)} runs per 600 PA. ${lk.clear ? "" : "One season's chance can do that, so treat it as a thing to watch."}`.trim() }));
+      body.append(el("span", { class: "ev", text: `It rests on ${lk.pitches} pitches and ${runs(lk.choices)} runs per 600 PA.` }));
       const c = hand !== "all" && it.by_hand ? it.by_hand[hand] : null;
       if (c) body.append(el("span", { class: "handnote", text: c.pitches
         ? `Against ${handWords}: you swung at ${c.chases} of ${c.pitches} of these (${pct(c.rate)}); hitters on average swing at ${pct(c.league)}.`
         : `Against ${handWords}: none of these pitches.` }));
       // a circle is a size rank, the line's own number the order to work in
       const badge = el("span", {}, it.n === 1 ? "Biggest leak" : `${ordinal(it.n)}-biggest leak`, el("span", { class: "num", title: "The same number on the pictures and in the list of leaks", text: String(it.n) }));
-      body.append(el("div", { class: "meta" }, lk.clear ? null : el("span", { class: "noise", text: "Could be noise" }), badge, phone ? null : dotKey(`Dots, ${pic.from}${p.bats === "S" ? " only" : ""}:`)));
+      body.append(el("div", { class: "meta" }, badge, phone ? null : dotKey(`Dots, ${pic.from}${p.bats === "S" ? " only" : ""}:`)));
       plan.append(el("li", {}, el("span", { class: "step", text: String(it.step) }), body, phone ? null : pic.figure));
       // a phone reads both lines first, then sees their pictures side by side
       if (phone) { pic.figure.prepend(el("figcaption", {}, el("b", { text: `Line ${it.step}` }), pic.what)); lead.append(pic.figure); }
@@ -1424,7 +1425,7 @@ summary { cursor: pointer; font-weight: 600; }
       const n = hand === "all" ? k + 1 : lk.all_n;
       list.append(el("li", {},
         el("span", { class: "num" + (n ? "" : " only"), text: n ? String(n) : "–" }),
-        el("span", { class: "what" }, lk.phrase, lk.clear ? null : el("span", { class: "noise", text: "could be noise" }), n ? null : el("span", { class: "onlyhand", text: ` · against ${handWords} only` })),
+        el("span", { class: "what" }, lk.phrase, lk.tag ? el("span", { class: "noise", text: lk.tag }) : null, n ? null : el("span", { class: "onlyhand", text: ` · against ${handWords} only` })),
         el("span", { class: "rate", text: `${pct(lk.rate)} vs ${pct(lk.league)} avg, ${lk.chases} of ${lk.pitches}` }),
         el("span", { class: "runs", text: runs(lk.choices) })));
     });
@@ -1541,7 +1542,7 @@ summary { cursor: pointer; font-weight: 600; }
              stake: r1(p.runs_at_stake), choices: r1(p.choices), contact: r1(p.contact),
              strikes: p.strikes ? r1(p.strikes.runs) : null,
              kind: ARCHETYPE_WORDS[p.archetype] || p.archetype, noted: !!p.noted,
-             leak: top ? top.phrase + (lines.some((it) => it.n === 1) ? "" : " (not in the plan yet)") : "",
+             leak: top ? top.phrase + (lines.some((it) => it.n === 1) ? "" : top.tag ? ` (${top.tag})` : " (not in the plan yet)") : "",
              leak_runs: top ? r1(top.choices) : null,
              check: top ? (STATUS_WORDS[top.count_status] || "") : "", depth: top ? Math.round(top.depth_in * 10) / 10 : null,
              target: beat, beat_sort: t && beat.startsWith("about ") && beat !== "about average" ? t.predicted : null,
@@ -1550,8 +1551,8 @@ summary { cursor: pointer; font-weight: 600; }
   // [key, heading, a number, the heading's second line]
   const COLS = [
     ["player", "Hitter", false], ["team", "Team", false], ["xchase", "xChase+", true, "100 is average, ± 1 SD, rank"],
-    ["choices", "Choices", true, "mostly chase rate"], ["contact", "Contact", true, "what chases produced"], ["strikes", "Strikes", true, "not in xChase+"],
-    ["plan", "Clearest spot", false, "first line of the plan past the noise, runs per 600 PA"],
+    ["choices", "Choices", true, "which pitches were chased"], ["contact", "Contact", true, "what chases produced"], ["strikes", "Strikes", true, "not in xChase+"],
+    ["plan", "Where to start", false, "first line of the plan, runs per 600 PA"],
     ["stake", "Far-off cost", true, "at league prices, per 600 PA"], ["target", `Expected in ${D.season + 1}`, true, "chase points over league"],
     ["kind", "Problem", false], ["leak", "Top leak", false], ["leak_runs", "Leak cost", true, "runs"],
     ["depth", "Inches off", true, "top leak"], ["check", "Count check", false, "top leak"],
@@ -1590,20 +1591,20 @@ summary { cursor: pointer; font-weight: 600; }
   const NOTED = D.players.filter((p) => p.noted).length;
   // a season with no noted write-up has no notes to list; Safari shows an option that is only marked hidden, so it is left out
   if (NOTED) document.getElementById("sort").append(el("option", { value: "noted", text: `With an analyst's note (${NOTED})` }));
-  document.getElementById("roster-foot").textContent = "xChase+ covers pitches outside the zone only. It is mostly chase rate and does not improve a forecast of next season's offense. Runs are per 600 plate appearances, against the league.";
+  document.getElementById("roster-foot").textContent = "xChase+ covers pitches outside the zone only. It does not improve a forecast of next season's offense. Runs are per 600 plate appearances, against the league.";
   // one term a line, in the table's order
   const MEANS = {
     player: "Opens the hitter's card, with the season's team or teams.",
     team: "Every team of the season, most plate appearances first. A traded hitter is on each team's roster.",
     xchase: "Choices plus Contact, pulled toward average for sample size, on a scale where 100 is the league. ± is one standard deviation. The bar is gray when the 95% range takes in 100. Ranks are loose: hold the pointer on one for the range it could be. A score covers pitches outside the zone only, so read Strikes beside it.",
-    plan: `The first line of the card's plan that stands clear of noise: the chase rate there against the league's, how many pitches it rests on, and what it cost. “No spot stands clear of noise”: the plan's lines are things to watch. In past seasons, cutting one exact spot showed no clear gain beyond chasing less overall.`,
+    plan: `The first line of the card's plan, which names only spots that stand clear of noise: the chase rate there against the league's, how many pitches it rests on, and what it cost. “No spot stands clear of noise”: chance could explain every leak on the card. “No spot is both clear of noise and worth a run”: at least one leak is more than chance, but it cost under a run. In past seasons, cutting one exact spot showed no clear gain beyond chasing less overall.`,
     target: `Where the hitter should land in ${D.season + 1} with no change at all, with this season's number beside it: points above the league's chase rate in all of the card's leaks. Results land about 9 points from it either way. “about average”: within 2 points of the league. “video only”: every leak is a video item. Blank: no leaks.`,
     stake: "What pitches 4 or more inches off the plate cost, per 600 PA, for chasing them more often than the league does. Each chase is priced at a league-average chase there and gains are left out, so it is not what the hitter would get back. 0.0: no more than the league.",
-    choices: "Mostly chase rate, in runs (chase rate alone explains 90 to 93% of it): what the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
+    choices: "Which pitches the hitter chased, in runs: what the swing decisions were worth, each chase priced at what an average chase costs in the same count and at the same distance off the zone.",
     contact: "What the chases produced against that price: misses, fouls and how hard they were hit. It is a result, not a decision. A hitter can score well here on bad chases that worked out.",
     strikes: "What swinging at some strikes and taking others was worth, pulled toward average for noise. It is not part of xChase+. A minus usually means too many strikes taken, and probably overstates the cost.",
     kind: "Whether a net loss comes from choices or contact. Mixed: neither leads. None: the chases saved runs, so there is no loss to split.",
-    leak: "The costliest count, pitch group and side of the zone. “mostly vs RHP” or “LHP”: that hand threw most of these pitches and carries most of the extra chases and their cost. It says when the plan leaves this leak for later.",
+    leak: "The costliest count, pitch group and side of the zone. “mostly vs RHP” or “LHP”: that hand threw most of these pitches and carries most of the extra chases and their cost. It says when this leak could be noise or cost under a run, or when the plan leaves it for later.",
     leak_runs: "What the choices in the top leak cost.",
     depth: "How far off the zone the chased pitches in the top leak were (median). Under 4 is a video item, not a take rule.",
     check: "How the hitter does once the count reaches the top leak's counts, against the league in the same counts, pulled toward average for noise.",

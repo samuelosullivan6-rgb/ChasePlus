@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 import leak_rules as lr
+import plan_checks
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 CLEAN = PROJECT_DIR / "data" / "cleaned"
@@ -61,8 +62,8 @@ NOTED = {
     "Mickey Moniak": ("biggest", "When he is ahead against right-handers, changeups and splitters below the zone: the plan's first line, a take that costs nothing in strikeouts, on 18 pitches so far. The second line, breaking balls below the zone with two strikes, mostly against right-handers, is the bigger leak; fix the early one first.", ("ahead", "offspeed", "down")),
     "Ezequiel Tovar": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line, and he chases them above the league in every count, so after the plan's two lines the earlier counts are next. With two strikes, changeups and splitters below the zone are the plan's second line. The fastball decisions are fine.", ("two", "breaking", "down")),
     "Andrés Giménez": ("biggest", "With two strikes, mostly against right-handers, fastballs above the zone, then breaking balls below the zone: the plan's two lines, the cheap rules while the staff looks into the rest. Not new: xChase+ 69 and 74 in 2022-23, then 95 and 105, and back to 67, so find out what made 2024-25 work before any mechanical change. His biggest net loss by count is at 0-1 and 1-1, where none of his three biggest leaks sits, which is why the plan starts with two strikes.", ("two", "fastball", "up")),
-    "Jarren Duran": ("biggest", "With two strikes, mostly against right-handers, breaking balls below the zone: the plan's first line, a take even when he could reach it, since six chases in ten are misses. A contact problem, so his two-strike take line should be stricter than league norms.", ("two", "breaking", "down")),
-    "Colson Montgomery": ("biggest", "When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes, the same pitch, mostly from right-handers, is the plan's second line.", ("ahead", "breaking", "down")),
+    "Jarren Duran": ("biggest", "When he is ahead in the count, mostly against right-handers, breaking balls below the zone: the plan's first line, on 13 pitches so far. With two strikes the same pitch costs him more, but one season's chance could explain that one. Six chases in ten are misses, so contact is the bigger problem.", ("ahead", "breaking", "down")),
+    "Colson Montgomery": ("biggest", "When he is ahead, mostly against right-handers, breaking balls below the zone: the plan's first take. A contact problem: two chases in three are misses, so a chase is close to a sure strike. With two strikes he swings at the same pitch about as often as other hitters do, so it is not on the plan.", ("ahead", "breaking", "down")),
     "Zach Neto": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line, from either hand. The sliders among them from right-handers are the steady part: he chased those well above league in 2024 and 2025 too, and in 2026 pitchers threw him far more (289 in any count, up from 184 in 2024). The fastball decisions are a strength.", ("two", "breaking", "down")),
     "Oswald Peraza": ("biggest", "With two strikes, breaking balls below the zone: the plan's first line and his biggest leak. The second line is breaking balls down and away, mostly from right-handers. Three-ball counts are a separate piece the card cannot show on its own yet (62% chase against about 40%, about 5 runs per 600 PA net of contact, from 45 pitches; they sit inside 'Ahead in the count' and the 3-2 part of 'Two strikes'): swinging only at strikes there is the staff's rule to add, not the card's. Fewest plate appearances of the 17, so flag the sample on anything beyond these.", ("two", "breaking", "down")),
     "Jeremy Peña": ("biggest", "With two strikes, fastballs above the zone: the plan's first line. His contact pays for most of his chases on fastballs above the zone, so keep him swinging at strikes at the top of it. The second line, the breaking ball below the zone at 0-1 or 1-1 (mostly from right-handers), is a take rule by a whisker: he chased those typically 4.2 inches off the zone, just past the 4 a take rule needs. The two-strike breaking ball away (mostly sliders from right-handers) was typically under 4 inches off the zone: a video item, not a take rule.", ("two", "fastball", "up")),
@@ -213,6 +214,10 @@ def claims(d):
     def line_cell(name, k):
         pitches = plan_pitches(p[name])
         return tuple(pitches[k]["cell"]) if len(pitches) > k else None
+
+    def leak_at(name, cell):
+        return next(lk for lk in p[name]["leaks"]["all"]
+                    if (lk["count_group"], lk["pitch_group"], lk["region"]) == cell)
 
     def second_line(name, text, cell):
         add(name, text, holds(line_cell(name, 1) == cell, str(line_cell(name, 1))))
@@ -384,14 +389,21 @@ def claims(d):
     add("Jarren Duran", "breaking balls below the zone against right-handers",
         holds(all(lk["share_rhp"] >= 0.8 for lk in p["Jarren Duran"]["leaks"]["all"]
                   if lk["region"].startswith("down")), "down leaks' RHP share"))
+    add("Jarren Duran", "the plan's first line, on 13 pitches so far", first_pitches("Jarren Duran", 13))
+    ahead, two = (leak_at("Jarren Duran", (g, "breaking", "down")) for g in ("ahead", "two"))
+    add("Jarren Duran", "with two strikes the same pitch costs him more, but one season's chance could explain it",
+        holds(two["choices"] < ahead["choices"] and not plan_checks.is_clear(two),
+              f"{two['choices']:+.1f} against {ahead['choices']:+.1f}"))
     m = d.me("Colson Montgomery")
     w = m.loc[m["is_chase"] == 1, "whiff"].mean()
     add("Colson Montgomery", "two chases in three are misses", holds(abs(w - 2 / 3) <= 0.03, f"{w:.1%}"))
     f = m[(m["count_group"] == "ahead") & (m["pitch_group"] == "breaking") & m["down"]]
     add("Colson Montgomery", "start with the breaking ball below the zone when he is ahead",
         holds(d.choices(f, "Colson Montgomery") < -1, f"{d.choices(f, 'Colson Montgomery'):+.1f}"))
-    second_line("Colson Montgomery", "with two strikes, the same pitch is the plan's second line",
-                ("two", "breaking", "down"))
+    lk = leak_at("Colson Montgomery", ("two", "breaking", "down"))
+    add("Colson Montgomery", "with two strikes he swings at the same pitch about as often as other hitters do, so it "
+        "is not on the plan", holds(abs(lk["rate"] - lk["league"]) < 0.05
+                                    and line_cell("Colson Montgomery", 1) is None, f"{lk['rate']:.0%} against {lk['league']:.0%}"))
 
     # Zach Neto
     first = p["Zach Neto"]["leaks"]["all"][plan_pitches(p["Zach Neto"])[0]["n"] - 1]

@@ -203,7 +203,7 @@ class TestOnACopy(unittest.TestCase):
             ("Cutting more went with better offense within a season", [(0.5, None, {**half, "test": cut})]),
             ("but not from one season to the next", [(1.45, None, {**season, "test": cut})]),
             ("runs of offense from one season to the next", [(0.6, None, {**season, "test": slope})]),
-            ("season to season it is mostly runs not lost",
+            ("season to season, it is mostly runs not lost",
              [(2.0, 3.0, {**season, "test": cut})]),
             ("By actual results (wOBA) it is weaker", [(2.0, None, {**season_woba, "test": slope})]),
             ("only the half-to-half loss for chasing more clears two standard errors",
