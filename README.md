@@ -167,7 +167,7 @@ rewritten in TrackMan's format, never on a real college file
 
 ## Use of AI
 
-Claude, an AI model, helped write this project. The git log shows where.
+Claude helped write this project. The git log shows where.
 53 commits from October 3 to 22, 2026 name it as co-author. They cover
 the change to today's pricing (xChase+ 1.1 and Chase+ 2.0), the matchup
 boards, the coaching profiles, the leak backtest, the decision cards and
